@@ -1,0 +1,45 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {validateArt} from '../src/art-config.js';
+import {validateCharacters,assertCharacterReferences} from '../src/npc-content.js';
+import {validateWorld,assertWorldCharacters} from '../src/world-content.js';
+import {parseStory} from '../src/story-content.js';
+const root=new URL('../',import.meta.url);
+const read=path=>readFile(new URL(path,root),'utf8');
+export async function buildPlayer(storyText=undefined){
+ const text=storyText??await read('content/story.txt');parseStory(text);
+ const world=validateWorld(JSON.parse(await read('content/world.json')));
+ const worldModule=(await read('src/world-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const characterConfig=validateCharacters(JSON.parse(await read('content/characters.json')));assertCharacterReferences(text,characterConfig);assertWorldCharacters(world,characterConfig);
+ const npcs=(await read('src/npc-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
+ const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/,'');
+ const art=validateArt(JSON.parse(await read('content/art.json')));
+ const camper=(await read('src/camper-home.js')).replace(/^export /gm,'');
+ const depth=(await read('src/depth-world.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const artModule=(await read('src/art-config.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const content=(await read('src/story-content.js')).replace(/^export /gm,'');
+ const cooking=(await read('src/cooking-game.js')).replace(/^export /gm,'');
+ const movement=(await read('src/movement.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const characters=(await read('src/character-stage.js')).replace(/^export /gm,'');
+ const scenes=(await read('src/world-scenes.js')).replace(/^export /gm,'');
+ const reader=(await read('src/story-reader.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const entry=(await read('src/entry-screen.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const furniture=(await read('src/furniture.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const furnitureEditor=(await read('src/furniture-editor.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const arrival=(await read('src/arrival.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const relationships=(await read('src/relationships.js')).replace(/^export /gm,'');
+ const relationshipUI=(await read('src/relationship-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const travel=(await read('src/travel-map.js')).replace(/^export /gm,'');
+ const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'').replace(/^const officialStoryText=await fetch[^\n]+/m,()=>`const officialStoryText=${JSON.stringify(text).replace(/</g,'\\u003c')};`);
+ const playerGame=game.replace(/^const officialArt=await fetch[^\n]+/m,()=>`const officialArt=${JSON.stringify(art).replace(/</g,'\\u003c')};`).replace(/^const officialCharacters=await fetch[^\n]+/m,()=>`const officialCharacters=${JSON.stringify(characterConfig).replace(/</g,'\\u003c')};`).replace(/^const officialWorld=await fetch[^\n]+/m,()=>`const officialWorld=${JSON.stringify(world).replace(/</g,'\\u003c')};`);
+ const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>暮光小鎮 · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${playerGame}</script></body></html>`;
+ await writeFile(new URL('play.html',root),html);
+ const demoState={day:1,gold:500,wood:150,hp:100,energy:100,food:12,carrots:10,arrivalComplete:true,visitedScenes:{home:true,house:true},npcProgress:Object.fromEntries(characterConfig.characters.map(n=>[n.id,{affection:n.bond.route==='family'?Math.max(85,n.bond.moveInAt):n.bond.requiresDating?Math.max(80,n.bond.moveInAt):Math.max(50,n.bond.moveInAt),talkDay:0,meals:0}]))};
+ const demoPrelude=`globalThis.__relationshipDemoSeed=${JSON.stringify(demoState)};const testKey='afterlight-relationship-test-v1';try{if(!localStorage.getItem(testKey))localStorage.setItem(testKey,${JSON.stringify(JSON.stringify(demoState))});}catch{}const bar=document.createElement('div');bar.className='relationship-test-banner';bar.innerHTML='<span>開發者關係測試 · 獨立存檔</span><button type="button">重設測試</button>';document.body.append(bar);bar.querySelector('button').onclick=()=>{if(confirm('只重設關係測試存檔，正式遊戲進度不受影響。')){try{localStorage.removeItem(testKey);}catch{}location.reload();}};`;
+ const demo=html.replace('<head>','<head><meta name="relationship-test" content="1">').replace('<script type="module">','<script type="module">'+demoPrelude);
+ await writeFile(new URL('relationship-demo.html',root),demo);
+
+ return parseStory(text).length;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const count=await buildPlayer();console.log(`Built play.html with ${count} official chapters.`);}

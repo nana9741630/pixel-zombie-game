@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "ui": {
+    "textSize": 14,
+    "hudOpacity": 0.28,
+    "menuOpacity": 0.1,
+    "panelOpacity": 0.5,
+    "hintOpacity": 0.8,
+    "menuStyle": "text",
+    "hintStyle": "marker",
+    "cornerRadius": 16,
+    "sceneFit": "stretch",
+    "actorScale": 1
+  },
+  "colors": {
+    "accent": "#d8c295",
+    "background": "#2d4031",
+    "text": "#eee8d4"
+  },
+  "font": "serif",
+  "rendering": "pixelated",
+  "scenes": {
+    "home": "",
+    "farm": "",
+    "house": "",
+    "street": ""
+  },
+  "portraits": {
+    "linmu": "",
+    "traveler": ""
+  },
+  "hotspots": {
+    "home": {},
+    "farm": {},
+    "house": {},
+    "street": {}
+  }
+}

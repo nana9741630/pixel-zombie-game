@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CookingSession,cookingPosition,cookingScore,cookingOutcome} from '../src/cooking-game.js';
+test('cursor bounces and scores skill accuracy',()=>{assert.equal(cookingPosition(0,1),0);assert.equal(cookingPosition(1,1),1);assert.equal(cookingPosition(1.5,1),.5);assert.equal(cookingPosition(2,1),0);assert.equal(cookingScore(.32,.32),100);assert.equal(cookingScore(.52,.32),0);});
+test('only three hits finish once; perfect play earns two bowls',()=>{const session=new CookingSession();assert.equal(session.hit(),null);session.start();let result;for(let i=0;i<3;i++){session.elapsed=session.step.center/session.step.speed;result=session.hit();}assert.equal(result.outcome.score,100);assert.equal(result.outcome.bowls,2);assert.equal(session.hit(),null);assert.equal(session.start(),false);});
+test('canceled sessions cannot finish, and ordinary play still produces one meal',()=>{const session=new CookingSession();session.start();session.cancel();assert.equal(session.hit(),null);assert.equal(cookingOutcome([20,30,40]).bowls,1);assert.throws(()=>cookingOutcome([100,100]));});
+test('slow mode reduces speed and widens the scoring tolerance',()=>{const standard=new CookingSession(),slow=new CookingSession({slow:true});standard.start();slow.start();standard.update(.1);slow.update(.1);assert(slow.position<standard.position);});

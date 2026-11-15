@@ -1,0 +1,62 @@
+import http from 'node:http';
+import {readFile,writeFile,rename} from 'node:fs/promises';
+import {createHash,randomBytes} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {validateArt} from '../src/art-config.js';
+import {validateCharacters,assertCharacterReferences} from '../src/npc-content.js';
+import {validateWorld,assertWorldCharacters} from '../src/world-content.js';
+import {parseStory} from '../src/story-content.js';
+import {buildPlayer} from './build.mjs';
+const root=new URL('../',import.meta.url),storyFile=new URL('content/story.txt',root);
+const hash=text=>createHash('sha256').update(text).digest('hex');
+export function createAuthorServer({readStory=()=>readFile(storyFile,'utf8'),writeStory=async text=>{const temp=new URL('content/.story-writing.txt',root);await writeFile(temp,text);await rename(temp,storyFile);},build=buildPlayer,readArt=()=>readFile(new URL('content/art.json',root),'utf8'),writeArt=async text=>{const temp=new URL('content/.art-writing.json',root);await writeFile(temp,text);await rename(temp,new URL('content/art.json',root));},buildArt=()=>build(),readCharacters=()=>readFile(new URL('content/characters.json',root),'utf8'),writeCharacters=async text=>{const temp=new URL('content/.characters-writing.json',root);await writeFile(temp,text);await rename(temp,new URL('content/characters.json',root));},buildCharacters=()=>build(),readWorld=()=>readFile(new URL('content/world.json',root),'utf8'),writeWorld=async text=>{const temp=new URL('content/.world-writing.json',root);await writeFile(temp,text);await rename(temp,new URL('content/world.json',root));},buildWorld=()=>build()}={}){
+ const token=randomBytes(32).toString('hex');let writing=false;
+ const files={'/relationship-demo.html':'relationship-demo.html','/maps.html':'maps.html','/src/maps-editor.js':'src/maps-editor.js','/src/world-content.js':'src/world-content.js','/content/world.json':'content/world.json','/characters.html':'characters.html','/src/characters-editor.js':'src/characters-editor.js','/src/npc-content.js':'src/npc-content.js','/src/tutorial.js':'src/tutorial.js','/content/characters.json':'content/characters.json','/art.html':'art.html','/src/art-editor.js':'src/art-editor.js','/src/art-config.js':'src/art-config.js','/preview':'index.html','/src/story-reader.js':'src/story-reader.js','/src/entry-screen.js':'src/entry-screen.js','/src/furniture.js':'src/furniture.js','/src/furniture-editor.js':'src/furniture-editor.js','/src/arrival.js':'src/arrival.js','/src/camper-home.js':'src/camper-home.js','/src/relationships.js':'src/relationships.js','/src/relationship-ui.js':'src/relationship-ui.js','/src/travel-map.js':'src/travel-map.js','/src/game.js':'src/game.js','/src/world-scenes.js':'src/world-scenes.js','/src/character-stage.js':'src/character-stage.js','/src/movement.js':'src/movement.js','/src/depth-world.js':'src/depth-world.js','/src/cooking-game.js':'src/cooking-game.js','/content/art.json':'content/art.json','/content/story.txt':'content/story.txt','/':'author.html','/author.html':'author.html','/src/author.js':'src/author.js','/src/style.css':'src/style.css','/src/story-content.js':'src/story-content.js'};
+ return http.createServer(async(req,res)=>{
+ const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
+ try{
+  const host=req.headers.host,port=req.socket.localPort;if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(host)){json(403,{error:'開發者工具僅允許本機存取。'});return;}
+  const path=new URL(req.url,`http://${host}`).pathname;
+  if(path==='/api/world'){
+   if(req.method==='GET'){const text=await readWorld();json(200,{config:validateWorld(JSON.parse(text)),revision:hash(text)});return;}
+   if(req.method!=='PUT'){json(405,{error:'Method not allowed'});return;}
+   if(req.headers.origin!==`http://${host}`||req.headers['x-author-token']!==token||!req.headers['content-type']?.startsWith('application/json')){json(403,{error:'請從本機開發者工具儲存。'});return;}
+   let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>28000000){json(413,{error:'世界設定過大。'});return;}}
+   let data,config;try{data=JSON.parse(body);config=validateWorld(data.config);assertWorldCharacters(config,validateCharacters(JSON.parse(await readCharacters())));}catch(e){json(400,{error:e.message});return;}
+   if(writing){json(409,{error:'專案正在儲存，請稍後重試。'});return;}writing=true;
+   try{const previous=await readWorld();if(data.revision!==hash(previous)){json(409,{error:'地圖資料已被其他視窗更新。請先備份，再重新載入合併。'});return;}try{assertWorldCharacters(config,validateCharacters(JSON.parse(await readCharacters())));}catch(e){json(400,{error:e.message});return;}const text=JSON.stringify(config,null,2)+'\n';await writeWorld(text);await buildWorld();json(200,{revision:hash(text)});}finally{writing=false;}return;
+  }
+  if(path==='/api/characters'){
+   if(req.method==='GET'){const text=await readCharacters();json(200,{config:validateCharacters(JSON.parse(text)),revision:hash(text)});return;}
+   if(req.method!=='PUT'){json(405,{error:'Method not allowed'});return;}
+   if(req.headers.origin!==`http://${host}`||req.headers['x-author-token']!==token||!req.headers['content-type']?.startsWith('application/json')){json(403,{error:'請從本機開發者工具儲存。'});return;}
+   let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>18000000){json(413,{error:'角色資料過大。'});return;}}
+   let data,config;try{data=JSON.parse(body);config=validateCharacters(data.config);assertWorldCharacters(validateWorld(JSON.parse(await readWorld())),config);assertCharacterReferences(await readStory(),config);}catch(e){json(400,{error:e.message});return;}
+   if(writing){json(409,{error:'專案正在儲存，請稍後重試。'});return;}writing=true;
+   try{const previous=await readCharacters();if(data.revision!==hash(previous)){json(409,{error:'角色資料已被其他視窗更新。請先下載備份，再重新載入合併。'});return;}try{assertWorldCharacters(validateWorld(JSON.parse(await readWorld())),config);assertCharacterReferences(await readStory(),config);}catch(e){json(400,{error:e.message});return;}const text=JSON.stringify(config,null,2)+'\n';await writeCharacters(text);await buildCharacters();json(200,{revision:hash(text)});}finally{writing=false;}return;
+  }
+  if(path==='/api/art'){
+   if(req.method==='GET'){const text=await readArt();json(200,{config:validateArt(JSON.parse(text)),revision:hash(text)});return;}
+   if(req.method!=='PUT'){json(405,{error:'Method not allowed'});return;}
+   if(req.headers.origin!==`http://${host}`||req.headers['x-author-token']!==token||!req.headers['content-type']?.startsWith('application/json')){json(403,{error:'請從本機開發者工具儲存。'});return;}
+   let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>18000000){json(413,{error:'美術設定過大。'});return;}}
+   let data,config;try{data=JSON.parse(body);config=validateArt(data.config);}catch(e){json(400,{error:e.message});return;}
+   if(writing){json(409,{error:'專案正在儲存，請稍後重試。'});return;}writing=true;
+   try{const previous=await readArt();if(data.revision!==hash(previous)){json(409,{error:'美術設定已被更新。請先下載設定備份，再重新載入合併。'});return;}const text=JSON.stringify(config,null,2)+'\n';await writeArt(text);await buildArt();json(200,{revision:hash(text)});}finally{writing=false;}return;
+  }
+  if(path==='/api/story'){
+   if(req.method==='GET'){const text=await readStory();json(200,{text,revision:hash(text)});return;}
+   if(req.method!=='PUT'){json(405,{error:'Method not allowed'});return;}
+   if(req.headers.origin!==`http://${host}`||req.headers['x-author-token']!==token||!req.headers['content-type']?.startsWith('application/json')){json(403,{error:'請從本機開發者工作室儲存。'});return;}
+   let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>500000){json(413,{error:'劇本內容過大。'});return;}}
+   let data,chapters;try{data=JSON.parse(body);chapters=parseStory(data.text);assertCharacterReferences(data.text,validateCharacters(JSON.parse(await readCharacters())));}catch(e){json(400,{error:e.message});return;}
+   if(writing){json(409,{error:'另一份劇本正在儲存，請稍後重新載入。'});return;}writing=true;
+   try{const previous=await readStory();if(data.revision!==hash(previous)){json(409,{error:'專案劇本已被其他視窗更新。請先下載備份，再重新載入合併。'});return;}try{assertCharacterReferences(data.text,validateCharacters(JSON.parse(await readCharacters())));}catch(e){json(400,{error:e.message});return;}await writeStory(data.text);await build(data.text);json(200,{revision:hash(data.text),chapters:chapters.length});}finally{writing=false;}return;
+  }
+  if(req.method!=='GET'||!files[path]){res.writeHead(404).end('Not found');return;}
+  let body=await readFile(new URL(files[path],root),'utf8');if(path==='/'||path==='/author.html'||path==='/art.html'||path==='/characters.html'||path==='/maps.html')body=body.replace('__TOKEN__',token);
+  const type=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.json')?'application/json':path.endsWith('.txt')?'text/plain':'text/html';res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"frame-ancestors 'none'",'X-Content-Type-Options':'nosniff'});res.end(body);
+ }catch(e){json(500,{error:'儲存或建置未完成：'+e.message+'。請保留文字備份，確認專案檔案後重試。'});}
+ });
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const port=Number(process.env.AUTHOR_PORT)||3001;createAuthorServer().listen(port,'127.0.0.1',()=>console.log(`Developer story studio running on local port ${port}. Does not publish.`));}

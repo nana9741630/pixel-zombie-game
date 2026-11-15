@@ -1,0 +1,52 @@
+import {projectWorld} from './depth-world.js';
+export const FURNITURE_CATALOG={
+ bench:{name:'木製長椅',wood:8,w:14,d:6,h:8,color:'#ac8861'},
+ table:{name:'餐桌',wood:12,w:15,d:11,h:8,color:'#ba936b'},
+ chair:{name:'靠背椅',wood:5,w:7,d:7,h:10,color:'#9b7756'},
+ large_bed:{name:'同居加大床',wood:0,shopOnly:true,price:120,w:22,d:19,h:6,color:'#a38a9c'},
+ bed:{name:'小床',wood:16,w:12,d:19,h:6,color:'#8eaa98'},
+ shelf:{name:'收納櫃',wood:14,w:14,d:6,h:15,color:'#a98961'},
+ rug:{name:'編織地毯',wood:4,w:18,d:13,h:0,color:'#b88f79'},
+ planter:{name:'盆栽',wood:6,w:7,d:7,h:6,color:'#b37f62'}
+};
+const furnitureClamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const furnitureNumber=(v,fallback)=>Number.isFinite(v)?v:fallback;
+export function normalizeFurniture(items=[]){return (Array.isArray(items)?items:[]).slice(0,32).map((item,i)=>{
+ const old=item.version!==2,kind=FURNITURE_CATALOG[item.kind]?item.kind:'bench';return {version:2,id:typeof item.id==='string'&&/^[\w-]{1,64}$/.test(item.id)?item.id:`legacy-${i}`,kind,scene:item.scene==='house'?'house':'home',stored:item.stored===true,x:furnitureClamp(furnitureNumber(old?item.x/7.2:item.x,28),0,100),y:furnitureClamp(furnitureNumber(old?(item.y+70)/6.4:item.y,76),0,100),scale:furnitureClamp(furnitureNumber(item.scale,1),.5,1.8),stretchX:furnitureClamp(furnitureNumber(item.stretchX,1),.5,2),stretchY:furnitureClamp(furnitureNumber(item.stretchY,1),.5,2),rotation:((Math.round(furnitureNumber(item.rotation,0))%360)+360)%360,color:/^#[0-9a-f]{6}$/i.test(item.color)?item.color:FURNITURE_CATALOG[kind].color};});}
+export function furnitureSize(item){const base=FURNITURE_CATALOG[item.kind];return {w:base.w*item.scale*item.stretchX,d:base.d*item.scale*item.stretchY,h:base.h*item.scale};}
+export function furnitureCorners(item){const {w,d}=furnitureSize(item),a=item.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,y])=>({x:item.x+x*c-y*s,y:item.y+x*s+y*c}));}
+export function furnitureRect(item){const polygon=furnitureCorners(item),xs=polygon.map(p=>p.x),ys=polygon.map(p=>p.y),round=n=>Math.round(n*1e10)/1e10;return {x:round(Math.min(...xs)),y:round(Math.min(...ys)),w:round(Math.max(...xs)-Math.min(...xs)),h:round(Math.max(...ys)-Math.min(...ys)),polygon};}
+function furniturePolygon(rect){return rect.polygon||[{x:rect.x,y:rect.y},{x:rect.x+rect.w,y:rect.y},{x:rect.x+rect.w,y:rect.y+rect.h},{x:rect.x,y:rect.y+rect.h}];}
+function furniturePolygonOverlap(a,b){const pa=furniturePolygon(a),pb=furniturePolygon(b);for(const shape of [pa,pb])for(let i=0;i<shape.length;i++){const p=shape[i],q=shape[(i+1)%shape.length],length=Math.hypot(q.x-p.x,q.y-p.y),axis={x:-(q.y-p.y)/length,y:(q.x-p.x)/length},project=points=>points.map(v=>v.x*axis.x+v.y*axis.y),av=project(pa),bv=project(pb);if(Math.max(...av)<=Math.min(...bv)+.05||Math.max(...bv)<=Math.min(...av)+.05)return false;}return true;}
+export function snapFurniture(point,enabled=true,step=4){return {x:enabled?Math.round(point.x/step)*step:point.x,y:enabled?Math.round(point.y/step)*step:point.y};}
+const furnitureOverlap=(a,b)=>a.x<b.x+b.w-.05&&a.x+a.w>b.x+.05&&a.y<b.y+b.h-.05&&a.y+a.h>b.y+.05&&furniturePolygonOverlap(a,b);
+export function furniturePlacementError(item,items,geometry,reserved=[]){
+ if(item.stored)return '';
+ const r=furnitureRect(item),b=geometry.bounds;if(r.x<b.minX||r.x+r.w>b.maxX||r.y<b.minY||r.y+r.h>b.maxY)return '家具超出可佈置範圍，請移回網格內。';
+ if((geometry.obstacles||[]).some(o=>furnitureOverlap(r,o)))return '這裡有建築或固定設施，請換個位置。';
+ if(item.kind!=='rug'&&reserved.some(p=>furnitureOverlap(r,{x:p.x-4,y:p.y-4,w:8,h:8})))return '請為出入口、互動設施和角色留出通道。';
+ if(item.kind!=='rug'&&items.some(other=>!other.stored&&other.id!==item.id&&other.scene===item.scene&&other.kind!=='rug'&&furnitureOverlap(r,furnitureRect(other))))return '家具互相重疊了，請稍微移開。';return '';
+}
+export function furnitureDraftCost(items,original){const owned=new Set(original.map(item=>item.id));return items.reduce((sum,item)=>sum+(owned.has(item.id)?0:FURNITURE_CATALOG[item.kind].wood),0);}
+function furnitureLocal(item,x,y,z=0){const angle=item.rotation*Math.PI/180,point=projectWorld({x:item.x+x*Math.cos(angle)-y*Math.sin(angle),y:item.y+x*Math.sin(angle)+y*Math.cos(angle)});return {x:point.x,y:point.y-z*7.2*point.scale*(item._heightScale??1)};}
+function furniturePoints(points){return points.map(p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' ');}
+function furnitureShade(color,factor){return '#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*factor)).toString(16).padStart(2,'0')).join('');}
+function furnitureBox(item,x,y,w,d,z,h,color){const base=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>furnitureLocal(item,a,b,z)),top=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>furnitureLocal(item,a,b,z+h));let out='';const faces=[0,1,2,3].map(i=>({i,depth:(base[i].y+base[(i+1)%4].y)/2})).sort((a,b)=>a.depth-b.depth);for(const {i} of faces){const j=(i+1)%4;out+=`<polygon points="${furniturePoints([base[i],base[j],top[j],top[i]])}" fill="${furnitureShade(color,i%2?.65:.8)}"/>`;}return out+`<polygon points="${furniturePoints(top)}" fill="${color}" stroke="${furnitureShade(color,.65)}" stroke-width=".8"/>`;}
+export function furnitureObjectMarkup(item,{selected=false,invalid=false,interactive=false,handleScale=1,heightScale=1}={}){
+ item={...item,_heightScale:heightScale};const {w,d,h}=furnitureSize(item),color=item.color;let shape='';const box=(x,y,bw,bd,z,bh,c=color)=>furnitureBox(item,x,y,bw,bd,z,bh,c);
+ if(item.kind==='rug'){shape=box(-w/2,-d/2,w,d,0,.2);const line=[furnitureLocal(item,-w*.4,-d*.35,.22),furnitureLocal(item,w*.4,-d*.35,.22),furnitureLocal(item,w*.4,d*.35,.22),furnitureLocal(item,-w*.4,d*.35,.22)];shape+=`<polygon points="${furniturePoints(line)}" fill="none" stroke="#eddfb9" stroke-width="2" stroke-dasharray="5 3"/>`;}
+ else if(item.kind==='table'||item.kind==='bench'||item.kind==='chair'){
+ const seat=item.kind==='table'?h*.85:h*.48;for(const x of [-w*.43,w*.3])for(const y of [-d*.38,d*.22])shape+=box(x,y,w*.12,d*.16,0,seat,furnitureShade(color,.8));shape+=box(-w/2,-d/2,w,d,seat,h*.14);
+ if(item.kind!=='table')shape+=box(-w/2,-d/2,w,d*.18,seat+h*.14,h*.38);
+ }else if((item.kind==='bed'||item.kind==='large_bed')){shape=box(-w/2,-d/2,w,d,0,h*.55,furnitureShade(color,.72))+box(-w*.48,-d*.48,w*.96,d*.96,h*.55,h*.4)+box(-w*.4,-d*.4,w*.8,d*.22,h*.95,h*.18,'#e1d5b6');}
+ else if(item.kind==='shelf'){shape=box(-w/2,-d/2,w,d,0,h);for(const level of [.3,.65])shape+=box(-w*.44,-d*.1,w*.88,d*.62,h*level,h*.08,furnitureShade(color,.65));}
+ else{shape=box(-w/2,-d/2,w,d,0,h);for(const [x,y] of [[-.2,0],[.2,.1],[0,-.15]]){const p=furnitureLocal(item,x*w,y*d,h*1.5);shape+=`<ellipse cx="${p.x}" cy="${p.y}" rx="${w*2.2}" ry="${h*2.5}" fill="${x<0?'#647e4c':'#81975c'}"/>`;}}
+ const ground=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,y])=>furnitureLocal(item,x,y));
+ const footprint=selected?`<polygon points="${furniturePoints(ground)}" fill="${invalid?'#df706933':'#f7dd9422'}" stroke="${invalid?'#ff8c80':'#ffe4a0'}" stroke-width="2.5" stroke-dasharray="5 3"/>`:'';
+ const xs=ground.map(p=>p.x),ys=ground.map(p=>p.y),right=Math.max(...xs),bottom=Math.max(...ys),top=Math.min(...ys),left=Math.min(...xs),unit=handleScale;
+ const handles=selected?[[right+16*unit,bottom+16*unit,'scale','等比縮放','↗'],[right+16*unit,top-16*unit,'width','拉長寬度','↔'],[left-16*unit,bottom+16*unit,'depth','拉長深度','↕']].map(([x,y,mode,label,icon])=>`<circle class="furniture-handle" data-resize="${mode}" cx="${x}" cy="${y}" r="${20*unit}" fill="transparent"><title>${label}</title></circle><circle class="furniture-handle" data-resize="${mode}" cx="${x}" cy="${y}" r="${9*unit}" fill="#f2dcaa" stroke="#384b3b" stroke-width="${unit}"/><text x="${x}" y="${y+3.5*unit}" text-anchor="middle" font-size="${10*unit}" fill="#324735" pointer-events="none">${icon}</text>`).join(''):'';
+
+ const depth=item.kind==='rug'?2:Math.round((item.y+furnitureRect(item).h/2)*10);
+ return `<svg class="furniture-object${selected?' selected':''}" data-furniture-object="${item.id}" viewBox="0 0 720 640" preserveAspectRatio="none" style="z-index:${selected&&interactive?1500:depth}" aria-hidden="${!interactive}"><g data-furniture-id="${item.id}" class="furniture-shape${interactive?' editable':''}"><title>${FURNITURE_CATALOG[item.kind].name}</title>${footprint}${shape}${handles}</g></svg>`;
+}
+export function furnitureMarkup(items,scene,options={}){return items.filter(item=>!item.stored&&item.scene===scene).map(item=>furnitureObjectMarkup(item,{...options,selected:item.id===options.selected})).join('');}

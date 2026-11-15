@@ -1,0 +1,15 @@
+{
+  "name": "afterlight-haven",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "check": "node --check src/travel-map.js && node --check src/game.js && node --check src/story-content.js && node --check src/author.js && node --check server.js && node --check scripts/author-server.mjs && node --check src/world-scenes.js && node --check scripts/build.mjs && node --check src/art-config.js && node --check src/art-editor.js && node --check src/character-stage.js && node --check src/movement.js && node --check src/depth-world.js && node --check src/cooking-game.js && node --check src/npc-content.js && node --check src/characters-editor.js && node --check src/tutorial.js && node --check src/world-content.js && node --check src/maps-editor.js && node --check src/story-reader.js && node --check src/entry-screen.js && node --check src/furniture.js && node --check src/furniture-editor.js && node --check scripts/publish-preview.mjs && node --check src/arrival.js && node --check src/camper-home.js && node --check src/relationships.js && node --check src/relationship-ui.js",
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "dev:story": "node scripts/author-server.mjs",
+    "preview:publish": "node scripts/publish-preview.mjs"
+  }
+}

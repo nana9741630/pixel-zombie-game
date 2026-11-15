@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "characters": [
+    {
+      "id": "npc_01",
+      "name": "避難所居民",
+      "role": "成年戀愛範例 · 慢熱，重視承諾",
+      "bio": "這是一位可由開發者替換的範例居民。修改名稱、設定與立繪即可換成自己的角色；保留 ID 可延續玩家好感存檔。",
+      "active": true,
+      "scene": "outpost",
+      "x": 27,
+      "y": 74,
+      "preset": "gardener",
+      "portrait": "",
+      "dialogue": {
+        "greeting": "嗨，新鄰居。別忘了照顧自己，也記得回家吃飯。",
+        "friendly": "下次去荒野，記得告訴我。我會等你回來。",
+        "close": "有你在，這裡終於像個家了。"
+      },
+      "bond": {
+        "ageGroup": "adult",
+        "route": "romance",
+        "confessionBy": "npc",
+        "moveInAt": 80,
+        "requiresDating": true,
+        "acceptsResidents": 1,
+        "jealousyStyle": "direct",
+        "knows": null,
+        "confessionText": "一路走到這裡，我發現自己最想回去的地方，是你身邊。你願意和我交往嗎？",
+        "datingText": "我會認真對待這段關係。希望有一天，也能和你住在同一個家。",
+        "jealousText": "我知道你也在乎其他人，但我沒辦法假裝自己完全不介意。我希望我們能好好談談。",
+        "returnText": "我看見你願意調整，也聽見了你的心意。我願意回來，但也希望你記得我們說好的事。"
+      }
+    },
+    {
+      "id": "npc_02",
+      "name": "隨行旅人",
+      "role": "成年戀愛範例 · 隨性，接受多人同住",
+      "bio": "可由開發者替換的第二位成年範例。4 心可入住，不要求先交往，接受最多兩位戀愛住戶。",
+      "active": true,
+      "scene": "outpost",
+      "x": 27,
+      "y": 74,
+      "preset": "traveler",
+      "portrait": "",
+      "dialogue": {
+        "greeting": "路上辛苦了，要進來坐坐嗎？",
+        "friendly": "如果你不介意，我也想在你的房車待上一陣子。",
+        "close": "和你一起過日子，好像比獨自趕路更有趣。"
+      },
+      "bond": {
+        "ageGroup": "adult",
+        "route": "romance",
+        "confessionBy": "player",
+        "moveInAt": 40,
+        "requiresDating": false,
+        "acceptsResidents": 2,
+        "jealousyStyle": "teasing",
+        "knows": null,
+        "confessionText": "你終於親口說出來了。我也是這麼想的——好啊，我們交往。",
+        "datingText": "那就讓我們一起看看，這段路還能走到哪裡。",
+        "jealousText": "我也會在意，只是更想聽你親口說說，現在的心情。",
+        "returnText": "事情說開就好。這次，記得也留一點時間給我。"
+      }
+    },
+    {
+      "id": "npc_03",
+      "name": "小旅人",
+      "role": "兒童範例 · 非戀愛家人線",
+      "bio": "非戀愛的照顧範例。3 心並有獨立普通床位時可入住，不觸發告白或戀愛吃醋。",
+      "active": true,
+      "scene": "outpost",
+      "x": 27,
+      "y": 74,
+      "preset": "unknown",
+      "portrait": "",
+      "dialogue": {
+        "greeting": "今天也可以一起種菜嗎？",
+        "friendly": "我把自己的東西收好了，不會弄亂房車。",
+        "close": "在這裡，我覺得很安心。"
+      },
+      "bond": {
+        "ageGroup": "child",
+        "route": "family",
+        "confessionBy": "npc",
+        "moveInAt": 30,
+        "requiresDating": false,
+        "acceptsResidents": 1,
+        "jealousyStyle": "quiet",
+        "knows": null,
+        "confessionText": "謝謝你一直照顧我。",
+        "datingText": "今天也一起好好生活吧。",
+        "jealousText": "我想和你一起吃晚飯。",
+        "returnText": "我準備好了，可以回去了。"
+      }
+    }
+  ]
+}

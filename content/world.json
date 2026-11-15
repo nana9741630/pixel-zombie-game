@@ -1,0 +1,340 @@
+{
+  "version": 1,
+  "maps": [
+    {
+      "id": "home",
+      "title": "房車外 · 停靠營地",
+      "subtitle": "下車走走，看看這個仍有人生活的地方",
+      "description": "點空地移動；點入口、設施或居民，角色會走近並互動。搖桿也能隨時接手。",
+      "base": "home",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 48,
+        "y": 80
+      },
+      "bounds": {
+        "minX": 8,
+        "maxX": 92,
+        "minY": 18,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 63,
+          "y": 38,
+          "w": 25,
+          "h": 23
+        },
+        {
+          "x": 8,
+          "y": 60,
+          "w": 20,
+          "h": 9
+        }
+      ],
+      "portals": [
+        {
+          "id": "door_farm",
+          "label": "菜園 · 農田",
+          "x": 75,
+          "y": 66,
+          "target": "farm",
+          "arrival": null
+        },
+        {
+          "id": "gate",
+          "label": "門口 · 去街道",
+          "x": 48,
+          "y": 94,
+          "target": "street",
+          "arrival": null
+        },
+        {
+          "id": "camper_door",
+          "label": "上車 · 回到房車",
+          "x": 23,
+          "y": 74,
+          "target": "house",
+          "arrival": null
+        },
+        {
+          "id": "wilderness",
+          "label": "探索 · 村外公路",
+          "x": 82,
+          "y": 90,
+          "target": "explore",
+          "arrival": null
+        }
+      ],
+      "services": []
+    },
+    {
+      "id": "farm",
+      "title": "村東菜園",
+      "subtitle": "把下一頓飯，種進土裡",
+      "description": "點空地移動；點入口、設施或居民，角色會走近並互動。搖桿也能隨時接手。",
+      "base": "farm",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 49,
+        "y": 88
+      },
+      "bounds": {
+        "minX": 8,
+        "maxX": 92,
+        "minY": 18,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 19,
+          "y": 31,
+          "w": 27,
+          "h": 19
+        },
+        {
+          "x": 53,
+          "y": 31,
+          "w": 27,
+          "h": 19
+        },
+        {
+          "x": 19,
+          "y": 56,
+          "w": 27,
+          "h": 18
+        },
+        {
+          "x": 53,
+          "y": 56,
+          "w": 27,
+          "h": 18
+        }
+      ],
+      "portals": [
+        {
+          "id": "gate",
+          "label": "農田入口 · 回家園",
+          "x": 48,
+          "y": 94,
+          "target": "home",
+          "arrival": null
+        }
+      ],
+      "services": []
+    },
+    {
+      "id": "house",
+      "title": "房車 · 移動的家",
+      "subtitle": "窗外是末日，車內是慢慢安頓的生活",
+      "description": "點床鋪休息、點廚房煮飯，或佈置自己的車內。點車門下車，拜訪據點、種菜與探索。",
+      "base": "house",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 48,
+        "y": 80
+      },
+      "bounds": {
+        "minX": 10,
+        "maxX": 90,
+        "minY": 24,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 70,
+          "y": 25,
+          "w": 18,
+          "h": 15
+        },
+        {
+          "x": 70,
+          "y": 44,
+          "w": 18,
+          "h": 18
+        }
+      ],
+      "portals": [
+        {
+          "id": "door",
+          "label": "下車 · 停靠營地",
+          "x": 49,
+          "y": 94,
+          "target": "home",
+          "arrival": null
+        }
+      ],
+      "services": []
+    },
+    {
+      "id": "street",
+      "title": "松林村 · 集會地",
+      "subtitle": "拜訪居民的據點，或到商店補給",
+      "description": "點空地移動；點入口、設施或居民，角色會走近並互動。搖桿也能隨時接手。",
+      "base": "street",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 53,
+        "y": 87
+      },
+      "bounds": {
+        "minX": 8,
+        "maxX": 92,
+        "minY": 18,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 7,
+          "y": 29,
+          "w": 31,
+          "h": 24
+        },
+        {
+          "x": 59,
+          "y": 25,
+          "w": 30,
+          "h": 24
+        }
+      ],
+      "portals": [
+        {
+          "id": "wilderness",
+          "label": "出發探索",
+          "x": 78,
+          "y": 91,
+          "target": "explore",
+          "arrival": null
+        },
+        {
+          "id": "home",
+          "label": "返回 · 停靠營地",
+          "x": 16,
+          "y": 91,
+          "target": "home",
+          "arrival": null
+        },
+        {
+          "id": "outpost",
+          "label": "拜訪 · 居民據點",
+          "x": 28,
+          "y": 65,
+          "target": "outpost",
+          "arrival": null
+        }
+      ],
+      "services": []
+    },
+    {
+      "id": "explore",
+      "title": "村外公路",
+      "subtitle": "你曾沿著這條路，逃到這裡",
+      "description": "點空地移動；點入口、設施或居民，角色會走近並互動。搖桿也能隨時接手。",
+      "base": "explore",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 42,
+        "y": 84
+      },
+      "bounds": {
+        "minX": 8,
+        "maxX": 92,
+        "minY": 18,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 8,
+          "y": 25,
+          "w": 18,
+          "h": 31
+        },
+        {
+          "x": 66,
+          "y": 47,
+          "w": 23,
+          "h": 21
+        }
+      ],
+      "portals": [
+        {
+          "id": "road",
+          "label": "路口 · 回街道",
+          "x": 16,
+          "y": 91,
+          "target": "street",
+          "arrival": null
+        }
+      ],
+      "services": []
+    },
+    {
+      "id": "outpost",
+      "title": "鄰居的據點",
+      "subtitle": "每一扇門後，都有人自己的故事",
+      "description": "點居民或屋子走近拜訪。可聊天、送禮，或邀請對方回房車共餐。",
+      "base": "street",
+      "kind": "permanent",
+      "active": true,
+      "startsAt": null,
+      "endsAt": null,
+      "projection": "perspective",
+      "background": "",
+      "spawn": {
+        "x": 50,
+        "y": 86
+      },
+      "bounds": {
+        "minX": 8,
+        "maxX": 92,
+        "minY": 18,
+        "maxY": 95
+      },
+      "obstacles": [
+        {
+          "x": 32,
+          "y": 28,
+          "w": 40,
+          "h": 26
+        }
+      ],
+      "portals": [
+        {
+          "id": "gate",
+          "label": "離開據點 · 集會地",
+          "x": 49,
+          "y": 94,
+          "target": "street",
+          "arrival": null
+        }
+      ],
+      "services": []
+    }
+  ],
+  "skins": []
+}
