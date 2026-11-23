@@ -5,7 +5,7 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {createAuthorServer} from './author-server.mjs';
 import {buildPlayer} from './build.mjs';
-import {initializeStudioSyncBase,initializeEntryArt} from './studio-content.mjs';
+import {initializeStudioSyncBase,initializeEntryArt,initializeStudioVisuals} from './studio-content.mjs';
 const appRoot=new URL('../',import.meta.url);
 export function hashAdminPassword(password){if(typeof password!=='string'||password.length<12||password.length>512)throw new Error('密碼請使用 12～512 字元。');const salt=randomBytes(16).toString('hex');return `scrypt:${salt}:${scryptSync(password,salt,64).toString('hex')}`;}
 function verifyPassword(password,hash){if(typeof password!=='string'||password.length>512)return false;const [,salt,hex]=hash.split(':');return timingSafeEqual(scryptSync(password,salt,64),Buffer.from(hex,'hex'));}
@@ -16,6 +16,7 @@ export async function createHostedAuthorServer({origin,username,passwordHash,dat
  if(!dataDir)throw new Error('必須設定持久儲存 DATA_DIR。');const dataRoot=pathToFileURL(resolve(dataDir)+'/');await mkdir(new URL('content/',dataRoot),{recursive:true});
  for(const name of ['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json']){try{await copyFile(new URL('content/'+name,appRoot),new URL('content/'+name,dataRoot),1);}catch(error){if(error.code!=='EEXIST')throw error;}}
  await initializeEntryArt(resolve(dataDir),fileURLToPath(appRoot));
+ await initializeStudioVisuals(resolve(dataDir),fileURLToPath(appRoot));
  await initializeStudioSyncBase(resolve(dataDir),fileURLToPath(appRoot));
  await buildPlayer(undefined,{contentRoot:dataRoot,outputRoot:dataRoot});
  const internal=createAuthorServer({...authorOptions,dataRoot,showLogout:true});await new Promise((yes,no)=>{internal.once('error',no);internal.listen(0,'127.0.0.1',yes);});const port=internal.address().port;

@@ -16,7 +16,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characterConfig=validateCharacters(JSON.parse(await read('content/characters.json')));assertCharacterReferences(text,characterConfig);assertWorldCharacters(world,characterConfig);
  const npcs=(await read('src/npc-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
- const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css');
+ const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css');
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=(await read('src/camper-home.js')).replace(/^export /gm,'');
  const depth=(await read('src/depth-world.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
@@ -27,6 +27,8 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characters=(await read('src/character-stage.js')).replace(/^export /gm,'');
  const scenes=(await read('src/world-scenes.js')).replace(/^export /gm,'');
  const reader=(await read('src/story-reader.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const profiles=(await read('src/traveler-profiles.js')).replace(/^export /gm,'');
+ const room3D=(await read('src/room-3d.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const entry=(await read('src/entry-screen.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const furniture=(await read('src/furniture.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const furnitureEditor=(await read('src/furniture-editor.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
@@ -47,7 +49,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=await readEmbeddedContent(${JSON.stringify(encoded)},${length});`);
  }
 
- const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${avatarModule}\n${avatarArtModule}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\n${playerGame}</script></body></html>`;
+ const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${avatarModule}\n${avatarArtModule}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${room3D}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\n${playerGame}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
  await writeFile(new URL('play-mobile.html',outputRoot),html);

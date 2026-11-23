@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {ENTRY_PROVIDERS,previewEntryLogin} from '../src/entry-screen.js';
 import {DEFAULT_ART,validateArt} from '../src/art-config.js';
 import {encodeEmbeddedContent,embeddedContentDecoder} from '../scripts/embedded-content.mjs';
-import {initializeEntryArt} from '../scripts/studio-content.mjs';
+import {initializeEntryArt,initializeStudioVisuals} from '../scripts/studio-content.mjs';
+import {validateCharacters} from '../src/npc-content.js';
 import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -34,5 +35,12 @@ test('existing studios gain only missing entry art and keep their own art and la
  try{await mkdir(join(dir,'content'));const legacy=JSON.parse(await readFile(join(source,'content/art.json'),'utf8'));delete legacy.entry;legacy.ui.textSize=18;const original=JSON.stringify(legacy);await writeFile(join(dir,'content/art.json'),original);
   await initializeEntryArt(dir,source);let migrated=JSON.parse(await readFile(join(dir,'content/art.json'),'utf8'));assert.equal(migrated.ui.textSize,18);assert.equal(migrated.entry.slides.length,2);assert.equal(await readFile(join(dir,'entry-migration-art.json'),'utf8'),original);const expected=structuredClone(migrated);delete expected.entry;assert.deepEqual(expected,legacy);
   migrated.entry.title='自己的遊戲名';await writeFile(join(dir,'content/art.json'),JSON.stringify(migrated));await initializeEntryArt(dir,source);assert.equal(JSON.parse(await readFile(join(dir,'content/art.json'),'utf8')).entry.title,'自己的遊戲名');
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('3D/rear material migration preserves custom art, and authored NPC rear portraits are validated',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'rear-material-migration-')),source=fileURLToPath(new URL('../',import.meta.url));
+ try{await mkdir(join(dir,'content'));const legacy=JSON.parse(await readFile(join(source,'content/visuals.json'),'utf8'));delete legacy.backs;delete legacy.materials;const custom='data:image/webp;base64,UklGRgAAAABXRUJQ';legacy.room.image=custom;const original=JSON.stringify(legacy);await writeFile(join(dir,'content/visuals.json'),original);await initializeStudioVisuals(dir,source);let next=JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8'));assert.equal(next.room.image,custom);assert.equal(next.backs.frames.length,30);assert.equal(next.materials.frames.length,16);assert.equal(await readFile(join(dir,'visuals-migration.json'),'utf8'),original);next.materials.image=custom;await writeFile(join(dir,'content/visuals.json'),JSON.stringify(next));await initializeStudioVisuals(dir,source);assert.equal(JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8')).materials.image,custom);
+  const characters=JSON.parse(await readFile(join(source,'content/characters.json'),'utf8'));characters.characters[0].backPortrait=custom;assert.equal(validateCharacters(characters).characters[0].backPortrait,custom);characters.characters[0].backPortrait='data:image/svg+xml;base64,PHN2Zz4=';assert.throws(()=>validateCharacters(characters));
  }finally{await rm(dir,{recursive:true,force:true});}
 });

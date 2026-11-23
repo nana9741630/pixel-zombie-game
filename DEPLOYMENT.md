@@ -70,6 +70,8 @@ GitHub Desktop 登入和指令列 Git 的登入可能分開。若 Desktop 可以
 
 更新至 CG 登入版後，關閉並重開工作室。舊持久資料若缺少 `art.entry`，只補入新的登入畫面預設，不更換其他美術或已存在的登入設定；原設定備份在 DATA_DIR 的 `entry-migration-art.json`。若工作室與 GitHub 同時改過美術，第一次同步仍可能要求人工合併，請保留兩邊資料。
 
+背面／3D 版會補入缺少的 `visuals.backs` 與 `visuals.materials`，並將已辨識的原廠室內／旅行背景換成手機版尺寸，以維持預覽大小上限。只更新雜湊吻合且沒有自訂裁切的原廠圖，自訂圖片與已有背面／材質保留。完整原圖集備份於 DATA_DIR 的 `visuals-migration.json`，原 PNG 仍在專案素材目錄。更新後需要重新啟動工作室，瀏覽器重新整理玩家頁。
+
 ## 檢查
 
 ```sh
