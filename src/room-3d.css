@@ -8,3 +8,8 @@
 .furniture-editor-25d .furniture-grid{z-index:1;opacity:.32;mix-blend-mode:normal}.furniture-editor-25d .furniture-static,.furniture-editor-25d .furniture-layer{z-index:auto}
 
 .mood-house .world-prop>svg,.furniture-editor-25d .furniture-static .world-prop>svg{filter:none}
+
+/* Scene light affects in-world sprites only; portraits and creator keep authored colors. */
+.actor-environment-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.scene-actor[data-room-light=true] .actor-figure{filter:var(--actor-environment-filter)}
+.scene-actor[data-room-light=true] .actor-shadow{bottom:-.4%;height:4%;width:45%;left:27.5%;background:radial-gradient(ellipse,#39261cc4 0%,#51321f65 45%,#51321f00 72%);filter:blur(.6px);transform:skewY(var(--actor-floor-angle,0deg));animation:none}
