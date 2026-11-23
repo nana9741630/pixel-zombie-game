@@ -26,6 +26,8 @@ npm start
 
 登入驗證、免費臨時分享與持久儲存配置，請看 [後台部署說明](DEPLOYMENT.md)。目前雲端工作區無法建立免費通道，尚未有已驗證的公開後台網址。
 
+Windows 可雙擊 `start-studio.cmd` 啟動，編輯儲存後雙擊 `sync-studio.cmd`，一次完成內容匯出、遊戲建置、Commit 與 Push。第一次需先用 GitHub Desktop Clone 此專案並切換 `development/latest-prototype`；ZIP 資料夾不能直接同步。完整設定與衝突處理請看 [同步步驟](DEPLOYMENT.md#工作室儲存後一次同步-github)。不會自動發布網站或同步玩家存檔。
+
 ## 啟動
 
 需要 Node.js 22 以上。
