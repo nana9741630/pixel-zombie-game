@@ -1,3 +1,4 @@
+export const ACTOR_SCENE_SCALES={house:1.9,outdoor:1.05};
 export const ACTOR_STARTS={home:{x:48,y:80},farm:{x:49,y:88},house:{x:48,y:81},street:{x:53,y:87},explore:{x:42,y:84}};
 export function movementFacing(previous,next,last='front'){const dx=next.x-previous.x,dy=next.y-previous.y;if(Math.hypot(dx,dy)<.01)return last;if(Math.abs(dy)>Math.abs(dx)*.65)return dy<0?'back':'front';return dx<0?'left':'right';}
 export function actorView({portrait,position,pose='idle',line='',escape,carrying=false,companion=false,layout=null,facing='front'}){

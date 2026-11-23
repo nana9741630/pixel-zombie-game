@@ -1,17 +1,20 @@
 import {getObjectArt} from './visual-system.js';
 import {projectWorld} from './depth-world.js';
 export const FURNITURE_CATALOG={
- bench:{name:'木製長椅',wood:8,w:26,d:10,h:8,color:'#ac8861'},
- table:{name:'餐桌',wood:12,w:26,d:18,h:8,color:'#ba936b'},
- chair:{name:'靠背椅',wood:5,w:12,d:12,h:10,color:'#9b7756'},
+ bench:{name:'收納長椅',wood:8,w:26,d:10,h:8,color:'#ac8861'},
+ table:{name:'折疊餐桌',wood:12,w:26,d:18,h:8,color:'#ba936b'},
+ chair:{name:'露營折疊椅',wood:5,w:12,d:12,h:10,color:'#9b7756'},
  large_bed:{name:'同居加大床',wood:0,shopOnly:true,price:120,w:34,d:28,h:6,color:'#a38a9c'},
- bed:{name:'小床',wood:16,w:24,d:28,h:6,color:'#8eaa98'},
- shelf:{name:'收納櫃',wood:14,w:26,d:10,h:15,color:'#a98961'},
+ bed:{name:'房車單人床',wood:16,w:24,d:28,h:6,color:'#8eaa98'},
+ shelf:{name:'車用收納櫃',wood:14,w:26,d:10,h:15,color:'#a98961'},
  rug:{name:'編織地毯',wood:4,w:30,d:22,h:0,color:'#b88f79'},
  planter:{name:'盆栽',wood:6,w:11,d:11,h:6,color:'#b37f62'}
 };
 const furnitureClamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const furnitureNumber=(v,fallback)=>Number.isFinite(v)?v:fallback;
+export const FURNITURE_DIRECTIONS=[{angle:180,label:'上',icon:'↑'},{angle:90,label:'左',icon:'←'},{angle:0,label:'下',icon:'↓'},{angle:270,label:'右',icon:'→'}];
+export function furnitureFacingAngle(angle=0){return ((Math.round(furnitureNumber(angle,0)/90)*90)%360+360)%360;}
+export function furnitureFacingLabel(angle=0){return FURNITURE_DIRECTIONS.find(d=>d.angle===furnitureFacingAngle(angle)).label;}
 export function normalizeFurniture(items=[]){return (Array.isArray(items)?items:[]).slice(0,32).map((item,i)=>{
  const old=item.version!==2,kind=FURNITURE_CATALOG[item.kind]?item.kind:'bench';return {version:2,id:typeof item.id==='string'&&/^[\w-]{1,64}$/.test(item.id)?item.id:`legacy-${i}`,kind,scene:item.scene==='house'?'house':'home',stored:item.stored===true,x:furnitureClamp(furnitureNumber(old?item.x/7.2:item.x,28),0,100),y:furnitureClamp(furnitureNumber(old?(item.y+70)/6.4:item.y,76),0,100),scale:furnitureClamp(furnitureNumber(item.scale,1),.5,1.8),stretchX:furnitureClamp(furnitureNumber(item.stretchX,1),.5,2),stretchY:furnitureClamp(furnitureNumber(item.stretchY,1),.5,2),rotation:((Math.round(furnitureNumber(item.rotation,0))%360)+360)%360,color:/^#[0-9a-f]{6}$/i.test(item.color)?item.color:FURNITURE_CATALOG[kind].color};});}
 export function furnitureSize(item){const base=FURNITURE_CATALOG[item.kind];return {w:base.w*item.scale*item.stretchX,d:base.d*item.scale*item.stretchY,h:base.h*item.scale};}
@@ -34,7 +37,7 @@ function furniturePoints(points){return points.map(p=>`${p.x.toFixed(2)},${p.y.t
 function furnitureShade(color,factor){return '#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(color.slice(i,i+2),16)*factor)).toString(16).padStart(2,'0')).join('');}
 function furnitureBox(item,x,y,w,d,z,h,color){const base=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>furnitureLocal(item,a,b,z)),top=[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>furnitureLocal(item,a,b,z+h));let out='';const faces=[0,1,2,3].map(i=>({i,depth:(base[i].y+base[(i+1)%4].y)/2})).sort((a,b)=>a.depth-b.depth);for(const {i} of faces){const j=(i+1)%4;out+=`<polygon points="${furniturePoints([base[i],base[j],top[j],top[i]])}" fill="${furnitureShade(color,i%2?.65:.8)}"/>`;}return out+`<polygon points="${furniturePoints(top)}" fill="${color}" stroke="${furnitureShade(color,.65)}" stroke-width=".8"/>`;}
 export function furnitureObjectMarkup(item,{selected=false,invalid=false,interactive=false,handleScale=1,heightScale=1}={}){
- item={...item,_heightScale:heightScale};const {w,d,h}=furnitureSize(item),color=item.color;let shape='';const box=(x,y,bw,bd,z,bh,c=color)=>furnitureBox(item,x,y,bw,bd,z,bh,c);
+ item={...item,rotation:furnitureFacingAngle(item.rotation),_heightScale:heightScale};const {w,d,h}=furnitureSize(item),color=item.color;let shape='';const box=(x,y,bw,bd,z,bh,c=color)=>furnitureBox(item,x,y,bw,bd,z,bh,c);
  if(item.kind==='rug'){shape=box(-w/2,-d/2,w,d,0,.2);const line=[furnitureLocal(item,-w*.4,-d*.35,.22),furnitureLocal(item,w*.4,-d*.35,.22),furnitureLocal(item,w*.4,d*.35,.22),furnitureLocal(item,-w*.4,d*.35,.22)];shape+=`<polygon points="${furniturePoints(line)}" fill="none" stroke="#eddfb9" stroke-width="2" stroke-dasharray="5 3"/>`;}
  else if(item.kind==='table'||item.kind==='bench'||item.kind==='chair'){
  const seat=item.kind==='table'?h*.85:h*.48;for(const x of [-w*.43,w*.3])for(const y of [-d*.38,d*.22])shape+=box(x,y,w*.12,d*.16,0,seat,furnitureShade(color,.8));shape+=box(-w/2,-d/2,w,d,seat,h*.14);
@@ -42,7 +45,7 @@ export function furnitureObjectMarkup(item,{selected=false,invalid=false,interac
  }else if((item.kind==='bed'||item.kind==='large_bed')){shape=box(-w/2,-d/2,w,d,0,h*.55,furnitureShade(color,.72))+box(-w*.48,-d*.48,w*.96,d*.96,h*.55,h*.4)+box(-w*.4,-d*.4,w*.8,d*.22,h*.95,h*.18,'#e1d5b6');}
  else if(item.kind==='shelf'){shape=box(-w/2,-d/2,w,d,0,h);for(const level of [.3,.65])shape+=box(-w*.44,-d*.1,w*.88,d*.62,h*level,h*.08,furnitureShade(color,.65));}
  else{shape=box(-w/2,-d/2,w,d,0,h);for(const [x,y] of [[-.2,0],[.2,.1],[0,-.15]]){const p=furnitureLocal(item,x*w,y*d,h*1.5);shape+=`<ellipse cx="${p.x}" cy="${p.y}" rx="${w*2.2}" ry="${h*2.5}" fill="${x<0?'#647e4c':'#81975c'}"/>`;}}
- const art=getObjectArt(item.kind,item.kind==='rug'?0:item.rotation);if(art){const anchor=projectWorld(item),[sx,sy,sw,sh]=art.rect,corners=furnitureCorners(item).map(projectWorld),left=Math.min(...corners.map(p=>p.x)),right=Math.max(...corners.map(p=>p.x)),bottom=Math.max(...corners.map(p=>p.y)),width=right-left,height=width/(sw/sh)*heightScale;const view=art.view??Math.floor((item.rotation+45)/90)%4,delta=(item.rotation-view*90+540)%360-180,shear=item.kind==='rug'?0:Math.tan(delta*Math.PI/180)*.3;const target=[1,3,5].map(i=>parseInt(item.color.slice(i,i+2),16)),base=[1,3,5].map(i=>parseInt(FURNITURE_CATALOG[item.kind].color.slice(i,i+2),16)),ratios=target.map((v,i)=>Math.min(2,v/(base[i]||1)).toFixed(3)),filterId=`furniture-tint-${interactive?'edit':'view'}-${item.id}`;shape=`<defs><filter id="${filterId}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${ratios[0]} 0 0 0 0 0 ${ratios[1]} 0 0 0 0 0 ${ratios[2]} 0 0 0 0 0 1 0"/></filter></defs><g filter="url(#${filterId})" data-yaw="${item.rotation}" data-view="${view}" transform="translate(${anchor.x} ${bottom}) matrix(1 ${shear.toFixed(4)} 0 1 0 0) translate(${-anchor.x} ${-bottom})"><svg x="${left}" y="${bottom-height}" width="${width}" height="${height}" viewBox="${sx} ${sy} ${sw} ${sh}" preserveAspectRatio="none" class="illustrated-furniture" data-object-art="${item.kind}" style="overflow:hidden"><image href="${art.url}" width="${art.width}" height="${art.height}"/></svg></g>`;}
+ const art=getObjectArt(item.kind,item.kind==='rug'?0:item.rotation);if(art){const anchor=projectWorld(item),[sx,sy,sw,sh]=art.rect,corners=furnitureCorners(item).map(projectWorld),left=Math.min(...corners.map(p=>p.x)),right=Math.max(...corners.map(p=>p.x)),bottom=Math.max(...corners.map(p=>p.y)),width=right-left,height=width/(sw/sh)*heightScale;const view=art.view??item.rotation/90;const target=[1,3,5].map(i=>parseInt(item.color.slice(i,i+2),16)),base=[1,3,5].map(i=>parseInt(FURNITURE_CATALOG[item.kind].color.slice(i,i+2),16)),ratios=target.map((v,i)=>Math.min(2,v/(base[i]||1)).toFixed(3)),filterId=`furniture-tint-${interactive?'edit':'view'}-${item.id}`;shape=`<defs><filter id="${filterId}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${ratios[0]} 0 0 0 0 0 ${ratios[1]} 0 0 0 0 0 ${ratios[2]} 0 0 0 0 0 1 0"/></filter></defs><g filter="url(#${filterId})" data-yaw="${item.rotation}" data-view="${view}"><svg x="${left}" y="${bottom-height}" width="${width}" height="${height}" viewBox="${sx} ${sy} ${sw} ${sh}" preserveAspectRatio="none" class="illustrated-furniture" data-object-art="${item.kind}" style="overflow:hidden"><image href="${art.url}" width="${art.width}" height="${art.height}"/></svg></g>`;}
  if(art&&item.kind==='rug'){const [sx,sy,sw,sh]=art.rect,o=furnitureLocal(item,-w/2,-d/2,.1),px=furnitureLocal(item,w/2,-d/2,.1),py=furnitureLocal(item,-w/2,d/2,.1);shape=`<g data-yaw="${item.rotation}" data-view="0" transform="matrix(${(px.x-o.x)/sw} ${(px.y-o.y)/sw} ${(py.x-o.x)/sh} ${(py.y-o.y)/sh} ${o.x} ${o.y})"><svg width="${sw}" height="${sh}" viewBox="${sx} ${sy} ${sw} ${sh}" class="illustrated-furniture" data-object-art="rug" preserveAspectRatio="none" style="overflow:hidden"><image href="${art.url}" width="${art.width}" height="${art.height}"/></svg></g>`;}
  const ground=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,y])=>furnitureLocal(item,x,y));
  const footprint=selected?`<polygon points="${furniturePoints(ground)}" fill="${invalid?'#df706933':'#f7dd9422'}" stroke="${invalid?'#ff8c80':'#ffe4a0'}" stroke-width="2.5" stroke-dasharray="5 3"/>`:'';
@@ -56,3 +59,11 @@ export function furnitureMarkup(items,scene,options={}){return items.filter(item
 
 // Reflow old layouts against the same full-size footprints used by the new artwork.
 export function reconcileFurnitureLayout(items,maps){const accepted=[],originalOrder=new Map(items.map((item,i)=>[item.id,i]));let moved=0,stored=0;const priority=[...items].sort((a,b)=>Number(['bed','large_bed'].includes(b.kind))-Number(['bed','large_bed'].includes(a.kind)));for(const source of priority){const item={...source},map=maps.find(m=>m.id===item.scene);if(item.stored||!map){accepted.push(item);continue;}const reserved=[map.spawn,...map.portals,...map.services],valid=point=>!furniturePlacementError({...item,...point},accepted,map,reserved);if(!valid(item)){const points=[];for(let y=map.bounds.minY;y<=map.bounds.maxY;y+=2)for(let x=map.bounds.minX;x<=map.bounds.maxX;x+=2)points.push({x,y});points.sort((a,b)=>Math.hypot(a.x-item.x,a.y-item.y)-Math.hypot(b.x-item.x,b.y-item.y));const free=points.find(valid);if(free){Object.assign(item,free);moved++;}else{item.stored=true;stored++;}}accepted.push(item);}return {items:accepted.sort((a,b)=>originalOrder.get(a.id)-originalOrder.get(b.id)),moved,stored};}
+
+export function settleFurnitureDirections(state,maps){
+ if(state.furnitureDirectionVersion===1)return;
+ state.previousFurnitureDirections=structuredClone(state.decor);
+ const snapped=state.decor.map(item=>({...item,rotation:furnitureFacingAngle(item.rotation)})),repaired=reconcileFurnitureLayout(snapped,maps);
+ state.decor=repaired.items;state.furnitureDirectionVersion=1;
+ if(repaired.moved||repaired.stored)state.furnitureLayoutNotice=`家具已改為四方向：${repaired.moved} 件移至附近空位，${repaired.stored} 件放回收納箱。`;
+}

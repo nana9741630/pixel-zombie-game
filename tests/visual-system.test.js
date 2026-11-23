@@ -13,3 +13,5 @@ test('cardinal furniture views and the illustrated travel map are complete',()=>
 test('side walking has separate left and right three-frame sequences for every archetype',()=>{
  for(const key of ['sidesFemale','sidesMale']){const a=pack[key];assert.equal(a.frames.length,30);for(let row=0;row<5;row++){const frames=a.frames.slice(row*6,row*6+6);assert(frames.slice(0,3).every(r=>r[0]<a.width/2));assert(frames.slice(3).every(r=>r[0]>=a.width/2));assert.equal(new Set(frames.map(r=>r.join(','))).size,6);}const bad=structuredClone(pack);bad[key].frames.pop();assert.throws(()=>validateVisualPack(bad));}
 });
+
+test('camper fixtures and floor metadata validate without accepting broken calibration',()=>{assert.equal(pack.camperFixtures.frames.length,2);assert(pack.room.ground.horizon>0);for(const ground of [null,false,{horizon:.9,farWidth:.5,nearWidth:1,floorEnd:.8},{horizon:.3,farWidth:.9,nearWidth:.6,floorEnd:1},{horizon:.3,farWidth:.5,nearWidth:1,floorEnd:Infinity}]){const bad=structuredClone(pack);bad.room.ground=ground;assert.throws(()=>validateVisualPack(bad));}});
