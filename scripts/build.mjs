@@ -40,8 +40,6 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const avatarModule=(await read('src/avatar.js')).replace(/^export /gm,'');
  const travel=(await read('src/travel-map.js')).replace(/^export /gm,'');
  const visuals=validateVisualPack(JSON.parse(await read('content/visuals.json')));
- // The illustrated editor reuses the room/object atlases; the old material sheet is unused.
- delete visuals.materials;
  const visualModule=(await read('src/visual-system.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
  const payloads={officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:visuals,officialArt:art,officialCharacters:characterConfig,officialWorld:world};

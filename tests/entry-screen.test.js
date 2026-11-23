@@ -44,3 +44,13 @@ test('direction atlas migration preserves custom artwork and authored NPC rear p
   const characters=JSON.parse(await readFile(join(source,'content/characters.json'),'utf8'));characters.characters[0].backPortrait=custom;assert.equal(validateCharacters(characters).characters[0].backPortrait,custom);characters.characters[0].backPortrait='data:image/svg+xml;base64,PHN2Zz4=';assert.throws(()=>validateCharacters(characters));
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('factory direction atlases upgrade completely while custom crops and original front art survive',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'direction-upgrade-')),source=fileURLToPath(new URL('../',import.meta.url));
+ try{await mkdir(join(dir,'content'));const seed=JSON.parse(await readFile(join(source,'content/visuals.json'),'utf8')),legacy=structuredClone(seed),layouts=JSON.parse(await readFile(new URL('./fixtures/direction-layouts-v1.json',import.meta.url),'utf8'));
+  for(const[key,file]of [['backs','directions/backs.webp'],['sidesFemale','directions/sides-female.webp'],['sidesMale','directions/sides-male.webp'],['materials','room-3d/materials.webp']])legacy[key]={...layouts[key],image:'data:image/webp;base64,'+(await readFile(join(source,'assets',file))).toString('base64')};
+  const original=JSON.stringify(legacy);await writeFile(join(dir,'content/visuals.json'),original);await initializeStudioVisuals(dir,source);const next=JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8'));for(const key of Object.keys(layouts))assert.deepEqual(next[key],seed[key]);assert.deepEqual(next.walk,legacy.walk);assert.equal(await readFile(join(dir,'visuals-migration.json'),'utf8'),original);
+  const upgraded=await readFile(join(dir,'content/visuals.json'),'utf8');await initializeStudioVisuals(dir,source);assert.equal(await readFile(join(dir,'content/visuals.json'),'utf8'),upgraded);
+  legacy.backs.frames[0][0]+=1;const custom=structuredClone(legacy.backs);await writeFile(join(dir,'content/visuals.json'),JSON.stringify(legacy));await initializeStudioVisuals(dir,source);assert.deepEqual(JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8')).backs,custom);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
