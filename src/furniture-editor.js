@@ -3,7 +3,7 @@ import {FURNITURE_CATALOG,normalizeFurniture,furnitureMarkup,furnitureSize,furni
 import {projectWorld,unprojectWorld,drawDepthGround,worldObjectsMarkup} from './depth-world.js';
 import {escapeHTML} from './story-content.js';
 
-export function mountFurnitureEditor({items,wood,scene='home',geometry,background='',drawBackground=null,texture='',reserved=[],initialSelected=null,validateDraft=()=>({ok:true}),onSave,onExit}){
+export function mountFurnitureEditor({items,wood,scene='home',geometry,background='',drawBackground=null,texture='',paintedRoom=null,reserved=[],initialSelected=null,validateDraft=()=>({ok:true}),onSave,onExit}){
  const original=normalizeFurniture(items);let draft=structuredClone(original),selected=original.some(item=>item.id===initialSelected&&!item.stored&&item.scene===scene)?initialSelected:null,snap=true,grid=true,step=4,drag=null,done=false;
  const past=[],future=[],abort=new AbortController(),signal=abort.signal,oldFocus=document.activeElement;
  const siblings=[...document.body.children].filter(el=>el.tagName!=='SCRIPT').map(el=>({el,inert:el.inert}));siblings.forEach(({el})=>el.inert=true);
@@ -13,7 +13,7 @@ export function mountFurnitureEditor({items,wood,scene='home',geometry,backgroun
  const get=q=>root.querySelector(q),stage=get('.furniture-stage'),viewport=get('.furniture-viewport');
  const webglCanvas=document.createElement('canvas');webglCanvas.className='furniture-webgl';webglCanvas.setAttribute('aria-label','可旋轉視角的立體房車與家具');
  let room3D=null,cameraMode=false,orbitDrag=null,pinchDistance=null,pinchCenter=null;const pointers=new Map();
- if(scene==='house'){stage.append(webglCanvas);try{room3D=createRoom3D({canvas:webglCanvas,geometry,texture,onContextLost:()=>notify('立體畫面暫停，請先儲存佈置，再退出並重新開啟。')});}catch{}if(room3D){root.classList.add('furniture-editor-3d');get('.furniture-camera-tools').hidden=false;}else webglCanvas.remove();}
+ if(scene==='house'){stage.append(webglCanvas);try{room3D=createRoom3D({canvas:webglCanvas,geometry,paintedRoom,texture,onContextLost:()=>notify('立體畫面暫停，請先儲存佈置，再退出並重新開啟。')});}catch{}if(room3D){root.classList.add('furniture-editor-3d');get('.furniture-camera-tools').hidden=false;}else webglCanvas.remove();}
  const current=()=>draft.find(item=>item.id===selected),snapshot=()=>({items:structuredClone(draft),selected}),restore=value=>{draft=structuredClone(value.items);selected=value.selected;},notify=text=>get('.furniture-status').textContent=text;
  const error=item=>furniturePlacementError(item,draft,geometry,reserved);
  function record(before){if(JSON.stringify(before.items)===JSON.stringify(draft))return;past.push(before);if(past.length>40)past.shift();future.length=0;}
