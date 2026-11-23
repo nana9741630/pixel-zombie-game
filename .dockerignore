@@ -1,0 +1,9 @@
+.git
+node_modules
+assets
+.env
+.env.*
+*.log
+/tmp
+
+.studio-data
