@@ -1,5 +1,5 @@
 import {visualExpression} from './visual-system.js';
-import {escapeHTML} from './story-content.js';
+import {escapeHTML,animateStoryText} from './story-content.js';
 
 // A single reader is shared by the game and the developer's no-save preview.
 export function mountStoryReader({chapter,portrait,background='',onExit,onChoice}){
@@ -12,7 +12,7 @@ export function mountStoryReader({chapter,portrait,background='',onExit,onChoice
  let index=0,finished=false;const get=q=>root.querySelector(q);
  function show(){const line=chapter.lines[index];get('.story-backdrop').style.backgroundImage=`url("${line.background||background}")`;const last=index===chapter.lines.length-1;
   const actor=chapter.lines.slice(0,index+1).findLast(item=>item.portrait!=='none')||chapter.lines.find(item=>item.portrait!=='none');get('.story-person').innerHTML='';const speaking=line.portrait&&line.portrait!=='none'?line:actor;get('.story-headshot').innerHTML=speaking?portrait(speaking.portrait,visualExpression(line.text,line.expression)):'';get('.story-headshot').hidden=line.portrait==='none';
-  root.dataset.speakerSide=line.portrait==='traveler'?'right':line.portrait==='none'?'narrator':'left';get('.story-speaker').textContent=line.speaker;get('.story-text').textContent=line.text;get('.story-progress').textContent=`${index+1} / ${chapter.lines.length}`;
+  root.dataset.speakerSide=line.portrait==='traveler'?'right':line.portrait==='none'?'narrator':'left';get('.story-speaker').textContent=line.speaker;get('.story-text').textContent=line.text;animateStoryText(get('.story-text'),chapter.textEffect);get('.story-progress').textContent=`${index+1} / ${chapter.lines.length}`;
   get('.story-tap-hint').textContent=last&&chapter.choices.length>1?'請選擇回應':last?'輕觸畫面結束':'輕觸畫面繼續';
   get('.story-choices').innerHTML=last?chapter.choices.map((choice,i)=>`<button type="button" data-choice="${i}">${escapeHTML(choice.text)}</button>`).join(''):'';
   root.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>{choose(chapter.choices[Number(button.dataset.choice)]);});
