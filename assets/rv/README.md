@@ -23,3 +23,11 @@ room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右
 舊任意角度保留 previousFurnitureDirections 備份後，轉成最近四方向；轉向沿用佔地檢查，優先附近空位，放不下才收納，不刪家具、不扣材料。furnitureDirectionVersion 防止反覆搬動。
 
 原 3D 模型與貼圖留在 src/room-3d.js、assets/room-3d/ 作歷史備份，玩家版不編譯或呼叫。角色四方向、表情、捏臉與服裝素材保留，場景層另套室內光線。
+
+## 佈置專用雙點透視
+
+layout-surfaces-original.png 為新生成的平面像素插畫圖集，layout-surfaces.webp 是手機版本。四格依序為俯視木地板、正視房車側牆、正視駕駛艙、金屬／木質邊框。每格都是平面圖，不預先畫死斜向地板。
+
+content/visuals.json 的 roomLayout 保存圖集、viewSize、fit、牆高與地板四角。這個視角獨立於遊玩用的 room。roomFloorVanishingPoints 依投影矩陣求出兩個消失點，位於原畫面左右外側，兩者 y 相同；驗證會拒絕單點、歪斜水平線或裁掉全景的配置。地板及牆面以 Canvas 2D 三角貼圖投影，直立牆邊 x 不變，與家具、網格及點擊反算共用同一套矩陣。
+
+fit="contain" 保留完整地板，包括展開設定面板和小螢幕時；退出佈置後重新繪製遊玩場景，恢復原投影。四方向家具仍共用原插畫和世界座標，不另外存一份位置。新工作室只為仍使用完整原廠房車背景且缺少 roomLayout 的資料加入這組預設，自訂房間／地板及既有 roomLayout 不覆蓋。

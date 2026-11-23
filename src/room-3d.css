@@ -13,3 +13,5 @@
 .actor-environment-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
 .scene-actor[data-room-light=true] .actor-figure{filter:var(--actor-environment-filter)}
 .scene-actor[data-room-light=true] .actor-shadow{bottom:-.4%;height:4%;width:45%;left:27.5%;background:radial-gradient(ellipse,#39261cc4 0%,#51321f65 45%,#51321f00 72%);filter:blur(.6px);transform:skewY(var(--actor-floor-angle,0deg));animation:none}
+
+.furniture-camera-caption{font-size:10px;margin:4px 0 0;color:#c9cdb3;letter-spacing:.06em}

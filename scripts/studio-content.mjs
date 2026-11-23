@@ -49,6 +49,7 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  // Repacked direction sheets have new layouts: replace only the complete factory atlas.
  const oldDirections={backs:['567322f348cbb89d0d3f08cf1d6e4775e394770d7d2a500bdfa62fa6394f796c','0fbc77f25e1b4b002fc14d52ddd6eabfda72e53455022144e690a7cdfdbc57b9'],sidesFemale:['8c3d4af1d6a7088155e8fcdfe04e9f69eb8e938a94870e01fddc9534ee9b5230','f9274892e131e25036a4fe0290a05d7c4a9b33a5ebb68a9ad0ec53ec3911dded'],sidesMale:['8a4b61a042aee482aab3191a234d67da7b942dd4fe8f0d81d5578baa21fa4021','7a1d42923c8b4c12041dcc2dc10debb48e46165e68c8e4e3cd50ca171538264a'],materials:['2e7ba03801bec48fa44303098355ecba66a110776417d89e026e425c7ae2553f','c3669dc38ca4d33aaa227a578ce2e71736b0ae42f0bacaa144b08e09b382e949']};
  for(const[key,[image,layout]]of Object.entries(oldDirections)){const a=pack[key];if(a&&seed[key]&&contentHash(a.image)===image&&contentHash(JSON.stringify([a.width,a.height,a.frames]))===layout){pack[key]=seed[key];changed=true;}}
+ if(!pack.roomLayout&&seed.roomLayout&&pack.room&&contentHash(JSON.stringify(pack.room))===contentHash(JSON.stringify(seed.room))){pack.roomLayout=seed.roomLayout;changed=true;}
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }
