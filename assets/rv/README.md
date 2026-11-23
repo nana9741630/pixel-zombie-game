@@ -1,8 +1,8 @@
 # 房車 2.5D 美術
 
-目前採微斜角兩點透視、固定鏡頭、四方向像素插畫；遊玩和佈置共用同一套素材。
+目前採回正後的固定鏡頭、四方向像素插畫；橫向收斂極輕微，地板平穩，保留遠近縮放。遊玩和佈置共用同一套素材。
 
-- interior-two-point-original.png：房車背景原稿，方向盤、儀表台、雙座椅、擋風玻璃及曲面車體保留；生活區地板留空。interior-two-point.webp 為手機版本。
+- interior-level-original.png：回正鏡頭及木板方向後的房車背景原稿，方向盤、儀表台、雙座椅、擋風玻璃及曲面車體保留；生活區地板留空。interior-level.webp 為目前手機版本。上一張 interior-two-point 圖保留作備份。
 - furniture-a-two-point-original.png：依新背景重新生成的 4×4 透明圖集，列為房車單人床／同居加大床／折疊餐桌／收納長椅；furniture-a-two-point.webp 為目前版本。
 - furniture-b-two-point-original.png：同批 4×4 透明圖集，列為露營折疊椅／車用收納櫃／盆栽／編織地毯；furniture-b-two-point.webp 為目前版本。地毯原稿是平面紡織圖，執行時貼到地板。
 - fixtures-two-point-original.png：重新生成的 2×1 透明圖集，左為車用衣物櫃，右為小型水槽爐台；fixtures-two-point.webp 為目前版本。
@@ -12,7 +12,7 @@
 
 三張家具圖集的 roomPerspective="two-point" 表示四個朝向依相同鏡頭繪製，不因移過走道中央翻面；橫向斜率跟隨地板，直立邊不傾倒。camperFixtures.visibleSides 記錄固定設施原稿側面（left、right），目前鏡頭需露出左側。舊 roomPerspective="aisle" 仍相容：正背面依左右擺放朝向走道。自訂素材不填這些欄位時不會自動鏡像或斜切。
 
-room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右、近左排序，座標正規化為 0～1。目前為 [[.13,.385],[.83,.435],[.975,.99],[.028,.93]]，使用可逆投影矩陣；版面縮放時依圖片等比例裁切重新換算。網格線保持直線，兩組平行線各有消失點，人物與物件按投影落地位置排序。背景不拉伸；更換原圖需重新校準四角。沒有 corners 的自訂舊背景仍使用 horizon、farWidth、nearWidth、floorEnd。
+room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右、近左排序，座標正規化為 0～1。目前為 [[.20,.394],[.80,.3945],[.978,.982],[.024,.9816]]，依新背景的駕駛艙底線、左右地板邊與近端門檻校準，使用可逆投影矩陣；版面縮放時依圖片等比例裁切重新換算。橫向實際顯示斜率測試限制在 1 度內，網格線保持直線，人物與物件按投影落地位置排序。背景不拉伸；更換原圖需重新校準四角。沒有 corners 的自訂舊背景仍使用 horizon、farWidth、nearWidth、floorEnd。
 
 地毯分成 32 個三角貼片，第四個角也貼合地面；遊玩與編輯使用不同裁切 ID，避免兩個畫面的投影互相干擾。遊玩時點地毯會走過去，佈置頁仍可拖曳、換色、旋轉及收納。
 

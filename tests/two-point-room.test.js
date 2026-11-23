@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {roomProjectionMetrics,setGroundProjection,projectWorld,unprojectWorld,validRoomFloorCorners,roomSpriteSlope,groundDepth,actorDepthLayout,roomObjectColorMatrix} from '../src/depth-world.js';
+import {roomProjectionMetrics,setGroundProjection,projectWorld,unprojectWorld,validRoomFloorCorners,roomSpriteSlope,roomPixelSlope,groundDepth,actorDepthLayout,roomObjectColorMatrix} from '../src/depth-world.js';
 import {actorView,npcActorView} from '../src/character-stage.js';
 import {furnitureObjectMarkup,furnitureSize,normalizeFurniture} from '../src/furniture.js';
 import {setObjectArtProvider,validateVisualPack} from '../src/visual-system.js';
@@ -25,8 +25,19 @@ test('both floor axes recede while each grid line stays straight, and screen dep
   const points=[.1,.5,.9].map(v=>projectWorld({x:axis==='x'?v*100:50,y:axis==='y'?18+v*82:60}));
   const [a,b,c]=points;assert(Math.abs((b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x))<1e-7);
  }
- const far=roomSpriteSlope({x:50,y:20}),near=roomSpriteSlope({x:50,y:95});assert(far>0&&near>0);assert(Math.abs(far-near)>.001);
- assert(groundDepth({x:80,y:60})>groundDepth({x:20,y:60}));assert(actorDepthLayout({x:50,y:95}).h>actorDepthLayout({x:50,y:20}).h*1.15);
+ const far=roomSpriteSlope({x:50,y:20}),near=roomSpriteSlope({x:50,y:95});assert(far>0&&near>0);assert(Math.abs(far-near)>1e-8);
+ // Subpixel lateral differences may share a depth bucket in the corrected level view.
+ assert(groundDepth({x:80,y:60})>=groundDepth({x:20,y:60}));assert(actorDepthLayout({x:50,y:95}).h>actorDepthLayout({x:50,y:20}).h*1.15);
+ const custom={...ground,corners:[[.13,.385],[.83,.435],[.975,.99],[.028,.93]]};setGroundProjection(roomProjectionMetrics(390,844,640,960,custom));assert(groundDepth({x:80,y:60})>groundDepth({x:20,y:60}),'authored sloped rooms must still sort lateral depth correctly');
+});
+test('corrected camera keeps the floor and furniture level while retaining distance scaling',t=>{
+ t.after(()=>setGroundProjection(null));
+ for(const[w,h]of [[390,844],[320,568],[390,400],[844,390]]){
+  setGroundProjection(roomProjectionMetrics(w,h,640,960,ground));
+  for(const x of [8,30,50,70,92])for(const y of [20,40,60,80,95])assert(Math.abs(Math.atan(roomPixelSlope({x,y}))*180/Math.PI)<1,'floor must not resemble a sideways ramp');
+  const left=projectWorld({x:5,y:60}),right=projectWorld({x:95,y:60});assert(Math.abs((right.y-left.y)/640*h)<w*.02,'same-depth feet must remain at nearly the same height');
+  assert(actorDepthLayout({x:50,y:95}).h>actorDepthLayout({x:50,y:20}).h*1.35);
+ }
 });
 test('invalid or crossed floor calibration is rejected; custom single-point and affine floors remain supported',t=>{
  t.after(()=>setGroundProjection(null));
