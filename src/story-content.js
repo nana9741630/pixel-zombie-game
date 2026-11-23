@@ -24,14 +24,14 @@ export function parseStory(text){
   if(/^選項[：:]/.test(line)){const match=line.match(/^選項[：:]\s*(.+?)[｜|](好感|木材)\+(\d+)$/);if(!match)fail(i,'選項格式為「選項：文字｜好感+8」或「選項：文字｜木材+8」。');const amount=Number(match[3]);if(amount>20)fail(i,'單次獎勵最多 20。');if(chapter.choices.length>=4)fail(i,'每章最多 4 個選項。');chapter.choices.push({text:match[1].trim(),reward:match[2]==='好感'?'affection':'wood',amount});return;}
   if(chapter.choices.length)fail(i,'請將所有對話放在選項之前。');
   const match=line.match(/^([^：:]{1,30})[：:]\s*(.+)$/);if(!match)fail(i,'請使用「角色：對話」格式；敘述請用「旁白：文字」。');
-  let speaker=match[1].trim(),portrait=speaker==='旁白'?'none':speaker==='旅人'?'traveler':speaker==='林沐'?'linmu':'unknown';
+  const expressions={平靜:'neutral',開心:'happy',害羞:'shy',生氣:'angry',難過:'sad',驚訝:'surprised'};const expressionTag=match[1].match(/\{(平靜|開心|害羞|生氣|難過|驚訝)\}/);let speaker=match[1].replace(/\{(平靜|開心|害羞|生氣|難過|驚訝)\}/,'').trim(),portrait=speaker==='旁白'?'none':speaker==='旅人'?'traveler':speaker==='林沐'?'linmu':'unknown';
   const custom=speaker.match(/^(.+)\[(林沐|旅人|無)\]$/);if(custom){speaker=custom[1].trim();portrait={林沐:'linmu',旅人:'traveler',無:'none'}[custom[2]];}
-  if(chapter.lines.length>=100)fail(i,'每章最多 100 段對話。');if(match[2].length>1500)fail(i,'每段對話最多 1,500 字。');chapter.lines.push({speaker,portrait,text:match[2]});
+  if(chapter.lines.length>=100)fail(i,'每章最多 100 段對話。');if(match[2].length>1500)fail(i,'每段對話最多 1,500 字。');chapter.lines.push({speaker,portrait,text:match[2],...(expressionTag?{expression:expressions[expressionTag[1]]}:{})});
  });
  if(!chapters.length)throw new Error('請至少輸入一個章節。');
  chapters.forEach(c=>{if(!c.lines.length)throw new Error(`「${c.title}」沒有對話。`);if(!c.choices.length)throw new Error(`「${c.title}」需要至少一個結尾選項。`);});return chapters;
 }
-export function serializeStory(chapters){return chapters.map(c=>`# ${c.title}\n${c.lines.map(l=>`${l.speaker}${!['林沐','旅人','旁白'].includes(l.speaker)&&l.portrait!=='unknown'?`[${{linmu:'林沐',traveler:'旅人',none:'無'}[l.portrait]}]`:''}：${l.text}`).join('\n')}\n${c.choices.map(o=>`選項：${o.text}｜${o.reward==='affection'?'好感':'木材'}+${o.amount}`).join('\n')}`).join('\n\n');}
+export function serializeStory(chapters){return chapters.map(c=>`# ${c.title}\n${c.lines.map(l=>`${l.speaker}${l.expression?'{'+({neutral:'平靜',happy:'開心',shy:'害羞',angry:'生氣',sad:'難過',surprised:'驚訝'}[l.expression]||'平靜')+'}':''}${!['林沐','旅人','旁白'].includes(l.speaker)&&l.portrait!=='unknown'?`[${{linmu:'林沐',traveler:'旅人',none:'無'}[l.portrait]}]`:''}：${l.text}`).join('\n')}\n${c.choices.map(o=>`選項：${o.text}｜${o.reward==='affection'?'好感':'木材'}+${o.amount}`).join('\n')}`).join('\n\n');}
 // Hand-drawn vector pixel portraits; no external image requests.
 export function portraitSVG(kind='linmu',outfit='#a6b77b'){
  const traveler=kind==='traveler',unknown=kind==='unknown';const hair=traveler?'#514438':'#49392f',coat=traveler?outfit:'#8c9b68';

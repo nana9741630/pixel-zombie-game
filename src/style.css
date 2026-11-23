@@ -83,3 +83,173 @@ body[data-player-ui] .modal{font-size:var(--ui-text-size,14px)}.bond-character-m
 
 /* Full-screen road map: labels and controls float over one continuous landscape. */
 .travel-map{position:fixed;inset:0;z-index:950;background:#53604b;color:#fff5db;overflow:hidden;font-family:inherit;isolation:isolate}.travel-map header{position:absolute;z-index:3;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top)) 22px 38px;background:linear-gradient(#182c29e6,transparent);pointer-events:none}.travel-map header button{pointer-events:auto}.travel-map h2{font-size:22px;margin:5px 0;letter-spacing:3px}.travel-map small{font-size:12px;letter-spacing:2px}.travel-map button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;text-shadow:0 2px 4px #12231d}.travel-map button:focus-visible{outline:2px solid #ffe1a1;outline-offset:4px}.travel-map button:disabled{opacity:.4;cursor:default}.travel-map header button{font-size:32px;min-width:44px;min-height:44px}.travel-viewport{position:absolute;inset:0;overflow:hidden}.travel-land{position:absolute;width:1800px;height:1200px;transform-origin:0 0;will-change:transform}.travel-roads{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 8px 6px #243e3533)}.travel-nodes button{position:absolute;transform:translate(-50%,-100%);min-width:120px;padding:10px 12px 28px;font-size:20px;font-weight:600;letter-spacing:2px;white-space:nowrap;text-shadow:0 2px 4px #15271c,0 0 9px #15271c}.travel-nodes button:after{content:'';position:absolute;bottom:5px;left:calc(50% - 6px);width:12px;height:12px;border:2px solid #ffdf9d;border-radius:50%;box-shadow:0 0 15px #fbe6b6}.travel-camper{position:absolute;width:90px;height:60px;transform:translate(-50%,-25%);pointer-events:none;filter:drop-shadow(0 5px 4px #182a26aa)}.travel-camper svg{width:100%;transform:scaleX(var(--car-direction,1))}.travel-map footer{position:absolute;z-index:3;bottom:0;left:0;right:0;padding:35px 18px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#172b27ed 35%);text-align:center}.travel-status{font-size:15px;letter-spacing:1px;text-shadow:0 2px 4px #12231d}.travel-destinations{display:flex;gap:14px;overflow-x:auto;white-space:nowrap;padding:10px 2px;scrollbar-width:thin}.travel-destinations button{min-height:44px;flex-shrink:0;border-bottom:1px solid #d8c99d77;font-size:14px}.travel-confirm{padding:12px;margin:0 auto 5px;max-width:450px;background:#20372de0;border-top:1px solid #e1d2ac77;border-bottom:1px solid #e1d2ac77}.travel-confirm[hidden]{display:none}.travel-confirm strong{font-size:16px;line-height:1.6}.travel-confirm button{min-height:44px;padding:8px 18px}.travel-confirm [data-enter]{color:#ffdfa1}.travel-skins{font-size:12px!important;opacity:.8;margin-top:9px}.travel-map[data-travelling=true] .travel-camper svg{animation:travel-bounce .25s infinite alternate}@keyframes travel-bounce{to{translate:0 -2px}}@media(prefers-reduced-motion:reduce){.travel-map .travel-camper svg{animation:none!important}}
+
+/* Unified player interface: shared spacing, edge shading and quiet text controls. */
+body[data-player-ui]{--interface-ink:var(--art-text,#eee8d4);--interface-accent:var(--art-accent,#d8c295);--interface-shadow:0 1px 5px #102019,0 0 12px #10201988}
+body[data-player-ui] .game-shell:before{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,#111e1b80,transparent 17%,transparent 76%,#111e1b45)}
+body[data-player-ui] .immersive-hud{top:env(safe-area-inset-top);left:0;right:0;padding:12px 18px 28px;gap:8px;border:0;border-radius:0;background:linear-gradient(rgb(16 28 24 / var(--ui-hud-alpha,.28)),transparent);backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:var(--interface-shadow);box-shadow:none;align-items:center}
+body[data-player-ui] .immersive-hud .hud-stats{gap:14px;justify-content:flex-end;margin-right:6px}
+body[data-player-ui] .immersive-hud .hud-day{letter-spacing:.08em}
+body[data-player-ui] .immersive-hud .hud-tool{min-height:44px;padding:4px 2px;letter-spacing:.08em}
+body[data-player-ui] .immersive-hud .hud-stat{min-height:44px;font-variant-numeric:tabular-nums}
+body[data-player-ui] .camper-actions{left:18px;width:126px;gap:2px}
+body[data-player-ui] .camper-actions button{min-height:44px;padding:9px 8px;letter-spacing:.08em;text-shadow:var(--interface-shadow)}
+body[data-player-ui][data-menu-style=text] .camper-actions button,body[data-player-ui][data-menu-style=text] .camper-actions .camper-exit{border:0;background:transparent;box-shadow:none}
+body[data-player-ui] .camper-actions button i{color:var(--interface-accent);opacity:.6;font-size:10px}
+body[data-player-ui] .camper-actions .camper-menu-toggle{padding:0 8px;min-height:32px;font-size:11px;color:var(--interface-accent);letter-spacing:.16em}
+body[data-player-ui] .camper-actions .camper-exit{margin-top:8px;color:var(--interface-accent)}
+body[data-player-ui][data-menu-style=text] .camper-actions button:hover{background:linear-gradient(90deg,#e2d2af14,transparent);outline:0}
+body[data-player-ui] .scene-hotspot span{text-shadow:var(--interface-shadow);font-weight:400;letter-spacing:.08em;padding:4px 7px}
+body[data-player-ui] .scene-hotspot span:after{display:none}
+body[data-player-ui] .scene-hotspot span i{width:5px;height:5px;margin-right:6px;box-shadow:0 0 5px #16261e}
+body[data-player-ui] .scene-hotspot.is-near span,body[data-player-ui] .scene-hotspot.is-target span{color:var(--interface-accent);font-weight:500}
+body[data-player-ui] .bottom-nav{width:min(360px,calc(100% - 54px));background:transparent;gap:4px;padding:12px 4px calc(10px + env(safe-area-inset-bottom));text-shadow:var(--interface-shadow)}
+body[data-player-ui] .bottom-nav:before,body[data-player-ui] .bottom-nav button.active:after{display:none}
+body[data-player-ui] .bottom-nav button{color:var(--interface-ink);opacity:.75;gap:6px;min-height:48px}
+body[data-player-ui] .bottom-nav button b{font-size:11px;letter-spacing:.08em}
+body[data-player-ui] .bottom-nav button.active{color:var(--interface-accent);opacity:1}
+body[data-player-ui] .immersion-toggle{right:7px;color:var(--interface-ink);text-shadow:var(--interface-shadow);opacity:.65}
+body[data-player-ui] .joystick-ring{background:radial-gradient(#1a2b2010,#1a2b2028);border-color:#e2d2af30;box-shadow:none}
+body[data-player-ui] .joystick-knob{background:#e2d2af18;border-color:#e2d2af66;box-shadow:none}
+body[data-player-ui] .move-joystick small{opacity:.65}
+/* The lower third keeps the same image; shading fades in before the text. */
+body[data-player-ui] .story-reading,body[data-player-ui] .bond-choice-panel{background:linear-gradient(transparent,rgb(17 28 24 / var(--ui-panel-alpha,.5)) 60%);border:0;box-shadow:none;overflow:visible;isolation:isolate}
+body[data-player-ui] .story-reading:before,body[data-player-ui] .bond-choice-panel:before{content:'';position:absolute;z-index:-1;pointer-events:none;left:0;right:0;top:-72px;height:73px;background:linear-gradient(transparent,#111c1803)}
+body[data-player-ui] .story-reading{overflow-y:auto;padding-top:18px}
+body[data-player-ui] .bond-choice-panel{overflow-y:auto;padding-top:18px}
+body[data-player-ui][data-menu-style=text] .story-choices button,body[data-player-ui][data-menu-style=text] .bond-character-modal .bond-actions button{border:0;background:transparent;padding:12px 4px;min-height:44px;box-shadow:none;text-shadow:var(--interface-shadow);color:var(--interface-ink)}
+body[data-player-ui][data-menu-style=text] .story-choices button:hover,body[data-player-ui][data-menu-style=text] .bond-character-modal .bond-actions button:hover{background:linear-gradient(90deg,#e2d2af12,transparent);color:var(--interface-accent)}
+body[data-player-ui] .story-text,body[data-player-ui] .story-speaker,body[data-player-ui] .bond-quote{text-shadow:var(--interface-shadow)}
+/* Supporting windows share one quiet surface instead of nested boxes. */
+body[data-player-ui] .overlay{background:#101b1880;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+body[data-player-ui] .modal:not(.bond-character-modal){background:#1c2925ed;border:0;border-radius:12px;box-shadow:0 18px 65px #06100d55;padding:24px;color:var(--interface-ink)}
+body[data-player-ui] .modal h2{font-size:18px;font-weight:500;letter-spacing:.08em}
+body[data-player-ui][data-menu-style=text] .modal .item,body[data-player-ui][data-menu-style=text] .modal .quest-row{border:0;padding:14px 0;background:none}
+body[data-player-ui][data-menu-style=text] .modal .btn{border:0;background:#dfcfaa0c;color:var(--interface-ink);border-radius:6px;min-height:44px;padding:10px 14px}
+body[data-player-ui] .toast{border:0;border-radius:20px;background:#1b2b25ed;color:var(--interface-ink);box-shadow:0 8px 30px #08120d33}
+.travel-map header{padding-bottom:65px;background:linear-gradient(#182620a6,transparent)}
+.travel-map footer{background:linear-gradient(transparent,#17251f66 45%,#17251fa6);padding-top:65px}
+.travel-map .travel-confirm{border:0;background:transparent;box-shadow:none;padding:12px 0}
+.travel-map .travel-destinations button{border:0;letter-spacing:.06em}
+.travel-map .travel-confirm strong{font-weight:500}
+@media(max-width:360px){body[data-player-ui] .immersive-hud{padding:8px 10px 24px;gap:5px}body[data-player-ui] .immersive-hud .hud-stats{gap:8px;margin-right:2px}body[data-player-ui] .immersive-hud .hud-tool{font-size:12px}body[data-player-ui] .camper-actions{left:12px;width:112px}body[data-player-ui] .camper-actions button{font-size:12px;min-height:40px}body[data-player-ui] .bottom-nav button b{font-size:10px}}
+html:has(meta[name=relationship-test]) body[data-player-ui] .immersive-hud{top:calc(38px + env(safe-area-inset-top))}
+/* Dialogs must sit above scene controls; edge shading never captures touches. */
+body[data-player-ui] .overlay{z-index:100}
+body[data-player-ui] .immersive-hud{pointer-events:none}
+body[data-player-ui] .immersive-hud button{pointer-events:auto}
+body[data-player-ui] .immersive-hud .hud-stats{pointer-events:none}
+body[data-player-ui] .immersive-hud .hud-stats button{pointer-events:auto}
+
+/* Collapsed categories keep the whole room available to the characters. */
+.camper-dock{position:absolute;z-index:20;left:16px;right:52px;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;color:var(--interface-ink,var(--art-text,#eee8d4));text-shadow:var(--interface-shadow,0 1px 5px #102019)}
+.camper-group{min-width:0}
+.camper-group summary{list-style:none;cursor:pointer;min-height:48px;padding:10px 4px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;letter-spacing:.12em;touch-action:manipulation;border-radius:8px;background:linear-gradient(transparent,rgb(17 28 24 / var(--ui-menu-alpha,.1)))}
+.camper-group summary::-webkit-details-marker{display:none}
+.camper-group summary span{font-size:11px;opacity:.65;transition:transform .15s}
+.camper-group[open] summary{color:var(--interface-accent,#d8c295)}
+.camper-group[open] summary span{transform:rotate(180deg)}
+.camper-group-items{position:absolute;left:0;right:0;bottom:calc(100% + 10px);padding:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;border:0;border-radius:14px;background:linear-gradient(#1b2b25ed,#15261ff5);box-shadow:0 10px 40px #09151033;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.camper-group-items button{display:flex;align-items:center;justify-content:space-between;min-width:0;min-height:48px;padding:10px 4px;gap:8px;background:none;border:0;font-size:13px;text-align:left;letter-spacing:.05em;color:inherit;text-shadow:inherit}
+.camper-group-items button i{font-size:11px;font-style:normal;color:var(--interface-accent,#d8c295);opacity:.7}
+.camper-group-items button:hover{color:var(--interface-accent,#d8c295)}
+.camper-group summary:focus-visible,.camper-group-items button:focus-visible{outline:1px solid var(--interface-accent,#d8c295);outline-offset:1px}
+.hud-hidden .camper-dock{visibility:hidden;pointer-events:none;opacity:0}
+.mood-house .move-joystick{bottom:calc(95px + env(safe-area-inset-bottom))}
+.mood-house .nearby-interact{bottom:calc(95px + env(safe-area-inset-bottom))}
+.mood-house .actor-name{pointer-events:none}
+.mobile-scene .actor-companion .actor-figure{pointer-events:none}
+.mobile-scene .actor-companion .actor-figure>svg{pointer-events:visiblePainted}
+.mobile-scene .actor-companion .actor-figure>img{pointer-events:auto}
+@media(max-width:360px){.camper-dock{left:10px;right:44px;gap:2px}.camper-group summary{font-size:13px;gap:4px;letter-spacing:.04em}.camper-group-items{padding:12px;gap:4px 10px}.camper-group-items button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.camper-group summary span{transition:none}}
+.camper-dock{position:fixed;z-index:30}
+.game-shell:has(.camper-group[open]) .movement-controls{visibility:hidden;pointer-events:none}
+.camper-group:not([open]) .camper-group-items{display:none}
+
+/* One shared scene camera enlarges the ground, furniture and actors together. */
+.game-shell .scene-plane{transform-origin:0 0;will-change:transform}
+.game-shell .mobile-scene{touch-action:none}
+.game-shell .mobile-scene.drag-moving{cursor:grabbing}
+.game-shell .move-joystick,.game-shell .nearby-interact{display:none!important}
+.game-shell .scene-hotspot span{font-size:0;opacity:.65}
+.game-shell .scene-hotspot span i{width:4px;height:4px;margin:0}
+.game-shell .scene-hotspot.is-near span,.game-shell .scene-hotspot:focus-visible span{font-size:5px;opacity:1}
+.game-shell .actor-name{font-size:5px!important;letter-spacing:.04em}
+.game-shell .actor-name>span{font-size:3px}
+/* RPG dialogue stays at the bottom while the scene remains visible. */
+.rpg-story{background:transparent!important;pointer-events:none}
+.rpg-story .story-backdrop,.rpg-story .story-shade,.rpg-story .story-person{display:none}
+.rpg-story.rpg-cinematic .story-backdrop{display:block}
+.rpg-story .story-top{inset:auto 12px calc(28% + 12px) auto;left:auto;max-width:calc(100% - 24px);padding:0;background:none;pointer-events:auto;gap:8px;font-size:11px;text-shadow:0 1px 5px #101e18}
+.rpg-story .story-top>span{display:none}
+.rpg-story .story-top button{background:#17271ee0;border-radius:18px;padding:7px 12px;min-height:36px}
+body[data-player-ui] .rpg-story .story-reading,.rpg-story .story-reading{pointer-events:auto;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:auto;max-height:28%;min-height:145px;overflow:auto;padding:14px 16px 10px 106px;border:1px solid #d3c29b55;border-radius:10px;background:linear-gradient(120deg,#26382ff5,#15271ff2);box-shadow:0 6px 24px #06120c55;isolation:isolate}
+.rpg-story .story-reading:before{display:none!important}
+.rpg-story .story-headshot{position:absolute;top:18px;left:14px;width:76px;height:82px;overflow:hidden;border-radius:7px;background:#c4c59c12;pointer-events:none}
+.rpg-story .story-headshot[hidden]{display:none}
+.rpg-story .story-headshot svg,.rpg-story .story-headshot img{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:150px;height:180px;max-width:none;object-fit:cover;object-position:top}
+.rpg-story .story-speaker{font-size:15px;color:var(--art-accent,#e2ca98);letter-spacing:.08em;font-weight:600}
+.rpg-story .story-text{font:inherit;font-size:14px;line-height:1.75;min-height:48px;margin:7px 0 0;padding:0;text-align:left;background:transparent;color:#f1e8d4;border:0;width:100%}
+.rpg-story .story-reading:has(.story-headshot[hidden]){padding-left:16px}
+.rpg-story .story-choices{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:6px}
+body[data-player-ui] .rpg-story .story-choices button,.rpg-story .story-choices button{font-size:12px;min-height:36px;padding:5px 0;background:none;border:0;color:#efdab2;line-height:1.5;text-align:left}
+.rpg-story .story-reading footer{font-size:10px;margin-top:4px;gap:4px}
+.rpg-story .story-reading footer button{padding:5px 0;min-height:30px}
+.rpg-story .story-history{pointer-events:auto;position:absolute;inset:12% 12px 32%;overflow:auto;padding:18px;background:#14251ff5;border-radius:10px}
+@media(max-width:360px){body[data-player-ui] .rpg-story .story-reading,.rpg-story .story-reading{left:8px;right:8px;padding:12px 12px 8px 84px;max-height:32%;min-height:134px}.rpg-story .story-headshot{left:10px;width:62px;height:70px}.rpg-story .story-headshot svg,.rpg-story .story-headshot img{width:125px;height:150px}.rpg-story .story-text{font-size:12px;line-height:1.65}.rpg-story .story-top{bottom:calc(32% + 10px)}}
+/* Transparent SVG margins leave the floor available for tap and drag movement. */
+.mobile-scene .world-prop:not(.prop-tree){pointer-events:none}
+.mobile-scene .world-prop:not(.prop-tree)>svg{pointer-events:visiblePainted;cursor:pointer}
+
+/* The player answers from the right; NPC portraits stay on the left. */
+body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-story[data-speaker-side=right] .story-reading{padding-left:16px;padding-right:106px}
+.rpg-story[data-speaker-side=right] .story-headshot{left:auto;right:14px}
+.rpg-story[data-speaker-side=right] .story-speaker,.rpg-story[data-speaker-side=right] .story-text{text-align:right}
+.rpg-story[data-speaker-side=right] .story-choices{justify-content:flex-end}
+.rpg-story[data-speaker-side=narrator] .story-text{text-align:left}
+@media(max-width:360px){body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-story[data-speaker-side=right] .story-reading{padding-left:12px;padding-right:84px}.rpg-story[data-speaker-side=right] .story-headshot{left:auto;right:10px}}
+
+/* Chibi art trial: preserve the transparent silhouette and crop heads for RPG dialogue. */
+.rpg-story .story-headshot img{width:112px;height:168px;top:-5px;object-fit:contain;object-position:top center}
+@media(max-width:360px){.rpg-story .story-headshot img{width:94px;height:141px;top:-4px}}
+/* Raster sprites must fit the ground-anchored actor box, like the SVG fallback. */
+.scene-actor .actor-figure>.custom-portrait{position:absolute;inset:0;min-width:0;min-height:0;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;object-position:center bottom}
+
+/* Frame-based sprite compositor: outfit and expression are independent layers. */
+.chibi-sprite{display:block;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;image-rendering:pixelated;cursor:inherit}
+.scene-actor .actor-figure>.chibi-sprite{position:absolute;inset:0;max-width:100%;max-height:100%;width:100%;height:100%}
+.scene-actor[data-facing=left] .actor-figure>.chibi-sprite{transform:scaleX(-1)}
+.scene-actor:has(.chibi-sprite) .actor-figure{animation:none!important}
+.rpg-story .story-headshot>.chibi-sprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.entry-character>.chibi-sprite,.bond-closeup>.chibi-sprite{width:100%;height:100%;object-fit:contain}
+.bond-avatar>.chibi-sprite{width:100%;height:100%}.status-portrait>.chibi-sprite{width:54px;height:70px}
+.expression-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.expression-gallery button{display:grid;justify-items:center;gap:7px;min-width:0}.expression-gallery .chibi-sprite{width:100%;height:auto;aspect-ratio:192/240}
+/* Tap-to-read keeps the scene visible but captures taps until the dialogue closes. */
+.rpg-story{pointer-events:auto;touch-action:manipulation}
+.rpg-story .story-reading footer{justify-content:space-between}
+.story-tap-hint{font-size:10px;opacity:.7}
+.travel-map .travel-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 10px;overflow:visible;white-space:normal}
+.travel-map .travel-destinations button{min-height:44px;font-size:13px;border-bottom:1px solid #e2cba633}
+.travel-map .travel-destinations .travel-current{color:#ffdda1}
+.travel-map .travel-nodes button{transform:translate(-50%,-100%) scale(var(--map-label-scale,1));transform-origin:50% 100%;font-size:12px;min-width:70px;letter-spacing:0;padding:7px 3px 19px}
+.travel-map .travel-camper svg{scale:var(--map-car-scale,1);transform-origin:50% 75%}
+.travel-map header [data-board]{font-size:13px;min-height:44px;margin-left:auto;margin-right:14px;pointer-events:auto}
+
+/* Keep the approved full sprite intact at the neck; expression heads belong in dialogue. */
+.game-shell .actor-backpack,.game-shell .actor-prop{display:none!important}
+.game-shell .scene-plane .world-prop:has(.illustrated-object){aspect-ratio:auto}
+.illustrated-object,.illustrated-furniture{image-rendering:pixelated}
+.mobile-scene .world-prop>.illustrated-object>image{pointer-events:visiblePainted}
+/* The grid covers the whole room floor and stays legible above the decoration layers. */
+.furniture-grid{z-index:6;mix-blend-mode:screen}
+.illustrated-travel .travel-land{background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated}
+.illustrated-travel .travel-roads>rect,.illustrated-travel .travel-roads>path{display:none}
+.illustrated-travel .travel-road-lines{opacity:.5}
+.illustrated-travel .travel-road-lines path{stroke:#e0c28b;stroke-width:8}
+.illustrated-travel{background-size:cover;background-position:center}
+.avatar-editor{z-index:1200!important}.avatar-sheet{width:min(560px,100%);max-height:94dvh;overflow:auto;background:#20332a;border:1px solid #cfb98566;border-radius:14px;padding:18px}.avatar-sheet header{display:flex;align-items:center;gap:10px}.avatar-sheet header h2{font-size:18px;margin-right:auto}.avatar-sheet button{background:#a48e5d33;border:0;border-radius:7px;padding:10px}.avatar-preview{height:260px;display:grid;place-items:center;background:radial-gradient(#c2bc9144,transparent 70%)}.avatar-preview svg{height:100%;max-width:100%}.avatar-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}.avatar-fields label{display:grid;gap:7px;font-size:13px}.avatar-fields select{background:#13281f;color:#f0dfbd;padding:10px;max-width:100%}.avatar-fields input{width:100%;accent-color:#d6bc83}.scene-actor .actor-figure>.custom-avatar{position:absolute;inset:0;width:100%;height:100%}.rpg-story .story-headshot>.custom-avatar{position:absolute;width:135%;height:190%;left:-17%;top:-8%}.pose-walking:has(.custom-avatar) .actor-figure{animation:actor-walk .28s infinite!important}
+.travel-viewport{touch-action:none}.travel-nodes .travel-place{position:absolute;transform:translate(-50%,-100%) scale(var(--map-label-scale,1));transform-origin:50% 100%;white-space:nowrap;font-size:12px;color:#fff0cb;text-shadow:0 2px 4px #14271b;pointer-events:none}.travel-menu>summary{cursor:pointer;list-style:none;padding:14px;letter-spacing:.1em;background:#193026bb;border-radius:12px}.travel-menu:not([open]) .travel-destinations{display:none}.travel-menu[open] .travel-destinations{padding:12px;background:#193026e8}.travel-signs{position:absolute;top:100px;left:14px;right:14px;z-index:4;display:flex;gap:6px;pointer-events:none}.travel-sign{flex:1;display:grid;grid-template-columns:22px 1fr;gap:3px;padding:8px;background:#665039dd;border:1px solid #d5b78455;font-size:11px;min-width:0}.travel-sign i{font-style:normal;align-self:center}.travel-sign b{font-weight:500;overflow-wrap:anywhere}.travel-sign small{grid-column:2;opacity:.8}
+.bottom-nav:has([data-action=relationships]){grid-template-columns:repeat(3,minmax(0,1fr))}.expression-gallery .custom-avatar{width:100%;height:130px}.avatar-sheet header{flex-wrap:wrap}.avatar-sheet header button{font-size:12px}
+.avatar-sheet{color:#f1e3c5}.avatar-sheet h2,.avatar-sheet label,.avatar-sheet button{color:inherit}
+.avatar-preview .detailed-avatar{height:100%;width:auto;aspect-ratio:192/240;max-width:100%;object-fit:contain}.scene-actor .actor-figure>.detailed-avatar{position:absolute;inset:0;width:100%;height:100%}.rpg-story .story-headshot>.detailed-avatar{position:absolute;width:135%;height:190%;left:-17%;top:-8%}.expression-gallery .detailed-avatar{width:100%;height:auto;aspect-ratio:192/240}

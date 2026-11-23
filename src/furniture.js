@@ -1,13 +1,14 @@
+import {getObjectArt} from './visual-system.js';
 import {projectWorld} from './depth-world.js';
 export const FURNITURE_CATALOG={
- bench:{name:'木製長椅',wood:8,w:14,d:6,h:8,color:'#ac8861'},
- table:{name:'餐桌',wood:12,w:15,d:11,h:8,color:'#ba936b'},
- chair:{name:'靠背椅',wood:5,w:7,d:7,h:10,color:'#9b7756'},
- large_bed:{name:'同居加大床',wood:0,shopOnly:true,price:120,w:22,d:19,h:6,color:'#a38a9c'},
- bed:{name:'小床',wood:16,w:12,d:19,h:6,color:'#8eaa98'},
- shelf:{name:'收納櫃',wood:14,w:14,d:6,h:15,color:'#a98961'},
- rug:{name:'編織地毯',wood:4,w:18,d:13,h:0,color:'#b88f79'},
- planter:{name:'盆栽',wood:6,w:7,d:7,h:6,color:'#b37f62'}
+ bench:{name:'木製長椅',wood:8,w:26,d:10,h:8,color:'#ac8861'},
+ table:{name:'餐桌',wood:12,w:26,d:18,h:8,color:'#ba936b'},
+ chair:{name:'靠背椅',wood:5,w:12,d:12,h:10,color:'#9b7756'},
+ large_bed:{name:'同居加大床',wood:0,shopOnly:true,price:120,w:34,d:28,h:6,color:'#a38a9c'},
+ bed:{name:'小床',wood:16,w:24,d:28,h:6,color:'#8eaa98'},
+ shelf:{name:'收納櫃',wood:14,w:26,d:10,h:15,color:'#a98961'},
+ rug:{name:'編織地毯',wood:4,w:30,d:22,h:0,color:'#b88f79'},
+ planter:{name:'盆栽',wood:6,w:11,d:11,h:6,color:'#b37f62'}
 };
 const furnitureClamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const furnitureNumber=(v,fallback)=>Number.isFinite(v)?v:fallback;
@@ -41,6 +42,8 @@ export function furnitureObjectMarkup(item,{selected=false,invalid=false,interac
  }else if((item.kind==='bed'||item.kind==='large_bed')){shape=box(-w/2,-d/2,w,d,0,h*.55,furnitureShade(color,.72))+box(-w*.48,-d*.48,w*.96,d*.96,h*.55,h*.4)+box(-w*.4,-d*.4,w*.8,d*.22,h*.95,h*.18,'#e1d5b6');}
  else if(item.kind==='shelf'){shape=box(-w/2,-d/2,w,d,0,h);for(const level of [.3,.65])shape+=box(-w*.44,-d*.1,w*.88,d*.62,h*level,h*.08,furnitureShade(color,.65));}
  else{shape=box(-w/2,-d/2,w,d,0,h);for(const [x,y] of [[-.2,0],[.2,.1],[0,-.15]]){const p=furnitureLocal(item,x*w,y*d,h*1.5);shape+=`<ellipse cx="${p.x}" cy="${p.y}" rx="${w*2.2}" ry="${h*2.5}" fill="${x<0?'#647e4c':'#81975c'}"/>`;}}
+ const art=getObjectArt(item.kind,item.kind==='rug'?0:item.rotation);if(art){const anchor=projectWorld(item),[sx,sy,sw,sh]=art.rect,corners=furnitureCorners(item).map(projectWorld),left=Math.min(...corners.map(p=>p.x)),right=Math.max(...corners.map(p=>p.x)),bottom=Math.max(...corners.map(p=>p.y)),width=right-left,height=width/(sw/sh)*heightScale;const view=art.view??Math.floor((item.rotation+45)/90)%4,delta=(item.rotation-view*90+540)%360-180,shear=item.kind==='rug'?0:Math.tan(delta*Math.PI/180)*.3;const target=[1,3,5].map(i=>parseInt(item.color.slice(i,i+2),16)),base=[1,3,5].map(i=>parseInt(FURNITURE_CATALOG[item.kind].color.slice(i,i+2),16)),ratios=target.map((v,i)=>Math.min(2,v/(base[i]||1)).toFixed(3)),filterId=`furniture-tint-${interactive?'edit':'view'}-${item.id}`;shape=`<defs><filter id="${filterId}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${ratios[0]} 0 0 0 0 0 ${ratios[1]} 0 0 0 0 0 ${ratios[2]} 0 0 0 0 0 1 0"/></filter></defs><g filter="url(#${filterId})" data-yaw="${item.rotation}" data-view="${view}" transform="translate(${anchor.x} ${bottom}) matrix(1 ${shear.toFixed(4)} 0 1 0 0) translate(${-anchor.x} ${-bottom})"><svg x="${left}" y="${bottom-height}" width="${width}" height="${height}" viewBox="${sx} ${sy} ${sw} ${sh}" preserveAspectRatio="none" class="illustrated-furniture" data-object-art="${item.kind}" style="overflow:hidden"><image href="${art.url}" width="${art.width}" height="${art.height}"/></svg></g>`;}
+ if(art&&item.kind==='rug'){const [sx,sy,sw,sh]=art.rect,o=furnitureLocal(item,-w/2,-d/2,.1),px=furnitureLocal(item,w/2,-d/2,.1),py=furnitureLocal(item,-w/2,d/2,.1);shape=`<g data-yaw="${item.rotation}" data-view="0" transform="matrix(${(px.x-o.x)/sw} ${(px.y-o.y)/sw} ${(py.x-o.x)/sh} ${(py.y-o.y)/sh} ${o.x} ${o.y})"><svg width="${sw}" height="${sh}" viewBox="${sx} ${sy} ${sw} ${sh}" class="illustrated-furniture" data-object-art="rug" preserveAspectRatio="none" style="overflow:hidden"><image href="${art.url}" width="${art.width}" height="${art.height}"/></svg></g>`;}
  const ground=[[-w/2,-d/2],[w/2,-d/2],[w/2,d/2],[-w/2,d/2]].map(([x,y])=>furnitureLocal(item,x,y));
  const footprint=selected?`<polygon points="${furniturePoints(ground)}" fill="${invalid?'#df706933':'#f7dd9422'}" stroke="${invalid?'#ff8c80':'#ffe4a0'}" stroke-width="2.5" stroke-dasharray="5 3"/>`:'';
  const xs=ground.map(p=>p.x),ys=ground.map(p=>p.y),right=Math.max(...xs),bottom=Math.max(...ys),top=Math.min(...ys),left=Math.min(...xs),unit=handleScale;
@@ -50,3 +53,6 @@ export function furnitureObjectMarkup(item,{selected=false,invalid=false,interac
  return `<svg class="furniture-object${selected?' selected':''}" data-furniture-object="${item.id}" viewBox="0 0 720 640" preserveAspectRatio="none" style="z-index:${selected&&interactive?1500:depth}" aria-hidden="${!interactive}"><g data-furniture-id="${item.id}" class="furniture-shape${interactive?' editable':''}"><title>${FURNITURE_CATALOG[item.kind].name}</title>${footprint}${shape}${handles}</g></svg>`;
 }
 export function furnitureMarkup(items,scene,options={}){return items.filter(item=>!item.stored&&item.scene===scene).map(item=>furnitureObjectMarkup(item,{...options,selected:item.id===options.selected})).join('');}
+
+// Reflow old layouts against the same full-size footprints used by the new artwork.
+export function reconcileFurnitureLayout(items,maps){const accepted=[],originalOrder=new Map(items.map((item,i)=>[item.id,i]));let moved=0,stored=0;const priority=[...items].sort((a,b)=>Number(['bed','large_bed'].includes(b.kind))-Number(['bed','large_bed'].includes(a.kind)));for(const source of priority){const item={...source},map=maps.find(m=>m.id===item.scene);if(item.stored||!map){accepted.push(item);continue;}const reserved=[map.spawn,...map.portals,...map.services],valid=point=>!furniturePlacementError({...item,...point},accepted,map,reserved);if(!valid(item)){const points=[];for(let y=map.bounds.minY;y<=map.bounds.maxY;y+=2)for(let x=map.bounds.minX;x<=map.bounds.maxX;x+=2)points.push({x,y});points.sort((a,b)=>Math.hypot(a.x-item.x,a.y-item.y)-Math.hypot(b.x-item.x,b.y-item.y));const free=points.find(valid);if(free){Object.assign(item,free);moved++;}else{item.stored=true;stored++;}}accepted.push(item);}return {items:accepted.sort((a,b)=>originalOrder.get(a.id)-originalOrder.get(b.id)),moved,stored};}

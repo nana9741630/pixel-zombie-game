@@ -1,3 +1,4 @@
+import {visualExpression} from './visual-system.js';
 import {bondRules,bondProgress,initializeRelationships,affectionFactor,gainBondAffection,resolveConfession,housingCapacity,livingCharacters,canHouse,requestMoveIn,moveBackOwn,sootheBond,recallRequirements,recallCharacter,purchaseLargeBed,recordBondEvent} from './relationships.js';
 import {escapeHTML} from './story-content.js';
 import {mountStoryReader} from './story-reader.js';
@@ -13,6 +14,7 @@ export function createRelationshipUI({state,characters,portrait,modal,close,rend
  const sheet=document.querySelector('.modal');if(!sheet||!npc)return;sheet.classList.add('bond-character-modal');sheet.parentElement.classList.add('bond-character-overlay');
  let person=sheet.querySelector('.bond-person');if(!person){person=document.createElement('div');person.className='bond-person';person.innerHTML=`<div class="bond-closeup">${portrait('npc:'+npc.id)}</div><div><strong>${escapeHTML(npc.name)}</strong>${hearts(npc)}<p>${place(npc)} · 心情：${mood(npc)}</p></div>`;}
  let quote=sheet.querySelector('.bond-quote');if(!quote){quote=document.createElement('p');quote.className='bond-quote';quote.textContent=line;}
+ const closeup=person.querySelector('.bond-closeup');if(closeup)closeup.innerHTML=portrait('npc:'+npc.id,visualExpression(line));
  const stage=document.createElement('section');stage.className='bond-character-stage';stage.setAttribute('aria-label',npc.name+'角色近景');const image=getBackground();if(image){sheet.style.setProperty('--bond-scene-image',`url("${image}")`);}stage.append(person,quote);
  const panel=document.createElement('section');panel.className='bond-choice-panel';panel.setAttribute('aria-label','互動選項與條件');for(const child of [...sheet.children])if(child.tagName!=='HEADER')panel.append(child);sheet.append(stage,panel);panel.scrollTop=0;
  }
