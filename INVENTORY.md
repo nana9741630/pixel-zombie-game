@@ -9,6 +9,11 @@
 - 長按約 0.45 秒後拖曳：右拉移動這一堆至倉庫，倉庫內右拉取回背包；左拉使用一份或裝備／卸下武器；上拉選數量分堆；下拉選這一堆可丟棄的數量，再次確認才丟棄。四方向都有文字、數量和不能操作的原因；拉回中央、觸控取消或切換視窗不執行。
 - 食物卡片顯示效果，左拉與詳情預覽實際數值，例如生命 95 → 100、實際 +5；支援物品定義中的正負效果，使用後顯示實際增減。一般向下滑不啟動手勢，點擊與詳情按鈕仍可操作。
 - 分堆會留下兩張可單獨操作的卡片，例如 10 分成 3 與 7，重新開啟仍保留，總數不變。依堆疊上限分別計算格數；若需要額外格位而放不下，完全不變更。新獎勵會填補已有堆的空位，不把已分開的堆自動合併。
+- 拖動卡片右下的 ⠿ 可立即整理：相同物品拖在一起合併分堆，不同物品拖在一起開啟小袋子設定；拖到已有袋子則直接放入。手機卡片本體橫向快速拖曳也可整理，垂直滑動保留給瀏覽；滑鼠可直接拖曳。取消拖曳不動物品，原長按四向操作保留。
+- 「＋」建立小袋子，清單可勾選物品和份數，提供全部選取／全部取消。可以直接建空袋，隨即顯示放入清單。袋內的放入、取出也使用相同精簡清單，整批交易成功才移動物品。
+- 主清單的「存放／取回」也可批次移動散放物品，使用同樣的全選、取消與份數清單；整袋移動則在袋子編輯頁操作。
+- 袋子可選「自訂分類」並填名稱，或從料理用途選單選「煮蔬菜湯／煮蘿蔔湯」。長按袋名或點旁邊的筆可修改；功能用途由選單命名。袋子編輯頁也可整袋存倉／取回或解散，解散會把內容放回原處。
+- 蘿蔔湯需蘿蔔 ×2、飲水 ×1，沿用現有火候小遊戲與熱湯成品；原蔬菜湯仍只需蘿蔔 ×2。從廚房選配方或點料理袋的「料理」開始，完成才優先扣對應袋材料，再用散放物資及其他袋補足；取消不扣料。
 - 介面採禮物挑選目錄風格：深綠底、香檳金細線、柔光物品展示與奶油色詳情面板。操作面板高度依上方固定區域調整，手機上不遮住搜尋與分類；桌面可在清單旁查看。
 - 搜尋物品、依材料／食材／食物／藥品／武器／燃油分類，查看用途與數量。分類以土棕／葉綠／暖橙／青綠／灰藍／赭紅區分，同時保留文字標籤；顏色不代表稀有度。
 - 在自己的房車或停靠營地按指定數量或「全部」雙向存取。外出只能查看倉庫；製作、料理與送禮只可用當地可存取的物資。
@@ -36,7 +41,11 @@
 ```js
 inventory: {
   version: 1,
-  backpack: {capacity: 24, items: {wood: 24, bandage: 10}, piles: {bandage: [3, 7]}},
+  backpack: {
+    capacity: 24, items: {wood: 24, bandage: 10}, piles: {bandage: [3, 7]},
+    bags: [{id: 'pouch_<uuid>', name: '煮蘿蔔湯', purpose: 'carrot_soup',
+            items: {carrot: 2, drinking_water: 1}}]
+  },
   warehouse: {capacity: 96, items: {}},
   pending: {items: {}},
   unknown: {},
@@ -46,7 +55,9 @@ inventory: {
 vehicleFuel: 30
 ```
 
-items 仍是唯一物品總數來源，選用的 piles 只是同一數量如何分堆的版面資料，總和必須等於 items。未手動分堆的同類物資可彙整成一張卡片，依上限佔一格或多格；手動分堆後各卡分開佔格。所有發獎、使用、轉移、丟棄和舊資源扣除都會同步調整分堆。載入時忽略不合法或超出容量的分堆版面，保留實際物資總數。
+每個容器的 items 是該處的實際數量；袋內物資會從外層 items 移出，總數為散放與各袋內容相加，只計算一次。選用的 piles 只是該容器如何分堆的版面資料，總和必須等於同處 items。未手動分堆的同類物資可彙整成一張卡片，依上限佔一格或多格；手動分堆後各卡分開佔格。袋內物資仍佔用背包或倉庫總格位，空袋不佔格，每處最多 24 袋，不提供巢狀袋子。所有發獎、使用、轉移、丟棄和舊資源扣除都會同步調整數量與分堆。載入時忽略不合法或超出容量的分堆版面，保留實際物資；無法留在原袋的內容轉入可用的散放空間或待領區。
+
+袋子以 `bag:<id>` 作為服務層容器位置，`inventoryContainer()`／`service.container()` 解析，`service.parent()` 回傳所屬背包或倉庫。袋子 ID 支援沒有 randomUUID 的離線開啟方式。`inventorySlots()` 包含所有袋內格數；`inventoryCount()` 計入所有子袋，但不重複計算；`available()` 和 `piles()` 操作指定容器實際持有量。
 
 `initializeInventory()` 只在首次遷移時讀取舊 wood／food／carrots，並保留 `inventoryLegacyBackup`；之後以 inventory 為準。food 對應 vegetable_soup、carrots 對應 carrot，金幣及其他進度不變。
 
@@ -63,6 +74,11 @@ inventory.transfer('wood', 20, 'backpack', 'warehouse'); // 完整成功或完�
 inventory.use('bandage');
 inventory.split('bandage', 3, 'backpack', 0); // 把第 0 堆的 10 分成 3 和 7
 inventory.transfer('bandage', 3, 'backpack', 'warehouse', {pileIndex: 0});
+inventory.mergePiles('bandage', 0, 1, 'backpack');
+const pouch = inventory.createBag({location: 'backpack', purpose: 'carrot_soup',
+  entries: [{id: 'carrot', quantity: 2}, {id: 'drinking_water', quantity: 1}]});
+inventory.batchTransfer([{id: 'carrot', quantity: 1}], 'backpack', 'bag:'+pouch.bagId);
+inventory.consumeRecipe('carrot_soup'); // 完整檢查所有材料，優先用對應袋，失敗完全不扣
 inventory.equip('rusty_knife');
 const bonus = inventory.weapon()?.attack || 0;
 ```
