@@ -5,7 +5,7 @@ import {mkdtemp,mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {syncStudio} from '../scripts/sync-studio.mjs';
-import {initializeStudioSyncBase,studioContentFiles} from '../scripts/studio-content.mjs';
+import {initializeStudioSyncBase,initializeItemArt,studioContentFiles} from '../scripts/studio-content.mjs';
 
 const branch='development/latest-prototype';
 const git=(dir,args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
@@ -23,6 +23,14 @@ async function fixture(){
 }
 const editStory=async f=>{const path=join(f.data,'content/story.txt'),text=await readFile(path,'utf8');await writeFile(path,text+'\n');return text+'\n';};
 const fakeBuild=async(_,options)=>{for(const name of ['play.html','play-mobile.html','relationship-demo.html'])await writeFile(new URL(name,options.outputRoot),'built player');};
+
+test('old studio item artwork upgrades keep authored item values and a pre-upgrade backup',async()=>{
+ const f=await fixture();try{
+  const path=join(f.data,'content/items.json'),items=JSON.parse(await readFile(path,'utf8'));delete items.art;for(const item of items.items)delete item.iconFrame;items.items[0].name='自訂木材';items.items[0].stackLimit=42;const previous=JSON.stringify(items);await writeFile(path,previous);
+  await initializeItemArt(f.data,f.repo);const upgraded=JSON.parse(await readFile(path,'utf8'));assert(upgraded.art.image.startsWith('data:image/webp;base64,'));assert.equal(upgraded.items[0].name,'自訂木材');assert.equal(upgraded.items[0].stackLimit,42);assert.equal(upgraded.items[0].iconFrame,0);assert.equal(await readFile(join(f.data,'items-art-migration.json'),'utf8'),previous);
+  upgraded.art.image='custom-author-art';const authored=JSON.stringify(upgraded);await writeFile(path,authored);await initializeItemArt(f.data,f.repo);assert.equal(await readFile(path,'utf8'),authored);
+ }finally{await rm(f.root,{recursive:true,force:true});}
+});
 
 test('existing studio baselines add only the new unedited item seed and retain authored data',async()=>{
  const f=await fixture();try{

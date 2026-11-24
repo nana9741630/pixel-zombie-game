@@ -8,6 +8,11 @@ const saved=state=>JSON.parse(JSON.stringify(state));
 test('item definitions validate IDs, references, stacks, effects and weapons',()=>{
  assert.equal(validateItems(catalog),catalog);for(const change of [p=>p.items[0].stackLimit=0,p=>p.items[1].id=p.items[0].id,p=>p.items[0].id='../bad',p=>p.items[0].effects={hp:-2},p=>p.items.find(i=>i.category==='weapon').stackLimit=2,p=>p.starterKit.items[0].id='missing']){const bad=structuredClone(catalog);change(bad);assert.throws(()=>validateItems(bad));}
 });
+test('item artwork validates embedded atlas and frame bounds, and retains text-only compatibility',()=>{
+ const old=structuredClone(catalog);delete old.art;for(const item of old.items)delete item.iconFrame;assert.equal(validateItems(old),old);
+ assert.equal(new Set(catalog.items.map(item=>item.iconFrame)).size,catalog.items.length);
+ for(const change of [c=>c.art.image='https://example.test/track.png',c=>c.art.columns=0,c=>c.items[0].iconFrame=16,c=>c.items[0].iconFrame=-1,c=>delete c.art]){const bad=structuredClone(catalog);change(bad);assert.throws(()=>validateItems(bad));}
+});
 test('old counters migrate without loss, retain a backup and survive repeated reloads',()=>{
  const f=fixture({wood:275,food:17,carrots:61,gold:500});assert.equal(f.service.count('wood'),275);assert.equal(f.service.count('vegetable_soup'),17);assert.equal(f.service.count('carrot'),61);assert.deepEqual(f.state.inventoryLegacyBackup,{wood:275,food:17,carrots:61});assert.equal(f.state.gold,500);const first=saved(f.state);initializeInventory(first,catalog);bindInventoryResources(first,catalog);assert.deepEqual(saved(first),saved(f.state));
 });

@@ -5,6 +5,16 @@ import {join} from 'node:path';
 export const studioContentFiles=['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json','items.json'];
 export const contentHash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
+// Add pictures to pre-icon inventories without replacing authored names or effects.
+export async function initializeItemArt(dataDir,sourceDir){
+ const file=join(dataDir,'content/items.json'),previous=await readFile(file,'utf8'),items=JSON.parse(previous);
+ if(Object.hasOwn(items,'art'))return;
+ const seed=JSON.parse(await readFile(join(sourceDir,'content/items.json'),'utf8'));if(!seed.art)return;
+ items.art=seed.art;for(const item of items.items){const original=seed.items.find(i=>i.id===item.id);if(original&&item.iconFrame===undefined)item.iconFrame=original.iconFrame;}
+ try{await writeFile(join(dataDir,'items-art-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+ const temporary=join(dataDir,'content/.items-art-writing.json');await writeFile(temporary,JSON.stringify(items)+'\n');await rename(temporary,file);
+}
+
 // Older persistent studios predate entry settings. Add only that missing field;
 // retain all authored art and keep a local copy of the original configuration.
 export async function initializeEntryArt(dataDir,sourceDir){
