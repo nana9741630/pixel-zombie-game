@@ -441,13 +441,15 @@ const roomClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const roomFacing=a=>((Math.round((Number.isFinite(a)?a:0)/90)*90)%360+360)%360;
 const setRoomView=angle=>roomView=roomFacing(angle);
 const getRoomView=()=>roomView;
+function settleRoomView(state){if(state.roomViewBasis===1)return;state.roomView=roomFacing(Number(state.roomView)||0);if(state.roomView%180&&Number.isFinite(state.roomPan))state.roomPan=ROOM_GRID.depth-state.roomPan;state.roomViewBasis=1;}
+
 const setRoomPan=center=>roomPan=Number.isFinite(center)?center:null;
 const getRoomPan=()=>roomClamp(roomPan??roomViewSize().width/2,3,Math.max(3,roomViewSize().width-3));
 const roomViewSize=()=>roomView%180?{width:ROOM_GRID.depth,depth:ROOM_GRID.width}:{width:ROOM_GRID.width,depth:ROOM_GRID.depth};
 // Rotate logical coordinates only. Pixel artwork is never rotated or skewed.
-function roomViewPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM_GRID.width-x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:ROOM_GRID.depth-y,y:x};default:return {x,y};}}
-function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.width-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.depth-x};default:return {x,y};}}
-const roomScreenRotation=rotation=>roomFacing(rotation-roomView);
+function roomViewPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.depth-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.width-x};default:return {x,y};}}
+function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM_GRID.depth-x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:ROOM_GRID.width-y,y:x};default:return {x,y};}}
+const roomScreenRotation=rotation=>roomFacing(rotation+roomView);
 function roomScreenFacing(facing){const angles={front:0,left:90,back:180,right:270};return ['front','left','back','right'][roomScreenRotation(angles[facing]??0)/90];}
 // The same aspect-preserving cover rectangle drives the wall image and floor calibration.
 function roomCoverBox(viewWidth,viewHeight,imageWidth,imageHeight){const cover=Math.max(viewWidth/imageWidth,viewHeight/imageHeight),width=imageWidth*cover/viewWidth*720,height=imageHeight*cover/viewHeight*640;return {x:(720-width)/2,y:(640-height)/2,width,height};}
@@ -1362,7 +1364,7 @@ value.decor=normalizeFurniture(value.decor);
 settleCamperHome(value,item=>{const map=worldConfig.maps.find(m=>m.id==='house');return !furniturePlacementError(item,value.decor,map,[map.spawn,...map.portals,...map.services]);});
 if(value.furnitureLayoutVersion!==3){value.previousFurnitureLayout=structuredClone(value.decor);const repaired=reconcileFurnitureLayout(value.decor,worldConfig.maps);value.decor=repaired.items;value.furnitureLayoutVersion=3;if(repaired.moved||repaired.stored)value.furnitureLayoutNotice=`家具尺寸已校正：${repaired.moved} 件移至附近空位，${repaired.stored} 件放回收納箱。`; }
 settleFurnitureDirections(value,worldConfig.maps);
-migrateRoomState(value);if(!loadedSave)delete value.furnitureLayoutNotice;
+migrateRoomState(value);settleRoomView(value);if(!loadedSave)delete value.furnitureLayoutNotice;
 value.npcProgress=value.npcProgress||{};value.visitedScenes=value.visitedScenes||{home:true};if(npcConfig.characters.some(n=>n.id==='npc_01')&&!value.npcProgress.npc_01)value.npcProgress.npc_01={affection:value.affection??15,talkDay:value.talkDay||0,meals:value.meals||0};if(!value.totalTalks&&value.talkDay)value.totalTalks=1;if(!value.lastMealNpc&&value.lastMealDay)value.lastMealNpc='npc_01';
 initializeRelationships(value,npcConfig.characters);
 return value;

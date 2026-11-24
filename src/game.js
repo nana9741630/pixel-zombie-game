@@ -1,4 +1,4 @@
-import {ROOM_GRID,ROOM_FURNITURE,project,unproject,furnitureType,isRoomFurniture,roomGeometry,roomFreePoint,roomWalkable,roomObstacles,roomInteractionPoint,roomAnchor,legacyToRoom,migrateRoomState,roomScreenFacing,roomViewPoint,setRoomView,setRoomPan,getRoomPan} from './room-grid.js';
+import {ROOM_GRID,ROOM_FURNITURE,project,unproject,furnitureType,isRoomFurniture,roomGeometry,roomFreePoint,roomWalkable,roomObstacles,roomInteractionPoint,roomAnchor,legacyToRoom,migrateRoomState,settleRoomView,roomScreenFacing,roomViewPoint,setRoomView,setRoomPan,getRoomPan} from './room-grid.js';
 import {roomGridMarkup,roomViewButtons} from './room-furniture.js';
 import {createTravelerProfiles} from './traveler-profiles.js';
 import {createAvatarArt} from './avatar-art.js';
@@ -54,7 +54,7 @@ value.decor=normalizeFurniture(value.decor);
 settleCamperHome(value,item=>{const map=worldConfig.maps.find(m=>m.id==='house');return !furniturePlacementError(item,value.decor,map,[map.spawn,...map.portals,...map.services]);});
 if(value.furnitureLayoutVersion!==3){value.previousFurnitureLayout=structuredClone(value.decor);const repaired=reconcileFurnitureLayout(value.decor,worldConfig.maps);value.decor=repaired.items;value.furnitureLayoutVersion=3;if(repaired.moved||repaired.stored)value.furnitureLayoutNotice=`家具尺寸已校正：${repaired.moved} 件移至附近空位，${repaired.stored} 件放回收納箱。`; }
 settleFurnitureDirections(value,worldConfig.maps);
-migrateRoomState(value);if(!loadedSave)delete value.furnitureLayoutNotice;
+migrateRoomState(value);settleRoomView(value);if(!loadedSave)delete value.furnitureLayoutNotice;
 value.npcProgress=value.npcProgress||{};value.visitedScenes=value.visitedScenes||{home:true};if(npcConfig.characters.some(n=>n.id==='npc_01')&&!value.npcProgress.npc_01)value.npcProgress.npc_01={affection:value.affection??15,talkDay:value.talkDay||0,meals:value.meals||0};if(!value.totalTalks&&value.talkDay)value.totalTalks=1;if(!value.lastMealNpc&&value.lastMealDay)value.lastMealNpc='npc_01';
 initializeRelationships(value,npcConfig.characters);
 return value;

@@ -14,13 +14,15 @@ const roomClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const roomFacing=a=>((Math.round((Number.isFinite(a)?a:0)/90)*90)%360+360)%360;
 export const setRoomView=angle=>roomView=roomFacing(angle);
 export const getRoomView=()=>roomView;
+export function settleRoomView(state){if(state.roomViewBasis===1)return;state.roomView=roomFacing(Number(state.roomView)||0);if(state.roomView%180&&Number.isFinite(state.roomPan))state.roomPan=ROOM_GRID.depth-state.roomPan;state.roomViewBasis=1;}
+
 export const setRoomPan=center=>roomPan=Number.isFinite(center)?center:null;
 export const getRoomPan=()=>roomClamp(roomPan??roomViewSize().width/2,3,Math.max(3,roomViewSize().width-3));
 export const roomViewSize=()=>roomView%180?{width:ROOM_GRID.depth,depth:ROOM_GRID.width}:{width:ROOM_GRID.width,depth:ROOM_GRID.depth};
 // Rotate logical coordinates only. Pixel artwork is never rotated or skewed.
-export function roomViewPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM_GRID.width-x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:ROOM_GRID.depth-y,y:x};default:return {x,y};}}
-export function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.width-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.depth-x};default:return {x,y};}}
-export const roomScreenRotation=rotation=>roomFacing(rotation-roomView);
+export function roomViewPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.depth-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.width-x};default:return {x,y};}}
+export function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM_GRID.depth-x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:ROOM_GRID.width-y,y:x};default:return {x,y};}}
+export const roomScreenRotation=rotation=>roomFacing(rotation+roomView);
 export function roomScreenFacing(facing){const angles={front:0,left:90,back:180,right:270};return ['front','left','back','right'][roomScreenRotation(angles[facing]??0)/90];}
 // The same aspect-preserving cover rectangle drives the wall image and floor calibration.
 export function roomCoverBox(viewWidth,viewHeight,imageWidth,imageHeight){const cover=Math.max(viewWidth/imageWidth,viewHeight/imageHeight),width=imageWidth*cover/viewWidth*720,height=imageHeight*cover/viewHeight*640;return {x:(720-width)/2,y:(640-height)/2,width,height};}
