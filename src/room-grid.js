@@ -7,30 +7,36 @@ export const ROOM_FURNITURE={
  rug:{w:3,d:4,h:.015},planter:{w:1,d:1,h:.7},
  kitchen:{w:2,d:2,h:1.15,interaction:'cook'},wardrobe:{w:1,d:2,h:1.8,interaction:'wardrobe'}
 };
-let roomCamera=null;
+let roomCamera=null,roomView=0,roomPan=null;
 export const furnitureType=item=>item?.type||item?.kind;
 export const isRoomFurniture=item=>(item?.version===3||typeof item?.type==='string')&&Number.isFinite(item.gridX)&&Number.isFinite(item.gridY);
 const roomClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const roomFacing=a=>((Math.round((Number.isFinite(a)?a:0)/90)*90)%360+360)%360;
-export function setRoomProjection(metrics){
- if(!metrics?.grid||!metrics.floor){roomCamera=null;return;}
- const H=metrics.floor.matrix,aspect=metrics.imageAspect,px=.5,vu=H[0]/H[6],vv=H[1]/H[7],f2=-(vu-px)*(vv-px),f=Number.isFinite(f2)?Math.sqrt(Math.max(.0001,f2)):0;
- // Recover one vertical cell from the same camera metric as a horizontal cell.
- const heightUnit=Math.hypot(H[0]-px*H[6],f*H[6])/(ROOM_GRID.width*aspect);
- roomCamera={...metrics,H,inverse:metrics.floor.inverse,heightUnit};
+export const setRoomView=angle=>roomView=roomFacing(angle);
+export const getRoomView=()=>roomView;
+export const setRoomPan=center=>roomPan=Number.isFinite(center)?center:null;
+export const getRoomPan=()=>roomClamp(roomPan??roomViewSize().width/2,3,Math.max(3,roomViewSize().width-3));
+export const roomViewSize=()=>roomView%180?{width:ROOM_GRID.depth,depth:ROOM_GRID.width}:{width:ROOM_GRID.width,depth:ROOM_GRID.depth};
+// Rotate logical coordinates only. Pixel artwork is never rotated or skewed.
+export function roomViewPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM_GRID.width-x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:ROOM_GRID.depth-y,y:x};default:return {x,y};}}
+export function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.width-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.depth-x};default:return {x,y};}}
+export const roomScreenRotation=rotation=>roomFacing(rotation-roomView);
+export function roomScreenFacing(facing){const angles={front:0,left:90,back:180,right:270};return ['front','left','back','right'][roomScreenRotation(angles[facing]??0)/90];}
+export function roomSceneMetrics(viewWidth,viewHeight,config={}){
+ const f=config.floor||[.08,.42,.92,.91],pixelAspect=viewHeight*720/(viewWidth*640),size=roomViewSize();
+ const cellWidth=(f[2]-f[0])*720/ROOM_GRID.width;return {grid:true,camera:'room-flat',view:roomView,x:360-cellWidth*getRoomPan(),y:f[1]*640,width:cellWidth*size.width,height:(f[3]-f[1])*640,pixelAspect,cellWidth,minScale:.85,maxScale:1};
 }
+export function setRoomProjection(metrics){roomCamera=metrics?.grid?metrics:null;}
 export const getRoomProjection=()=>roomCamera;
-export function project(x,y,z=0){
- const m=roomCamera;if(!m)throw new Error('房車投影尚未設定。');const u=x/ROOM_GRID.width,v=y/ROOM_GRID.depth,H=m.H,d=Math.max(.05,H[6]*u+H[7]*v+1);
- return {x:m.x+m.width*(H[0]*u+H[1]*v+H[2])/d,y:m.y+m.height*(H[3]*u+H[4]*v+H[5]-m.heightUnit*z)/d,scale:1/d,depth:roomYSort(y)};
-}
-export function unproject(point){const m=roomCamera;if(!m)throw new Error('房車投影尚未設定。');const x=(point.x-m.x)/m.width,y=(point.y-m.y)/m.height,H=m.inverse,d=H[6]*x+H[7]*y+H[8];return {x:(H[0]*x+H[1]*y+H[2])/d*ROOM_GRID.width,y:(H[3]*x+H[4]*y+H[5])/d*ROOM_GRID.depth};}
-export const roomYSort=y=>100+Math.round(y*1000);
-export function roomActorLayout(point,height=ROOM_GRID.actorHeight){const foot=project(point.x,point.y),head=project(point.x,point.y,height),h=foot.y-head.y;return {x:foot.x/720*100,y:foot.y/640*100,w:h*roomCamera.pixelAspect*.8/720*100,h:h/640*100,depth:roomYSort(point.y)+1,worldHeight:height};}
+// An affine screen mapping; no perspective matrix or projective denominator.
+export function project(x,y,z=0){const m=roomCamera;if(!m)throw new Error('房車場景尚未設定。');const p=roomViewPoint({x,y}),size=roomViewSize(),v=p.y/size.depth,scale=.85+.15*roomClamp(v,0,1);return {x:m.x+m.width*p.x/size.width,y:m.y+m.height*v-z*m.cellWidth/m.pixelAspect*scale,scale,depth:roomYSort(y,x)};}
+export function unproject(point){const m=roomCamera;if(!m)throw new Error('房車場景尚未設定。');const size=roomViewSize();return roomWorldPoint({x:(point.x-m.x)/m.width*size.width,y:(point.y-m.y)/m.height*size.depth});}
+export const roomYSort=(y,x=0)=>100+Math.round(roomViewPoint({x,y}).y*1000);
+export function roomActorLayout(point,height=ROOM_GRID.actorHeight){const foot=project(point.x,point.y),head=project(point.x,point.y,height),h=foot.y-head.y;return {x:foot.x/720*100,y:foot.y/640*100,w:h*roomCamera.pixelAspect*.8/720*100,h:h/640*100,depth:roomYSort(point.y,point.x)+1,worldHeight:height};}
 export function roomSize(item){const b=ROOM_FURNITURE[furnitureType(item)]||ROOM_FURNITURE.bench,scale=Number.isFinite(item.scale)?item.scale:1,w=Math.max(1,Math.round(b.w*scale*(item.stretchX||1))),d=Math.max(1,Math.round(b.d*scale*(item.stretchY||1)));return roomFacing(item.rotation)%180?{w:d,d:w,h:b.h*scale}:{w,d,h:b.h*scale};}
 export function roomFootprint(item){const s=roomSize(item),x=item.gridX,y=item.gridY;return {x,y,w:s.w,h:s.d,polygon:[{x,y},{x:x+s.w,y},{x:x+s.w,y:y+s.d},{x,y:y+s.d}]};}
 export function roomCells(item){if(item.stored)return [];const r=roomFootprint(item),cells=[];for(let y=Math.floor(r.y);y<Math.ceil(r.y+r.h);y++)for(let x=Math.floor(r.x);x<Math.ceil(r.x+r.w);x++)cells.push({x,y});return cells;}
-export const roomAnchor=item=>{const r=roomFootprint(item);return {x:r.x+r.w/2,y:r.y+r.h};};
+export const roomAnchor=item=>{const points=roomFootprint(item).polygon.map(roomViewPoint),xs=points.map(p=>p.x),ys=points.map(p=>p.y);return roomWorldPoint({x:(Math.min(...xs)+Math.max(...xs))/2,y:Math.max(...ys)});};
 export function normalizeRoomFurniture(raw,i=0){const type=ROOM_FURNITURE[furnitureType(raw)]?furnitureType(raw):'bench';return {version:3,id:typeof raw.id==='string'&&/^[\w-]{1,64}$/.test(raw.id)?raw.id:'grid-'+i,type,scene:raw.scene==='home'?'home':'house',gridX:roomClamp(Number.isFinite(raw.gridX)?Math.round(raw.gridX):0,0,ROOM_GRID.width),gridY:roomClamp(Number.isFinite(raw.gridY)?Math.round(raw.gridY):0,0,ROOM_GRID.depth),rotation:roomFacing(raw.rotation),stored:raw.stored===true,...(raw.fixture?{fixture:true}:{}),scale:roomClamp(Number.isFinite(raw.scale)?raw.scale:1,.5,1.8),stretchX:roomClamp(Number.isFinite(raw.stretchX)?raw.stretchX:1,.5,2),stretchY:roomClamp(Number.isFinite(raw.stretchY)?raw.stretchY:1,.5,2),color:/^#[0-9a-f]{6}$/i.test(raw.color)?raw.color:'#aa8961'};}
 export function createRoomFurniture(type,id,gridX=0,gridY=0,extra={}){return normalizeRoomFurniture({version:3,id,type,scene:'house',gridX,gridY,rotation:0,stored:false,...extra});}
 export const legacyToRoom=p=>({x:roomClamp(p.x/100*ROOM_GRID.width,0,ROOM_GRID.width),y:roomClamp((p.y-18)/82*ROOM_GRID.depth,0,ROOM_GRID.depth)});

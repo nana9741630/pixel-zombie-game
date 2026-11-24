@@ -1,58 +1,58 @@
-# 房車：主畫面與佈置共用的格位場景
+# 房車：固定像素插畫與四視角
 
-## 座標與資料
+## 現行視覺
 
-房車地板為 6 × 15 格，原點在車頭遠端左角。x 向地板右側，y 向鏡頭近端，z 向上；這些是世界格數，不是畫面像素。人物可以在空格中連續行走，家具位置則吸附至整格。
+房車主畫面和佈置使用同一張完整正面像素插畫，等比例 cover、置中裁切，關閉影像平滑；沒有梯形背景、三角貼片、斜切圖片或透視預覽框。家具、地毯、人物都保持素材比例，只做一致的縮放和必要的水平鏡射。
 
-家具格位記錄的是佔地左上角，底部接觸錨點位於近端邊中央：
+前視角使用原房車擋風玻璃插畫。後／左暫用鏡射圖，右暫沿用正面圖，這些是缺少專用牆面圖時的替代，不是完整的四張新 CG。`content/visuals.json → roomScene.views` 記錄鏡射設定；`roomScene.floor` 設定可操作的矩形地板範圍。舊 roomLayout 和投影工具保留作歷史及自訂場景相容，房車不再呼叫；玩家版不打包舊角落材質。
+
+## 唯一的世界資料
+
+沿用 6 × 15 格，以免壓縮上一版 6 × 15 格的配置。x 往車內右側，y 往車尾。家具以佔地左上角儲存：
 
 ```json
-{"version":3,"id":"camper-bed","type":"bed","scene":"house","gridX":0,"gridY":4,"rotation":0,"stored":false,"color":"#a1b5a5","scale":1,"stretchX":1,"stretchY":1}
+{"id":"camper-bed","type":"bed","gridX":0,"gridY":4,"rotation":0}
 ```
 
-主畫面和佈置使用同一個 `state.decor`，儲存後立即重繪主畫面。外觀與收納擴充欄位保留，不另存一份螢幕位置。廚房與衣櫃也在這份清單中，初始車用設施標記 fixture，不額外佔用原本 32 件製作家具的容量。
+實際存檔另保留 version、scene、stored、color、scale 及舊尺寸等相容欄位。主畫面與佈置共用 `state.decor`，切換視角不改格位、不旋轉存檔。舊版已轉換的格位不再遷移，原有收納、資源及關係進度保留。
 
-單人床預設 2 × 4 格、餐桌 2 × 2 格、椅子 1 × 1 格，角色高度為 1.7 格。尺寸及互動類別定義在 `src/room-grid.js` 的 ROOM_FURNITURE。縮放／拉長後的佔地四捨五入為整格；90／270 度交換長寬，0／180 度保留長寬。
+單人床 2 × 4 格，餐桌 2 × 2 格。家具朝向仍是 0／90／180／270，90／270 交換佔格長寬。房車設定只提供等比例大小調整；舊寬深值保留於相容資料，不提供會拉歪圖片的操作。
 
-## 投影公式
+## 四視角與簡易 2.5D
 
-令 `u=x/6`、`v=y/15`，相機矩陣 H 由 `content/visuals.json → roomLayout.ground.corners` 計算。相機沒有旋轉地平線；兩組地板平行線的消失點分別為 `(H0/H6,H3/H6)` 與 `(H1/H7,H4/H7)`，兩者 y 相同，x 分處原畫面兩側。
+只旋轉座標，不旋轉圖片。W=6，D=15：
+
+| 視角 | 畫面格位 X、Y | 畫面格數 |
+|---|---|---|
+| 前 0° | x、y | W × D |
+| 左 90° | y、W−x | D × W |
+| 後 180° | W−x、D−y | W × D |
+| 右 270° | D−y、x | D × W |
+
+以旋轉後的 Y 做線性縮放 `scale = 0.85 + 0.15 × clamp(Y / viewDepth, 0, 1)`。
 
 ```text
-d = 1 + H6·u + H7·v
-screenX = offsetX + viewWidth · (H0·u + H1·v + H2) / d
-screenY = offsetY + viewHeight · (H3·u + H4·v + H5 − heightUnit·z) / d
+screenX = screenCenter + (X − cameraCenter) × cellWidth
+screenY = floorTop + Y / viewDepth × floorHeight
+spriteHeight = worldHeight × cellWidth / pixelAspect × scale
 ```
 
-這也等價於 `screenY = offsetY + viewHeight·(horizon·d + k − heightUnit·z)/d`。偏移與顯示尺寸依可用畫面等比例換算；兩個模式均使用同一份相機與地板資料。`heightUnit` 從相機焦距和橫向一格的尺度推算，沒有用固定 CSS 高度放大人物。
+`project` 現在只是上面的線性座標映射，沒有投影矩陣或深度分母；`unproject` 直接反算回原始世界格位。人物基準高度仍為 1.7 格，腳底對準映射位置。四視角共用同一個 cellWidth，不因側面長度增加而把人物壓成小點。側面顯示左右查看鍵，平移查看長房車；背景插畫固定，不跟著拉長。
 
-`project(x,y,z)` 是房車唯一的投影入口，`unproject(screenPoint)` 以逆矩陣將 z=0 的螢幕位置還原成格位。有效地板上的 round-trip 保持精確；拖到有效範圍以外的預覽會限制近裁面分母，避免無效位置產生 Infinity。
+家具圖片依 `roomScreenRotation(rotation)` 選擇相對於鏡頭的四方向素材；缺圖的廚房／衣櫃用水平鏡射。底部錨點取旋轉後佔地近端中央，使用落地陰影。地毯也是普通等比例像素圖，不再用三角網格貼地。
 
-人物腳底取 `project(x,y,0)`，頭頂取 `project(x,y,1.7)`，兩者距離就是人物高度。家具以佔地角落及對應高度投影後決定顯示範圍，圖片保持原始比例，底部錨點對準 `project(gridX+w/2,gridY+d,0)`。
+## 共用畫面與操作
 
-## 呈現、遮擋與操作
+佈置工具疊在與遊戲相同尺寸的全螢幕場景上，預設收起設定；開關工具不縮小背景或改鏡頭。畫面中可直接點選、拖曳家具，反算為原始格位、整格吸附，選取時顯示矩形半透明佔格。重疊、越界、擋門、封住走道或佔住人物位置顯示紅色，不可儲存。
 
-主場景與佈置都透過 `createVisualSystem().configureRoomProjection()`、`drawScene()` 繪製同一個 2.5D 房車；左側牆、車頭後牆與地板由同一個 project 投影，使用 `roomLayout` 的平面像素材質。不再有只供佈置使用的另一個相機。
+人物與家具以當前視角的 Y 排序，越近越後畫；地毯在底層。碰撞與尋路仍使用唯一世界格位，因此換視角不會改變不可行走的家具佔地。手指拖移、鍵盤、點地板和物品互動都會反算到同一套世界座標。床、桌、椅、廚房走近互動沿用。
 
-人物與家具位於同一個繪製層。`roomYSort(y)` 決定 z-index，人物使用腳底 y，家具使用近端佔地邊的 y；越近越在前。地毯維持地面層。原有四方向圖片繼續使用，manifest 的 anchors 設定接觸點；廚房／衣櫃目前使用鏡射作為缺少方向素材時的替代，每件物品都有投影地面陰影。
-
-`roomFootprint()` 和 `roomCells()` 同時供放置、預覽、碰撞使用。選取時顯示每個半透明佔用格，無效位置變紅；不能儲存越界、重疊、擋住車門或封住車頭走道的配置。有效的床、桌、椅和廚房都有相鄰可站立的互動點，靠近時才顯示互動按鈕。找不到可站立格的物件不會提供遠距互動。
-
-主畫面點地板和佈置拖曳都使用 unproject。角色路徑以格為單位搜尋，沿線檢查同一份家具佔地；家具收納時立即退出渲染與碰撞，取出後重新套用。旋轉只接受 0／90／180／270 度，沒有 360 度或 WebGL 模型。
-
-## 存檔轉換
-
-第一次載入時，先保留 previousRoomGrid，再把舊房車的 0～100 世界位置轉成整格。優先擺好車用設施與床，其餘家具找相近有效格；放不下的留在收納箱，不刪除、不重複扣材料。保留 ID、顏色、尺寸、原有收納狀態及戀愛／同居進度。roomGridVersion=1 讓轉換只做一次。
-
-## 共用函式
-
-| 函式 | 主畫面與佈置的共同用途 |
+| 共用函式 | 用途 |
 |---|---|
-| project / unproject | 地板、牆、人物與家具定位；點擊／拖曳反算 |
-| configureRoomProjection / drawScene | 同一相機資料、材質與畫面尺寸換算 |
-| roomSize / roomFootprint / roomCells | 格數尺寸、四向佔地與碰撞／預覽 |
-| roomAnchor / roomYSort | 底部錨點與遮擋順序 |
-| roomPlacementError / roomObstacles / roomWalkable | 放置檢查與不可行走區域 |
-| furnitureMarkup / roomFurnitureObjectMarkup | 共用方向素材、陰影、外觀與格位呈現 |
-
-主畫面另外以 roomActorLayout 呼叫同一個 project 計算人物的 1.7 格高度；佈置不另建人物尺寸或相機。
+| roomViewPoint / roomWorldPoint | 四視角格位旋轉及逆轉 |
+| roomSceneMetrics / project / unproject | 相同矩形地板、畫面換算及反算 |
+| configureRoomProjection / drawScene | 相同插畫、等比例 cover 與鏡射 |
+| roomScreenRotation / roomScreenFacing | 家具及角色相對鏡頭的朝向 |
+| roomAnchor / roomYSort | 底部接觸點與當前視角遮擋 |
+| roomSize / roomFootprint / roomCells | 佔格、四方向長寬與碰撞 |
+| furnitureMarkup / roomFurnitureObjectMarkup | 共用等比例素材與落地陰影 |

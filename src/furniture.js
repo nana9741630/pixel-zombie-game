@@ -1,4 +1,4 @@
-import {isRoomFurniture,normalizeRoomFurniture,furnitureType,roomSize,roomFootprint,roomPlacementError,roomAnchor} from './room-grid.js';
+import {isRoomFurniture,normalizeRoomFurniture,furnitureType,roomSize,roomFootprint,roomPlacementError,roomAnchor,roomScreenRotation} from './room-grid.js';
 import {roomFurnitureObjectMarkup} from './room-furniture.js';
 import {getObjectArt} from './visual-system.js';
 import {projectWorld,getGroundProjection,groundDepth,roomSpriteSlope,roomObjectColorMatrix,floorObjectShadow,floorShadowLayer} from './depth-world.js';
@@ -55,7 +55,7 @@ function furnitureFloorArtwork(item,art,w,d,scope){
  return `<g data-yaw="${item.rotation}" data-view="0" class="illustrated-furniture" data-object-art="rug" data-floor-mesh="two-point">${parts.join('')}</g>`;
 }
 export function furnitureObjectMarkup(item,{selected=false,invalid=false,interactive=false,handleScale=1,heightScale=1}={}){
- if(isRoomFurniture(item)){const art=getObjectArt(item.type,item.rotation),base=FURNITURE_CATALOG[item.type]?.color||item.color,tint=art?[1,3,5].map(i=>Math.min(2,parseInt(item.color.slice(i,i+2),16)/(parseInt(base.slice(i,i+2),16)||1))):[1,1,1];return roomFurnitureObjectMarkup(item,{art,selected,invalid,interactive,handleScale,lightMatrix:roomObjectColorMatrix(roomAnchor(item),tint)});}
+ if(isRoomFurniture(item)){const art=getObjectArt(item.type,roomScreenRotation(item.rotation)),base=FURNITURE_CATALOG[item.type]?.color||item.color,tint=art?[1,3,5].map(i=>Math.min(2,parseInt(item.color.slice(i,i+2),16)/(parseInt(base.slice(i,i+2),16)||1))):[1,1,1];return roomFurnitureObjectMarkup(item,{art,selected,invalid,interactive,handleScale,lightMatrix:roomObjectColorMatrix(roomAnchor(item),tint)});}
  item={...item,rotation:furnitureFacingAngle(item.rotation),_heightScale:heightScale};const {w,d,h}=furnitureSize(item),color=item.color;let shape='';const box=(x,y,bw,bd,z,bh,c=color)=>furnitureBox(item,x,y,bw,bd,z,bh,c);
  if(item.kind==='rug'){shape=box(-w/2,-d/2,w,d,0,.2);const line=[furnitureLocal(item,-w*.4,-d*.35,.22),furnitureLocal(item,w*.4,-d*.35,.22),furnitureLocal(item,w*.4,d*.35,.22),furnitureLocal(item,-w*.4,d*.35,.22)];shape+=`<polygon points="${furniturePoints(line)}" fill="none" stroke="#eddfb9" stroke-width="2" stroke-dasharray="5 3"/>`;}
  else if(item.kind==='table'||item.kind==='bench'||item.kind==='chair'){

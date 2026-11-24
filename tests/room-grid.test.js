@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {ROOM_GRID,project,unproject,roomActorLayout,roomYSort,roomSize,roomFootprint,roomCells,roomAnchor,createRoomFurniture,normalizeRoomFurniture,migrateRoomState,roomPlacementError,roomWalkable,roomObstacles,roomInteractionPoint,roomGeometry} from '../src/room-grid.js';
+import {ROOM_GRID,project,unproject,roomActorLayout,roomSceneMetrics,setRoomPan,setRoomView,getRoomView,roomViewPoint,roomWorldPoint,roomScreenFacing,roomScreenRotation,roomYSort,roomSize,roomFootprint,roomCells,roomAnchor,createRoomFurniture,normalizeRoomFurniture,migrateRoomState,roomPlacementError,roomWalkable,roomObstacles,roomInteractionPoint,roomGeometry} from '../src/room-grid.js';
 import {roomProjectionMetrics,setGroundProjection} from '../src/depth-world.js';
 import {furnitureObjectMarkup,furnitureMarkup,furnitureDraftCost,normalizeFurniture} from '../src/furniture.js';
 import {setObjectArtProvider} from '../src/visual-system.js';
@@ -9,13 +9,13 @@ import {advancePosition,planMovementPath,nearestInteraction} from '../src/moveme
 import {housingCapacity,purchaseLargeBed} from '../src/relationships.js';
 const pack=JSON.parse(readFileSync(new URL('../content/visuals.json',import.meta.url))),a=pack.roomLayout;
 const piece=(type='bed',id='bed',x=0,y=5,extra={})=>createRoomFurniture(type,id,x,y,{color:'#8eaa98',...extra});
-function camera(t,w=390,h=844){t.after(()=>setGroundProjection(null));const m=roomProjectionMetrics(w,h,...a.viewSize,a.ground,a.fit);m.grid=true;setGroundProjection(m);return m;}
-test('grid projection is invertible, vertical height shares the camera scale and near objects grow',t=>{
+function camera(t,w=390,h=844){t.after(()=>setGroundProjection(null));setRoomView(0);setRoomPan(null);const m=roomSceneMetrics(w,h,pack.roomScene);setGroundProjection(m);return m;}
+test('grid projection is invertible, vertical height keeps artwork upright with only 0.85 to 1.0 linear depth scaling',t=>{
  camera(t);for(const x of [.2,1,3,5.8])for(const y of [.2,3,8,14.8]){const p=project(x,y),back=unproject(p);assert(Math.hypot(back.x-x,back.y-y)<1e-8);const top=project(x,y,1.7),layout=roomActorLayout({x,y});assert.equal(top.x,p.x);assert(top.y<p.y);assert(Math.abs(layout.h/100*640-(p.y-top.y))<1e-9);assert.equal(layout.worldHeight,1.7);}
- const far=project(3,1).y-project(3,1,1.7).y,near=project(3,14).y-project(3,14,1.7).y;assert(near>far*1.5);assert.equal(ROOM_GRID.actorHeight,1.7);
+ const far=project(3,1).y-project(3,1,1.7).y,near=project(3,14).y-project(3,14,1.7).y;assert(near>far&&near/far<1/.85);assert.equal(project(3,0).scale,.85);assert.equal(project(3,15).scale,1);assert(Math.abs(project(3,7.5).scale-.925)<1e-12);assert.equal(ROOM_GRID.actorHeight,1.7);
 });
 test('play and editor viewports use the same grid data and normalized project(x,y,z)',t=>{
- const points=[];for(const [w,h]of [[390,844],[390,340],[390,694],[320,568],[844,280]]){const m=camera(t,w,h),p=project(2.4,9.2,1.7);points.push({x:(p.x-m.x)/m.width,y:(p.y-m.y)/m.height});}for(const p of points)assert(Math.hypot(p.x-points[0].x,p.y-points[0].y)<1e-9);
+ const points=[];for(const [w,h]of [[390,844],[390,340],[390,694],[320,568],[844,280]]){const m=camera(t,w,h),p=project(2.4,9.2);points.push({x:(p.x-m.x)/m.width,y:(p.y-m.y)/m.height});}for(const p of points)assert(Math.hypot(p.x-points[0].x,p.y-points[0].y)<1e-9);
 });
 test('bed is 2x4 cells, table is 2x2, and quarter turns swap occupied width and depth',()=>{
  const bed=piece(),table=piece('table');assert.deepEqual(roomSize(bed),{w:2,d:4,h:.65});assert.deepEqual(roomSize(table),{w:2,d:2,h:.9});for(const rotation of [0,90,180,270]){const item={...bed,rotation},size=roomSize(item);assert.equal(size.w,rotation%180?4:2);assert.equal(size.d,rotation%180?2:4);assert.equal(roomCells(item).length,8);assert.equal(new Set(roomCells(item).map(p=>p.x+','+p.y)).size,8);}
@@ -47,4 +47,18 @@ test('an overfilled old room stores overflow without losing owned pieces or cust
 });
 test('grid saves and large-bed purchases use the same schema without changing dating/housing rules',()=>{
  const state={roomGridVersion:1,gold:500,decor:[piece()]};assert.equal(housingCapacity(state).romance,1);assert(purchaseLargeBed(state,'grid-order').ok);const bed=state.decor.find(i=>i.type==='large_bed');assert(bed?.stored);assert(!('x'in bed||'y'in bed));const saved=normalizeRoomFurniture({...bed,stored:false,gridX:0,gridY:9});state.decor=state.decor.map(i=>i.id===saved.id?saved:i);assert.equal(housingCapacity(state).romance,2);assert.equal(purchaseLargeBed(state,'grid-order').ok,false);assert.equal(state.gold,380);
+});
+
+test('four views rotate canonical grid coordinates and picking, without changing saved furniture',t=>{
+ camera(t);const item=piece(),original=structuredClone(item);for(const angle of [0,90,180,270]){setRoomView(angle);setGroundProjection(roomSceneMetrics(390,844,pack.roomScene));for(const p of [{x:.2,y:.2},{x:2.3,y:6.7},{x:5.8,y:14.8}]){const rotated=roomViewPoint(p),world=roomWorldPoint(rotated),back=unproject(project(p.x,p.y));assert(Math.hypot(world.x-p.x,world.y-p.y)<1e-9);assert(Math.hypot(back.x-p.x,back.y-p.y)<1e-9);}const anchor=roomAnchor(item),seen=roomViewPoint(anchor),corners=roomFootprint(item).polygon.map(roomViewPoint);assert.equal(seen.y,Math.max(...corners.map(p=>p.y)));assert.equal(roomScreenRotation(item.rotation),(360-angle)%360);assert.deepEqual(item,original);}setRoomView(0);
+});
+test('Y-sort and walking direction follow the selected view while collision stays in world cells',t=>{
+ camera(t);setRoomView(90);assert(roomYSort(4,1)>roomYSort(4,5));assert.equal(roomScreenFacing('front'),'right');assert.equal(roomScreenFacing('left'),'front');setRoomView(180);assert(roomYSort(2,3)>roomYSort(12,3));assert.equal(roomScreenFacing('front'),'back');setRoomView(270);assert.equal(roomScreenFacing('front'),'left');setRoomView(0);
+});
+test('all sprite art including rugs uses undistorted rectangles, no triangle mesh or skew',t=>{
+ camera(t);setObjectArtProvider(()=>({url:'blob:art',rect:[0,0,100,140],width:400,height:560,view:0,anchor:[.5,1]}));t.after(()=>setObjectArtProvider(null));for(const type of ['bed','table','rug']){const html=furnitureObjectMarkup(piece(type),{selected:true});assert(!/data-floor-patch|matrix\(|skew|data-floor-mesh/.test(html));assert.match(html,/image-rendering:pixelated/);}setRoomView(0);
+});
+
+test('side views preserve sprite size and panning keeps inverse picking in canonical grid cells',t=>{
+ camera(t);const front=roomActorLayout({x:3,y:7.5}).h;for(const angle of [90,270]){setRoomView(angle);for(const pan of [3,7.5,12]){setRoomPan(pan);setGroundProjection(roomSceneMetrics(390,844,pack.roomScene));const p=roomWorldPoint({x:pan,y:3}),layout=roomActorLayout(p),back=unproject(project(p.x,p.y));assert(Math.abs(layout.h-front)<1e-9);assert(Math.hypot(back.x-p.x,back.y-p.y)<1e-9);assert(Math.abs(project(p.x,p.y).x-360)<1e-8);}}setRoomView(0);setRoomPan(null);
 });

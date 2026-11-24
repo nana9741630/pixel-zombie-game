@@ -26,3 +26,32 @@
 .game-shell.mood-house .nearby-interact .interaction-label{font-size:12px}
 .game-shell.mood-house .nearby-interact .interaction-symbol{font-size:17px}
 .game-shell.mood-house .nearby-interact small{display:none}
+
+/* Fixed illustration scene: artwork stays upright and keeps its physical pixel ratio. */
+.mood-house #world,.furniture-editor-flat .furniture-stage>canvas{image-rendering:pixelated;filter:none;mask-image:none;-webkit-mask-image:none}
+.mood-house .illustrated-furniture,.furniture-editor-flat .illustrated-furniture,.mood-house .chibi-sprite,.furniture-editor-flat .chibi-sprite{image-rendering:pixelated}
+.room-view-controls{position:absolute;top:68px;right:16px;z-index:30;display:flex;gap:3px;padding:3px;background:#17291d66;border:1px solid #e8d3a72b;border-radius:18px}
+.room-view-controls button{font:inherit;font-size:12px;color:#eee5c8;border:0;border-radius:50%;background:transparent;width:34px;height:34px;padding:0;touch-action:manipulation}
+.room-view-controls button[aria-pressed=true]{background:#e3c89433;color:#fff4cf;box-shadow:inset 0 0 0 1px #e2c89077}
+.room-view-controls button:focus-visible{outline:2px solid #f3db9f;outline-offset:2px}
+.furniture-editor-flat{background:#19291d}
+.furniture-editor-flat .furniture-viewport{position:absolute;inset:0;margin:0;display:block;background:transparent;z-index:0;min-height:0}
+.furniture-editor-flat .furniture-stage{position:absolute;inset:0}
+.furniture-editor-flat .furniture-header{position:absolute;inset:0 0 auto;z-index:5;background:linear-gradient(#16291dee,#16291d66,transparent);border:0;padding:16px 14px 22px}
+.furniture-editor-flat .furniture-toolbar{position:absolute;top:94px;left:10px;right:10px;z-index:5;border-radius:12px;padding:6px;background:#203829c9;gap:7px}
+.furniture-editor-flat .room-view-controls{top:151px;z-index:5}
+.furniture-editor-flat .furniture-camera-caption{display:none}
+.furniture-editor-flat .furniture-panel{position:absolute;left:0;right:0;bottom:0;top:auto;width:auto;max-height:34dvh;z-index:5;background:#1b3025f2;border-radius:16px 16px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border:1px solid #d7c18b44}
+.furniture-editor-flat .furniture-panel[hidden]{display:none}
+.furniture-editor-flat .furniture-catalog{flex-wrap:nowrap}
+.furniture-editor-flat .furniture-transform{grid-template-columns:repeat(3,minmax(0,1fr))}
+.furniture-editor-flat .scene-actor{width:var(--actor-width);height:var(--actor-height)!important;aspect-ratio:auto;pointer-events:none}
+.furniture-editor-flat .actor-name{font-size:9px}
+.furniture-editor-flat .actor-speech{display:none}
+@media(min-width:800px){.furniture-editor-flat .furniture-panel{left:auto;right:16px;bottom:16px;top:208px;width:300px;max-height:none;border-radius:14px}.furniture-editor-flat .furniture-toolbar{right:auto}.furniture-editor-flat .furniture-transform{grid-template-columns:1fr}}
+@media(max-height:500px){.room-view-controls{top:50px}.furniture-editor-flat .furniture-header{padding:6px 12px}.furniture-editor-flat .furniture-toolbar{top:60px}.furniture-editor-flat .room-view-controls{top:112px}.furniture-editor-flat .furniture-panel{max-height:44dvh}}
+.room-view-controls button:disabled{opacity:.3}
+.furniture-editor-flat .furniture-transform label:has([data-property=stretchX]),.furniture-editor-flat .furniture-transform label:has([data-property=stretchY]){display:none}
+.furniture-editor-flat .furniture-transform{grid-template-columns:1fr}
+.furniture-editor-flat .room-view-controls button{background:transparent;border:0;border-radius:50%;padding:0;min-height:34px}
+.furniture-editor-flat .room-view-controls button[aria-pressed=true]{background:#e3c89433}

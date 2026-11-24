@@ -46,7 +46,7 @@ export function mountMovement({joystick,surface=null,getPosition,onMove,onNearby
   
  }
  const directions={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
- function keyVector(){vector={x:Number(keys.has('right'))-Number(keys.has('left')),y:Number(keys.has('down'))-Number(keys.has('up'))};knob.style.transform=`translate(${vector.x*18}px,${vector.y*18}px)`;start();if(!vector.x&&!vector.y)stop();}
+ function keyVector(){vector={x:Number(keys.has('right'))-Number(keys.has('left')),y:Number(keys.has('down'))-Number(keys.has('up'))};knob.style.transform=`translate(${vector.x*18}px,${vector.y*18}px)`;vector=screenVectorToWorld(vector);start();if(!vector.x&&!vector.y)stop();}
  document.addEventListener('keydown',e=>{if(e.repeat&&e.key.toLowerCase()==='e')return;if(e.target.closest('input,textarea,select,[contenteditable=true]')||!isAllowed())return;const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){e.preventDefault();if(auto)stop();keys.add(direction);keyVector();}else if(e.key.toLowerCase()==='e'){e.preventDefault();onInteract();}},{signal});
  document.addEventListener('keyup',e=>{const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){keys.delete(direction);keyVector();}},{signal});
  window.addEventListener('blur',stop,{signal});window.addEventListener('pagehide',stop,{signal});window.addEventListener('resize',stop,{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});

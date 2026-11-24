@@ -41,6 +41,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const avatarModule=(await read('src/avatar.js')).replace(/^export /gm,'');
  const travel=(await read('src/travel-map.js')).replace(/^export /gm,'');
  const visuals=validateVisualPack(JSON.parse(await read('content/visuals.json')));
+ delete visuals.roomLayout; // Legacy projective surface atlas is not part of the fixed illustration scene.
  delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
  const visualModule=(await read('src/visual-system.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
