@@ -14,7 +14,7 @@ export async function createHostedAuthorServer({origin,username,passwordHash,dat
  const insecure=publicURL.protocol==='http:';if(insecure&&!(allowInsecureLocal&&['localhost','127.0.0.1'].includes(publicURL.hostname)))throw new Error('線上工作室必須使用 HTTPS。');
  if(!/^[\w.-]{3,64}$/.test(username||'')||!/^scrypt:[a-f0-9]{32}:[a-f0-9]{128}$/.test(passwordHash||''))throw new Error('必須設定有效 ADMIN_USER 與 ADMIN_PASSWORD_HASH。');
  if(!dataDir)throw new Error('必須設定持久儲存 DATA_DIR。');const dataRoot=pathToFileURL(resolve(dataDir)+'/');await mkdir(new URL('content/',dataRoot),{recursive:true});
- for(const name of ['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json']){try{await copyFile(new URL('content/'+name,appRoot),new URL('content/'+name,dataRoot),1);}catch(error){if(error.code!=='EEXIST')throw error;}}
+ for(const name of ['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json','items.json']){try{await copyFile(new URL('content/'+name,appRoot),new URL('content/'+name,dataRoot),1);}catch(error){if(error.code!=='EEXIST')throw error;}}
  await initializeEntryArt(resolve(dataDir),fileURLToPath(appRoot));
  await initializeStudioVisuals(resolve(dataDir),fileURLToPath(appRoot));
  await initializeStudioSyncBase(resolve(dataDir),fileURLToPath(appRoot));

@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {readFile,writeFile,rename} from 'node:fs/promises';
 import {join} from 'node:path';
 
-export const studioContentFiles=['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json'];
+export const studioContentFiles=['story.txt','art.json','characters.json','world.json','visuals.json','avatar-art.json','items.json'];
 export const contentHash=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 // Older persistent studios predate entry settings. Add only that missing field;
@@ -18,7 +18,7 @@ export async function initializeEntryArt(dataDir,sourceDir){
 // Record the seed, not edited content: this lets a later export detect collaborators' changes.
 export async function initializeStudioSyncBase(dataDir,sourceDir){
  const file=join(dataDir,'github-base.json');
- try{await readFile(file);return;}catch(error){if(error.code!=='ENOENT')throw error;}
+ try{const existing=JSON.parse(await readFile(file,'utf8'));if(existing.version===1&&existing.base&&!existing.base['items.json']){const source=await readFile(join(sourceDir,'content/items.json')),saved=await readFile(join(dataDir,'content/items.json'));if(contentHash(source)===contentHash(saved)){existing.base['items.json']=contentHash(source);const temporary=file+'.items-writing';await writeFile(temporary,JSON.stringify(existing,null,2)+'\n',{mode:0o600});await rename(temporary,file);}}return;}catch(error){if(error.code!=='ENOENT')throw error;}
  const base={};
  for(const name of studioContentFiles){
   const source=await readFile(join(sourceDir,'content',name));

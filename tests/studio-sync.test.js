@@ -24,6 +24,16 @@ async function fixture(){
 const editStory=async f=>{const path=join(f.data,'content/story.txt'),text=await readFile(path,'utf8');await writeFile(path,text+'\n');return text+'\n';};
 const fakeBuild=async(_,options)=>{for(const name of ['play.html','play-mobile.html','relationship-demo.html'])await writeFile(new URL(name,options.outputRoot),'built player');};
 
+test('existing studio baselines add only the new unedited item seed and retain authored data',async()=>{
+ const f=await fixture();try{
+  const path=join(f.data,'github-base.json'),previous=JSON.parse(await readFile(path,'utf8')),itemHash=previous.base['items.json'];delete previous.base['items.json'];previous.pending='retained-pending-commit';await writeFile(path,JSON.stringify(previous));
+  const story=await editStory(f);await initializeStudioSyncBase(f.data,f.repo);
+  const upgraded=JSON.parse(await readFile(path,'utf8'));assert.deepEqual(upgraded,{...previous,base:{...previous.base,'items.json':itemHash}});assert.equal(await readFile(join(f.data,'content/story.txt'),'utf8'),story);
+  delete upgraded.base['items.json'];await writeFile(path,JSON.stringify(upgraded));const items=(await readFile(join(f.data,'content/items.json'),'utf8'))+'\n';await writeFile(join(f.data,'content/items.json'),items);
+  await initializeStudioSyncBase(f.data,f.repo);assert.deepEqual(JSON.parse(await readFile(path,'utf8')),upgraded);assert.equal(await readFile(join(f.data,'content/items.json'),'utf8'),items);
+ }finally{await rm(f.root,{recursive:true,force:true});}
+});
+
 test('sync exports saved content, builds the actual game and pushes only content/player files; rerun is a no-op',async()=>{
  const f=await fixture();try{
   const text=await editStory(f),before=git(f.repo,['rev-parse','HEAD']);

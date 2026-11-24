@@ -1,3 +1,4 @@
+import {validateItems} from '../src/inventory.js';
 import {validateAvatarArt} from '../src/avatar-art.js';
 import {readFile,writeFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -16,7 +17,11 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characterConfig=validateCharacters(JSON.parse(await read('content/characters.json')));assertCharacterReferences(text,characterConfig);assertWorldCharacters(world,characterConfig);
  const npcs=(await read('src/npc-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
- const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css');
+ const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css');
+ const packedCSS=encodeEmbeddedContent(css);
+ const inventoryCode=(await read('src/inventory.js')).replace(/^export /gm,'');
+ const inventoryUI=(await read('src/inventory-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const items=validateItems(JSON.parse(await read('content/items.json').catch(error=>{if(error.code!=='ENOENT')throw error;return readFile(new URL('content/items.json',root),'utf8');})));
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=(await read('src/camper-home.js')).replace(/^export /gm,'');
  const roomGrid=(await read('src/room-grid.js')).replace(/^export /gm,'');
@@ -45,14 +50,14 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
  const visualModule=(await read('src/visual-system.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
- const payloads={officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:visuals,officialArt:art,officialCharacters:characterConfig,officialWorld:world};
+ const payloads={officialItems:items,officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:visuals,officialArt:art,officialCharacters:characterConfig,officialWorld:world};
  let playerGame=game;
  for(const [key,value]of Object.entries(payloads)){
   const {encoded,length}=encodeEmbeddedContent(value);
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=await readEmbeddedContent(${JSON.stringify(encoded)},${length});`);
  }
 
- const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\n${playerGame}</script></body></html>`;
+ const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>html,body{margin:0;background:#1a291f;color:#eee5cf}</style></head><body><div id="app"></div><script type="module">${inventoryCode}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
  await writeFile(new URL('play-mobile.html',outputRoot),html);

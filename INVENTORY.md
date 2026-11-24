@@ -1,0 +1,65 @@
+# 物品、背包與房車倉庫
+
+此版完成末日生存的共用物品基礎。房車內從「生活 → 背包與倉庫」開啟；外出可按下方「背包」。玩家物資存在各自旅人的瀏覽器存檔，GitHub 只同步程式與物品定義。
+
+## 玩家可以做什麼
+
+- 隨身背包 24 格、房車倉庫 96 格；相同物品依上限自動堆疊，武器每把一格。
+- 搜尋物品、依材料／食材／食物／藥品／武器／燃油分類，查看用途與數量。
+- 在自己的房車或停靠營地按指定數量或「全部」雙向存取。外出只能查看倉庫；製作、料理與送禮只可用當地可存取的物資。
+- 食物恢復生命／體力，藥品恢復生命；狀態已滿不消耗物品。丟棄需要再確認。
+- 背包裡的武器可裝備／卸下，現有探索戰鬥會加上攻擊傷害。裝備中的一把不可轉移或丟棄，其餘同種武器仍可操作。
+- 在房車或停靠營地用燃油罐補充燃油，上限 100。此版尚未讓旅行消耗燃油，也未新增武器耐久、裝備詞綴、飢渴或隨機搜刮表。
+- 每位旅人可在車旁領取一次應急包：飲水、繃帶、急救包、求生小刀、燃油。背包放不下整份時改放倉庫；兩處都滿時保留未領狀態。
+
+新獎勵優先放背包，放不下的保留在「待領物資」，不會自動送進遠方倉庫。領取時檢查完整數量能否放入；失敗不扣來源。舊存檔的資源會先放背包，再放倉庫，仍放不下則待領。物品定義暫時缺少時，數量另行保留，定義恢復後回到待領區。
+
+## 資料來源與存檔
+
+物品定義在 `content/items.json`，由 `validateItems()` 驗證；目前有 13 種物品。定義包含穩定 ID、名稱、分類、說明、文字圖示、每格堆疊上限，以及選用的恢復效果／攻擊加成。後續可加專屬像素圖示，現在先以文字標識驗證功能。
+
+```js
+{
+  id: 'bandage', name: '繃帶', category: 'medicine', glyph: '藥',
+  stackLimit: 10, description: '用於包紮傷口，恢復生命。',
+  effects: {hp: 20}
+}
+```
+
+每位旅人的存檔共用以下格式；數量集中在物品表，不把每個堆疊分成可互相複製的物件：
+
+```js
+inventory: {
+  version: 1,
+  backpack: {capacity: 24, items: {wood: 24, bandage: 2}},
+  warehouse: {capacity: 96, items: {}},
+  pending: {items: {}},
+  unknown: {},
+  equipment: {weapon: null},
+  receipts: ['rv-emergency-v1']
+},
+vehicleFuel: 30
+```
+
+`initializeInventory()` 只在首次遷移時讀取舊 wood／food／carrots，並保留 `inventoryLegacyBackup`；之後以 inventory 為準。food 對應 vegetable_soup、carrots 對應 carrot，金幣及其他進度不變。
+
+`bindInventoryResources()` 把舊資源欄位變成存取器，使現有收成、料理、贈禮、任務、戰鬥獎勵與家具製作接上同一份數量。讀取為當地可用數量；扣除先用背包，再用可取用的倉庫。新增獎勵進背包，溢出進待領區。`inventorySnapshot()`／toJSON 以三處物資總數輸出相容欄位，避免因外出存檔遺失倉庫物資。切換旅人後重新綁定存取器。
+
+## 後續功能如何接入
+
+新增物品先加到 items.json，不要改已發出的 ID。一般功能使用 `createInventoryService()`，操作成功後由呼叫端儲存；服務不自行寫 localStorage。
+
+```js
+const inventory = createInventoryService(state, catalog, {canUseWarehouse});
+const reward = inventory.receive('scrap_metal', 4); // 背包滿時 reward.pending > 0
+inventory.transfer('wood', 20, 'backpack', 'warehouse'); // 完整成功或完全不變
+inventory.use('bandage');
+inventory.equip('rusty_knife');
+const bonus = inventory.weapon()?.attack || 0;
+```
+
+`count(id)` 是背包、倉庫與待領的總量；`accessibleCount(id)` 才是目前能用於製作或料理的數量。移動、丟棄數量必須為正整數。多種材料的製作配方之後應先檢查全部材料與產出空間，再一次完成交易；不要依序扣一半後才檢查其餘材料。
+
+物品資料已納入工作室持久資料、玩家版建置與 `studio:sync`。目前沒有物品管理表單，開發者可修改 JSON：直接改專案的 content/items.json 後執行 `npm run build` 並 Commit／Push；若使用持久工作室，先停服務，備份並修改 `.studio-data/content/items.json`，重新啟動後走既有同步流程。兩處同時改動仍會要求合併，不自動覆蓋協作者。舊工作室只補缺少的 items.json；同步基準只在新預設完全相同時補上，不更換已編輯內容。
+
+可攜版內嵌物品資料與樣式，不需伺服器；樣式採無損壓縮以維持手機預覽大小限制，圖片未為此重新壓縮。

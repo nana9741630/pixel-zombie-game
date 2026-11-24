@@ -47,7 +47,7 @@ npm run studio:sync
 
 GitHub Desktop 登入和指令列 Git 的登入可能分開。若 Desktop 可以 Fetch，但同步工具仍無法讀取 GitHub，可安裝 [Git for Windows](https://git-scm.com/downloads/win)，保留預設 Git Credential Manager，再執行同步並完成它開啟的瀏覽器登入；不要把 GitHub 密碼或 Token 貼進此對話或工作室。之後同步使用電腦儲存的認證。
 
-同步只提交六個正式內容檔及三個建置的遊戲 HTML，`.studio-data`、登入密碼、環境變數和 cloudflared 執行檔不提交。程式會拒絕其他分支／儲存庫、未整理的本機變更、遠端有新提交，以及工作室與專案同時修改同一檔案；沒有 force push 或自動解衝突。
+同步只提交七個正式內容檔（包含物品定義 `items.json`）及三個建置的遊戲 HTML，`.studio-data`、登入密碼、環境變數和 cloudflared 執行檔不提交。程式會拒絕其他分支／儲存庫、未整理的本機變更、遠端有新提交，以及工作室與專案同時修改同一檔案；沒有 force push 或自動解衝突。
 
 這是從工作室送回 GitHub 的流程，**不會把朋友的更新自動匯入已使用的工作室資料庫**。朋友改過的同一份內容需要先人工合併；工作室儲存尚未同步時，請不要刪除 `.studio-data` 或用新版預設資料蓋掉它。玩家的遊戲存檔也不在同步範圍。
 
