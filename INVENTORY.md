@@ -6,6 +6,9 @@
 
 - 隨身背包 24 格、房車倉庫 96 格；相同物品依上限自動堆疊，武器每把一格。
 - 以兩欄圖片卡片向下滑動瀏覽，標題、背包／倉庫切換、容量、搜尋與七個分類固定在上方；不再有左右翻頁。點卡片展開查看與操作，使用或收起後保留原瀏覽位置。支援鍵盤四方向移動焦點與減少動態效果偏好。
+- 長按約 0.45 秒後拖曳：右拉移動這一堆至倉庫，倉庫內右拉取回背包；左拉使用一份或裝備／卸下武器；上拉選數量分堆；下拉選這一堆可丟棄的數量，再次確認才丟棄。四方向都有文字、數量和不能操作的原因；拉回中央、觸控取消或切換視窗不執行。
+- 食物卡片顯示效果，左拉與詳情預覽實際數值，例如生命 95 → 100、實際 +5；支援物品定義中的正負效果，使用後顯示實際增減。一般向下滑不啟動手勢，點擊與詳情按鈕仍可操作。
+- 分堆會留下兩張可單獨操作的卡片，例如 10 分成 3 與 7，重新開啟仍保留，總數不變。依堆疊上限分別計算格數；若需要額外格位而放不下，完全不變更。新獎勵會填補已有堆的空位，不把已分開的堆自動合併。
 - 介面採禮物挑選目錄風格：深綠底、香檳金細線、柔光物品展示與奶油色詳情面板。操作面板高度依上方固定區域調整，手機上不遮住搜尋與分類；桌面可在清單旁查看。
 - 搜尋物品、依材料／食材／食物／藥品／武器／燃油分類，查看用途與數量。分類以土棕／葉綠／暖橙／青綠／灰藍／赭紅區分，同時保留文字標籤；顏色不代表稀有度。
 - 在自己的房車或停靠營地按指定數量或「全部」雙向存取。外出只能查看倉庫；製作、料理與送禮只可用當地可存取的物資。
@@ -33,7 +36,7 @@
 ```js
 inventory: {
   version: 1,
-  backpack: {capacity: 24, items: {wood: 24, bandage: 2}},
+  backpack: {capacity: 24, items: {wood: 24, bandage: 10}, piles: {bandage: [3, 7]}},
   warehouse: {capacity: 96, items: {}},
   pending: {items: {}},
   unknown: {},
@@ -42,6 +45,8 @@ inventory: {
 },
 vehicleFuel: 30
 ```
+
+items 仍是唯一物品總數來源，選用的 piles 只是同一數量如何分堆的版面資料，總和必須等於 items。未手動分堆的同類物資可彙整成一張卡片，依上限佔一格或多格；手動分堆後各卡分開佔格。所有發獎、使用、轉移、丟棄和舊資源扣除都會同步調整分堆。載入時忽略不合法或超出容量的分堆版面，保留實際物資總數。
 
 `initializeInventory()` 只在首次遷移時讀取舊 wood／food／carrots，並保留 `inventoryLegacyBackup`；之後以 inventory 為準。food 對應 vegetable_soup、carrots 對應 carrot，金幣及其他進度不變。
 
@@ -56,6 +61,8 @@ const inventory = createInventoryService(state, catalog, {canUseWarehouse});
 const reward = inventory.receive('scrap_metal', 4); // 背包滿時 reward.pending > 0
 inventory.transfer('wood', 20, 'backpack', 'warehouse'); // 完整成功或完全不變
 inventory.use('bandage');
+inventory.split('bandage', 3, 'backpack', 0); // 把第 0 堆的 10 分成 3 和 7
+inventory.transfer('bandage', 3, 'backpack', 'warehouse', {pileIndex: 0});
 inventory.equip('rusty_knife');
 const bonus = inventory.weapon()?.attack || 0;
 ```
@@ -64,4 +71,4 @@ const bonus = inventory.weapon()?.attack || 0;
 
 物品資料已納入工作室持久資料、玩家版建置與 `studio:sync`。目前沒有物品管理表單，開發者可修改 JSON：直接改專案的 content/items.json 後執行 `npm run build` 並 Commit／Push；若使用持久工作室，先停服務，備份並修改 `.studio-data/content/items.json`，重新啟動後走既有同步流程。兩處同時改動仍會要求合併，不自動覆蓋協作者。舊工作室只補缺少的 items.json；缺少 art 的既有物品資料只補圖片和原有 ID 的格位，先備份 items-art-migration.json，保留自訂名稱、效果與容量。已有 art 設定則完全保留；同步基準只在新預設完全相同時補上。
 
-可攜版內嵌物品資料與樣式，不需伺服器；樣式採無損壓縮以維持手機預覽大小限制，圖片未為此重新壓縮。
+可攜版內嵌物品資料與樣式，不需伺服器；程式與樣式採無損壓縮以維持手機預覽大小限制，圖片未為此重新壓縮。開啟時以原生 DecompressionStream 解開程式，透過本機 Blob 模組載入，不使用 eval，也不需外部模組請求。

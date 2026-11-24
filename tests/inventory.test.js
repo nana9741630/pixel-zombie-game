@@ -6,7 +6,7 @@ const catalog=JSON.parse(readFileSync(new URL('../content/items.json',import.met
 function fixture(extra={}){const state={wood:24,food:2,carrots:0,hp:40,energy:35,...extra};let near=true;initializeInventory(state,catalog);const service=createInventoryService(state,catalog,{canUseWarehouse:()=>near});return {state,service,setNear:value=>near=value};}
 const saved=state=>JSON.parse(JSON.stringify(state));
 test('item definitions validate IDs, references, stacks, effects and weapons',()=>{
- assert.equal(validateItems(catalog),catalog);for(const change of [p=>p.items[0].stackLimit=0,p=>p.items[1].id=p.items[0].id,p=>p.items[0].id='../bad',p=>p.items[0].effects={hp:-2},p=>p.items.find(i=>i.category==='weapon').stackLimit=2,p=>p.starterKit.items[0].id='missing']){const bad=structuredClone(catalog);change(bad);assert.throws(()=>validateItems(bad));}
+ assert.equal(validateItems(catalog),catalog);for(const change of [p=>p.items[0].stackLimit=0,p=>p.items[1].id=p.items[0].id,p=>p.items[0].id='../bad',p=>p.items[0].effects={hp:-101},p=>p.items.find(i=>i.category==='weapon').stackLimit=2,p=>p.starterKit.items[0].id='missing']){const bad=structuredClone(catalog);change(bad);assert.throws(()=>validateItems(bad));}
 });
 test('item artwork validates embedded atlas and frame bounds, and retains text-only compatibility',()=>{
  const old=structuredClone(catalog);delete old.art;for(const item of old.items)delete item.iconFrame;assert.equal(validateItems(old),old);
@@ -51,4 +51,26 @@ test('unknown item IDs are quarantined and restored to pending once their defini
 });
 test('traveler state replacement rebinds adapters without sharing inventory or receipts',()=>{
  const first=fixture({wood:42}),backup=saved(first.state),second=fixture({wood:3,food:0});first.service.claimStarter();const next=saved(second.state);for(const key of Object.keys(first.state))delete first.state[key];Object.assign(first.state,next);bindInventoryResources(first.state,catalog);assert.equal(first.state.wood,3);first.state.wood+=2;assert.equal(first.service.count('wood'),5);assert.equal(second.service.count('wood'),3);assert.equal(first.state.inventory.receipts.length,0);assert.equal(backup.wood,42);
+});
+
+test('manual split persists independent 3 and 7 piles without changing totals or legacy resources',()=>{
+ const f=fixture({wood:0,food:0});f.service.receive('bandage',10);assert(f.service.split('bandage',3,'backpack').ok);assert.deepEqual(f.service.piles('bandage','backpack'),[3,7]);assert.equal(f.service.slots('backpack'),2);assert.equal(f.service.count('bandage'),10);const reload=saved(f.state);initializeInventory(reload,catalog);const service=createInventoryService(reload,catalog);assert.deepEqual(service.piles('bandage','backpack'),[3,7]);assert.equal(service.count('bandage'),10);
+});
+test('split rejects invalid amounts, full capacity and remote storage without mutation',()=>{
+ const f=fixture({wood:0,food:0});f.service.receive('bandage',10);f.state.inventory.backpack.capacity=1;for(const q of [0,-1,1.5,3,10,NaN]){const before=saved(f.state);assert.equal(f.service.split('bandage',q,'backpack').ok,false);assert.deepEqual(saved(f.state),before);}f.state.inventory.backpack.capacity=24;f.service.transfer('bandage',10,'backpack','warehouse');f.setNear(false);const before=saved(f.state);assert.equal(f.service.split('bandage',3,'warehouse').ok,false);assert.deepEqual(saved(f.state),before);
+});
+test('transfer, consume and discard target only the selected split pile',()=>{
+ const f=fixture({wood:0,food:0});f.service.receive('bandage',10);f.service.split('bandage',3,'backpack');assert(f.service.use('bandage','backpack',{pileIndex:1}).ok);assert.deepEqual(f.service.piles('bandage','backpack'),[3,6]);assert(f.service.transfer('bandage',3,'backpack','warehouse',{pileIndex:0}).ok);assert.deepEqual(f.service.piles('bandage','backpack'),[6]);assert.equal(f.service.count('bandage','warehouse'),3);f.service.split('bandage',2,'backpack');assert(f.service.discard('bandage',2,'backpack',{pileIndex:0}).ok);assert.deepEqual(f.service.piles('bandage','backpack'),[4]);assert.equal(f.service.count('bandage'),7);const before=saved(f.state);assert.equal(f.service.discard('bandage',1,'backpack',{pileIndex:9}).ok,false);assert.equal(f.service.transfer('bandage',5,'backpack','warehouse',{pileIndex:0}).ok,false);assert.deepEqual(saved(f.state),before);
+});
+test('new rewards fill partial piles without merging them and legacy spending maintains partition sums',()=>{
+ const f=fixture({wood:10,food:0});f.service.split('wood',3,'backpack');f.state.wood+=4;assert.deepEqual(f.service.piles('wood','backpack'),[7,7]);f.state.wood-=8;assert.deepEqual(f.service.piles('wood','backpack'),[6]);assert.equal(f.state.wood,6);assert.equal(saved(f.state).wood,6);
+});
+test('consumables report actual capped gains and signed penalties',()=>{
+ const modified=structuredClone(catalog);modified.items.find(i=>i.id==='canned_food').effects={hp:10,energy:-20};validateItems(modified);const state={wood:0,food:0,hp:95,energy:5};initializeInventory(state,modified);const service=createInventoryService(state,modified);service.receive('canned_food',1);const result=service.use('canned_food');assert.deepEqual(result.changes,{hp:5,energy:-5,fuel:0});assert.deepEqual([state.hp,state.energy],[100,0]);assert.equal(service.count('canned_food'),0);
+});
+test('emergency kit respects slots already occupied by manual splits',()=>{
+ const f=fixture({wood:0,food:0});f.service.receive('bandage',10);f.service.split('bandage',3,'backpack');f.state.inventory.backpack.capacity=5;const result=f.service.claimStarter();assert(result.ok);assert.equal(result.location,'warehouse');assert(f.service.slots('backpack')<=5);assert.deepEqual(f.service.piles('bandage','backpack'),[3,7]);
+});
+test('invalid saved pile metadata cannot create or erase inventory quantities',()=>{
+ const f=fixture({wood:10,food:0});for(const parts of [[3,8],[3,-1,8],[1.5,8.5],Array(500).fill(1)]){const raw=saved(f.state);raw.inventory.backpack.piles={wood:parts};initializeInventory(raw,catalog);const service=createInventoryService(raw,catalog);assert.equal(service.count('wood'),10);assert.deepEqual(service.piles('wood','backpack'),[10]);}
 });
