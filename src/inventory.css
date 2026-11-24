@@ -194,3 +194,5 @@
 .inv-pouch-art:after{content:'⋈';left:0;right:0;top:8px;height:30px;border:0;background:none;transform:none;color:#e6d2a3;text-align:center;font:27px/1.2 serif;text-shadow:0 1px 1px #584b2a}
 .inv-pouch-art>span{padding-top:26px}
 .inventory-screen .inv-bulk-parent{flex:none;font-size:11px;min-height:40px;padding:6px 9px;background:transparent;border-color:#b9af7d3d;color:#c7bd98}
+
+.inv-bag-card{position:relative}.inventory-screen .inv-delete-empty{min-height:36px;border:0;border-radius:12px;color:#b9745b;background:#d7bf8b22;font-size:11px;cursor:pointer}.inv-bag-card .inv-delete-empty{position:absolute;top:45px;right:9px;padding:0 9px;z-index:2}.inv-bag-toolbar .inv-delete-empty{padding:0 8px}.inv-bag-toolbar>div{flex-wrap:wrap}

@@ -5,7 +5,7 @@ import {mkdtemp,mkdir,readFile,writeFile,copyFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {syncStudio} from '../scripts/sync-studio.mjs';
-import {initializeStudioSyncBase,initializeItemArt,studioContentFiles} from '../scripts/studio-content.mjs';
+import {initializeStudioSyncBase,initializeItemArt,initializeSurvivalItems,studioContentFiles} from '../scripts/studio-content.mjs';
 
 const branch='development/latest-prototype';
 const git=(dir,args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
@@ -97,4 +97,8 @@ test('unchanged studio files do not overwrite newer repository files; legacy edi
   await rm(join(f.data,'github-base.json'));await writeFile(join(f.data,'content/story.txt'),'Legacy edited data');await initializeStudioSyncBase(f.data,f.repo);
   await assert.rejects(()=>syncStudio(f.options),/尚無工作室同步基準/);assert.equal(await readFile(join(f.data,'content/story.txt'),'utf8'),'Legacy edited data');
  }finally{await rm(f.root,{recursive:true,force:true});}
+});
+
+test('survival food upgrades preserve authored effects and back up factory definitions',async()=>{
+ const f=await fixture();try{const path=join(f.data,'content/items.json'),items=JSON.parse(await readFile(path,'utf8'));const soup=items.items.find(i=>i.id==='vegetable_soup'),water=items.items.find(i=>i.id==='drinking_water'),can=items.items.find(i=>i.id==='canned_food');soup.name='自訂湯名';soup.effects={hp:35,energy:25};water.effects={energy:15};can.effects={hp:99,energy:20};const original=JSON.stringify(items);await writeFile(path,original);await initializeSurvivalItems(f.data,f.repo);const upgraded=JSON.parse(await readFile(path,'utf8'));assert.equal(upgraded.items.find(i=>i.id==='vegetable_soup').name,'自訂湯名');assert.equal(upgraded.items.find(i=>i.id==='vegetable_soup').effects.satiety,25);assert.equal(upgraded.items.find(i=>i.id==='drinking_water').effects.hydration,40);assert.deepEqual(upgraded.items.find(i=>i.id==='canned_food').effects,{hp:99,energy:20});assert.equal(await readFile(join(f.data,'survival-items-migration.json'),'utf8'),original);const first=await readFile(path,'utf8');await initializeSurvivalItems(f.data,f.repo);assert.equal(await readFile(path,'utf8'),first);}finally{await rm(f.root,{recursive:true,force:true});}
 });

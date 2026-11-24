@@ -1,0 +1,105 @@
+/* Shared illustrated cooking and survival panels. */
+.modal:has(.cook-panel){width:calc(100% - 24px);max-width:470px;padding:17px;max-height:calc(100dvh - 36px);overflow-y:auto;scrollbar-width:thin}
+.modal:has(.cook-panel)>header{margin-bottom:13px}
+.cook-panel button{font:inherit;min-height:44px;cursor:pointer}
+.cook-panel .inv-item-art{filter:drop-shadow(1px 4px 2px #071b1233)}
+.cook-recipe-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.cook-recipe-picker button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;background:#b8ba8d0b;border:1px solid #bbbd903b;border-radius:9px;color:#b7c1a5;padding:8px}
+.cook-recipe-picker .inv-item-art{width:35px}
+.cook-recipe-picker b{font-size:13px;letter-spacing:.07em;font-weight:400}
+.cook-recipe-picker [aria-pressed=true]{background:#d5be8120;border-color:#cfbc7d88;color:#f0dfb8}
+.cook-caption{display:flex;justify-content:space-between;gap:10px;margin:16px 0 7px;color:#9aaa8f;font-size:10px;letter-spacing:.05em}
+.cook-caption small{color:#c5b286;font-size:10px}
+.cook-formula{display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 0 9px;background:radial-gradient(ellipse closest-side at 50% 60%,#c8b27310,transparent);border-top:1px solid #b3ad7a22;border-bottom:1px solid #b3ad7a22}
+.cook-ingredients{display:flex;align-items:center;gap:5px;min-width:0}
+.cook-ingredients>i{font-style:normal;font-size:12px;color:#98a17c}
+.cook-ingredient{width:66px;display:flex;flex-direction:column;align-items:center;line-height:1.5;min-width:0}
+.cook-ingredient .inv-item-art{width:52px}
+.cook-ingredient b{font-size:11px;font-weight:400;color:#cbd2b7;white-space:nowrap}
+.cook-ingredient strong{font-size:15px;font-weight:400;color:#e6dbb5;margin:3px 0;font-variant-numeric:tabular-nums}
+.cook-ingredient strong small{font-size:11px;color:#96aa87}
+.cook-ingredient>span:last-child{display:block;min-height:18px;font-size:10px;color:#a0b58d}
+.cook-ingredient.is-missing strong,.cook-ingredient.is-missing>span:last-child{color:#e4aa8a}
+.cook-arrow{font-size:20px;font-weight:300;color:#bfb080}
+.cook-product{display:flex;flex-direction:column;align-items:center;min-width:0;width:90px;line-height:1.6}
+.cook-product .inv-item-art{width:84px}
+.cook-product b{font-family:'Noto Serif TC',serif;font-size:15px;font-weight:400;letter-spacing:.07em;color:#eee1bf;white-space:nowrap}
+.cook-product small{font-size:10px;color:#b1b69a}
+.cook-panel .cook-warning{font-size:11px;line-height:1.7;text-align:center;color:#a8b99a;margin:10px 0;min-height:20px}
+.cook-panel .cook-warning.is-missing{color:#e5ae8f}
+.cook-warning.is-attention{border:1px solid #d29b7155;background:#97573513;padding:7px;border-radius:6px}
+.cook-panel .cook-start{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:49px;border:1px solid #d6c08b;background:linear-gradient(135deg,#d6c28e,#baa16d);border-radius:8px;color:#25402a;padding:11px 16px;font-size:14px;letter-spacing:.06em}
+.cook-start small{font-size:10px;letter-spacing:0;color:#4f6041}
+.cook-panel .cook-start[data-insufficient=true]{background:#b5ad8021;border-color:#b8aa7566;color:#c3b697}
+.cook-start[data-insufficient=true] small{color:#a7ac8d}
+.cook-panel .cook-find{display:block;width:100%;font-size:11px;min-height:34px;background:transparent;border:0;color:#d7bd85;margin-top:4px}
+.cook-secondary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.cook-secondary button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:65px;gap:5px;padding:8px 6px;border:1px solid #b7b38633;background:#b3c19108;border-radius:8px;color:#d4d6b9;font-size:12px}
+.cook-secondary button>span{display:flex;align-items:center;gap:4px}
+.cook-secondary small{font-size:9px;color:#96ab87}
+.cook-secondary b{font-size:11px;font-weight:400;color:#baa879}
+.cook-secondary .inv-item-art{width:24px}
+.cook-secondary button:disabled{opacity:.4;cursor:default}
+.supply-fallback{display:grid;place-items:center;width:48px;height:48px;font-size:23px;color:#ccbd8f}
+@media(max-width:350px){.modal:has(.cook-panel){padding:13px}.cook-formula{gap:6px}.cook-ingredient{width:59px}.cook-product{width:78px}.cook-product .inv-item-art{width:73px}.cook-recipe-picker button{padding:7px 4px}.cook-recipe-picker b{font-size:12px}.cook-caption{margin-top:12px}}
+.game-header .hud-day{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;border:0;background:transparent;min-width:0;padding:2px 0;line-height:1.2;color:inherit;white-space:nowrap}
+.game-header .hud-day small{font-size:9px;letter-spacing:.06em;color:#e8dfbe;opacity:.86;font-variant-numeric:tabular-nums}
+.modal:has(.survival-panel),.modal:has(.scavenge-panel),.modal:has(.scavenge-result),.modal:has(.rest-panel){width:calc(100% - 24px);max-width:490px;padding:17px;max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:thin}
+.survival-panel button,.scavenge-panel button,.scavenge-result button,.rest-panel button{font:inherit;min-height:44px;border:1px solid #b5b68544;background:#abb98c0c;border-radius:8px;color:#d8d8bb;padding:9px 12px;cursor:pointer}
+.survival-panel button:disabled,.scavenge-panel button:disabled{opacity:.4;cursor:default}
+.survival-clock{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 17px;color:#bbc5a5}
+.survival-clock small{display:block;font-size:10px;line-height:1.7;color:#a4b193}
+.survival-clock strong{display:block;font-family:'Noto Serif TC',serif;font-size:31px;font-weight:400;letter-spacing:.08em;color:#e6d6ad;line-height:1.5}
+.survival-clock>span{font-size:11px}
+.survival-meters{display:grid;grid-template-columns:1fr 1fr;gap:11px 14px;margin:12px 0 16px}
+.survival-stat{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:baseline}
+.survival-stat>span{font-size:11px;color:#a6b79a}
+.survival-stat>b{font-size:17px;font-weight:400;color:#dce0bf;font-variant-numeric:tabular-nums}
+.survival-stat b small{font-size:9px;color:#849e7e;margin-left:3px}
+.survival-stat>i{display:block;grid-column:1/-1;background:#90a1741f;border-radius:5px;height:4px;overflow:hidden}
+.survival-stat em{display:block;height:100%;background:linear-gradient(90deg,#8caa7b,#c2ba82);border-radius:5px}
+.survival-stat.is-low b{color:#dfa182}.survival-stat.is-low em{background:#c68969}
+.survival-quick-supplies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.survival-quick-supplies button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px;background:radial-gradient(ellipse at 50% 35%,#baa66c12,transparent)}
+.survival-quick-supplies .inv-item-art{width:57px;filter:drop-shadow(1px 4px 2px #091a1355)}
+.survival-quick-supplies span:not(.inv-item-art){font-size:11px;line-height:1.6}
+.survival-quick-supplies b{font-size:10px;font-weight:400;color:#bbab81}
+.survival-feedback{font-size:11px;line-height:1.7;color:#e5c795;margin:10px 0}
+.survival-feedback:empty{display:none}
+.survival-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.survival-actions button{flex:1;min-width:75px;font-size:12px}
+.survival-actions button:first-child{background:#c5ad7420;border-color:#c6b27d77;color:#e7d3a4}
+.survival-note{display:block;font-size:9px;line-height:1.7;color:#91a387;margin-top:13px;text-align:center}
+.survival-warning{font-size:11px;line-height:1.7;border-left:2px solid #c89c71;padding:7px 9px;background:#9b724a0b;color:#ddbb93;margin:10px 0}
+.scavenge-summary{display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:11px;color:#a8b69a;margin:3px 0 13px}
+.scavenge-summary b{font-size:12px;font-weight:400;color:#d5c7a5}
+.scavenge-sites{display:grid;gap:10px}
+.scavenge-site{display:grid;grid-template-columns:53px minmax(0,1fr) 52px;gap:8px;align-items:center;padding:11px 9px;border:1px solid #aeb58a33;border-radius:9px;background:linear-gradient(120deg,#b6bb8910,transparent)}
+.scavenge-site-art .inv-item-art{width:52px;filter:drop-shadow(1px 4px 2px #081b1255)}
+.scavenge-site-info{min-width:0}
+.scavenge-site-info h3{font-family:'Noto Serif TC',serif;font-size:16px;font-weight:400;letter-spacing:.05em;line-height:1.5;color:#e1d8b8;margin:0}
+.scavenge-site-info>p{font-size:10px;line-height:1.7;color:#a5b493;margin:4px 0;white-space:nowrap;letter-spacing:0}
+.scavenge-site button{font-size:11px;padding:7px 4px;min-height:44px}
+.scavenge-preview{display:flex;align-items:center;gap:4px}
+.scavenge-preview .inv-item-art{width:20px;filter:none}
+.scavenge-preview small{font-size:9px;color:#99a98a;margin-left:3px}
+.scavenge-blocked{grid-column:2/-1;color:#d4a689;font-size:10px;line-height:1.6}
+.scavenge-utility{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:14px}
+.scavenge-utility button{font-size:11px}
+.scavenge-utility small{font-size:9px;color:#9caa8c;margin-left:4px}
+.scavenge-result-time{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-size:11px;color:#a9ba9e;margin:4px 0 14px}
+.scavenge-result-time strong{font-weight:400;color:#d9c699}
+.scavenge-loot{display:grid;gap:8px}
+.scavenge-loot>div{display:flex;align-items:center;gap:12px;padding:7px 5px;border-bottom:1px solid #b2b58428}
+.scavenge-loot .inv-item-art{width:43px;filter:drop-shadow(1px 3px 2px #091c1244)}
+.scavenge-loot>div>span:not(.inv-item-art){flex:1;font-size:13px;line-height:1.5;color:#d5dab9}
+.scavenge-loot small{display:block;font-size:9px;line-height:1.6;color:#96ac8b;margin-top:3px}
+.scavenge-loot b{font-size:15px;font-weight:400;color:#d8c294}
+.scavenge-outcome{font-size:11px;line-height:1.7;color:#aebb9d;margin:13px 0 6px}
+.rest-costs{display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:12px;color:#c6cbae;margin:12px 0 16px}
+.rest-panel>p{font-size:11px;line-height:1.8;color:#9fb192;margin:11px 0}
+.rest-panel .btn{width:100%}
+.travel-confirm .travel-cost{display:block;font-size:12px;line-height:1.7;color:#ddc995;margin:6px 0 10px}
+@media(max-width:350px){.modal:has(.survival-panel),.modal:has(.scavenge-panel),.modal:has(.scavenge-result),.modal:has(.rest-panel){padding:13px}.scavenge-site{grid-template-columns:41px minmax(0,1fr) 45px;gap:6px;padding:10px 7px}.scavenge-site-art .inv-item-art{width:41px}.scavenge-site-info h3{font-size:14px}.scavenge-site-info>p{font-size:9px}.scavenge-site button{font-size:10px}.scavenge-utility button{padding:7px;font-size:10px}.scavenge-utility small{font-size:8px;margin-left:1px}.survival-quick-supplies .inv-item-art{width:50px}.survival-actions button{font-size:11px;padding-inline:7px;min-width:65px}}
+.survival-panel .survival-relief{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;font-size:11px;border-color:#c9ac7655;background:#a88d4d12;color:#d5c08f}
+.survival-relief small{font-size:9px;color:#a4b28e}

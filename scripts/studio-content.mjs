@@ -15,6 +15,14 @@ export async function initializeItemArt(dataDir,sourceDir){
  const temporary=join(dataDir,'content/.items-art-writing.json');await writeFile(temporary,JSON.stringify(items)+'\n');await rename(temporary,file);
 }
 
+// Upgrade only factory food effects; authored effects and names remain untouched.
+export async function initializeSurvivalItems(dataDir,sourceDir){
+ const file=join(dataDir,'content/items.json'),previous=await readFile(file,'utf8'),items=JSON.parse(previous),seed=JSON.parse(await readFile(join(sourceDir,'content/items.json'),'utf8')),factory={vegetable_soup:{hp:35,energy:25},canned_food:{hp:10,energy:20},drinking_water:{energy:15}};let changed=false;
+ for(const item of items.items){const old=factory[item.id],next=seed.items.find(i=>i.id===item.id);if(old&&next?.effects&&item.effects&&Object.keys(item.effects).length===Object.keys(old).length&&Object.entries(old).every(([key,value])=>item.effects[key]===value)&&(next.effects.satiety||next.effects.hydration)){item.effects=next.effects;changed=true;}}
+ if(!changed)return;try{await writeFile(join(dataDir,'survival-items-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+ const temporary=join(dataDir,'content/.survival-items-writing.json');await writeFile(temporary,JSON.stringify(items)+'\n');await rename(temporary,file);
+}
+
 // Older persistent studios predate entry settings. Add only that missing field;
 // retain all authored art and keep a local copy of the original configuration.
 export async function initializeEntryArt(dataDir,sourceDir){
