@@ -196,3 +196,18 @@
 .inventory-screen .inv-bulk-parent{flex:none;font-size:11px;min-height:40px;padding:6px 9px;background:transparent;border-color:#b9af7d3d;color:#c7bd98}
 
 .inv-bag-card{position:relative}.inventory-screen .inv-delete-empty{min-height:36px;border:0;border-radius:12px;color:#b9745b;background:#d7bf8b22;font-size:11px;cursor:pointer}.inv-bag-card .inv-delete-empty{position:absolute;top:45px;right:9px;padding:0 9px;z-index:2}.inv-bag-toolbar .inv-delete-empty{padding:0 8px}.inv-bag-toolbar>div{flex-wrap:wrap}
+/* Stable typography and effect slots, shared by every item rather than soup-specific rules. */
+.inventory-screen .inv-row-name{width:100%;padding-bottom:7px;min-height:94px;display:flex;flex-direction:column;align-items:center}
+.inventory-screen .inv-row-name>b{font-size:16px;letter-spacing:.04em;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:24px;max-height:47px;width:100%}
+.inventory-screen .inv-row-name>small{font-size:9px;line-height:1.4;margin-top:3px}
+.item-effect-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 5px;max-width:100%;width:100%;margin-top:7px;min-height:33px;align-content:start;justify-items:center}
+.item-effect-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;color:#b8c5a6;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1.4;font-size:9px;letter-spacing:0;min-width:0}
+.item-effect-chip svg{width:12px;height:12px;flex:none}.item-effect-chip b{font:inherit!important;color:inherit!important;letter-spacing:0!important;display:inline!important;min-height:0!important;max-height:none!important;width:auto!important}.item-effect-chip.is-negative{color:#c88d77}
+.inv-detail .inv-effects{padding:10px 0;border-block:1px solid #8a7a4d26}.inv-detail .inv-effects>small{font-size:10px;color:#87724d}.item-effect-chips.is-detail{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;justify-items:start}.is-detail .item-effect-chip{font-size:12px;color:#526849;gap:5px}.is-detail .item-effect-chip.is-negative{color:#a25d48}.is-detail .item-effect-chip svg{width:16px;height:16px}
+.inventory-screen .inv-card:not(.inv-bag-card){height:282px}.inventory-screen .inv-card-picture{height:112px;flex:none;display:grid;place-items:center}.inventory-screen .inv-card-picture .inv-item-art{width:108px;max-width:100%}
+@media(max-width:350px){.inventory-screen .inv-card:not(.inv-bag-card){height:260px}.inventory-screen .inv-card-picture{height:95px}.inventory-screen .inv-card-picture .inv-item-art{width:90px}.inventory-screen .inv-row-name>b{font-size:14px}.item-effect-chip{font-size:8px;gap:2px}.item-effect-chip svg{width:11px;height:11px}}
+.inventory-screen .inv-row-name>b{min-height:46px}.inventory-screen .inv-row-name{min-height:109px}.inventory-screen .inv-card-picture{height:100px}.inv-detail>p{overflow-wrap:anywhere}
+@media(min-width:750px){.inventory-screen .inv-card:not(.inv-bag-card){height:282px!important}}
+@media(max-width:350px){.inventory-screen .inv-row-name>b{min-height:41px}.inventory-screen .inv-row-name{min-height:102px}.inventory-screen .inv-card-picture{height:87px}}
+.inventory-screen .inv-card-foot{min-width:0;overflow:hidden}
+.inventory-screen .inv-drag-handle{margin-right:0}

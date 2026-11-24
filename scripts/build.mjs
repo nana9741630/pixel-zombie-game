@@ -17,11 +17,14 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characterConfig=validateCharacters(JSON.parse(await read('content/characters.json')));assertCharacterReferences(text,characterConfig);assertWorldCharacters(world,characterConfig);
  const npcs=(await read('src/npc-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
- const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css')+'\n'+await read('src/survival.css')+'\n'+await read('src/travel-map.css');
+ const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css')+'\n'+await read('src/survival.css')+'\n'+await read('src/travel-map.css')+'\n'+await read('src/quests.css');
  const packedCSS=encodeEmbeddedContent(css);
  const survivalCode=(await read('src/survival.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const survivalUI=(await read('src/survival-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const inventoryCode=(await read('src/inventory.js')).replace(/^export /gm,'');
+ const itemEffects=(await read('src/item-effects.js')).replace(/^export /gm,'');
+ const questsCode=(await read('src/quests.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const questsUI=(await read('src/quest-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const inventoryUI=(await read('src/inventory-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const items=validateItems(JSON.parse(await read('content/items.json').catch(error=>{if(error.code!=='ENOENT')throw error;return readFile(new URL('content/items.json',root),'utf8');})));
  const art=validateArt(JSON.parse(await read('content/art.json')));
@@ -59,7 +62,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=await readEmbeddedContent(${JSON.stringify(encoded)},${length});`);
  }
 
- const moduleSource=`${inventoryCode}\n${survivalCode}\n${survivalUI}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource);
