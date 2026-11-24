@@ -22,9 +22,12 @@ export function roomViewPoint({x,y}){switch(roomView){case 90:return {x:y,y:ROOM
 export function roomWorldPoint({x,y}){switch(roomView){case 90:return {x:ROOM_GRID.width-y,y:x};case 180:return {x:ROOM_GRID.width-x,y:ROOM_GRID.depth-y};case 270:return {x:y,y:ROOM_GRID.depth-x};default:return {x,y};}}
 export const roomScreenRotation=rotation=>roomFacing(rotation-roomView);
 export function roomScreenFacing(facing){const angles={front:0,left:90,back:180,right:270};return ['front','left','back','right'][roomScreenRotation(angles[facing]??0)/90];}
+// The same aspect-preserving cover rectangle drives the wall image and floor calibration.
+export function roomCoverBox(viewWidth,viewHeight,imageWidth,imageHeight){const cover=Math.max(viewWidth/imageWidth,viewHeight/imageHeight),width=imageWidth*cover/viewWidth*720,height=imageHeight*cover/viewHeight*640;return {x:(720-width)/2,y:(640-height)/2,width,height};}
 export function roomSceneMetrics(viewWidth,viewHeight,config={}){
- const f=config.floor||[.08,.42,.92,.91],pixelAspect=viewHeight*720/(viewWidth*640),size=roomViewSize();
- const cellWidth=(f[2]-f[0])*720/ROOM_GRID.width;return {grid:true,camera:'room-flat',view:roomView,x:360-cellWidth*getRoomPan(),y:f[1]*640,width:cellWidth*size.width,height:(f[3]-f[1])*640,pixelAspect,cellWidth,minScale:.85,maxScale:1};
+ const view=config.views?.[roomView]||{},f=view.floor||config.floor||[.08,.42,.92,.91],pixelAspect=viewHeight*720/(viewWidth*640),size=roomViewSize();let top=f[1],bottom=f[3];
+ if(view.imageSize){const box=roomCoverBox(viewWidth,viewHeight,...view.imageSize);top=roomClamp((box.y+box.height*f[1])/640,.16,.8);bottom=roomClamp((box.y+box.height*f[3])/640,top+.12,.94);}
+ const cellWidth=(f[2]-f[0])*720/ROOM_GRID.width;return {grid:true,camera:'room-flat',view:roomView,x:360-cellWidth*getRoomPan(),y:top*640,width:cellWidth*size.width,height:(bottom-top)*640,pixelAspect,cellWidth,minScale:.85,maxScale:1};
 }
 export function setRoomProjection(metrics){roomCamera=metrics?.grid?metrics:null;}
 export const getRoomProjection=()=>roomCamera;
@@ -36,7 +39,8 @@ export function roomActorLayout(point,height=ROOM_GRID.actorHeight){const foot=p
 export function roomSize(item){const b=ROOM_FURNITURE[furnitureType(item)]||ROOM_FURNITURE.bench,scale=Number.isFinite(item.scale)?item.scale:1,w=Math.max(1,Math.round(b.w*scale*(item.stretchX||1))),d=Math.max(1,Math.round(b.d*scale*(item.stretchY||1)));return roomFacing(item.rotation)%180?{w:d,d:w,h:b.h*scale}:{w,d,h:b.h*scale};}
 export function roomFootprint(item){const s=roomSize(item),x=item.gridX,y=item.gridY;return {x,y,w:s.w,h:s.d,polygon:[{x,y},{x:x+s.w,y},{x:x+s.w,y:y+s.d},{x,y:y+s.d}]};}
 export function roomCells(item){if(item.stored)return [];const r=roomFootprint(item),cells=[];for(let y=Math.floor(r.y);y<Math.ceil(r.y+r.h);y++)for(let x=Math.floor(r.x);x<Math.ceil(r.x+r.w);x++)cells.push({x,y});return cells;}
-export const roomAnchor=item=>{const points=roomFootprint(item).polygon.map(roomViewPoint),xs=points.map(p=>p.x),ys=points.map(p=>p.y);return roomWorldPoint({x:(Math.min(...xs)+Math.max(...xs))/2,y:Math.max(...ys)});};
+export function roomViewFootprint(item){const points=roomFootprint(item).polygon.map(roomViewPoint),xs=points.map(p=>p.x),ys=points.map(p=>p.y),x=Math.min(...xs),y=Math.min(...ys);return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y};}
+export const roomAnchor=item=>{const r=roomViewFootprint(item);return roomWorldPoint({x:r.x+r.w/2,y:r.y+r.h});};
 export function normalizeRoomFurniture(raw,i=0){const type=ROOM_FURNITURE[furnitureType(raw)]?furnitureType(raw):'bench';return {version:3,id:typeof raw.id==='string'&&/^[\w-]{1,64}$/.test(raw.id)?raw.id:'grid-'+i,type,scene:raw.scene==='home'?'home':'house',gridX:roomClamp(Number.isFinite(raw.gridX)?Math.round(raw.gridX):0,0,ROOM_GRID.width),gridY:roomClamp(Number.isFinite(raw.gridY)?Math.round(raw.gridY):0,0,ROOM_GRID.depth),rotation:roomFacing(raw.rotation),stored:raw.stored===true,...(raw.fixture?{fixture:true}:{}),scale:roomClamp(Number.isFinite(raw.scale)?raw.scale:1,.5,1.8),stretchX:roomClamp(Number.isFinite(raw.stretchX)?raw.stretchX:1,.5,2),stretchY:roomClamp(Number.isFinite(raw.stretchY)?raw.stretchY:1,.5,2),color:/^#[0-9a-f]{6}$/i.test(raw.color)?raw.color:'#aa8961'};}
 export function createRoomFurniture(type,id,gridX=0,gridY=0,extra={}){return normalizeRoomFurniture({version:3,id,type,scene:'house',gridX,gridY,rotation:0,stored:false,...extra});}
 export const legacyToRoom=p=>({x:roomClamp(p.x/100*ROOM_GRID.width,0,ROOM_GRID.width),y:roomClamp((p.y-18)/82*ROOM_GRID.depth,0,ROOM_GRID.depth)});

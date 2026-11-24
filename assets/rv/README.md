@@ -1,6 +1,6 @@
 # 房車目前採固定正面像素插畫
 
-目前主畫面與佈置使用 interior-level.webp（content/visuals.json 的 room），等比例 cover 置中裁切；不套梯形、不切三角貼片、不斜切圖片。四視角旋轉格位座標及相對朝向，缺少的牆面暫用原圖鏡射。家具與地毯使用原圖集、底部錨點及陰影，僅等比例縮放。設定見 roomScene，完整設計見 ../../ROOM_SCENE.md。
+目前主畫面與佈置使用 interior-level.webp（content/visuals.json 的 room），等比例 cover 置中裁切；不套梯形、不切三角貼片、不斜切圖片。四視角旋轉格位座標及相對朝向；後／左／右使用 backgrounds/ 的獨立方向圖，前面沿用原圖。家具與地毯使用原圖集、底部錨點及陰影，僅等比例縮放。設定見 roomScene，完整設計見 ../../ROOM_SCENE.md。
 
 以下是保留的歷史素材說明。roomLayout、layout-surfaces、舊 3D 及雙點透視素材均為備份，不再用於目前房車遊玩或佈置，亦不打包舊角落材質到玩家版。
 

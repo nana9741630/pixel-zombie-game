@@ -52,6 +52,9 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  const gridCameraArt={"roomLayout":"dd8af5486260a5a713fca387f37267cd20fd88fe9227038ec521a48c14d9e4a4","viewsA":"d22445db3d915fe30f3180da26c942fe1b11cbd040758bf5425b4c1149e4d9a1","viewsB":"c89dd202b0ec809fd90225c672e501b74ac6a7b49d59c31deb880447c649d7b9","camperFixtures":"d114023140192223a76e45fc47a68be93cc5ffb8ec271fa68730d25d48d249d7"};
  for(const[key,hash]of Object.entries(gridCameraArt))if(pack[key]&&seed[key]&&contentHash(JSON.stringify(pack[key]))===hash){pack[key]=seed[key];changed=true;}
  if(!pack.roomLayout&&seed.roomLayout&&pack.room&&contentHash(JSON.stringify(pack.room))===contentHash(JSON.stringify(seed.room))){pack.roomLayout=seed.roomLayout;changed=true;}
+ // Add the shipped rear/side walls only to an unmodified flat scene with the factory front.
+ const wallKeys=['roomBack','roomLeft','roomRight'],factoryFlat='96c76b9371f4011c110207fb657da0d8840c2e57dceb0657a237efea051d595e';
+ if(seed.roomScene&&wallKeys.every(key=>seed[key]&&!pack[key])&&pack.room&&contentHash(JSON.stringify(pack.room))===contentHash(JSON.stringify(seed.room))&&(!pack.roomScene||contentHash(JSON.stringify(pack.roomScene))===factoryFlat)){for(const key of wallKeys)pack[key]=seed[key];pack.roomScene=seed.roomScene;changed=true;}
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }

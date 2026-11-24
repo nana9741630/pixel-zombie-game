@@ -2,9 +2,9 @@
 
 ## 現行視覺
 
-房車主畫面和佈置使用同一張完整正面像素插畫，等比例 cover、置中裁切，關閉影像平滑；沒有梯形背景、三角貼片、斜切圖片或透視預覽框。家具、地毯、人物都保持素材比例，只做一致的縮放和必要的水平鏡射。
+房車主畫面和佈置依同一個視角讀取相同的完整像素插畫，等比例 cover、置中裁切，關閉影像平滑；沒有梯形背景、三角貼片、斜切圖片或透視預覽框。家具、地毯、人物都保持素材比例，只做一致的縮放和必要的水平鏡射。
 
-前視角使用原房車擋風玻璃插畫。後／左暫用鏡射圖，右暫沿用正面圖，這些是缺少專用牆面圖時的替代，不是完整的四張新 CG。`content/visuals.json → roomScene.views` 記錄鏡射設定；`roomScene.floor` 設定可操作的矩形地板範圍。舊 roomLayout 和投影工具保留作歷史及自訂場景相容，房車不再呼叫；玩家版不打包舊角落材質。
+前視角沿用原房車擋風玻璃插畫，後／左／右分別使用 bg_back、bg_left、bg_right，不再鏡射正面背景。`content/visuals.json → roomScene.views` 記錄 background 圖集、imageSize 和各方向的 floor 校準；roomBack／roomLeft／roomRight 為對應的獨立圖集。PNG 原稿保留，玩家版使用相同原始尺寸的 WebP，沒有重新取樣、拉伸或梯形變形。新背景解碼失敗時以原正面圖及相應的舊地板範圍暫代，避免整個場景空白。舊 roomLayout 和投影工具保留作歷史及自訂場景相容，房車不再呼叫；玩家版不打包舊角落材質。
 
 ## 唯一的世界資料
 
@@ -29,6 +29,8 @@
 | 後 180° | W−x、D−y | W × D |
 | 右 270° | D−y、x | D × W |
 
+例如正面佔地左上角 (0,4) 的 2 × 4 床，在後視角對應畫面格位 (4,7)、左視角 (4,4)、右視角 (7,0)，長寬按觀看方向交換；存檔仍是原本 gridX=0、gridY=4。roomViewFootprint 統一計算這個對照和底部錨點。
+
 以旋轉後的 Y 做線性縮放 `scale = 0.85 + 0.15 × clamp(Y / viewDepth, 0, 1)`。
 
 ```text
@@ -37,7 +39,7 @@ screenY = floorTop + Y / viewDepth × floorHeight
 spriteHeight = worldHeight × cellWidth / pixelAspect × scale
 ```
 
-`project` 現在只是上面的線性座標映射，沒有投影矩陣或深度分母；`unproject` 直接反算回原始世界格位。人物基準高度仍為 1.7 格，腳底對準映射位置。四視角共用同一個 cellWidth，不因側面長度增加而把人物壓成小點。側面顯示左右查看鍵，平移查看長房車；背景插畫固定，不跟著拉長。
+`project` 現在只是上面的線性座標映射，沒有投影矩陣或深度分母；`unproject` 直接反算回原始世界格位。人物基準高度仍為 1.7 格，腳底對準映射位置。roomCoverBox 同時計算圖片的等比例 cover 範圍及牆地分界；新圖的 floor/imageSize 依圖片校準，手機或橫向裁切後仍由同一份資料換算。正面保留原地板範圍與位置。四視角共用同一個 cellWidth，不因側面長度增加而把人物壓成小點。側面顯示左右查看鍵，平移查看長房車；背景插畫固定，不跟著拉長。
 
 家具圖片依 `roomScreenRotation(rotation)` 選擇相對於鏡頭的四方向素材；缺圖的廚房／衣櫃用水平鏡射。底部錨點取旋轉後佔地近端中央，使用落地陰影。地毯也是普通等比例像素圖，不再用三角網格貼地。
 
@@ -50,9 +52,11 @@ spriteHeight = worldHeight × cellWidth / pixelAspect × scale
 | 共用函式 | 用途 |
 |---|---|
 | roomViewPoint / roomWorldPoint | 四視角格位旋轉及逆轉 |
-| roomSceneMetrics / project / unproject | 相同矩形地板、畫面換算及反算 |
+| roomCoverBox / roomSceneMetrics / project / unproject | 相同矩形地板、畫面換算及反算 |
 | configureRoomProjection / drawScene | 相同插畫、等比例 cover 與鏡射 |
 | roomScreenRotation / roomScreenFacing | 家具及角色相對鏡頭的朝向 |
-| roomAnchor / roomYSort | 底部接觸點與當前視角遮擋 |
+| roomViewFootprint / roomAnchor / roomYSort | 底部接觸點與當前視角遮擋 |
 | roomSize / roomFootprint / roomCells | 佔格、四方向長寬與碰撞 |
 | furnitureMarkup / roomFurnitureObjectMarkup | 共用等比例素材與落地陰影 |
+
+舊原廠工作室首次啟動會補齊三張方向圖和綁定，並備份原設定；自訂正面美術、地板範圍或方向設定不覆蓋。
