@@ -1,0 +1,4 @@
+.gameplay-test-bar{position:fixed;z-index:1800;top:0;left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 20px);min-height:20px;padding:2px 9px;border-radius:0 0 9px 9px;border:1px solid #c7b47c35;border-top:0;background:#12352ad9;color:#c9c7a7;font:8px/1.4 sans-serif;white-space:nowrap;backdrop-filter:blur(4px)}
+.gameplay-test-bar button{font:inherit;font-size:9px;color:#e6d4a3;background:none;border:0;cursor:pointer;padding:2px 3px}.gameplay-test-bar button:focus-visible{outline:1px solid #dfca91;outline-offset:2px}
+body:has(.entry-screen,.overlay,.inventory-screen,.travel-map,.quest-board-screen,.story-reader,.furniture-editor,.avatar-editor) .gameplay-test-bar{display:none}
+body[data-gameplay-test] .entry-edition{color:#d9c997;letter-spacing:.08em}

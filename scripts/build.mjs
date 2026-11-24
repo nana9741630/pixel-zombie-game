@@ -17,7 +17,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characterConfig=validateCharacters(JSON.parse(await read('content/characters.json')));assertCharacterReferences(text,characterConfig);assertWorldCharacters(world,characterConfig);
  const npcs=(await read('src/npc-content.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
- const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css')+'\n'+await read('src/survival.css')+'\n'+await read('src/travel-map.css')+'\n'+await read('src/quests.css')+'\n'+await read('src/bond-face.css');
+ const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css')+'\n'+await read('src/survival.css')+'\n'+await read('src/travel-map.css')+'\n'+await read('src/quests.css')+'\n'+await read('src/bond-face.css')+'\n'+await read('src/test-session.css');
  const packedCSS=encodeEmbeddedContent(css);
  const survivalCode=(await read('src/survival.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const survivalUI=(await read('src/survival-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
@@ -25,6 +25,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const itemEffects=(await read('src/item-effects.js')).replace(/^export /gm,'');
  const questsCode=(await read('src/quests.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const questsUI=(await read('src/quest-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const testSession=(await read('src/test-session.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const inventoryUI=(await read('src/inventory-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const items=validateItems(JSON.parse(await read('content/items.json').catch(error=>{if(error.code!=='ENOENT')throw error;return readFile(new URL('content/items.json',root),'utf8');})));
  const art=validateArt(JSON.parse(await read('content/art.json')));
@@ -63,7 +64,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=await readEmbeddedContent(${JSON.stringify(encoded)},${length});`);
  }
 
- const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource);
@@ -71,7 +72,9 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const html=shell+`${embeddedContentDecoder}\nconst source=await readEmbeddedContent(${JSON.stringify(packedModule.encoded)},${packedModule.length});const moduleURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{await import(moduleURL);}catch(error){document.getElementById('app').textContent='遊戲載入未完成，請重新下載最新版，並使用新版 Chrome 或 Edge 開啟。';throw error;}finally{URL.revokeObjectURL(moduleURL);}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
- await writeFile(new URL('play-mobile.html',outputRoot),html);
+ const mobileTest=html.replace('<head>','<head><meta name="gameplay-test" content="1">');
+ if(Buffer.byteLength(mobileTest)>5*1024*1024)throw new Error('測試版超過手機預覽大小上限。');
+ await writeFile(new URL('play-mobile.html',outputRoot),mobileTest);
  const demoState={day:1,gold:500,wood:150,hp:100,energy:100,food:12,carrots:10,arrivalComplete:true,visitedScenes:{home:true,house:true},npcProgress:Object.fromEntries(characterConfig.characters.map(n=>[n.id,{affection:n.bond.route==='family'?Math.max(85,n.bond.moveInAt):n.bond.requiresDating?Math.max(80,n.bond.moveInAt):Math.max(50,n.bond.moveInAt),talkDay:0,meals:0}]))};
  const demoPrelude=`globalThis.__relationshipDemoSeed=${JSON.stringify(demoState)};const testKey='afterlight-relationship-test-v1';try{if(!localStorage.getItem(testKey))localStorage.setItem(testKey,${JSON.stringify(JSON.stringify(demoState))});}catch{}const bar=document.createElement('div');bar.className='relationship-test-banner';bar.innerHTML='<span>開發者關係測試 · 獨立存檔</span><button type="button">重設測試</button>';document.body.append(bar);bar.querySelector('button').onclick=()=>{if(confirm('只重設關係測試存檔，正式遊戲進度不受影響。')){try{localStorage.removeItem(testKey);}catch{}location.reload();}};`;
  const demo=html.replace('<head>','<head><meta name="relationship-test" content="1">').replace('<script type="module">','<script type="module">'+demoPrelude);

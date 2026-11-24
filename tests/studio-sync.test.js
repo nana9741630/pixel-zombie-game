@@ -49,7 +49,7 @@ test('sync exports saved content, builds the actual game and pushes only content
   assert.equal(git(f.root,['--git-dir='+f.remote,'rev-parse','refs/heads/'+branch]),result.head);
   assert.equal(await readFile(join(f.repo,'content/story.txt'),'utf8'),text);
   assert.equal(await readFile(join(f.data,'content/story.txt'),'utf8'),text);
-  const html=await readFile(join(f.repo,'play-mobile.html'),'utf8');assert(html.startsWith('<!doctype html>'));assert.equal(html,await readFile(join(f.repo,'play.html'),'utf8'));
+  const html=await readFile(join(f.repo,'play-mobile.html'),'utf8');assert(html.startsWith('<!doctype html>'));assert(html.includes('<meta name="gameplay-test" content="1">'));assert.equal(html.replace('<meta name="gameplay-test" content="1">',''),await readFile(join(f.repo,'play.html'),'utf8'));assert(!(await readFile(join(f.repo,'relationship-demo.html'),'utf8')).includes('<meta name="gameplay-test" content="1">'));
   assert(!git(f.repo,['ls-files']).includes('.studio-data'));assert.equal(git(f.repo,['status','--porcelain']),'');
   const again=await syncStudio(f.options);assert.deepEqual(again.changed,[]);assert.equal(again.head,result.head);
  }finally{await rm(f.root,{recursive:true,force:true});}
