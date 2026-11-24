@@ -1,8 +1,8 @@
 # 房車 2.5D 美術
 
-目前採回正後的固定鏡頭、四方向像素插畫；橫向收斂極輕微，地板平穩，保留遠近縮放。遊玩和佈置共用同一套素材。
+目前房車遊玩與佈置共用雙點透視格位場景及四方向像素插畫。主場景以 layout-surfaces 的平面材質投影出左側牆、車頭後牆及地板，人物與家具使用同一個 project(x,y,z)。
 
-- interior-level-original.png：回正鏡頭及木板方向後的房車背景原稿，方向盤、儀表台、雙座椅、擋風玻璃及曲面車體保留；生活區地板留空。interior-level.webp 為目前手機版本。上一張 interior-two-point 圖保留作備份。
+- interior-level-original.png、interior-level.webp：舊正視房車背景備份；目前主畫面改由 layout-surfaces 的平面材質投影，不再依賴這張正視圖。
 - furniture-a-two-point-original.png：依新背景重新生成的 4×4 透明圖集，列為房車單人床／同居加大床／折疊餐桌／收納長椅；furniture-a-two-point.webp 為目前版本。
 - furniture-b-two-point-original.png：同批 4×4 透明圖集，列為露營折疊椅／車用收納櫃／盆栽／編織地毯；furniture-b-two-point.webp 為目前版本。地毯原稿是平面紡織圖，執行時貼到地板。
 - fixtures-two-point-original.png：重新生成的 2×1 透明圖集，左為車用衣物櫃，右為小型水槽爐台；fixtures-two-point.webp 為目前版本。
@@ -12,7 +12,7 @@
 
 三張家具圖集的 roomPerspective="two-point" 表示四個朝向依相同鏡頭繪製，不因移過走道中央翻面；橫向斜率跟隨地板，直立邊不傾倒。camperFixtures.visibleSides 記錄固定設施原稿側面（left、right），目前鏡頭需露出左側。舊 roomPerspective="aisle" 仍相容：正背面依左右擺放朝向走道。自訂素材不填這些欄位時不會自動鏡像或斜切。
 
-room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右、近左排序，座標正規化為 0～1。目前為 [[.20,.394],[.80,.3945],[.978,.982],[.024,.9816]]，依新背景的駕駛艙底線、左右地板邊與近端門檻校準，使用可逆投影矩陣；版面縮放時依圖片等比例裁切重新換算。橫向實際顯示斜率測試限制在 1 度內，網格線保持直線，人物與物件按投影落地位置排序。背景不拉伸；更換原圖需重新校準四角。沒有 corners 的自訂舊背景仍使用 horizon、farWidth、nearWidth、floorEnd。
+舊正視背景的 room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右、近左排序，座標正規化為 0～1。舊校準為 [[.20,.394],[.80,.3945],[.978,.982],[.024,.9816]]，使用可逆投影矩陣，供舊場景與自訂背景相容；沒有 corners 的舊背景仍使用 horizon、farWidth、nearWidth、floorEnd。目前房車主畫面與佈置改讀下節 roomLayout 的雙點透視相機，人物與家具以格位 y 排序。
 
 地毯分成 32 個三角貼片，第四個角也貼合地面；遊玩與編輯使用不同裁切 ID，避免兩個畫面的投影互相干擾。遊玩時點地毯會走過去，佈置頁仍可拖曳、換色、旋轉及收納。
 
@@ -24,10 +24,10 @@ room.ground.corners 記錄原圖中的地板四角，依遠左、遠右、近右
 
 原 3D 模型與貼圖留在 src/room-3d.js、assets/room-3d/ 作歷史備份，玩家版不編譯或呼叫。角色四方向、表情、捏臉與服裝素材保留，場景層另套室內光線。
 
-## 佈置專用雙點透視
+## 主場景與佈置共用雙點透視
 
 layout-surfaces-original.png 為新生成的平面像素插畫圖集，layout-surfaces.webp 是手機版本。四格依序為俯視木地板、正視房車側牆、正視駕駛艙、金屬／木質邊框。每格都是平面圖，不預先畫死斜向地板。
 
-content/visuals.json 的 roomLayout 保存圖集、viewSize、fit、牆高與地板四角。這個視角獨立於遊玩用的 room。roomFloorVanishingPoints 依投影矩陣求出兩個消失點，位於原畫面左右外側，兩者 y 相同；驗證會拒絕單點、歪斜水平線或裁掉全景的配置。地板及牆面以 Canvas 2D 三角貼圖投影，直立牆邊 x 不變，與家具、網格及點擊反算共用同一套矩陣。
+content/visuals.json 的 roomLayout 是兩個模式共用的材質與相機資料，保存圖集、viewSize、fit、地板四角、左牆設定及 6 × 15 格尺寸。roomFloorVanishingPoints 依矩陣求出水平線上的兩個消失點；驗證會拒絕單點或歪斜配置。地板及牆面以 Canvas 2D 三角貼圖投影，角色高度用 1.7 格計算，家具尺寸見 src/room-grid.js。詳見 ROOM_SCENE.md。
 
-fit="contain" 保留完整地板，包括展開設定面板和小螢幕時；退出佈置後重新繪製遊玩場景，恢復原投影。四方向家具仍共用原插畫和世界座標，不另外存一份位置。新工作室只為仍使用完整原廠房車背景且缺少 roomLayout 的資料加入這組預設，自訂房間／地板及既有 roomLayout 不覆蓋。
+fit="contain" 保留完整地板，包括主畫面、展開設定面板及小螢幕時；儲存後以同一份格位立即更新主場景。viewsA、viewsB、camperFixtures 的 anchors 記錄每格底部接觸點，預設 [0.5,1]；廚房／衣櫃缺少方向素材時使用鏡射並保留地面陰影。工作室只更新完整原廠雜湊吻合的相機／錨點，自訂材質、裁切、錨點及相機不覆蓋。

@@ -15,3 +15,14 @@
 .scene-actor[data-room-light=true] .actor-shadow{bottom:-.4%;height:4%;width:45%;left:27.5%;background:radial-gradient(ellipse,#39261cc4 0%,#51321f65 45%,#51321f00 72%);filter:blur(.6px);transform:skewY(var(--actor-floor-angle,0deg));animation:none}
 
 .furniture-camera-caption{font-size:10px;margin:4px 0 0;color:#c9cdb3;letter-spacing:.06em}
+
+.room-ground-grid{position:absolute;inset:0;width:100%;height:100%;z-index:1;color:#f3d39b;opacity:.16;pointer-events:none}
+.mood-house .room-furniture-hotspot span{opacity:0;transition:opacity .2s}
+.mood-house .room-furniture-hotspot.is-near span,.mood-house .room-furniture-hotspot:focus-visible span{opacity:1}
+.mood-house .scene-actor .actor-figure{transform-origin:50% 100%}
+.mood-house .room-furniture-hotspot{pointer-events:none}
+.game-shell.mood-house .scene-plane .scene-actor{width:var(--actor-width);height:var(--actor-height)!important;aspect-ratio:auto}
+.game-shell.mood-house .nearby-interact:not([hidden]){display:flex!important;flex-direction:row;gap:7px;width:auto;max-width:45vw;min-height:42px;padding:9px 14px;right:16px;bottom:calc(66px + env(safe-area-inset-bottom));border-radius:12px;background:#22382bd9;border:1px solid #dcc89b66;backdrop-filter:blur(6px);box-shadow:0 3px 14px #0a1d1733}
+.game-shell.mood-house .nearby-interact .interaction-label{font-size:12px}
+.game-shell.mood-house .nearby-interact .interaction-symbol{font-size:17px}
+.game-shell.mood-house .nearby-interact small{display:none}

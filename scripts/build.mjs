@@ -19,6 +19,8 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css');
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=(await read('src/camper-home.js')).replace(/^export /gm,'');
+ const roomGrid=(await read('src/room-grid.js')).replace(/^export /gm,'');
+ const roomFurniture=(await read('src/room-furniture.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const depth=(await read('src/depth-world.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const artModule=(await read('src/art-config.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const content=(await read('src/story-content.js')).replace(/^export /gm,'');
@@ -49,7 +51,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=await readEmbeddedContent(${JSON.stringify(encoded)},${length});`);
  }
 
- const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${avatarModule}\n${avatarArtModule}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\n${playerGame}</script></body></html>`;
+ const html=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>${css}</style></head><body><div id="app"></div><script type="module">${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\n${playerGame}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
  await writeFile(new URL('play-mobile.html',outputRoot),html);
