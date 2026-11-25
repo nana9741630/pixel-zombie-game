@@ -1,9 +1,9 @@
-# 松林地區實景圖
+# 松林地區 Q 版實景圖
 
-`pine-region-original.png` 是本次生成的完整原圖，1254 × 1254。參考既有暖色末日像素畫風，直接描繪菜畦／穀倉、林間木屋、雜貨店、房車營地、村莊廣場、居民院落、公路與廢車場，不含 UI 或功能圖示。
+目前使用 `pine-region-chibi-original.png`（1254 × 1254）：沿用同一個地區的營地、林間木屋、菜田／穀倉、商店、村莊、居民院落、廢車場與公路，改為少樹、放大建築、粗輪廓、少量色階的 Q 版構圖。地點直接畫在景中，不是功能圖示。
 
-`pine-region.webp` 是離線手機版內嵌用圖，512 × 512。原圖保留不動；以最近鄰匯出並壓縮 WebP，配合 `image-rendering: pixelated`；不做梯形、裁切或不等比例拉伸。原圖留供之後獨立資源載入或高解析度版本使用，單檔版仍維持 5 MiB 上限。
+離線版嵌入 `pine-region-chibi.webp`（768 × 768，最近鄰匯出與 WebP 壓縮）；配合 `image-rendering: pixelated`，不做梯形或不等比例拉伸。舊的 `pine-region-original.png`／`pine-region.webp` 留作前一版美術紀錄，不再用於玩家地圖。
 
-嵌入位置為 `content/visuals.json` 的 `travel`，`layout: pine-physical-v1`。世界使用 1600 × 1600 的正方形底圖；`src/travel-map.js` 的 `point` 是道路停車點，`area` 是畫中的建築／田地點選範圍，兩者不可混用。村莊停靠在左入口，農田停在木柵欄門口，並非把車開到房頂上。
+嵌入位置為 `content/visuals.json` 的 `travel`，`layout: pine-chibi-v1`。世界為 1600 × 1600，`src/travel-map.js` 的 `area` 是建築／田地點選區，`point` 是道路停車點；放大的田地與居民房屋已重校入口。村莊屋前留出寬敞道路，少量靜態路面接合圖層與可行路線共用畫面座標，避免車子穿過屋頂。
 
-原有旅人存檔只存地點 ID，因此地景與路線更新不清空存檔。距離與燃油仍共用實際路線計算。原廠舊地圖可升級，作者自訂素材或切格保留，升級前會備份到工作室資料夾的 `visuals-migration.json`。
+旅人存檔仍只保存地點 ID，不清空玩家進度。燃油按實際路線計算，手動拖車抵達才提交。原廠舊背景可以升級至此版；未知自訂圖與作者改過的切格保留，既有 `visuals-migration.json` 備份不覆寫。
