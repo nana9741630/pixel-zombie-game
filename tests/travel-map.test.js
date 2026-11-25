@@ -11,3 +11,31 @@ test('every regional destination has a reversible connected road route with no p
 test('search landmarks cannot collide with a custom author map ID',()=>{const stops=travelStops([{id:'home'},{id:'explore'},{id:'store',title:'自訂商店'}]);assert.equal(stops.find(s=>s.id==='store').mapId,'store');assert.equal(stops.find(s=>s.id==='search:store').siteId,'store');assert.equal(new Set(stops.map(s=>s.id)).size,stops.length);});
 
 test('road swipes choose only a connected outgoing edge in the requested direction',()=>{const stops=travelStops(['home','street','farm','outpost','explore'].map(id=>({id})));assert.equal(travelSwipeTarget(stops,'street',0,-60).id,'farm');assert.equal(travelSwipeTarget(stops,'street',60,0).id,'outpost');assert.equal(travelSwipeTarget(stops,'street',-60,0).id,'home');assert.equal(travelSwipeTarget(stops,'street',0,60),null);assert.equal(travelSwipeTarget(stops,'street',0,-10),null);assert.equal(travelSwipeTarget(stops,'street',Infinity,0),null);assert.equal(travelSwipeTarget(stops,'missing',60,0),null);assert.equal(travelSwipeTarget(stops,'home',60,0).id,'street');});
+
+test('a journey commits fuel, time and the destination only on arrival, exactly once',async()=>{
+ const {createTravelJourney}=await import('../src/travel-map.js'),{initializeSurvival,consumeTravelSupplies}=await import('../src/survival.js');
+ const state={day:1,hp:100,energy:100,vehicleFuel:30};initializeSurvival(state);const before=structuredClone(state);let calls=0,parked='home';
+ const journey=createTravelJourney({startId:'home',onArrive:id=>{calls++;const result=consumeTravelSupplies(state,600);if(result.ok)parked=id;return result;}}),token=journey.begin('street');
+ assert(token);assert.equal(journey.currentId,'home');assert.equal(parked,'home');assert.deepEqual(state,before);assert.equal(calls,0);
+ assert(journey.arrive(token).ok);assert.equal(journey.currentId,'street');assert.equal(parked,'street');assert.equal(state.vehicleFuel,27);assert.equal(state.survival.minute,525);assert.equal(calls,1);
+ const arrived=structuredClone(state);assert(!journey.arrive(token).ok);assert.equal(calls,1);assert.deepEqual(state,arrived);assert.equal(journey.begin('street'),null);
+});
+
+test('cancelling an in-flight journey invalidates its arrival token, including after another departure',async()=>{
+ const {createTravelJourney}=await import('../src/travel-map.js');const committed=[];const journey=createTravelJourney({startId:'home',onArrive:id=>{committed.push(id);return {ok:true};}});
+ const abandoned=journey.begin('street');assert.equal(journey.begin('farm'),null);journey.cancel();assert(!journey.arrive(abandoned).ok);assert.equal(journey.currentId,'home');
+ const next=journey.begin('farm');assert(next);assert(!journey.arrive(abandoned).ok);assert.deepEqual(committed,[]);assert(journey.arrive(next).ok);assert.deepEqual(committed,['farm']);assert.equal(journey.currentId,'farm');
+});
+
+test('an arrival that loses fuel eligibility keeps the original stop and all remaining resources intact',async()=>{
+ const {createTravelJourney}=await import('../src/travel-map.js'),{initializeSurvival,consumeTravelSupplies}=await import('../src/survival.js');
+ const state={day:1,hp:100,energy:100,vehicleFuel:5};initializeSurvival(state);let calls=0;
+ const journey=createTravelJourney({startId:'home',onArrive:()=>{calls++;return consumeTravelSupplies(state,600);}}),token=journey.begin('street');state.vehicleFuel=1;const before=structuredClone(state);
+ assert(!journey.arrive(token).ok);assert.equal(journey.currentId,'home');assert.deepEqual(state,before);assert(!journey.arrive(token).ok);assert.equal(calls,1);
+ state.vehicleFuel=6;assert(journey.arrive(journey.begin('street')).ok);assert.equal(state.vehicleFuel,3);assert.equal(journey.currentId,'street');
+});
+
+test('invalid or duplicate arrival requests never invoke the commit callback',async()=>{
+ const {createTravelJourney}=await import('../src/travel-map.js');let calls=0;const journey=createTravelJourney({startId:'home',onArrive:()=>{calls++;return {ok:true};}});
+ assert.equal(journey.begin('home'),null);assert.equal(journey.begin(null),null);assert(!journey.arrive(null).ok);const token=journey.begin('street');assert(!journey.arrive({...token}).ok);assert.equal(calls,0);assert(journey.arrive(token).ok);assert.equal(calls,1);
+});
