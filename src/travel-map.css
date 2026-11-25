@@ -37,3 +37,10 @@
 @media(max-width:360px){.travel-map.world-map h2{font-size:17px;letter-spacing:1px}.travel-map.world-map .map-tools{gap:4px;left:9px;right:9px}.travel-map.world-map .map-tools [data-map-view=mode]{min-width:69px;padding-inline:6px}.travel-map.world-map .map-selection p{font-size:9px}}
 
 .travel-map.world-map[data-painted=false] .travel-road-links{display:none}
+
+.travel-map.world-map .map-node.is-magnet{border-color:#ffe398;background:#ffe29d10;box-shadow:0 0 0 10px #f4d27a22}
+.travel-map.world-map .map-node.is-magnet b{background:#e0c88f;color:#293d2c;border-color:#fff0bc}
+.travel-map.world-map[data-dragging=true] .map-node.is-selected:not(.is-magnet){border-color:transparent;box-shadow:none}
+.travel-map.world-map .travel-camper.is-near{filter:drop-shadow(0 0 4px #ffe6a3)}
+.travel-map.world-map .travel-camper.is-near small{padding:3px 6px;border-radius:8px;background:#20372ef0;border:1px solid #e4cc8b;font-size:9px}
+.travel-map.world-map[data-dragging=true] .map-hint{visibility:hidden}

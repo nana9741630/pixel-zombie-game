@@ -67,3 +67,15 @@ test('road projection handles bends and duplicate points without inventing motio
  assert.deepEqual(travelProjectPath(path,[100,50]),{point:[100,50],distance:0,progress:.75});
  assert.deepEqual(travelProjectPath([[0,0],[0,0]],[5,0]),{point:[0,0],distance:5,progress:0});assert.equal(travelProjectPath([], [0,0]),null);
 });
+
+test('magnetic dragging selects only nearby scenery at the final point and never projects to a road',async()=>{
+ const {travelMagnetTarget}=await import('../src/travel-map.js'),stops=travelStops(['home','street','farm','outpost','explore'].map(id=>({id})));
+ assert.equal(travelMagnetTarget(stops,[700,200],.25).id,'farm');assert.equal(travelMagnetTarget(stops,[1400,300],.25).id,'search:store');assert.equal(travelMagnetTarget(stops,[50,1450],.25),null);
+ assert.equal(travelMagnetTarget(stops,[1400,300],.25,{previousId:'farm'}).id,'search:store');
+ for(const point of [null,[NaN,10],[0,Infinity],[]])assert.equal(travelMagnetTarget(stops,point,.25),null);
+});
+test('magnet hysteresis is bounded and keeps the same screen-sized attraction when zooming',async()=>{
+ const {travelMagnetTarget}=await import('../src/travel-map.js'),stops=[{id:'a',point:[100,100],area:[0,0,100,100]}];
+ assert.equal(travelMagnetTarget(stops,[180,50],.25),null);assert.equal(travelMagnetTarget(stops,[180,50],.25,{previousId:'a'}).id,'a');assert.equal(travelMagnetTarget(stops,[220,50],.25,{previousId:'a'}),null);
+ assert.equal(travelMagnetTarget(stops,[132,50],.5).id,'a');assert.equal(travelMagnetTarget(stops,[164,50],.25).id,'a');
+});
