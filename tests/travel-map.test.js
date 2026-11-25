@@ -39,3 +39,10 @@ test('invalid or duplicate arrival requests never invoke the commit callback',as
  const {createTravelJourney}=await import('../src/travel-map.js');let calls=0;const journey=createTravelJourney({startId:'home',onArrive:()=>{calls++;return {ok:true};}});
  assert.equal(journey.begin('home'),null);assert.equal(journey.begin(null),null);assert(!journey.arrive(null).ok);const token=journey.begin('street');assert(!journey.arrive({...token}).ok);assert.equal(calls,0);assert(journey.arrive(token).ok);assert.equal(calls,1);
 });
+
+test('physical map regions cover distinct real places and their parking points meet the entrances',async()=>{
+ const {travelSceneArea}=await import('../src/travel-map.js'),stops=travelStops(['house','home','street','farm','outpost','explore'].map(id=>({id}))),rects=stops.map(travelSceneArea);
+ assert.equal(stops.length,8);
+ for(let i=0;i<stops.length;i++){const [x,y,w,h]=rects[i],point=stops[i].point;assert([x,y,w,h].every(Number.isFinite));assert(x>=0&&y>=0&&x+w<=1600&&y+h<=1600);assert(stops[i].description?.length>5);const distance=Math.hypot(Math.max(x-point[0],0,point[0]-x-w),Math.max(y-point[1],0,point[1]-y-h));assert(distance<=60,stops[i].id);for(let j=i+1;j<rects.length;j++){const [a,b,c,d]=rects[j];assert(!(x<a+c&&x+w>a&&y<b+d&&y+h>b),stops[i].id+' / '+stops[j].id);}}
+ const extra=travelStops([{id:'home'},{id:'festival'}]).find(s=>s.id==='festival');assert(travelSceneArea(extra).every(Number.isFinite));for(const area of [[0,0,0,10],[0,0,Infinity,10],'invalid'])assert.deepEqual(travelSceneArea({...extra,area}),travelSceneArea(extra));
+});

@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';import {join} from 'node:path';import {tmpdir} from 'node:os';import {fileURLToPath} from 'node:url';
+import {initializeStudioVisuals} from '../scripts/studio-content.mjs';
+test('physical-region artwork upgrades the shipped old map once, backs it up, and preserves custom crops',async()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url)),seed=JSON.parse(await readFile(join(root,'content/visuals.json'),'utf8')),old=JSON.parse(await readFile(new URL('./fixtures/region-travel-v1.json',import.meta.url),'utf8')),dir=await mkdtemp(join(tmpdir(),'region-map-'));
+ try{await mkdir(join(dir,'content'));const pack=structuredClone(seed);pack.travel=old;const original=JSON.stringify(pack);await writeFile(join(dir,'content/visuals.json'),original);await initializeStudioVisuals(dir,root);let next=JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8'));assert.equal(next.travel.layout,'pine-physical-v1');assert.deepEqual(next.travel,seed.travel);assert.equal(await readFile(join(dir,'visuals-migration.json'),'utf8'),original);
+ const upgraded=JSON.stringify(next);await writeFile(join(dir,'content/visuals.json'),upgraded);await initializeStudioVisuals(dir,root);assert.equal(await readFile(join(dir,'content/visuals.json'),'utf8'),upgraded);
+ pack.travel={...old,frames:[[1,1,old.width-2,old.height-2]]};const custom=JSON.stringify(pack);await writeFile(join(dir,'content/visuals.json'),custom);await initializeStudioVisuals(dir,root);assert.equal(await readFile(join(dir,'content/visuals.json'),'utf8'),custom);assert.equal(await readFile(join(dir,'visuals-migration.json'),'utf8'),original);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
