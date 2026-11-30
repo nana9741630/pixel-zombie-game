@@ -211,3 +211,5 @@
 @media(max-width:350px){.inventory-screen .inv-row-name>b{min-height:41px}.inventory-screen .inv-row-name{min-height:102px}.inventory-screen .inv-card-picture{height:87px}}
 .inventory-screen .inv-card-foot{min-width:0;overflow:hidden}
 .inventory-screen .inv-drag-handle{margin-right:0}
+
+.inv-item-art.inv-battery{background-image:none}

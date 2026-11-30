@@ -1,0 +1,20 @@
+
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:system-ui,"Noto Sans TC",sans-serif;color:#4a3b52;display:flex;justify-content:center;background:#fdf3e7}
+#g{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);background:var(--sky,#ffe8d6);transition:background .6s}
+#art{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:16px;min-height:0;font-size:80px}
+#art svg{height:min(30vh,170px);max-width:46%}
+.ghost{opacity:.55;animation:fl 2s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-8px)}}
+#box{background:#fff;border-radius:22px 22px 0 0;padding:16px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px #0002}
+#who{font-weight:700;color:#e0607a;min-height:1.3em}#txt{line-height:1.7;margin:6px 0 12px}
+#btn{display:grid;gap:8px}
+button{font:inherit;min-height:48px;border:0;border-radius:14px;background:#ff8fa3;color:#fff;font-weight:700;padding:8px 14px}
+button:disabled{background:#ddd;color:#999}
+.bar{position:relative;height:22px;background:#eee;border-radius:11px;margin:10px 0}
+.bar i{position:absolute;left:38%;width:24%;top:0;bottom:0;background:#7ec8b8;border-radius:11px}
+.bar b{position:absolute;top:-3px;width:8px;height:28px;background:#4a3b52;border-radius:4px}
+.cd{font-size:22px;font-weight:700}.mut{color:#8a7c92;font-size:.9em;margin-top:6px}
+.card{border:3px solid #ffc857;border-radius:14px;padding:8px 12px;background:#fff9e6;margin-bottom:8px}
+
+#btn.two{grid-template-columns:1fr 1fr}
+button.sec{background:#7ec8b8}hr{border:0;border-top:1px dashed #ddd}

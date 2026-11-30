@@ -1,4 +1,4 @@
-import {itemEffectsMarkup} from './item-effects.js';
+import {itemEffectsMarkup,standaloneItemPicture} from './item-effects.js';
 import {ITEM_CATEGORIES,INVENTORY_RECIPES} from './inventory.js';
 import {escapeHTML} from './story-content.js';
 export function mountInventory({service,playerName='旅人',onChange=()=>{},onClose=()=>{},onCook=()=>{}}){
@@ -8,7 +8,7 @@ export function mountInventory({service,playerName='旅人',onChange=()=>{},onCl
  let location='backpack',category='all',search='',selected=null,selectedPile=0,quantity=1,splitQuantity=1,splitting=false,message='',discarding=false,closed=false,listScroll=0,drawCard=false,bagPanel=null,nameTimer=0,nameStart=null;
  const parentLocation=()=>service.parent(location),currentBag=()=>location.startsWith('bag:')?service.container(location):null;
  const atlas=service.catalog.art;if(atlas)root.style.setProperty('--inv-atlas',`url("${atlas.image}")`);
- function itemPicture(item){const frame=item.iconFrame;if(atlas&&Number.isInteger(frame))return `<span class="inv-item-art" role="img" aria-label="${invHTML(item.name)}" style="background-position:${frame%atlas.columns/(atlas.columns-1)*100}% ${Math.floor(frame/atlas.columns)/(atlas.rows-1)*100}%"></span>`;return `<span class="inv-glyph" aria-hidden="true">${invHTML(item.glyph)}</span>`;}
+ function itemPicture(item){const standalone=standaloneItemPicture(item);if(standalone)return standalone;const frame=item.iconFrame;if(atlas&&Number.isInteger(frame))return `<span class="inv-item-art" role="img" aria-label="${invHTML(item.name)}" style="background-position:${frame%atlas.columns/(atlas.columns-1)*100}% ${Math.floor(frame/atlas.columns)/(atlas.rows-1)*100}%"></span>`;return `<span class="inv-glyph" aria-hidden="true">${invHTML(item.glyph)}</span>`;}
  const headerObserver=new ResizeObserver(([entry])=>root.style.setProperty('--inv-fixed-height',`${entry.target.getBoundingClientRect().height}px`));
  const invHTML=escapeHTML,box=()=>service.container(location),pendingCount=()=>Object.values(service.state.inventory.pending.items).reduce((n,q)=>n+q,0),unknownCount=()=>Object.values(service.state.inventory.unknown).reduce((n,q)=>n+q,0);
  function choose(id,pileIndex=0){drawCard=true;selected=id;selectedPile=pileIndex;quantity=1;splitQuantity=Math.max(1,Math.floor((service.piles(id,location)[pileIndex]||0)/2));splitting=false;discarding=false;message='';render();root.querySelector('[data-inv=detail-close]')?.focus({preventScroll:true});}
