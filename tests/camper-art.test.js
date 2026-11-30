@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {applyCamperArt,validateCamperPNG} from '../src/camper-art.js';
+import {createAuthorServer} from '../scripts/author-server.mjs';
+const source=await readFile(new URL('../content/visuals.json',import.meta.url),'utf8'),pack=JSON.parse(source),bed=pack.composedObjects.layers.find(l=>l.id==='bed'),bytes=await readFile(new URL('..'+bed.asset,import.meta.url)),png='data:image/png;base64,'+bytes.toString('base64');
+test('camper artwork changes only selected images while preserving geometry, masks and all other visual data',()=>{
+ const previous=structuredClone(pack),next=applyCamperArt(pack,{objects:{bed:png}});assert.equal(next.composedObjects.layers.find(l=>l.id==='bed').image,png);const expected=structuredClone(pack);expected.composedObjects.layers.find(l=>l.id==='bed').image=png;assert.deepEqual(next,expected);assert.deepEqual(pack,previous);
+ const restored=applyCamperArt(next,{objects:{bed:null},background:null},pack);assert.equal(restored.composedRoom.image,pack.composedRoom.image);assert.equal(restored.composedObjects.layers.find(l=>l.id==='bed').image,undefined);assert.deepEqual(restored.composedObjects.layers.map(l=>[l.frame,l.rows]),pack.composedObjects.layers.map(l=>[l.frame,l.rows]));
+});
+test('camper uploads enforce known furniture, dimensions, PNG signatures and checksums',()=>{
+ assert.equal(validateCamperPNG(png,bed.frame[2],bed.frame[3]),png);assert.throws(()=>validateCamperPNG(png,1,1));assert.throws(()=>applyCamperArt(pack,{objects:{unknown:png}}));assert.throws(()=>applyCamperArt(pack,{frames:[]}));assert.throws(()=>validateCamperPNG('data:image/png;base64,'+Buffer.from('bad image').toString('base64'),1,1));const corrupt=Buffer.from(bytes);corrupt[corrupt.length-1]^=1;assert.throws(()=>validateCamperPNG('data:image/png;base64,'+corrupt.toString('base64'),bed.frame[2],bed.frame[3]),/完整性/);
+});
+test('camper API protects writes, stale revisions and rollback without touching source content',async t=>{
+ let current=source,fail=false,builds=0;const server=createAuthorServer({readVisuals:async()=>current,writeVisuals:async value=>{current=value;},buildVisuals:async()=>{builds++;if(fail)throw new Error('test build failure');}});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));const base=`http://127.0.0.1:${server.address().port}`,html=await fetch(base+'/art.html').then(r=>r.text()),token=html.match(/name="author-token" content="([^"]+)"/)[1],data=await fetch(base+'/api/camper-art').then(r=>r.json());assert.equal(data.objects.length,5);assert.equal((await fetch(base+'/maps.html?embedded=1')).headers.get('Content-Security-Policy'),"frame-ancestors 'self'");assert.equal((await fetch(base+'/maps.html')).headers.get('Content-Security-Policy'),"frame-ancestors 'none'");
+ const put=(revision,changes,extra={})=>fetch(base+'/api/camper-art',{method:'PUT',headers:{Origin:base,'Content-Type':'application/json','X-Author-Token':token,...extra},body:JSON.stringify({revision,changes})});assert.equal((await put(data.revision,{objects:{bed:png}},{'X-Author-Token':'wrong'})).status,403);assert.equal((await put(data.revision,{objects:{bed:png}},{Origin:'https://evil.example'})).status,403);assert.equal(current,source);
+ assert.equal((await put(data.revision,{objects:{bed:png}})).status,200);assert.equal(builds,1);const saved=current;assert.equal((await put(data.revision,{objects:{bed:null}})).status,409);assert.equal(current,saved);const fresh=await fetch(base+'/api/camper-art').then(r=>r.json());fail=true;assert.equal((await put(fresh.revision,{objects:{bed:null}})).status,500);assert.equal(current,saved);
+});
