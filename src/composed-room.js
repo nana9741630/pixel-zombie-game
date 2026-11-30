@@ -5,8 +5,8 @@ import {ROOM_GRID,roomYSort} from './room-grid.js';
 export const COMPOSED_ROOM={floorTop:.36,floorBottom:.99,actorImageHeight:.19,spawn:{x:3.25,y:12.5}};
 export const composedRoomEnabled=(state,pack)=>!!pack?.composedRoom&&state?.roomPresentation!=='custom';
 export function composedRoomBox(viewWidth,viewHeight,imageWidth,imageHeight){
- const scale=Math.min(viewWidth/imageWidth,viewHeight/imageHeight),width=imageWidth*scale/viewWidth*720,height=imageHeight*scale/viewHeight*640;
- return {x:(720-width)/2,y:(640-height)/2,width,height};
+ const scale=Math.max(viewWidth/imageWidth,viewHeight/imageHeight),width=imageWidth*scale/viewWidth*720,height=imageHeight*scale/viewHeight*640;
+ return {x:(720-width)/2,y:Math.min(0,640-height),width,height};
 }
 export function composedRoomMetrics(viewWidth,viewHeight,atlas){
  const box=composedRoomBox(viewWidth,viewHeight,atlas.frames[0][2],atlas.frames[0][3]),pixelAspect=viewHeight*720/(viewWidth*640);
@@ -29,9 +29,17 @@ export const COMPOSED_HOTSPOTS=[
  {id:'kitchen',label:'小廚房 · 料理',action:'cook',anchor:{x:2.1,y:11.2},rect:[.01,.63,.23,.15]},
  {id:'chair',label:'藤椅 · 旅行手帳',action:'read-story',anchor:{x:4.05,y:10.4},rect:[.77,.59,.22,.14]},
  {id:'basket',label:'物資籃 · 背包與倉庫',action:'inventory',anchor:{x:4.3,y:12.4},rect:[.80,.75,.19,.12]},
- {id:'door',label:'出門走走',action:'outing',anchor:{x:3.25,y:14.4},rect:[.40,.93,.23,.055]}
+ {id:'door',label:'出門走走',action:'outing',anchor:{x:3.25,y:14.4},rect:[.18,.835,.24,.05]}
 ];
-export function composedHotspotMarkup(box){return COMPOSED_HOTSPOTS.map(h=>`<button class="scene-hotspot composed-hotspot" data-composed-object="${h.id}" data-${h.action?'action':'page'}="${h.action||h.page}" data-grid-x="${h.anchor.x}" data-grid-y="${h.anchor.y}" style="left:${(box.x+box.width*h.rect[0])/7.2}%;top:${(box.y+box.height*h.rect[1])/6.4}%;width:${box.width*h.rect[2]/7.2}%;height:${box.height*h.rect[3]/6.4}%" aria-label="${h.label}"><span>✧ ${h.label}</span></button>`).join('');}
+// Silhouette hints trace the painted furniture; they never warp the illustration.
+export const COMPOSED_HINT_SHAPES={
+ bed:[[.40,.395],[.45,.384],[.70,.384],[.756,.402],[.80,.445],[.89,.485],[.92,.513],[.91,.56],[.84,.60],[.43,.60],[.42,.56],[.43,.51],[.37,.51],[.39,.46]],
+ plants:[[.005,.475],[.315,.403],[.33,.407],[.33,.45],[.28,.47],[.29,.52],[.27,.60],[.26,.63],[.03,.64],[.025,.60],[.04,.56],[.005,.56]],
+ kitchen:[[.005,.64],[.08,.619],[.14,.63],[.16,.66],[.21,.68],[.20,.76],[.12,.81],[.02,.80],[.005,.73]],
+ chair:[[1,.55],[.93,.55],[.84,.575],[.787,.62],[.762,.65],[.756,.678],[.76,.708],[.785,.734],[.82,.749],[.91,.75],[1,.73]],
+ basket:[[1,.711],[.94,.71],[.91,.73],[.90,.75],[.85,.761],[.819,.78],[.812,.807],[.83,.847],[.85,.859],[1,.861]]
+};
+export function composedHotspotMarkup(box){return COMPOSED_HOTSPOTS.map(h=>{const [u,v,w,height]=h.rect,left=box.x+box.width*u,top=box.y+box.height*v,width=box.width*w,labelX=Math.max(120,Math.min(600,left+width/2)),points=COMPOSED_HINT_SHAPES[h.id]?.map(([x,y])=>`${(x-u)/w},${(y-v)/height}`).join(' ');return `<button class="scene-hotspot composed-hotspot" data-composed-object="${h.id}" data-${h.action?'action':'page'}="${h.action||h.page}" data-grid-x="${h.anchor.x}" data-grid-y="${h.anchor.y}" style="left:${left/7.2}%;top:${top/6.4}%;width:${width/7.2}%;height:${box.height*height/6.4}%;--hint-x:${(labelX-left)/width*100}%" aria-label="${h.label}">${points?`<svg class="interaction-silhouette" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><polygon class="interaction-edge-shadow" points="${points}"/><polygon class="interaction-edge" points="${points}"/></svg>`:''}<span>◇ ${h.label.split(' · ').at(-1)}</span></button>`;}).join('');}
 // Repaint only foreground silhouettes from the exact same image. No second art style.
 const COMPOSED_FOREGROUNDS=[
  {id:'solar',v:.627,points:[[.304,.492],[.425,.494],[.434,.504],[.43,.623],[.30,.625],[.30,.51]]},

@@ -11,9 +11,9 @@ import {planMovementPath,advancePosition} from '../src/movement.js';
 import {validateVisualPack} from '../src/visual-system.js';
 import {initializeStudioVisuals} from '../scripts/studio-content.mjs';
 const pack=JSON.parse(readFileSync(new URL('../content/visuals.json',import.meta.url))),atlas=pack.composedRoom;
-test('complete room fits the whole portrait artwork without cropping or changing physical aspect',()=>{
+test('complete room covers every viewport without stretching the artwork',()=>{
  assert.equal(validateVisualPack(pack),pack);assert.equal(atlas.characterScaleBasis,'original-chibi');
- for(const [w,h]of [[320,568],[390,844],[768,900],[844,390]]){const m=composedRoomMetrics(w,h,atlas),b=m.imageBox;assert(b.x>=0&&b.y>=0&&b.x+b.width<=720+1e-8&&b.y+b.height<=640+1e-8);assert(Math.abs((b.width*w/720)/(b.height*h/640)-atlas.width/atlas.height)<1e-9);}
+ for(const [w,h]of [[320,568],[390,844],[768,900],[844,390]]){const m=composedRoomMetrics(w,h,atlas),b=m.imageBox;assert(b.x<=1e-8&&b.y<=1e-8&&b.x+b.width>=720-1e-8&&b.y+b.height>=640-1e-8);assert(Math.abs((b.width*w/720)/(b.height*h/640)-atlas.width/atlas.height)<1e-9);}
 });
 test('original chibi scales uniformly against the room and feet picking round-trips in every viewport',t=>{
  t.after(()=>{setRoomProjection(null);setRoomView(0);});setRoomView(0);
