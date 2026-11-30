@@ -15,4 +15,4 @@
 
 舊橘色背景原稿仍在 assets/rv/ 與 assets/rv/backgrounds/，不刪除。建置時只壓掉完全相同的圖集資料，開啟時還原引用，不重新壓縮／裁切圖像。
 
-`room-atlas-mobile.webp` 為離線 HTML 的同尺寸壓縮副本（WebP quality 64），只在建置時原圖 bytes 與這套原廠圖完全相同時套用；不取代來源圖、不改 frame、不縮放、不影響原角色或自訂圖片。新增完整生活場景後用它維持 5 MiB 手機預覽上限。
+`room-atlas-mobile.webp` 為離線 HTML 的同尺寸壓縮副本（WebP quality 44），只在建置時原圖 bytes 與這套原廠圖完全相同時套用；不取代來源圖、不改 frame、不縮放、不影響原角色或自訂圖片。新增完整生活場景後用它維持 5 MiB 手機預覽上限。

@@ -89,3 +89,15 @@ spriteHeight = worldHeight × cellWidth / pixelAspect × scale
 | furnitureMarkup / roomFurnitureObjectMarkup | 共用等比例素材與落地陰影 |
 
 舊原廠工作室首次啟動會補齊三張方向圖和綁定，並備份原設定；自訂正面美術、地板範圍或方向設定不覆蓋。
+
+## 固定站位與動作流程（2026-11-30）
+
+生活場景的六個功能區域由 `CAMPER_STATIONS` 指定固定到達點及面向。角色沿原走道尋路，精確停在站位；此模式關閉搖桿、空地點走和手勢移動。自訂空間的手動移動保留。
+
+`createCamperRoutine` 負責可取消的演出：睡眠時先 waking → yawning → sitting-up → getting-out，再 walking → looking，最後才呼叫區域入口。上床為 climbing-in → settling → sleeping；休息成本與時間只在演出完整完成後結算一次。直接點床先到床前顯示成本，確認「上床睡覺」才演出；睡著時點床或「起床」僅起床，不再次扣補給。原主線進行中的守夜管理限制保留。
+
+存檔 `camperRoutine={version:1,posture:'awake'|'sleeping',station}` 只記穩定狀態，不保存半套動畫。重新開啟保留躺床或站位；點選新目的地會取消舊入口。更換旅人、離開場景、失焦和尺寸變更不會讓舊回呼在別的畫面開啟，未完成睡眠不扣成本。
+
+床上的人物用新 `camperRest` 四格胸像（閉眼、剛醒、揉眼、坐起），原行走及四方向素材不替換。`composedBedMarkup` 將人物固定在原圖枕頭，重畫同一張圖的被緣遮住下半身；上床／下床使用位移、淡入淡出，沒有拉長人物。自訂 avatar／服裝或自訂人物使用自己的外觀裁切。
+
+菜園以 `data-camper-area=garden` 全螢幕區域呈現，沿用同圖種植架近景與四格菜圃；功能完成或返回後保持原站位。所有操作沿用原物資、任務、休息與菜圃資料。

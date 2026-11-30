@@ -279,3 +279,70 @@ body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-sto
 .composed-garden .btn{display:grid;gap:8px;justify-items:center;padding:18px 10px}
 .composed-garden .btn>span{font-size:38px}
 .composed-garden small{font-size:12px;line-height:1.5}
+
+/* Fixed facilities: original chibi walks between stations, then performs the activity. */
+.composed-room .move-joystick{display:none}
+.camper-bed-actor{position:absolute;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .2s;image-rendering:pixelated}
+.camper-bed-figure{position:absolute;inset:0;transform-origin:50% 80%;filter:drop-shadow(0 1px 1px #38291c55)}
+.camper-rest-sprite{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.bed-custom-avatar{position:absolute;inset:0;overflow:hidden}
+.bed-custom-avatar>:is(canvas,svg,img){position:absolute;top:0;left:-43.02325%;width:186.0465%;height:200%;object-fit:contain;object-position:top center}
+.camper-sleep-bubble{position:absolute;right:-13%;top:10%;font-size:12px;color:#faf0d7;text-shadow:0 1px 3px #18251e;letter-spacing:.1em;opacity:0}
+.composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up],[data-camper-phase=getting-out],[data-camper-phase=climbing-in]) .camper-bed-actor{opacity:1}
+.composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up]) .actor-player{visibility:hidden}
+.composed-room[data-camper-phase=sleeping] .camper-bed-figure{animation:camper-breath 3.4s ease-in-out infinite}
+.composed-room[data-camper-phase=sleeping] .camper-sleep-bubble{animation:camper-dream 3.4s ease-in-out infinite}
+.composed-room[data-camper-phase=climbing-in] .actor-player{animation:camper-climb .65s ease-in-out both}
+.composed-room[data-camper-phase=climbing-in] .camper-bed-figure{animation:camper-bed-enter .65s ease-in-out both}
+.composed-room[data-camper-phase=settling] .camper-bed-figure{animation:camper-settle .65s ease-in-out both}
+.composed-room[data-camper-phase=waking] .camper-bed-figure{animation:camper-wake .55s ease-in-out both}
+.composed-room[data-camper-phase=yawning] .camper-bed-figure{animation:camper-yawn .6s ease-in-out both}
+.composed-room[data-camper-phase=sitting-up] .camper-bed-figure{transform:translateY(-12%);transition:transform .45s ease-out}
+.composed-room[data-camper-phase=getting-out] .camper-bed-figure{animation:camper-bed-leave .55s ease-in both}
+.composed-room[data-camper-phase=getting-out] .actor-player{animation:camper-step-down .55s ease-out both}
+.game-shell.composed-room[data-camper-phase=looking] .actor-player .actor-figure{animation:camper-look .45s ease-in-out both!important}
+.camper-routine-status{position:absolute;z-index:9;bottom:calc(92px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:20px;background:#152a22bb;color:#f3e7ce;font-size:12px;pointer-events:none;white-space:nowrap}
+.camper-garden-overlay{padding:0;background:#10251f;animation:camper-area-in .22s ease-out}
+.camper-garden-overlay .modal.camper-area-panel{width:min(680px,100%);height:100dvh;max-height:100dvh;margin:0 auto;padding:22px 20px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:0;background:linear-gradient(160deg,#213d30,#102b23);overflow:auto;box-shadow:none}
+.camper-garden-overlay .modal>header{position:sticky;top:-22px;z-index:2;padding:16px 0;background:#19362cee}
+.camper-garden-overlay h2{font-size:23px;letter-spacing:.12em}
+.camper-garden-area{display:grid;gap:22px}
+.garden-scene{display:grid;grid-template-columns:42% 1fr;gap:20px;min-height:190px;max-height:27dvh;border-radius:12px;overflow:hidden;background:#0b211b55}
+.garden-scene>svg{width:100%;height:100%;max-height:27dvh;image-rendering:pixelated}
+.garden-scene>div{align-self:center;padding:14px 12px 14px 0}
+.garden-scene small{font-size:11px;color:#d5bc88;letter-spacing:.12em}
+.garden-scene h3{font-size:18px;line-height:1.5;font-weight:500;margin:10px 0}
+.garden-scene p{font-size:13px;line-height:1.9;margin:8px 0}
+.garden-scene span{font-size:11px;color:#b9c8a8}
+.composed-garden .garden-plot{display:grid;justify-items:center;gap:5px;min-height:155px;padding:12px;border:1px solid #c5b88944;border-radius:10px;background:#d1c39b0c;color:#f0e6ce;font:inherit;cursor:pointer}
+.garden-plot:focus-visible,.garden-plot:hover{outline:1px solid #dcc18c;background:#cbb7861e}
+.garden-plot-art{display:grid;place-items:center;width:75px;height:67px;background:repeating-linear-gradient(0deg,#654c32 0 7px,#735c3c 7px 9px);border:3px solid #92724b;border-radius:5px;overflow:hidden}
+.garden-plot-art>.inv-item-art{width:65px;height:62px}
+.garden-seedling{font-size:32px;color:#d0c093}
+.garden-plot.growing .garden-plot-art>.inv-item-art{opacity:.6;transform:translateY(16px)}
+.garden-plot.mature{border-color:#c6bd77}
+.garden-plot b{font-size:15px;font-weight:500}
+.garden-plot small{font-size:12px;color:#c4c7a6}
+.garden-plot em{font-size:11px;color:#d6bf8c;font-style:normal}
+.garden-plot:disabled{opacity:.8;cursor:default}
+.garden-return{width:100%;margin:0}
+@keyframes camper-climb{0%{transform:translate(-50%,-100%);opacity:1}65%{transform:translate(-35%,-138%);opacity:.65}100%{transform:translate(-30%,-150%);opacity:0}}
+@keyframes camper-bed-enter{0%,35%{opacity:0;transform:translateY(13%)}100%{opacity:1;transform:translateY(-8%)}}
+@keyframes camper-settle{from{transform:translateY(-8%) rotate(-3deg)}to{transform:translateY(0) rotate(0)}}
+@keyframes camper-breath{50%{transform:translateY(-1.5%)}}
+@keyframes camper-dream{0%,100%{opacity:0;transform:translateY(3px)}40%,65%{opacity:.8;transform:translateY(-4px)}}
+@keyframes camper-wake{from{transform:translateY(1%)}to{transform:translateY(-4%)}}
+@keyframes camper-yawn{0%,100%{transform:translateY(-4%)}50%{transform:translateY(-9%) rotate(3deg)}}
+@keyframes camper-bed-leave{from{transform:translateY(-12%);opacity:1}to{transform:translate(13%,5%);opacity:0}}
+@keyframes camper-step-down{0%,30%{transform:translate(-40%,-121%);opacity:0}100%{transform:translate(-50%,-100%);opacity:1}}
+@keyframes camper-look{50%{transform:translateY(-2px) rotate(-2deg)}}
+@keyframes camper-area-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.composed-room .camper-bed-figure,.composed-room .camper-sleep-bubble,.composed-room .actor-player,.camper-garden-overlay{animation:none!important;transition:none!important}}
+@media(max-width:350px){.camper-garden-overlay .modal.camper-area-panel{padding:14px}.garden-scene{gap:10px;min-height:155px}.garden-scene h3{font-size:16px}.composed-garden .garden-plot{min-height:140px;padding:9px}.camper-garden-area{gap:14px}}
+.composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up]) .actor-player{opacity:0}
+.composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up],[data-camper-phase=climbing-in],[data-camper-phase=getting-out]) :is(.composed-hotspot span,.nearby-interact){opacity:0;pointer-events:none}
+.camper-wake-button{display:none;position:absolute;z-index:8;right:22px;bottom:calc(95px + env(safe-area-inset-bottom));padding:12px 18px;border:1px solid #d6c29577;border-radius:18px;background:#213d32e6;color:#f0e7cf;font:inherit;font-size:14px;cursor:pointer}
+.composed-room[data-camper-phase=sleeping] .camper-wake-button{display:block}
+body[data-player-ui] .overlay.camper-garden-overlay{padding:0;backdrop-filter:none;background:#102b23}
+body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{width:min(680px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 auto;border:0;border-radius:0;box-sizing:border-box}
+.composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up],[data-camper-phase=climbing-in],[data-camper-phase=getting-out]) .composed-hotspot span{visibility:hidden}

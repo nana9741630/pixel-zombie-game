@@ -21,7 +21,7 @@ export function planMovementPath(start,target,geometry,{radius,step}={}){
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const i=node.i+dx,j=node.j+dy;if(i<0||j<0||i>=cols||j>=rows)continue;const next=nodes[j*cols+i];if(!next.walkable||next.closed||!clear(node,next))continue;const g=node.g+distance(node,next);if(g>=next.g)continue;next.g=g;next.f=g+Math.max(0,distance(next,target)-radius);next.parent=node;queue.push(next);}
  }return null;
 }
-export function mountMovement({joystick,surface=null,getPosition,onMove,onNearby,getScene,isAllowed,useObstacles=()=>true,getGeometry=()=>null,onInteract,onDestination=()=>{},screenVectorToWorld=v=>v}){
+export function mountMovement({joystick,surface=null,getPosition,onMove,onNearby,getScene,isAllowed,allowManual=()=>true,useObstacles=()=>true,getGeometry=()=>null,onInteract,onDestination=()=>{},screenVectorToWorld=v=>v}){
  const abort=new AbortController(),signal=abort.signal,knob=joystick.querySelector('.joystick-knob');let auto=null,gesture=null,suppressClick=false;let pointer=null,vector={x:0,y:0},frame=0,last=0;const keys=new Set();
  function stop({keepGesture=false}={}){if(!keepGesture&&gesture){const id=gesture.id;gesture=null;surface?.classList.remove('drag-moving');if(surface?.hasPointerCapture(id))surface.releasePointerCapture(id);}auto=null;onDestination(null);if(frame)cancelAnimationFrame(frame);frame=0;last=0;vector={x:0,y:0};keys.clear();const captured=pointer;pointer=null;if(captured!==null&&joystick.hasPointerCapture(captured))joystick.releasePointerCapture(captured);knob.style.transform='translate(0px,0px)';joystick.classList.remove('engaged');onMove(getPosition(),false);onNearby();}
  function tick(time){frame=0;if(!isAllowed()){stop();return;}const dt=Math.min(.05,last?(time-last)/1000:1/60);last=time;
@@ -32,7 +32,7 @@ export function mountMovement({joystick,surface=null,getPosition,onMove,onNearby
  function start(){if(!frame&&(auto||Math.hypot(vector.x,vector.y)>.01)){last=0;frame=requestAnimationFrame(tick);}}
  function walkTo(target,{radius,onArrive,onBlocked}={}){if(!isAllowed())return false;stop();const path=planMovementPath(getPosition(),target,getGeometry(),{radius});if(!path){onBlocked?.();return false;}if(!path.length){onArrive?.();return true;}auto={path,onArrive,onBlocked,stuck:0};onDestination(path.at(-1));start();return true;}
  function updatePointer(e){const r=joystick.getBoundingClientRect(),dx=e.clientX-(r.x+r.width/2),dy=e.clientY-(r.y+r.height/2),radius=r.width*.32,length=Math.hypot(dx,dy),limit=length>radius?radius/length:1;knob.style.transform=`translate(${dx*limit}px,${dy*limit}px)`;vector=screenVectorToWorld(length<7?{x:0,y:0}:{x:dx/radius*limit,y:dy/radius*limit});start();}
- joystick.addEventListener('pointerdown',e=>{if(pointer!==null||!isAllowed()||e.button!==0)return;e.preventDefault();stop();pointer=e.pointerId;joystick.setPointerCapture(pointer);joystick.classList.add('engaged');updatePointer(e);},{signal});
+ joystick.addEventListener('pointerdown',e=>{if(pointer!==null||!isAllowed()||!allowManual()||e.button!==0)return;e.preventDefault();stop();pointer=e.pointerId;joystick.setPointerCapture(pointer);joystick.classList.add('engaged');updatePointer(e);},{signal});
  joystick.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;e.preventDefault();updatePointer(e);},{signal});
  for(const event of ['pointerup','pointercancel','lostpointercapture'])joystick.addEventListener(event,e=>{if(e.pointerId===pointer&&(event!=='lostpointercapture'||e.target===joystick))stop();},{signal});
  // A drag can begin anywhere on the scene; taps still reach object handlers.
@@ -47,8 +47,8 @@ export function mountMovement({joystick,surface=null,getPosition,onMove,onNearby
  }
  const directions={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
  function keyVector(){vector={x:Number(keys.has('right'))-Number(keys.has('left')),y:Number(keys.has('down'))-Number(keys.has('up'))};knob.style.transform=`translate(${vector.x*18}px,${vector.y*18}px)`;vector=screenVectorToWorld(vector);start();if(!vector.x&&!vector.y)stop();}
- document.addEventListener('keydown',e=>{if(e.repeat&&e.key.toLowerCase()==='e')return;if(e.target.closest('input,textarea,select,[contenteditable=true]')||!isAllowed())return;const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){e.preventDefault();if(auto)stop();keys.add(direction);keyVector();}else if(e.key.toLowerCase()==='e'){e.preventDefault();onInteract();}},{signal});
- document.addEventListener('keyup',e=>{const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){keys.delete(direction);keyVector();}},{signal});
+ document.addEventListener('keydown',e=>{if(e.repeat&&e.key.toLowerCase()==='e')return;if(e.target.closest('input,textarea,select,[contenteditable=true]')||!isAllowed()||!allowManual())return;const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){e.preventDefault();if(auto)stop();keys.add(direction);keyVector();}else if(e.key.toLowerCase()==='e'){e.preventDefault();onInteract();}},{signal});
+ document.addEventListener('keyup',e=>{if(!allowManual())return;const direction=directions[e.key]||directions[e.key.toLowerCase()];if(direction){keys.delete(direction);keyVector();}},{signal});
  window.addEventListener('blur',stop,{signal});window.addEventListener('pagehide',stop,{signal});window.addEventListener('resize',stop,{signal});document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});
  return {stop,walkTo,destroy(){stop();abort.abort();}};
 }

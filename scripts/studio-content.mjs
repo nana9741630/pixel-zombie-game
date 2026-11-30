@@ -81,6 +81,10 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
   try{await writeFile(join(dataDir,'composed-room-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.composedRoom=seed.composedRoom;changed=true;
  }
+ if(!Object.hasOwn(pack,'camperRest')&&seed.camperRest&&pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom)&&pack.bindings?.traveler===seed.bindings?.traveler){
+  try{await writeFile(join(dataDir,'camper-routine-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack.camperRest=seed.camperRest;changed=true;
+ }
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }
