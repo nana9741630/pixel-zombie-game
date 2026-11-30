@@ -75,7 +75,7 @@ function selectArtSection(section){
  document.querySelectorAll('[data-art-tab]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.artTab===name)));
  document.querySelectorAll('[data-art-panel]').forEach(panel=>panel.hidden=panel.dataset.artPanel!==name);
  $('#art-common-save').hidden=['maps','camper'].includes(name);
- if(name==='maps'){const frame=$('#art-maps-frame');if(!frame.dataset.loaded){frame.dataset.loaded='true';if(globalThis.__studioDemo&&globalThis.top.studioDemoDocument)frame.srcdoc=globalThis.top.studioDemoDocument('maps','?embedded=1');else frame.src='/maps.html?embedded=1';}}
+ if(name==='maps'){const frame=$('#art-maps-frame');if(!frame.dataset.loaded){frame.dataset.loaded='true';if(globalThis.__studioDemo&&globalThis.__studioDemoHost?.studioDemoDocument)frame.srcdoc=globalThis.__studioDemoHost?.studioDemoDocument('maps','?embedded=1');else frame.src='/maps.html?embedded=1';}}
  if(name==='camper'&&!camperData&&!camperLoading)loadCamperArt();
 }
 for(const button of document.querySelectorAll('[data-art-tab]'))button.onclick=()=>{selectArtSection(button.dataset.artTab);if(!globalThis.__studioDemo)history.replaceState(null,'','#'+button.dataset.artTab);};
