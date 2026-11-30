@@ -1,0 +1,8 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {createStudioDraftStore,STUDIO_AUTOSAVE_MS} from '../src/studio-drafts.js';
+test('draft storage keeps incomplete chapter text and isolates main and character records',()=>{
+ const data=new Map(),storage={getItem:key=>data.get(key)||null,setItem:(key,value)=>data.set(key,value),removeItem:key=>data.delete(key)},store=createStudioDraftStore(storage,'test');assert.equal(STUDIO_AUTOSAVE_MS,180000);assert.equal(store.read('main').record,null);const payload={text:'# unfinished\n{{npc_01}}：',baseRevision:'old',baseText:'# original'};const saved=store.write('main',payload);assert.equal(saved.ok,true);assert.deepEqual(store.read('main').record.payload,payload);store.write('personal:npc_01',{draft:{biography:'a'}});store.write('personal:npc_02',{draft:{biography:'b'}});store.remove('main');assert.equal(store.read('main').record,null);assert.equal(store.read('personal:npc_02').record.payload.draft.biography,'b');assert.equal(store.read('personal:npc_01').record.payload.draft.biography,'a');
+});
+test('storage failures and malformed records are reported without silently dropping backups',()=>{
+ const fail=()=>{throw new Error('quota or denied');},store=createStudioDraftStore({getItem:fail,setItem:fail,removeItem:fail});for(const result of [store.read('main'),store.write('main',{text:'keep me'}),store.remove('main')]){assert.equal(result.ok,false);assert.match(result.error,/quota or denied/);}assert.equal(createStudioDraftStore({getItem:()=>'{bad'}).read('main').ok,false);assert.equal(createStudioDraftStore({getItem:()=>'{"version":99,"savedAt":1}'}).read('main').record,null);
+});

@@ -1,3 +1,5 @@
+import {mountStudioNav} from './studio-nav.js';
+mountStudioNav('art');
 import {validateCamperPNG} from './camper-art.js';
 import {validateCharacters} from './npc-content.js';
 import {drawDepthGround,worldObjectsMarkup} from './depth-world.js';
