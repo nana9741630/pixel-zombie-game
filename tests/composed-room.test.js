@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {mkdtemp,mkdir,readFile,writeFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {COMPOSED_ROOM,COMPOSED_OBSTACLES,COMPOSED_HOTSPOTS,composedRoomEnabled,composedRoomMetrics,composedRoomGeometry,composedRoomFreePoint,composedRoomWalkable,composedForegroundMarkup} from '../src/composed-room.js';
+import {setRoomView,setRoomProjection,project,unproject,roomActorLayout} from '../src/room-grid.js';
+import {planMovementPath,advancePosition} from '../src/movement.js';
+import {validateVisualPack} from '../src/visual-system.js';
+import {initializeStudioVisuals} from '../scripts/studio-content.mjs';
+const pack=JSON.parse(readFileSync(new URL('../content/visuals.json',import.meta.url))),atlas=pack.composedRoom;
+test('complete room fits the whole portrait artwork without cropping or changing physical aspect',()=>{
+ assert.equal(validateVisualPack(pack),pack);assert.equal(atlas.characterScaleBasis,'original-chibi');
+ for(const [w,h]of [[320,568],[390,844],[768,900],[844,390]]){const m=composedRoomMetrics(w,h,atlas),b=m.imageBox;assert(b.x>=0&&b.y>=0&&b.x+b.width<=720+1e-8&&b.y+b.height<=640+1e-8);assert(Math.abs((b.width*w/720)/(b.height*h/640)-atlas.width/atlas.height)<1e-9);}
+});
+test('original chibi scales uniformly against the room and feet picking round-trips in every viewport',t=>{
+ t.after(()=>{setRoomProjection(null);setRoomView(0);});setRoomView(0);
+ for(const[w,h]of [[320,568],[390,844],[768,900],[844,390]]){const m=composedRoomMetrics(w,h,atlas);setRoomProjection(m);for(const point of [COMPOSED_ROOM.spawn,...COMPOSED_HOTSPOTS.map(h=>h.anchor)]){const p=project(point.x,point.y),q=unproject(p),a=roomActorLayout(point);assert(Math.hypot(q.x-point.x,q.y-point.y)<1e-8);const physicalWidth=a.w/100*w,physicalHeight=a.h/100*h;assert(Math.abs(physicalWidth/physicalHeight-.8)<1e-9);assert(Math.abs(a.h/100*640/m.imageBox.height-COMPOSED_ROOM.actorImageHeight*p.scale)<1e-9);}}
+});
+test('painted furniture blocks feet and every functional hotspot is reachable through the aisle',()=>{
+ const map=composedRoomGeometry({id:'house',portals:[{id:'door',target:'home'}]});assert(composedRoomWalkable(map.spawn));assert.equal(map.portals[0].target,'home');
+ for(const rect of COMPOSED_OBSTACLES)assert(!composedRoomWalkable({x:rect.x+rect.w/2,y:rect.y+rect.h/2}));
+ for(const h of COMPOSED_HOTSPOTS){assert(composedRoomWalkable(h.anchor),h.id);const path=planMovementPath(map.spawn,h.anchor,map,{radius:.2});assert(path,h.id);for(const point of path)assert(composedRoomWalkable(point),h.id);}
+ let point={x:3,y:6.3};for(let i=0;i<100;i++)point=advancePosition(point,{x:0,y:-1},.05,'house',true,map);assert(point.y>5.7);assert(composedRoomWalkable(point));
+ const spawn=composedRoomFreePoint({x:3,y:1});assert(composedRoomWalkable(spawn));assert(Math.hypot(composedRoomFreePoint(spawn,[spawn]).x-spawn.x,composedRoomFreePoint(spawn,[spawn]).y-spawn.y)>.7);
+});
+test('foreground pieces use the same image and Y-sort while custom room records stay untouched',()=>{
+ const state={roomView:270,roomPan:11,decor:[{id:'kept',type:'bed',gridX:1,gridY:3,rotation:90}],gold:99},before=structuredClone(state);assert(composedRoomEnabled(state,pack));composedRoomMetrics(390,844,atlas);const html=composedForegroundMarkup(composedRoomMetrics(390,844,atlas).imageBox,'blob:full-scene');assert.equal((html.match(/href="blob:full-scene"/g)||[]).length,3);assert.match(html,/clip-path/);assert.deepEqual(state,before);assert(!composedRoomEnabled({...state,roomPresentation:'custom'},pack));assert(!composedRoomEnabled(state,{}));
+});
+async function studio(t,pack){const dir=await mkdtemp(join(tmpdir(),'composed-room-'));t.after(()=>rm(dir,{recursive:true,force:true}));await mkdir(join(dir,'content'));await writeFile(join(dir,'content/visuals.json'),JSON.stringify(pack));return dir;}
+const source=fileURLToPath(new URL('../',import.meta.url));
+test('existing factory studio receives a separate complete scene once, backed up, with all character art retained',async t=>{
+ const before=structuredClone(pack);delete before.composedRoom;const dir=await studio(t,before);await initializeStudioVisuals(dir,source);const first=await readFile(join(dir,'content/visuals.json'),'utf8'),after=JSON.parse(first);assert.deepEqual(after.composedRoom,atlas);for(const k of ['walk','heads','backs','sidesFemale','sidesMale','room','roomBack','roomScene'])assert.deepEqual(after[k],before[k]);assert.deepEqual(JSON.parse(await readFile(join(dir,'composed-room-migration.json'),'utf8')),before);await initializeStudioVisuals(dir,source);assert.equal(await readFile(join(dir,'content/visuals.json'),'utf8'),first);
+});
+test('custom studio backgrounds and an explicitly authored composed scene are never replaced',async t=>{
+ for(const change of [p=>p.roomScene.floor[1]+=.01,p=>p.room.frames[0][0]=1,p=>p.composedRoom={...atlas,source:'custom'}]){const before=structuredClone(pack);delete before.composedRoom;change(before);const dir=await studio(t,before);await initializeStudioVisuals(dir,source);assert.deepEqual(JSON.parse(await readFile(join(dir,'content/visuals.json'),'utf8')),before);}
+});

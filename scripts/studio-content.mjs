@@ -75,6 +75,12 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  const wallKeys=['roomBack','roomLeft','roomRight'],factoryFlat='96c76b9371f4011c110207fb657da0d8840c2e57dceb0657a237efea051d595e';
  if(seed.roomScene&&wallKeys.every(key=>seed[key]&&!pack[key])&&pack.room&&contentHash(JSON.stringify(pack.room))===contentHash(JSON.stringify(seed.room))&&(!pack.roomScene||contentHash(JSON.stringify(pack.roomScene))===factoryFlat)){for(const key of wallKeys)pack[key]=seed[key];pack.roomScene=seed.roomScene;changed=true;}
  if(naturalFactory&&seed.roomScene?.style==='muted-natural-pixel'){try{await writeFile(join(dataDir,'room-natural-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}for(const key of naturalKeys)pack[key]=seed[key];if(!pack.dogPortrait&&seed.dogPortrait)pack.dogPortrait=seed.dogPortrait;changed=true;}
+ // Add the complete scene beside the exact factory walls; never replace authored walls.
+ const canonical=value=>JSON.stringify(value,(key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item);
+ if(!Object.hasOwn(pack,'composedRoom')&&seed.composedRoom&&naturalKeys.every(key=>canonical(pack[key])===canonical(seed[key]))){
+  try{await writeFile(join(dataDir,'composed-room-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack.composedRoom=seed.composedRoom;changed=true;
+ }
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }

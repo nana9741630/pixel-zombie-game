@@ -267,3 +267,15 @@ body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-sto
 @media(max-width:360px){.immersive-hud .hud-stats{gap:8px!important}.immersive-hud .hud-cycle{font-size:11px}}
 /* Shared daylight treatment: keep the illustrated floor readable and level. */
 .mood-house .scene-firelight{opacity:.06!important;filter:saturate(.3)}.mood-house .scene-embers{display:none}.mood-house .chibi-sprite{filter:saturate(.82)}
+
+/* Full furnished composition: preserve pixels, original chibi proportions and the whole frame. */
+.game-shell.composed-room .scene-plane{background:#292c25}
+.composed-foreground{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;image-rendering:pixelated}
+.game-shell.composed-room .scene-actor .actor-figure{filter:var(--actor-environment-filter);transform:none}
+.game-shell.composed-room .scene-hotspot.composed-hotspot{border:0;background:none;outline:0}
+.game-shell.composed-room .scene-hotspot.composed-hotspot span{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);white-space:nowrap;max-width:none;opacity:0;transition:opacity .15s}
+.game-shell.composed-room .scene-hotspot.composed-hotspot:is(.is-near,.is-target,:focus-visible) span{opacity:1}
+.composed-garden{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.composed-garden .btn{display:grid;gap:8px;justify-items:center;padding:18px 10px}
+.composed-garden .btn>span{font-size:38px}
+.composed-garden small{font-size:12px;line-height:1.5}

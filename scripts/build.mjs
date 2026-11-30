@@ -37,6 +37,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=(await read('src/camper-home.js')).replace(/^export /gm,'');
  const roomGrid=(await read('src/room-grid.js')).replace(/^export /gm,'');
+ const composedRoom=(await read('src/composed-room.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const roomFurniture=(await read('src/room-furniture.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const depth=(await read('src/depth-world.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const artModule=(await read('src/art-config.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
@@ -61,16 +62,21 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const visuals=validateVisualPack(JSON.parse(await read('content/visuals.json')));
  delete visuals.roomLayout; // Legacy projective surface atlas is not part of the fixed illustration scene.
  delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
+ // Compact only the exact factory wall atlas in portable downloads. Originals and
+ // custom art are untouched; pixels keep their original dimensions/frame rectangles.
+ const factoryWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas.webp',root));
+ const mobileWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas-mobile.webp',root));
+ for(const key of ['room','roomBack','roomLeft','roomRight'])if(visuals[key]&&Buffer.from(visuals[key].image.split(',')[1],'base64').equals(factoryWalls))visuals[key].image='data:image/webp;base64,'+mobileWalls.toString('base64');
  const visualModule=(await read('src/visual-system.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
  const payloads={officialItems:items,officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:compactVisualAtlases(visuals),officialArt:art,officialCharacters:characterConfig,officialWorld:world};
  let playerGame=game;
  for(const [key,value]of Object.entries(payloads)){
-  const {encoded,length}=encodeEmbeddedContent(value);
-  playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}await readEmbeddedContent(${JSON.stringify(encoded)},${length})${key==='officialVisuals'?')':''};`);
+  const literal=`JSON.parse(${JSON.stringify(JSON.stringify(value))})`;
+  playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${composedRoom}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource);
