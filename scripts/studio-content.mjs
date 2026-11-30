@@ -81,9 +81,18 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
   try{await writeFile(join(dataDir,'composed-room-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.composedRoom=seed.composedRoom;changed=true;
  }
+ // Replace only the previously shipped planted illustration, with a durable backup.
+ if(pack.composedRoom&&seed.composedRoom?.gardenBase==='empty-soil-v1'&&['93b365b06d44c42d2d05d5fd164085e833d1d5a6518863e6345522f982ab2fc9','2c106b0a1a6a0f7896c400e5c72ecffdc835dfd5a9692df84b3adfc4840c9b9e'].includes(contentHash(canonical(pack.composedRoom)))){
+  try{await writeFile(join(dataDir,'garden-base-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack.composedRoom=seed.composedRoom;changed=true;
+ }
  if(!Object.hasOwn(pack,'camperRest')&&seed.camperRest&&pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom)&&pack.bindings?.traveler===seed.bindings?.traveler){
   try{await writeFile(join(dataDir,'camper-routine-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.camperRest=seed.camperRest;changed=true;
+ }
+ if(pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom))for(const key of ['camperClimb','gardenGrowth'])if(!Object.hasOwn(pack,key)&&seed[key]&&(key!=='camperClimb'||pack.bindings?.traveler===seed.bindings?.traveler)){
+  try{await writeFile(join(dataDir,'garden-animation-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack[key]=seed[key];changed=true;
  }
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);

@@ -346,3 +346,40 @@ body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-sto
 body[data-player-ui] .overlay.camper-garden-overlay{padding:0;backdrop-filter:none;background:#102b23}
 body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{width:min(680px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;margin:0 auto;border:0;border-radius:0;box-sizing:border-box}
 .composed-room:is([data-camper-phase=sleeping],[data-camper-phase=settling],[data-camper-phase=waking],[data-camper-phase=yawning],[data-camper-phase=sitting-up],[data-camper-phase=climbing-in],[data-camper-phase=getting-out]) .composed-hotspot span{visibility:hidden}
+/* Real limb keyframes replace the old standing-sprite fade used for bed entry. */
+.camper-climb-actor{position:absolute;transform:translate(-50%,-100%);opacity:0;visibility:hidden;pointer-events:none;transition-property:left,top;transition-timing-function:cubic-bezier(.3,.25,.3,1);image-rendering:pixelated}
+.camper-climb-figure,.camper-climb-sprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.composed-room:is([data-camper-phase=reaching-bed],[data-camper-phase=climbing-in],[data-camper-phase=kneeling],[data-camper-phase=turning-in],[data-camper-phase=getting-out]) .camper-climb-actor{opacity:1;visibility:visible}
+.composed-room:is([data-camper-phase=reaching-bed],[data-camper-phase=climbing-in],[data-camper-phase=kneeling],[data-camper-phase=turning-in],[data-camper-phase=getting-out]) .actor-player{visibility:hidden;opacity:0;animation:none!important}
+.composed-room:is([data-camper-phase=reaching-bed],[data-camper-phase=climbing-in],[data-camper-phase=kneeling],[data-camper-phase=turning-in],[data-camper-phase=getting-out]) .camper-bed-actor{opacity:0;visibility:hidden}
+.composed-room[data-camper-phase=settling] .camper-bed-figure{animation:camper-lie-down .75s ease-in-out both}
+.composed-room[data-camper-phase=settling] .camper-quilt{animation:camper-cover .75s ease-out both}
+.composed-room:is([data-camper-phase=reaching-bed],[data-camper-phase=kneeling],[data-camper-phase=turning-in]) :is(.composed-hotspot span,.nearby-interact){visibility:hidden}
+.camper-climb-custom.scene-actor{position:absolute;inset:0;width:100%!important;height:100%!important;transform:none;transition:none}
+.climb-part{position:absolute;inset:0;transform-origin:50% 75%;transition:transform .4s}
+.climb-part>.direction-front,.climb-part>.direction-back{height:100%}
+.climb-torso{clip-path:polygon(0 0,100% 0,100% 78%,0 78%)}
+.climb-leg-left{clip-path:polygon(0 72%,53% 72%,53% 100%,0 100%);transform-origin:40% 73%}
+.climb-leg-right{clip-path:polygon(48% 72%,100% 72%,100% 100%,48% 100%);transform-origin:62% 73%}
+[data-camper-phase=climbing-in] .climb-leg-left{transform:translateY(-5%) rotate(-65deg)}
+[data-camper-phase=kneeling] .climb-leg-left,[data-camper-phase=kneeling] .climb-leg-right{transform:translateY(-9%) rotate(-75deg)}
+[data-camper-phase=turning-in] .climb-leg-left{transform:rotate(-50deg)}
+[data-camper-phase=turning-in] .climb-leg-right{transform:rotate(50deg)}
+.garden-growth-art{display:block;width:100%;height:100%;image-rendering:pixelated;overflow:visible}
+.garden-empty-soil{width:100%;height:100%;background:repeating-linear-gradient(0deg,#543b26 0 7px,#6d5034 7px 10px)}
+.garden-plot-art{width:100%;max-width:140px;height:76px;background:none;border:0;overflow:hidden}
+.garden-plot button{min-height:38px;width:100%;padding:8px 6px;border:1px solid #cabc8b55;border-radius:6px;background:#d7c69716;color:#eee2bd;font:inherit;font-size:12px;cursor:pointer}
+.garden-plot button:focus-visible{outline:2px solid #d7bd83;outline-offset:2px}
+.garden-plot.fruiting{border-color:#d6be74;background:#cabc7520}
+.garden-time-note{font-size:11px!important;line-height:1.7;color:#c3c5a7;margin:0}
+@keyframes camper-lie-down{from{transform:translateY(-24%) rotate(-8deg)}to{transform:translateY(0) rotate(0)}}
+@keyframes camper-cover{from{clip-path:inset(58% 0 0)}to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.camper-climb-actor,.camper-quilt{transition:none!important;animation:none!important}}
+/* Interactive cloth uses the bed's own wool texture, independently of the mattress. */
+.camper-live-quilt{animation:none!important;clip-path:none!important;image-rendering:pixelated;opacity:1;visibility:visible}
+.composed-room[data-bed-active=true] .actor-player{visibility:hidden;opacity:0;animation:none!important}
+.composed-room:is([data-camper-phase=lifting-quilt],[data-camper-phase=sitting-up]) .camper-climb-actor{opacity:1;visibility:visible}
+.composed-room:is([data-camper-phase=lifting-quilt],[data-camper-phase=sitting-up]) .camper-bed-actor{opacity:0;visibility:hidden}
+.composed-room:is([data-camper-phase=tucking-in],[data-camper-phase=uncovering]) .camper-bed-actor{opacity:1;visibility:visible}
+.composed-room[data-bed-active=true] :is(.composed-hotspot span,.nearby-interact){visibility:hidden}
+.game-shell.composed-room .camper-climb-custom.scene-actor{height:100%!important;aspect-ratio:auto}

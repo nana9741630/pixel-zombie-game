@@ -1,0 +1,16 @@
+{
+  "width": 941,
+  "height": 1672,
+  "frames": [
+    [
+      0,
+      0,
+      941,
+      1672
+    ]
+  ],
+  "fit": "contain",
+  "characterScaleBasis": "original-chibi",
+  "source": "assets/rv/composed/room-original.png",
+  "imageFile": "assets/rv/composed/room.webp"
+}

@@ -2,11 +2,11 @@
 
 ## 預設主畫面：完整生活場景
 
-2026-11-30：直接將生成的完整家具房車作為可玩主畫面，原稿保留於 `assets/rv/composed/room-original.png`，同尺寸 WebP 綁定到 `content/visuals.json → composedRoom`。沒有採用先前生成的成人身形行走圖集；原 `walk`、`heads`、`backs`、`sidesFemale`、`sidesMale`、自訂 avatar、服裝與角色繪製函式保持原樣。
+2026-11-30：直接將生成的完整家具房車作為可玩主畫面，原稿保留於 `assets/rv/interactive-bed/room-original.png`，同尺寸 WebP 綁定到 `content/visuals.json → composedRoom`。沒有採用先前生成的成人身形行走圖集；原 `walk`、`heads`、`backs`、`sidesFemale`、`sidesMale`、自訂 avatar、服裝與角色繪製函式保持原樣。
 
 `composedRoomBox` 使用 `min(viewWidth/imageWidth, viewHeight/imageHeight)` 等比例 contain，再轉成既有 720×640 畫布單位；這個矩形同時繪製完整背景、家具點擊區、前景遮擋和角色落腳位置。圖像不拉長、不斜切、不梯形變形，剩餘區域為深色留邊。角色的寬高保持原 0.8 比例，沒有單獨增加腿長或軀幹。
 
-`composedRoomMetrics` 以完整圖片高度的 0.215 作為原角色最大高度，再乘遠近 0.85～1.0 縮放；床、種植架、藤椅及中央走道已在生成時按 Q 版角色重新安排。地面仍用 6×15 邏輯座標，腳底 `project`、反算 `unproject`、移動、尋路和互動共用一個校準矩形。這是插畫座標標定，不是影像透視矩陣。
+`composedRoomMetrics` 以完整圖片高度的 0.19 作為原角色最大高度，再乘遠近 0.85～1.0 縮放；床、種植架、藤椅及中央走道已在生成時按 Q 版角色重新安排。地面仍用 6×15 邏輯座標，腳底 `project`、反算 `unproject`、移動、尋路和互動共用一個校準矩形。這是插畫座標標定，不是影像透視矩陣。
 
 | 主畫面位置 | 已接入的實際操作 |
 | --- | --- |
@@ -101,3 +101,17 @@ spriteHeight = worldHeight × cellWidth / pixelAspect × scale
 床上的人物用新 `camperRest` 四格胸像（閉眼、剛醒、揉眼、坐起），原行走及四方向素材不替換。`composedBedMarkup` 將人物固定在原圖枕頭，重畫同一張圖的被緣遮住下半身；上床／下床使用位移、淡入淡出，沒有拉長人物。自訂 avatar／服裝或自訂人物使用自己的外觀裁切。
 
 菜園以 `data-camper-area=garden` 全螢幕區域呈現，沿用同圖種植架近景與四格菜圃；功能完成或返回後保持原站位。所有操作沿用原物資、任務、休息與菜圃資料。
+
+## 肢體爬床、獨立被面與五階段菜園
+
+原角色頭身比及四方向行走圖保持不變，新增 `camperClimb` 六格全身姿勢。`reaching-bed → lifting-quilt → climbing-in → kneeling → turning-in → settling → tucking-in → sleeping` 在同一個床位完成，掀被時手部附近有抓握折角，膝蓋進入時被面畫在腿前，轉身躺好才蓋到胸前。上床不再使用站姿淡出替代。醒來增加 `uncovering`，將被面推回床尾後用完整坐姿起身，再反向下床。
+
+`src/camper-quilt.js` 定義獨立布面輪廓、抓握點、覆蓋量、呼吸與層級。`drawQuilt` 取同張背景床尾的毛料作紋理，在單獨的小 Canvas 中繪製移動布面；背景、床單和人物不做梯形拉伸。`quiltPose` 相鄰動作連續銜接，睡眠時頭部與被面使用同一個呼吸位移，取消動作回到穩定的折好／蓋好狀態。正常推進明早的補給只結算一次；主線守夜中允許床上歇息，不額外推進日程或略過戰鬥。
+
+床的繪製長度約為圖片高度 0.215，原角色最大高度調為 0.19，再乘深度縮放；床上胸像由此高度乘 0.55 推導。上床全身角色與地面同尺度，保留原角色寬高比，不單獨拉長腿、軀幹或頭。
+
+`src/garden-growth.js` 共用四盆的五階段：空盆、種籽、發芽、長大、結果。背景基底 `gardenBase=empty-soil-v1` 已移除預畫成熟作物；每盆的作物分別疊在對應土盆，太陽能架的前景也繪製相同作物，避免被空架前景覆蓋。近景和卡片共用同一個 `gardenStage` 與圖集，不會只有介面改變、房車仍一直有成熟菜。
+
+新播種記錄 `{day, minute, crop:'carrot'}`，30 分發芽、180 分長大，日數超過播種日即結果；舊 `{day}` 記錄保持原隔日成熟規則。`gardenNextStageMinutes` 的照料會使用原 `advanceSurvivalTime`，正常扣除飽食／水分，不假造階段，也不因真實離線時間自動成長。只有結果能收成且只能領一次，收成清空該盆。
+
+原廠已畫滿作物的舊房車首次升級會備份 `garden-base-migration.json`；自訂圖片、動作及作物圖不覆蓋。來源保留原 PNG 和 WebP；手機版同尺寸 WebP 用於控制可攜 HTML 大小。

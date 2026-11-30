@@ -1,0 +1,15 @@
+// Only the cloth changes shape. Room, mattress and character artwork stay intact.
+export const QUILT_REGION=Object.freeze({x:.375,y:.45,w:.55,h:.13});
+export const QUILT_DURATIONS=Object.freeze({'lifting-quilt':600,'climbing-in':850,kneeling:550,'turning-in':600,settling:750,'tucking-in':700,uncovering:700});
+const QUILT_SHAPES={
+ folded:{left:[.425,.520],center:[.635,.518],right:[.865,.522],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.620,.560],lift:0,cover:0},
+ lifted:{left:[.580,.500],center:[.705,.517],right:[.865,.522],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.623,.557],lift:1,cover:.1},
+ open:{left:[.595,.503],center:[.710,.515],right:[.865,.522],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.635,.532],lift:.85,cover:.2},
+ half:{left:[.455,.503],center:[.630,.496],right:[.845,.511],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.630,.527],lift:.2,cover:.55},
+ shoulder:{left:[.430,.489],center:[.610,.481],right:[.830,.496],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.620,.510],lift:0,cover:.8},
+ covered:{left:[.423,.477],center:[.610,.470],right:[.830,.488],bottomLeft:[.407,.557],bottomRight:[.889,.558],grip:[.620,.480],lift:0,cover:1}
+};
+export function quiltPose(phase,progress=1,time=0){const stages={'lifting-quilt':['folded','lifted'],'climbing-in':['lifted','open'],kneeling:['open','half'],'turning-in':['half','half'],settling:['half','shoulder'],'tucking-in':['shoulder','covered'],uncovering:['covered','folded']},fixed=['sleeping','waking','yawning'].includes(phase)?'covered':'folded',[from,to]=stages[phase]||[fixed,fixed],a=QUILT_SHAPES[from],b=QUILT_SHAPES[to],q=Math.max(0,Math.min(1,Number.isFinite(progress)?progress:1)),t=q*q*(3-2*q),mix=(x,y)=>x+(y-x)*t,p={};
+ for(const key of ['left','center','right','bottomLeft','bottomRight','grip'])p[key]=a[key].map((v,i)=>mix(v,b[key][i]));p.lift=mix(a.lift,b.lift);p.cover=mix(a.cover,b.cover);p.breath=phase==='sleeping'?Math.sin(time/3400*Math.PI*2)*.0012:0;p.center[1]-=p.breath;p.z=phase==='kneeling'?6250:phase==='turning-in'?5950:phase==='climbing-in'?6350:5800;return p;
+}
+export function quiltMarkup(metrics,atlas){if(atlas?.beddingBase!=='folded-quilt-v1')return '';const b=metrics.imageBox,r=QUILT_REGION;return `<canvas class="camper-quilt camper-live-quilt" width="${Math.ceil(atlas.width*r.w)}" height="${Math.ceil(atlas.height*r.h)}" data-quilt-phase="awake" data-quilt-start="0" role="img" aria-label="會隨人物掀開、蓋上和呼吸起伏的被子" style="position:absolute;left:${(b.x+b.width*r.x)/7.2}%;top:${(b.y+b.height*r.y)/6.4}%;width:${b.width*r.w/7.2}%;height:${b.height*r.h/6.4}%;z-index:5800;pointer-events:none"></canvas>`;}
