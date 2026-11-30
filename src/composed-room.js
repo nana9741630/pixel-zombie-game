@@ -29,7 +29,7 @@ export const COMPOSED_HOTSPOTS=[
  {id:'kitchen',label:'小廚房 · 料理',action:'cook',anchor:{x:2.1,y:11.2},rect:[.01,.63,.23,.15]},
  {id:'chair',label:'藤椅 · 旅行手帳',action:'read-story',anchor:{x:4.05,y:10.4},rect:[.77,.59,.22,.14]},
  {id:'basket',label:'物資籃 · 背包與倉庫',action:'inventory',anchor:{x:4.3,y:12.4},rect:[.80,.75,.19,.12]},
- {id:'door',label:'下車',page:'home',anchor:{x:3.25,y:14.4},rect:[.40,.93,.23,.055]}
+ {id:'door',label:'出門走走',action:'outing',anchor:{x:3.25,y:14.4},rect:[.40,.93,.23,.055]}
 ];
 export function composedHotspotMarkup(box){return COMPOSED_HOTSPOTS.map(h=>`<button class="scene-hotspot composed-hotspot" data-composed-object="${h.id}" data-${h.action?'action':'page'}="${h.action||h.page}" data-grid-x="${h.anchor.x}" data-grid-y="${h.anchor.y}" style="left:${(box.x+box.width*h.rect[0])/7.2}%;top:${(box.y+box.height*h.rect[1])/6.4}%;width:${box.width*h.rect[2]/7.2}%;height:${box.height*h.rect[3]/6.4}%" aria-label="${h.label}"><span>✧ ${h.label}</span></button>`).join('');}
 // Repaint only foreground silhouettes from the exact same image. No second art style.

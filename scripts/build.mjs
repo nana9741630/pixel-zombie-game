@@ -1,3 +1,4 @@
+import {interactionAnchor,nearestInteraction} from '../src/movement.js';
 import {validateItems} from '../src/inventory.js';
 import {validateAvatarArt} from '../src/avatar-art.js';
 import {readFile,writeFile} from 'node:fs/promises';
@@ -43,10 +44,11 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const quiltCode=(await read('src/camper-quilt.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const roomFurniture=(await read('src/room-furniture.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const depth=(await read('src/depth-world.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const navigationCode=(await read('src/player-navigation.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const artModule=(await read('src/art-config.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const content=(await read('src/story-content.js')).replace(/^export /gm,'');
  const cooking=(await read('src/cooking-game.js')).replace(/^export /gm,'');
- const movement=(await read('src/movement.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const movement=[interactionAnchor.toString(),nearestInteraction.toString()].join('\n');
  const characters=(await read('src/character-stage.js')).replace(/^export /gm,'');
  const scenes=(await read('src/world-scenes.js')).replace(/^export /gm,'');
  const reader=(await read('src/story-reader.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
@@ -80,7 +82,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource);
