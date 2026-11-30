@@ -97,6 +97,7 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  if(!Object.hasOwn(pack,'composedObjects')&&seed.composedObjects&&pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){
   try{await writeFile(join(dataDir,'composed-objects-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}pack.composedObjects=seed.composedObjects;changed=true;
  }
+ if(pack.composedObjects&&seed.composedObjects&&pack.composedObjects.sourceHash===seed.composedObjects.sourceHash)for(const layer of pack.composedObjects.layers){const next=seed.composedObjects.layers.find(l=>l.id===layer.id);if(!layer.image&&next&&layer.assetHash!==next.assetHash&&seed.composedObjects.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&canonical([layer.frame,layer.rows])===canonical([next.frame,next.rows])){try{await writeFile(join(dataDir,'composed-outline-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}layer.assetHash=next.assetHash;changed=true;}}
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }

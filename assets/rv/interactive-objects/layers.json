@@ -1,8 +1,6 @@
 {
   "version": 1,
   "sourceHash": "324e3c7e",
-  "width": 941,
-  "height": 1671,
   "layers": [
     {
       "id": "bed",
@@ -1553,7 +1551,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/bed.png",
-      "assetHash": "0682ca345469c830161b69328ea3f8fe40b57717484dba11f9b88eecfc91e9e1"
+      "assetHash": "c7e47e9c3833c6eddf1ccc91ba3426b7c6165e57df7a6b89d373fd6c92b2ad2c"
     },
     {
       "id": "plants",
@@ -3416,7 +3414,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/plants.png",
-      "assetHash": "60e57a8e2613a4136c6b5cc633f0eaae0ebace5a8d5ca3f75e4c9e6a7106888d"
+      "assetHash": "c2b03cbd7bfcfdf99de346b860e709c7efe69ed9fe8990ce0244d834ee1c7f85"
     },
     {
       "id": "kitchen",
@@ -4815,7 +4813,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/kitchen.png",
-      "assetHash": "faa628da359a323974cfb4f1d3e8b005c0633134d22dc000e482eda8fbf34c5a"
+      "assetHash": "01622c6723bce706930fad76a6189c094ac54ca18fc0d8278fe67510bee101d5"
     },
     {
       "id": "chair",
@@ -6424,7 +6422,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/chair.png",
-      "assetHash": "2b6ee53e3ffba12965e76199ac6460646ec277eb8d3f1772ff15af59db031d2c"
+      "assetHash": "d854da9988a044b15e1bd2a741c7fc3e59ef9527848c106833e96b8f66362bee"
     },
     {
       "id": "basket",
@@ -7467,7 +7465,27 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/basket.png",
-      "assetHash": "4bd323e5f989e0b6f863aa368465db54f6ad2877074d76634bc85ffab3c00a9b"
+      "assetHash": "b232564b178858369d3827866e1a8929ba127d991b3e2a702fa503b29512903f"
     }
-  ]
+  ],
+  "previousAssetHashes": {
+    "bed": [
+      "0682ca345469c830161b69328ea3f8fe40b57717484dba11f9b88eecfc91e9e1"
+    ],
+    "plants": [
+      "60e57a8e2613a4136c6b5cc633f0eaae0ebace5a8d5ca3f75e4c9e6a7106888d"
+    ],
+    "kitchen": [
+      "faa628da359a323974cfb4f1d3e8b005c0633134d22dc000e482eda8fbf34c5a"
+    ],
+    "chair": [
+      "2b6ee53e3ffba12965e76199ac6460646ec277eb8d3f1772ff15af59db031d2c"
+    ],
+    "basket": [
+      "4bd323e5f989e0b6f863aa368465db54f6ad2877074d76634bc85ffab3c00a9b"
+    ]
+  },
+  "assetRevision": 2,
+  "width": 941,
+  "height": 1671
 }

@@ -68,7 +68,9 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const avatarModule=(await read('src/avatar.js')).replace(/^export /gm,'');
  const travel=(await read('src/travel-map.js')).replace(/^export /gm,'');
  const visuals=validateVisualPack(JSON.parse(await read('content/visuals.json')));
- for(const layer of visuals.composedObjects?.layers||[]){if(layer.asset){const bytes=await readFile(new URL('.'+layer.asset,root));if(createHash('sha256').update(bytes).digest('hex')!==layer.assetHash)layer.image='data:image/png;base64,'+bytes.toString('base64');delete layer.asset;delete layer.assetHash;}}
+ const factoryObjects=JSON.parse(await readFile(new URL('content/visuals.json',root),'utf8')).composedObjects;
+ for(const layer of visuals.composedObjects?.layers||[]){if(layer.asset){const bytes=await readFile(new URL('.'+layer.asset,root)),hash=createHash('sha256').update(bytes).digest('hex'),factory=factoryObjects?.layers.find(l=>l.id===layer.id),knownOld=factoryObjects?.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&factory?.assetHash===hash&&visuals.composedObjects.sourceHash===factoryObjects.sourceHash&&JSON.stringify([layer.frame,layer.rows])===JSON.stringify([factory.frame,factory.rows]);if(hash!==layer.assetHash&&!knownOld)layer.image='data:image/png;base64,'+bytes.toString('base64');delete layer.asset;delete layer.assetHash;}}
+ if(visuals.composedObjects)delete visuals.composedObjects.previousAssetHashes;
  delete visuals.roomLayout; // Legacy projective surface atlas is not part of the fixed illustration scene.
  delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
  // Compact only the exact factory wall atlas in portable downloads. Originals and

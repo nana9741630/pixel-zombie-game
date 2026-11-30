@@ -410,11 +410,11 @@ body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{wid
 @media(max-width:350px){.game-shell .camper-dock{gap:3px;right:42px;left:8px}.camper-dock .dock-emblem{width:38px;height:38px}.camper-dock .camper-group summary>b{font-size:11px}.camper-group-items{grid-template-columns:1fr 1fr}.character-status-panel{padding:14px!important}.player-status{gap:10px}.status-person-art{width:46px;height:46px}.player-status .survival-stat{padding:7px}.player-status .survival-quick-supplies .inv-item-art{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.dock-emblem:after,.game-shell .actor-player.pose-interacting .actor-figure{animation:none!important}}
 
-/* Clear, warm light matches the original dock. No tinted panel or frame divides the scene. */
-body[data-player-ui]{--system-glass:linear-gradient(115deg,transparent 26%,#fff0ca08 46%,#fff8de04 53%,transparent 70%),linear-gradient(145deg,transparent,transparent);--system-text:#f5ecd7}
+/* Frosted glass uses the dock palette and softens the scene behind readable text. */
+body[data-player-ui]{--system-glass:linear-gradient(115deg,transparent 26%,#fff0ca16 46%,#fff8de0c 53%,transparent 70%),linear-gradient(145deg,#e5e2b44d,#73968140 48%,#d8ca914d);--system-frost:blur(12px) saturate(.78) brightness(.72);--system-text:#f5ecd7}
 body[data-player-ui] :is(.overlay,.overlay.system-overlay){background:#0907052b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:none!important;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none;animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
-body[data-player-ui] .camper-group-items{padding:15px 18px;border-radius:0}
+body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:none!important;border-radius:18px;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
+body[data-player-ui] .camper-group-items{padding:15px 18px;border-radius:15px}
 body[data-player-ui] .camper-group-items button{border:0!important;border-radius:0;padding:11px 7px;min-height:48px;background:transparent!important}
 body[data-player-ui] .camper-group-items button:is(:hover,:focus-visible){color:#fff3ce;text-decoration:underline;text-underline-offset:6px}
 body[data-player-ui] .modal>header{background:transparent!important;border:0!important;padding-bottom:14px}
@@ -431,12 +431,12 @@ body[data-player-ui] .modal>header .close{color:#f3e7c7}
 body[data-player-ui] .art-scene-image{object-fit:cover!important;object-position:center;image-rendering:pixelated}
 body[data-player-ui] .camper-group[open] .dock-emblem{transform:none}
 @media(prefers-reduced-motion:reduce){body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet){animation:none!important}}
-body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;backdrop-filter:none;-webkit-backdrop-filter:none;border:0!important;box-shadow:none!important;animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
+body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important;animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
 body[data-player-ui] :is(.inv-fixed,.inv-bag-sheet>footer,.quest-dock-panel){background:transparent!important;backdrop-filter:none;border:0!important;box-shadow:none!important}
-body[data-player-ui] :is(.bond-face-modal>header,.bond-face-modal .bond-choice-panel){background:var(--system-glass)!important;backdrop-filter:none;border:0!important;box-shadow:none!important}
+body[data-player-ui] :is(.bond-face-modal>header,.bond-face-modal .bond-choice-panel){background:var(--system-glass)!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important}
 body[data-player-ui] :is(.dossier-facts,.dossier-facts>div,.dossier-chronicle,.dossier-story,.dossier-related span,.status-person,.outing-banner,.outing-solo,.outing-people>button){border:0!important;background:none!important;box-shadow:none!important}
 body[data-player-ui] :is(.status-utilities,.survival-stat,.survival-quick-supplies button,.inventory-screen .inv-card,.inventory-screen .inv-detail){background:none!important;border:0!important;box-shadow:none!important;color:var(--system-text)}
-body[data-player-ui] .modal .btn{background:#fff0cd0c;border:0;box-shadow:none}
+body[data-player-ui] .modal .btn{background:linear-gradient(145deg,#eee2b526,#b6ac8a20);border:0;border-radius:10px;min-height:44px;box-shadow:none}
 body[data-player-ui] :is(.inv-detail p,.inv-detail h3,.inv-detail .item-effect-chip){color:var(--system-text)}
 body[data-player-ui] .modal .dossier-identity{justify-content:flex-start;padding:0;margin:0;border:0}
 @media(prefers-reduced-motion:reduce){body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){animation:none!important}}
@@ -444,6 +444,6 @@ body[data-player-ui] .modal .dossier-identity{justify-content:flex-start;padding
 body[data-player-ui] .bond-face-modal .bond-quote{background:transparent!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 3px #100d09,0 0 8px #100d09}
 /* The system floats over one continuous scene; unrelated HUD text does not stack behind it. */
 body[data-player-ui]:has(.overlay,.inventory-screen,.quest-board-screen,.rebirth-screen,.avatar-editor) .game-shell>:is(.immersive-hud,.quest-dock,.camper-dock,.immersion-toggle){visibility:hidden;pointer-events:none}
-body[data-player-ui] .camper-group-items{position:fixed;top:clamp(150px,28dvh,280px);bottom:auto;left:24px;right:auto;width:164px;max-height:calc(70dvh - 90px);overflow:auto;display:grid;grid-template-columns:1fr;gap:2px;padding:4px 6px}
+body[data-player-ui] .camper-group-items{position:fixed;top:clamp(150px,28dvh,280px);bottom:auto;left:24px;right:auto;width:164px;max-height:calc(70dvh - 90px);overflow:auto;display:grid;grid-template-columns:1fr;gap:2px;padding:10px 12px}
 body[data-player-ui] .camper-group:is([data-dock-group=story],[data-dock-group=life]) .camper-group-items{left:auto;right:24px}
 body[data-player-ui] .camper-group-items button{min-height:46px;font-size:14px}
