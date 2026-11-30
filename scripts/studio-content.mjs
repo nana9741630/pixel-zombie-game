@@ -94,6 +94,9 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
   try{await writeFile(join(dataDir,'garden-animation-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack[key]=seed[key];changed=true;
  }
+ if(!Object.hasOwn(pack,'composedObjects')&&seed.composedObjects&&pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){
+  try{await writeFile(join(dataDir,'composed-objects-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}pack.composedObjects=seed.composedObjects;changed=true;
+ }
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }
