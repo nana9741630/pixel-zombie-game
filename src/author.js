@@ -147,3 +147,45 @@ function renderPersonalChronicles(){
 }
 $('#add-personal-chronicle').onclick=()=>{if(!personalId)return;if(personalDraft.chronicles.length>=20){personalMessage('每位角色最多 20 篇人物誌。',true);return;}personalDraft.chronicles.push({title:'新的往事',text:'在這裡寫下過去的故事。',people:[],unlockAffection:0});markPersonalChanged();renderPersonalChronicles();};
 loadPersonalStories();
+
+// All story textareas share the same live, registry-backed insertion controls.
+let shortcutCharacters=[],shortcutMaps=[];
+const shortcutEditors=new Set();let shortcutLoading=false;
+function shortcutOptions(select,items,placeholder){const selected=select.value;select.replaceChildren(new Option(placeholder,''),...items.map(item=>new Option(item.label,item.value)));if(items.some(item=>item.value===selected))select.value=selected;}
+function populateStoryShortcuts(editor){
+ const chapter=editor.area.closest('.chapter-card'),locked=chapter?.querySelector('.cast-lock')?.getAttribute('aria-pressed')==='true',allowed=locked?new Set([...chapter.querySelectorAll('.chapter-cast input:checked')].map(input=>input.value)):null;
+ shortcutOptions(editor.npc,shortcutCharacters.filter(c=>!allowed||allowed.has(c.value)),locked?'選擇本章出場角色':'選擇角色管理中的角色');
+ shortcutOptions(editor.map,shortcutMaps,'選擇地圖與場景中的地名');editor.npcButton.disabled=!editor.npc.value;editor.mapButton.disabled=!editor.map.value;
+}
+async function refreshStoryShortcuts(){
+ if(shortcutLoading)return;shortcutLoading=true;
+ const responses=await Promise.allSettled([fetch('/api/characters',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('角色清單讀取失敗');return validateCharacters((await r.json()).config).characters.map(c=>({value:`{{${c.id}}}`,label:c.name+' · '+c.id}));}),fetch('/api/world',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('地點清單讀取失敗');const data=await r.json();if(!Array.isArray(data.config?.maps))throw new Error('地點清單格式不正確');return data.config.maps.filter(m=>typeof m.id==='string'&&typeof m.title==='string').map(m=>({value:m.id,label:m.title}));})]);
+ shortcutCharacters=responses[0].status==='fulfilled'?responses[0].value:[];shortcutMaps=responses[1].status==='fulfilled'?responses[1].value:[];
+ for(const editor of shortcutEditors){if(!editor.area.isConnected){shortcutEditors.delete(editor);continue;}populateStoryShortcuts(editor);editor.status.textContent=responses.some(r=>r.status==='rejected')?'部分名單讀取失敗；請按更新名單重試。':'角色與地點已同步。';}
+ shortcutLoading=false;
+}
+function mountStoryShortcuts(area){
+ if(area.dataset.storyShortcuts)return;area.dataset.storyShortcuts='true';
+ const bar=document.createElement('div');bar.className='story-shortcuts';bar.setAttribute('role','group');bar.setAttribute('aria-label','劇情輸入快捷');
+ bar.innerHTML='<div class="shortcut-row"><label>角色<select class="shortcut-npc"></select></label><button type="button" class="btn secondary shortcut-insert-npc">插入角色 ID</button><label>地點<select class="shortcut-map"></select></label><button type="button" class="btn secondary shortcut-insert-map">插入地點名稱</button></div><div class="shortcut-row"><label>屬性<input class="shortcut-attribute" value="好感" maxlength="24" placeholder="自填屬性"></label><label>數值<input class="shortcut-amount" type="number" value="1" min="0" max="999999" step="1"></label><button type="button" class="btn secondary shortcut-plus">插入 ｜屬性 + n</button><button type="button" class="btn secondary shortcut-minus">插入 ｜屬性 - n</button><button type="button" class="btn secondary shortcut-refresh">更新名單</button></div><p class="note">加減按鈕用來快速寫入文字。目前結尾選項可執行「好感、木材 +0～20」；自訂屬性與減法尚未接入遊戲效果，不能當成有效的結尾選項。</p><p class="shortcut-status" role="status" aria-live="polite"></p>';
+ const parent=area.parentElement; if(parent.tagName==='LABEL')parent.before(bar);else area.before(bar);
+ const editor={area,bar,npc:bar.querySelector('.shortcut-npc'),map:bar.querySelector('.shortcut-map'),npcButton:bar.querySelector('.shortcut-insert-npc'),mapButton:bar.querySelector('.shortcut-insert-map'),status:bar.querySelector('.shortcut-status')};shortcutEditors.add(editor);populateStoryShortcuts(editor);
+ const insert=text=>{
+  if(area.disabled||area.readOnly){editor.status.textContent='請先等待這個欄位載入。';return;}
+  const start=area.selectionStart,end=area.selectionEnd;if(area.maxLength>=0&&area.value.length-(end-start)+text.length>area.maxLength){editor.status.textContent=`插入後會超過這個欄位的 ${area.maxLength} 字上限。`;return;}
+  const scroll=area.scrollTop;area.setRangeText(text,start,end,'end');area.focus({preventScroll:true});area.scrollTop=scroll;area.dispatchEvent(new Event('input',{bubbles:true}));editor.status.textContent='已插入：'+text;
+ };
+ editor.npc.onchange=()=>editor.npcButton.disabled=!editor.npc.value;editor.map.onchange=()=>editor.mapButton.disabled=!editor.map.value;
+ editor.npcButton.onclick=()=>{if(shortcutCharacters.some(c=>c.value===editor.npc.value))insert(editor.npc.value);};
+ editor.mapButton.onclick=()=>{const map=shortcutMaps.find(m=>m.value===editor.map.value);if(map)insert('（'+map.label+'）');};
+ for(const [selector,sign] of [['.shortcut-plus','+'],['.shortcut-minus','-']])bar.querySelector(selector).onclick=()=>{
+  const attribute=bar.querySelector('.shortcut-attribute').value.trim(),amount=bar.querySelector('.shortcut-amount').value;
+  if(!attribute||/[｜|+\-：:\r\n]/.test(attribute)||!/^\d{1,6}$/.test(amount)){editor.status.textContent='請填寫屬性名稱與 0～999999 的整數；屬性名稱不可含分隔符號。';return;}
+  insert('｜'+attribute+sign+Number(amount));
+ };
+ bar.querySelector('.shortcut-refresh').onclick=refreshStoryShortcuts;
+}
+function discoverStoryShortcuts(root=document){if(root instanceof HTMLTextAreaElement)mountStoryShortcuts(root);root.querySelectorAll?.('textarea').forEach(mountStoryShortcuts);}
+discoverStoryShortcuts();
+new MutationObserver(records=>{for(const record of records){if(record.type==='attributes'&&record.target.matches('.cast-lock')){for(const editor of shortcutEditors)if(editor.area.closest('.chapter-card')===record.target.closest('.chapter-card'))populateStoryShortcuts(editor);}else for(const node of record.addedNodes)if(node.nodeType===1)discoverStoryShortcuts(node);}for(const editor of shortcutEditors)if(!editor.area.isConnected)shortcutEditors.delete(editor);}).observe(document.querySelector('.author-main'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});
+window.addEventListener('focus',refreshStoryShortcuts);refreshStoryShortcuts();
