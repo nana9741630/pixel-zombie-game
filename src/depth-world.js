@@ -22,10 +22,10 @@ export function actorDepthLayout(point,flat=false){if(activeRoomProjection?.grid
 export function roomObjectLight(point){
  if(!activeRoomProjection)return [1,1,1];
  if(activeRoomProjection.grid)point={x:(point?.x??3)/6*100,y:18+(point?.y??7.5)/15*82};
- const side=Math.min(1,Math.abs((point?.x??50)-50)/50),depth=Math.max(0,Math.min(1,((point?.y??60)-18)/82)),exposure=.94+.045*side+.015*depth;
- return [exposure,exposure*.91,exposure*.8];
+ const side=Math.min(1,Math.abs((point?.x??50)-50)/50),depth=Math.max(0,Math.min(1,((point?.y??60)-18)/82)),exposure=.97+.02*side+.01*depth;
+ return [exposure,exposure*.98,exposure*.95];
 }
-export function roomObjectColorMatrix(point,tint=[1,1,1]){const light=roomObjectLight(point),rgb=light.map((v,i)=>(v*tint[i]).toFixed(4));return `${rgb[0]} 0 0 0 0 0 ${rgb[1]} 0 0 0 0 0 ${rgb[2]} 0 0 0 0 0 1 0`;}
+export function roomObjectColorMatrix(point,tint=[1,1,1]){const light=roomObjectLight(point),weights=[.2126,.7152,.0722],saturation=activeRoomProjection?.grid ? .78 : 1;const values=[];for(let row=0;row<3;row++){for(let col=0;col<3;col++)values.push(((weights[col]*(1-saturation)+(row===col?saturation:0))*light[row]*tint[row]).toFixed(4));values.push('0','0');}return values.join(' ')+' 0 0 0 1 0';}
 export function floorObjectShadow({id,x,y,w,d,rotation=0,plinth=false,scope='play'}){
  const a=rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a),point=(u,v)=>projectWorld({x:x+u*c-v*s,y:y+u*s+v*c}),o=point(-w/2,-d/2),u=point(w/2,-d/2),v=point(-w/2,d/2),p=projectWorld({x,y}),key='floor-contact-'+String(scope+'-'+id).replace(/[^a-zA-Z0-9_-]/g,''),matrix=[(u.x-o.x),(u.y-o.y),(v.x-o.x),(v.y-o.y),o.x,o.y].map(n=>n.toFixed(4)).join(' '),near=[point(-w*.45,d/2),point(w*.45,d/2)].sort((a,b)=>a.x-b.x),strength=activeRoomProjection ? .3 : .21;
  return `<g data-floor-shadow="${id}" pointer-events="none"><defs><radialGradient id="${key}"><stop stop-color="#342116" stop-opacity="${strength}"/><stop offset=".55" stop-color="#513422" stop-opacity="${strength*.6}"/><stop offset="1" stop-color="#513422" stop-opacity="0"/></radialGradient></defs><g transform="matrix(${matrix})"><ellipse cx=".52" cy=".66" rx=".64" ry=".49" fill="url(#${key})"/><ellipse cx=".5" cy=".88" rx=".49" ry=".13" fill="url(#${key})"/></g>${plinth?`<path d="M${near[0].x} ${near[0].y}L${near[1].x} ${near[1].y}" fill="none" stroke="#42291c" stroke-opacity=".23" stroke-width="${Math.max(1,p.scale*2)}" stroke-linecap="round"/>`:''}</g>`;

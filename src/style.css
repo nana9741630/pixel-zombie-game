@@ -265,3 +265,5 @@ body[data-player-ui] .rpg-story[data-speaker-side=right] .story-reading,.rpg-sto
 
 .immersive-hud .hud-cycle{font-size:12px;min-width:28px}
 @media(max-width:360px){.immersive-hud .hud-stats{gap:8px!important}.immersive-hud .hud-cycle{font-size:11px}}
+/* Shared daylight treatment: keep the illustrated floor readable and level. */
+.mood-house .scene-firelight{opacity:.06!important;filter:saturate(.3)}.mood-house .scene-embers{display:none}.mood-house .chibi-sprite{filter:saturate(.82)}

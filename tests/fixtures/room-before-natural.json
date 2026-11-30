@@ -1,0 +1,135 @@
+{
+  "room": {
+    "width": 640,
+    "height": 960,
+    "frames": [
+      [
+        0,
+        0,
+        640,
+        960
+      ]
+    ],
+    "ground": {
+      "horizon": 0.394,
+      "farWidth": 0.6,
+      "nearWidth": 0.954,
+      "floorEnd": 0.982,
+      "corners": [
+        [
+          0.2,
+          0.394
+        ],
+        [
+          0.8,
+          0.3945
+        ],
+        [
+          0.978,
+          0.982
+        ],
+        [
+          0.024,
+          0.9816
+        ]
+      ]
+    },
+    "imageFile": "assets/rv/interior-level.webp"
+  },
+  "roomBack": {
+    "width": 852,
+    "height": 1846,
+    "frames": [
+      [
+        0,
+        0,
+        852,
+        1846
+      ]
+    ],
+    "imageFile": "assets/rv/backgrounds/bg_back.webp"
+  },
+  "roomLeft": {
+    "width": 852,
+    "height": 1846,
+    "frames": [
+      [
+        0,
+        0,
+        852,
+        1846
+      ]
+    ],
+    "imageFile": "assets/rv/backgrounds/bg_left.webp"
+  },
+  "roomRight": {
+    "width": 852,
+    "height": 1847,
+    "frames": [
+      [
+        0,
+        0,
+        852,
+        1847
+      ]
+    ],
+    "imageFile": "assets/rv/backgrounds/bg_right.webp"
+  },
+  "roomScene": {
+    "mode": "flat-illustration",
+    "floor": [
+      0.08,
+      0.42,
+      0.92,
+      0.91
+    ],
+    "views": {
+      "0": {
+        "background": "room",
+        "mirror": false
+      },
+      "90": {
+        "background": "roomLeft",
+        "mirror": false,
+        "floor": [
+          0.08,
+          0.38,
+          0.92,
+          0.94
+        ],
+        "imageSize": [
+          852,
+          1846
+        ]
+      },
+      "180": {
+        "background": "roomBack",
+        "mirror": false,
+        "floor": [
+          0.08,
+          0.345,
+          0.92,
+          0.94
+        ],
+        "imageSize": [
+          852,
+          1846
+        ]
+      },
+      "270": {
+        "background": "roomRight",
+        "mirror": false,
+        "floor": [
+          0.08,
+          0.365,
+          0.92,
+          0.94
+        ],
+        "imageSize": [
+          852,
+          1847
+        ]
+      }
+    }
+  }
+}

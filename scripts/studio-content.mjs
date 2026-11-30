@@ -48,6 +48,7 @@ export async function initializeStudioSyncBase(dataDir,sourceDir){
 
 export async function initializeStudioVisuals(dataDir,sourceDir){
  const file=join(dataDir,'content/visuals.json'),previous=await readFile(file,'utf8'),pack=JSON.parse(previous),seed=JSON.parse(await readFile(join(sourceDir,'content/visuals.json'),'utf8'));let changed=false;
+ const naturalKeys=['room','roomBack','roomLeft','roomRight','roomScene'],naturalFactory=contentHash(JSON.stringify(naturalKeys.map(key=>pack[key]),(key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(k=>[k,value[k]])):value))==='638f097af6ac680a3c2b9c7e596d4bf26cf5f90714c7450d58caf8780be29690';
  for(const key of ['backs','materials','sidesFemale','sidesMale'])if(!pack[key]&&seed[key]){pack[key]=seed[key];changed=true;}
  // Upgrade only recognized shipped images. Unknown artwork and custom crops stay authored.
  const oldBackdrops={room:['1e635de99c7a5ed30e45bc6e549d0c87d0ea847e4eaf6c2124ce5b361359f466','ec2c0da6a00d18a3bd72bc1af8f4f9375b2cae34258044684ac234c2e3633c36','816222357dc6a3042be8095192bb4d8292e2e1c9955c9e055dce6bc4b33fbe4b'],travel:['c6974f49d93450198ca56d3216a35f3fa669befc0895e75c75f098ac6f093948','64168f9eedb653a4f4326c157e9407b60d51eba37406d0789c5a40caffeb0a8f','7d5198037573a85d668b1bb9dbf9af0c63c4bf56514ec674bc1fe5d355e826db','eba1c9a7ff412aef81f4b2e837426013eee0f6dc332c6244515dd8a6be829160']};
@@ -73,6 +74,7 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  // Add the shipped rear/side walls only to an unmodified flat scene with the factory front.
  const wallKeys=['roomBack','roomLeft','roomRight'],factoryFlat='96c76b9371f4011c110207fb657da0d8840c2e57dceb0657a237efea051d595e';
  if(seed.roomScene&&wallKeys.every(key=>seed[key]&&!pack[key])&&pack.room&&contentHash(JSON.stringify(pack.room))===contentHash(JSON.stringify(seed.room))&&(!pack.roomScene||contentHash(JSON.stringify(pack.roomScene))===factoryFlat)){for(const key of wallKeys)pack[key]=seed[key];pack.roomScene=seed.roomScene;changed=true;}
+ if(naturalFactory&&seed.roomScene?.style==='muted-natural-pixel'){try{await writeFile(join(dataDir,'room-natural-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}for(const key of naturalKeys)pack[key]=seed[key];if(!pack.dogPortrait&&seed.dogPortrait)pack.dogPortrait=seed.dogPortrait;changed=true;}
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }
