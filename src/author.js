@@ -85,3 +85,65 @@ $('#refresh-character-list').onclick=refreshCharacterList;
 window.addEventListener('focus',refreshCharacterList);
 
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});load();
+let personalConfig={version:1,characters:[]},personalId=null,personalBaseline=null,personalDraft={biography:'',sideStories:[]},personalDirty=false,personalMode='main',personalPreview=null;
+const emptyStories=()=>({biography:'',sideStories:[]});
+const personalData=npc=>({...emptyStories(),...npc?.stories,chronicles:structuredClone(npc?.chronicles||[])});
+const personalMessage=(text,error=false)=>{const el=$('#personal-story-result');el.textContent=text;el.className=error?'editor-error':'editor-success';};
+function markPersonalChanged(){personalDirty=true;personalMessage('角色故事草稿尚未儲存。');}
+function updatePersonalPreview(event=null){
+ const host=$('#personal-story-preview');host.replaceChildren();personalPreview=null;
+ try{
+  if(personalMode==='biography'){
+   const text=personalDraft.biography,p=document.createElement('p');p.textContent=text||'尚未填寫人物誌。';host.append(p);
+   if(text.trim())personalPreview={title:(personalConfig.characters.find(c=>c.id===personalId)?.name||'角色')+' · 人物誌',lines:[{speaker:'旁白',portrait:'none',text}],choices:[{text:'返回工作室'}]};
+  }else if(event){
+   assertCharacterReferences(event.text,personalConfig);personalPreview=resolveCharacterChapters(parseStory(event.text),personalConfig)[0];const title=document.createElement('h4');title.textContent=event.title+' · '+event.hearts+' 心';host.append(title);
+   for(const line of personalPreview.lines){const p=document.createElement('p');p.textContent=line.speaker+'：'+line.text;host.append(p);}
+  }else host.textContent='選擇一個支線事件預覽。';
+ }catch(error){host.textContent='預覽暫停：'+error.message;}
+ $('#read-personal-story').disabled=!personalPreview;
+}
+function renderPersonalStories(){
+ $('#personal-biography').value=personalDraft.biography;renderPersonalChronicles();const host=$('#personal-side-stories');host.replaceChildren();
+ personalDraft.sideStories.forEach(event=>{
+  const card=document.createElement('article');card.className='personal-event';
+  card.innerHTML=`<label>事件名稱<input class="personal-event-title" maxlength="80" value="${esc(event.title)}"></label><label>解鎖心數<input class="personal-event-hearts" type="number" min="0" max="10" step="0.5" value="${event.hearts}"></label><label>支線劇本<textarea class="personal-event-text" spellcheck="false">${esc(event.text)}</textarea></label><div class="editor-toolbar"><button type="button" class="btn secondary" data-event-preview>預覽這個事件</button><button type="button" class="btn secondary" data-event-delete>刪除事件</button></div>`;
+  host.append(card);
+  card.querySelector('.personal-event-title').oninput=e=>{event.title=e.target.value;markPersonalChanged();updatePersonalPreview(event);};
+  card.querySelector('.personal-event-hearts').oninput=e=>{event.hearts=Number(e.target.value);markPersonalChanged();updatePersonalPreview(event);};
+  card.querySelector('.personal-event-text').oninput=e=>{event.text=e.target.value;markPersonalChanged();updatePersonalPreview(event);};
+  card.querySelector('[data-event-preview]').onclick=()=>updatePersonalPreview(event);
+  card.querySelector('[data-event-delete]').onclick=()=>{if(!confirm('刪除「'+event.title+'」的支線草稿？儲存後才更新專案。'))return;personalDraft.sideStories=personalDraft.sideStories.filter(e=>e.id!==event.id);markPersonalChanged();renderPersonalStories();};
+ });
+ updatePersonalPreview(personalDraft.sideStories[0]);
+}
+function choosePersonalCharacter(id){personalId=id;const npc=personalConfig.characters.find(c=>c.id===id);personalBaseline=JSON.stringify(personalData(npc));personalDraft=personalData(npc);personalDirty=false;$('#save-personal-stories').disabled=!npc;$('#personal-biography').disabled=!npc;$('#add-personal-side-story').disabled=!npc;renderPersonalStories();}
+async function loadPersonalStories(){try{const response=await fetch('/api/characters',{cache:'no-store'});if(!response.ok)throw new Error('讀取角色故事失敗。');personalConfig=validateCharacters((await response.json()).config);$('#personal-story-character').replaceChildren(...personalConfig.characters.map(c=>new Option(c.name,c.id)));if(!personalConfig.characters.some(c=>c.id===personalId))personalId=personalConfig.characters[0]?.id||null;$('#personal-story-character').value=personalId||'';choosePersonalCharacter(personalId);personalMessage(personalId?'已載入角色故事，主線與角色故事分開儲存。':'請先到角色管理新增角色。');}catch(error){personalMessage(error.message,true);}}
+$('#personal-story-character').onchange=e=>{if(personalDirty&&!confirm('放棄尚未儲存的角色故事，切換角色？')){e.target.value=personalId;return;}choosePersonalCharacter(e.target.value);personalMessage('已切換角色故事。');};
+$('#personal-biography').oninput=e=>{personalDraft.biography=e.target.value;markPersonalChanged();updatePersonalPreview();};
+$('#add-personal-side-story').onclick=()=>{if(personalDraft.sideStories.length>=50){personalMessage('每位角色最多 50 個支線事件。',true);return;}const event={id:'event_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),title:'新的個人事件',hearts:2,text:'# 新的個人事件\n旁白：在這裡開始角色的故事。\n選項：結束試讀｜木材+0'};personalDraft.sideStories.push(event);markPersonalChanged();renderPersonalStories();};
+$('#reload-personal-stories').onclick=()=>{if(personalDirty&&!confirm('放棄未儲存的角色故事？'))return;loadPersonalStories();};
+$('#save-personal-stories').onclick=async()=>{
+ const button=$('#save-personal-stories');button.disabled=true;try{
+  const draft=structuredClone(personalDraft),id=personalId,baseline=personalBaseline,response=await fetch('/api/characters',{cache:'no-store'});if(!response.ok)throw new Error('角色資料讀取失敗。');const latest=await response.json(),config=validateCharacters(latest.config),npc=config.characters.find(c=>c.id===id);if(!npc)throw new Error('角色已被刪除，請先備份文字再重新載入。');
+  if(JSON.stringify(personalData(npc))!==baseline)throw new Error('此角色故事已在其他視窗更新；請先備份並重新載入合併。');
+  const {chronicles,...stories}=draft;npc.stories=stories;npc.chronicles=chronicles;const normalized=validateCharacters(config),savedDraft=personalData(normalized.characters.find(c=>c.id===id));
+  const saved=await fetch('/api/characters',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':document.querySelector('[name=author-token]').content},body:JSON.stringify({config:normalized,revision:latest.revision})}),data=await saved.json();if(!saved.ok)throw new Error(data.error||'角色故事儲存失敗。');
+  const cached=personalConfig.characters.find(c=>c.id===id);if(cached){cached.stories=structuredClone(normalized.characters.find(c=>c.id===id).stories);cached.chronicles=structuredClone(savedDraft.chronicles);}if(personalId===id){const edited=JSON.stringify(personalDraft)!==JSON.stringify(draft);personalBaseline=JSON.stringify(savedDraft);if(!edited){personalDraft=savedDraft;renderPersonalStories();}personalDirty=edited;}personalMessage('角色故事已儲存並產生玩家版；未更新主線、基礎人設或角色圖片。'+(personalDirty?'仍有新草稿尚未儲存。':''));
+ }catch(error){personalMessage(error.message,true);}finally{button.disabled=!personalId;}
+};
+$('#read-personal-story').onclick=()=>{if(!personalPreview)return;previewCharacters=personalConfig;mountStoryReader({chapter:personalPreview,portrait:previewPortrait});};
+for(const tab of document.querySelectorAll('[data-story-mode]'))tab.onclick=()=>{personalMode=tab.dataset.storyMode;$('#main-story-panel').hidden=personalMode!=='main';$('#personal-story-panel').hidden=personalMode==='main';$('#biography-editor').hidden=personalMode!=='biography';$('#side-story-editor').hidden=personalMode!=='side';$('#personal-story-heading').textContent=personalMode==='biography'?'人物誌 · 角色以前的故事':'角色支線 · 幾心事件';document.querySelectorAll('[data-story-mode]').forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));updatePersonalPreview(personalDraft.sideStories[0]);};
+window.addEventListener('beforeunload',event=>{if(personalDirty){event.preventDefault();event.returnValue='';}});
+
+function renderPersonalChronicles(){
+ const host=$('#personal-chronicles');host.replaceChildren();
+ for(const entry of personalDraft.chronicles||[]){const card=document.createElement('article');card.className='personal-event';
+ card.innerHTML=`<label>篇章標題<input class="chronicle-title personal-event-title" maxlength="60" value="${esc(entry.title)}"></label><label>解鎖心數<input class="chronicle-hearts" type="number" min="0" max="10" step="0.1" value="${entry.unlockAffection/10}"></label><label>過去的故事<textarea class="chronicle-text" maxlength="1500">${esc(entry.text)}</textarea></label><fieldset class="chapter-cast"><legend>故事相關人物</legend>${personalConfig.characters.filter(c=>c.id!==personalId).map(c=>`<label><input type="checkbox" value="${esc(c.id)}" ${entry.people.includes(c.id)?'checked':''}>${esc(c.name)}</label>`).join('')}</fieldset><div class="editor-toolbar"><button type="button" class="btn secondary" data-chronicle-preview>預覽篇章</button><button type="button" class="btn secondary" data-chronicle-delete>刪除篇章</button></div>`;
+ host.append(card);const preview=()=>{const h=$('#personal-story-preview');h.replaceChildren();const title=document.createElement('h4'),text=document.createElement('p');title.textContent=entry.title;text.textContent=entry.text;h.append(title,text);personalPreview={title:entry.title,lines:[{speaker:'旁白',portrait:'none',text:entry.text||'尚未填寫'}],choices:[{text:'返回工作室'}]};$('#read-personal-story').disabled=false;};
+ const change=()=>{entry.title=card.querySelector('.chronicle-title').value;entry.text=card.querySelector('.chronicle-text').value;entry.unlockAffection=Math.round(Number(card.querySelector('.chronicle-hearts').value)*10);entry.people=[...card.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);markPersonalChanged();preview();};
+ card.querySelectorAll('input,textarea').forEach(input=>input.oninput=change);card.querySelector('[data-chronicle-preview]').onclick=preview;card.querySelector('[data-chronicle-delete]').onclick=()=>{if(!confirm('刪除此人物誌篇章？儲存後才更新專案。'))return;personalDraft.chronicles=personalDraft.chronicles.filter(c=>c!==entry);markPersonalChanged();renderPersonalChronicles();updatePersonalPreview();};
+ }
+}
+$('#add-personal-chronicle').onclick=()=>{if(!personalId)return;if(personalDraft.chronicles.length>=20){personalMessage('每位角色最多 20 篇人物誌。',true);return;}personalDraft.chronicles.push({title:'新的往事',text:'在這裡寫下過去的故事。',people:[],unlockAffection:0});markPersonalChanged();renderPersonalChronicles();};
+loadPersonalStories();
