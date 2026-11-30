@@ -1551,7 +1551,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/bed.png",
-      "assetHash": "c7e47e9c3833c6eddf1ccc91ba3426b7c6165e57df7a6b89d373fd6c92b2ad2c"
+      "assetHash": "055bcc4238b94a16f081d6ba066856f5d1b2539f70e2260135ab4e1ffe40dd5d"
     },
     {
       "id": "plants",
@@ -3414,7 +3414,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/plants.png",
-      "assetHash": "c2b03cbd7bfcfdf99de346b860e709c7efe69ed9fe8990ce0244d834ee1c7f85"
+      "assetHash": "254c06121a8a11c029d61e7b1c6c86f789e5f79c8028a861b1d949433245d4af"
     },
     {
       "id": "kitchen",
@@ -4813,7 +4813,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/kitchen.png",
-      "assetHash": "01622c6723bce706930fad76a6189c094ac54ca18fc0d8278fe67510bee101d5"
+      "assetHash": "02f108d8bfdd6f62b65c6dd26e2d7329f706453aa02b183ed8bac56f07480317"
     },
     {
       "id": "chair",
@@ -6422,7 +6422,7 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/chair.png",
-      "assetHash": "d854da9988a044b15e1bd2a741c7fc3e59ef9527848c106833e96b8f66362bee"
+      "assetHash": "d35e2c4becd78492c9c455f482416c974af74fe24118ec386b0893d00a46b97a"
     },
     {
       "id": "basket",
@@ -7465,27 +7465,32 @@
         []
       ],
       "asset": "/assets/rv/interactive-objects/basket.png",
-      "assetHash": "b232564b178858369d3827866e1a8929ba127d991b3e2a702fa503b29512903f"
+      "assetHash": "70fefa6832dc13fcefa42fc0fb60484ba82baed8d9b80e3460e1cf5c398d6f9e"
     }
   ],
   "previousAssetHashes": {
     "bed": [
-      "0682ca345469c830161b69328ea3f8fe40b57717484dba11f9b88eecfc91e9e1"
+      "0682ca345469c830161b69328ea3f8fe40b57717484dba11f9b88eecfc91e9e1",
+      "c7e47e9c3833c6eddf1ccc91ba3426b7c6165e57df7a6b89d373fd6c92b2ad2c"
     ],
     "plants": [
-      "60e57a8e2613a4136c6b5cc633f0eaae0ebace5a8d5ca3f75e4c9e6a7106888d"
+      "60e57a8e2613a4136c6b5cc633f0eaae0ebace5a8d5ca3f75e4c9e6a7106888d",
+      "c2b03cbd7bfcfdf99de346b860e709c7efe69ed9fe8990ce0244d834ee1c7f85"
     ],
     "kitchen": [
-      "faa628da359a323974cfb4f1d3e8b005c0633134d22dc000e482eda8fbf34c5a"
+      "faa628da359a323974cfb4f1d3e8b005c0633134d22dc000e482eda8fbf34c5a",
+      "01622c6723bce706930fad76a6189c094ac54ca18fc0d8278fe67510bee101d5"
     ],
     "chair": [
-      "2b6ee53e3ffba12965e76199ac6460646ec277eb8d3f1772ff15af59db031d2c"
+      "2b6ee53e3ffba12965e76199ac6460646ec277eb8d3f1772ff15af59db031d2c",
+      "d854da9988a044b15e1bd2a741c7fc3e59ef9527848c106833e96b8f66362bee"
     ],
     "basket": [
-      "4bd323e5f989e0b6f863aa368465db54f6ad2877074d76634bc85ffab3c00a9b"
+      "4bd323e5f989e0b6f863aa368465db54f6ad2877074d76634bc85ffab3c00a9b",
+      "b232564b178858369d3827866e1a8929ba127d991b3e2a702fa503b29512903f"
     ]
   },
-  "assetRevision": 2,
+  "assetRevision": 3,
   "width": 941,
   "height": 1671
 }

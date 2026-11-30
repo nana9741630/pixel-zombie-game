@@ -21,7 +21,7 @@ export function createRelationshipUI({state,characters,portrait,modal,close,rend
  const quote=document.createElement('p');quote.className='bond-quote';quote.textContent=line;stage.append(quote);
  const panel=document.createElement('section');panel.className='bond-choice-panel';panel.setAttribute('aria-label','互動選項與條件');for(const child of [...sheet.children])if(child.tagName!=='HEADER')panel.append(child);
  const heading=document.createElement('div');heading.className='bond-panel-heading';heading.innerHTML='<span>現在想做些什麼？</span>';if(bondRules(npc).route==='family')heading.firstChild.textContent='今天一起做些什麼？';const effect=panel.querySelector('.bond-effect');if(effect){effect.textContent=effect.textContent.replace('好感收益','好感 ×');heading.append(effect);}panel.prepend(heading);
- const extras=[...panel.querySelectorAll(':scope>.bond-condition,:scope>.empty,:scope>.bond-memory')],details=document.createElement('details');details.className='bond-more';details.innerHTML='<summary>關係與入住條件 <span>⌄</span></summary>';extras.forEach(el=>details.append(el));
+ const extras=[...panel.querySelectorAll(':scope>.bond-condition,:scope>.empty,:scope>.bond-memory')],details=document.createElement('details');details.className='bond-more';details.innerHTML='<summary>關係與入住條件 </summary>';extras.forEach(el=>details.append(el));
  const utilities=[...panel.querySelectorAll(':scope>.bond-actions')].find(group=>group.querySelector('[data-bond=overview]'));if(utilities){utilities.classList.add('bond-utilities');panel.append(utilities);}if(extras.length)panel.append(details);
  sheet.append(stage,panel);panel.scrollTop=0;
  }

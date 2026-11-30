@@ -1,6 +1,6 @@
 import {escapeHTML} from './story-content.js';
 export const PLAYER_DOCK={people:'人物',decor:'佈置',story:'劇情',life:'生活'};
-const DOCK_PATHS={people:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 22v-3c0-7 16-7 16 0v3',decor:'M4 11h16v9H4ZM7 11V6h10v5M7 20v3M17 20v3M2 9v7M22 9v7',story:'M3 4h6c2 0 3 2 3 2s1-2 3-2h6v16h-6c-2 0-3 2-3 2s-1-2-3-2H3ZM12 6v16',life:'M4 22V10l8-7 8 7v12ZM9 22v-7h6v7M3 10h18'};
+const DOCK_PATHS={tasks:'M8 3h8v3H8ZM6 4H4v18h16V4h-2M8 11l1 1 2-2M13 11h3M8 17l1 1 2-2M13 17h3',people:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 22v-3c0-7 16-7 16 0v3',decor:'M4 11h16v9H4ZM7 11V6h10v5M7 20v3M17 20v3M2 9v7M22 9v7',story:'M3 4h6c2 0 3 2 3 2s1-2 3-2h6v16h-6c-2 0-3 2-3 2s-1-2-3-2H3ZM12 6v16',life:'M4 22V10l8-7 8 7v12ZM9 22v-7h6v7M3 10h18'};
 export function playerMenuGroups({inside=true,testing=false}={}){return [
  ['people','人物',[['status','角色狀態'],['avatar','捏角色'],['wardrobe','衣櫃','page'],...(testing?[['expressions','表情試看']]:[])]],
  ['decor','佈置',[['composed-room','生活場景'],['custom-room','自訂空間'],['decorate','自訂佈置'],['world-skins','場景外觀']]],

@@ -8,7 +8,7 @@ export const ART_HOTSPOTS={
  street:[['page-shop','服裝店',396,172,254,172],['page-explore','出發探索',490,485,144,90],['page-home','回家',56,494,118,85]]
 };
 for(const [scene,entries] of Object.entries(ART_HOTSPOTS))for(const entry of entries){const rect=targetScreenRect(scene,entry[0]);if(rect)entry.splice(2,4,rect.x*7.2,rect.y*6.4,rect.w*7.2,rect.h*6.4);}
-export const DEFAULT_ART={version:1,entry:{title:'暮光小鎮',subtitle:'AFTERLIGHT HAVEN',tagline:'世界還在逃亡，我們先把日子過成家。',interval:6500,slides:[]},dockIcons:{people:'',decor:'',story:'',life:''},ui:{textSize:14,hudOpacity:.28,menuOpacity:.1,panelOpacity:.5,hintOpacity:.8,menuStyle:'text',hintStyle:'marker',cornerRadius:16,sceneFit:'stretch',actorScale:1},colors:{accent:'#d8c295',background:'#2d4031',text:'#eee8d4'},font:'serif',rendering:'pixelated',scenes:{home:'',farm:'',house:'',street:''},portraits:{linmu:'',traveler:''},hotspots:{home:{},farm:{},house:{},street:{}}};
+export const DEFAULT_ART={version:1,entry:{title:'暮光小鎮',subtitle:'AFTERLIGHT HAVEN',tagline:'世界還在逃亡，我們先把日子過成家。',interval:6500,slides:[]},dockIcons:{people:'',decor:'',story:'',life:'',tasks:''},ui:{textSize:14,hudOpacity:.28,menuOpacity:.1,panelOpacity:.5,hintOpacity:.8,menuStyle:'text',hintStyle:'marker',cornerRadius:16,sceneFit:'stretch',actorScale:1},colors:{accent:'#d8c295',background:'#2d4031',text:'#eee8d4'},font:'serif',rendering:'pixelated',scenes:{home:'',farm:'',house:'',street:''},portraits:{linmu:'',traveler:''},hotspots:{home:{},farm:{},house:{},street:{}}};
 function artImage(value){
  if(typeof value!=='string')throw new Error('圖片資料格式不正確。');if(!value)return value;
  const match=value.match(/^data:image\/(png|jpeg|webp);base64,([A-Za-z\d+/]+={0,2})$/);
