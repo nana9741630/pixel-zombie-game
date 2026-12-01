@@ -365,7 +365,7 @@ body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{wid
 [data-camper-phase=kneeling] .climb-leg-left,[data-camper-phase=kneeling] .climb-leg-right{transform:translateY(-9%) rotate(-75deg)}
 [data-camper-phase=turning-in] .climb-leg-left{transform:rotate(-50deg)}
 [data-camper-phase=turning-in] .climb-leg-right{transform:rotate(50deg)}
-.garden-growth-art{display:block;width:100%;height:100%;image-rendering:pixelated;overflow:visible}
+.garden-growth-art{display:block;width:100%;height:100%;image-rendering:pixelated;overflow:hidden}
 .garden-empty-soil{width:100%;height:100%;background:repeating-linear-gradient(0deg,#543b26 0 7px,#6d5034 7px 10px)}
 .garden-plot-art{width:100%;max-width:140px;height:76px;background:none;border:0;overflow:hidden}
 .garden-plot button{min-height:38px;width:100%;padding:8px 6px;border:1px solid #cabc8b55;border-radius:6px;background:#d7c69716;color:#eee2bd;font:inherit;font-size:12px;cursor:pointer}

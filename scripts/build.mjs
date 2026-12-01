@@ -79,6 +79,10 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const mobileWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas-mobile.webp',root));
  for(const key of ['room','roomBack','roomLeft','roomRight'])if(visuals[key]&&Buffer.from(visuals[key].image.split(',')[1],'base64').equals(factoryWalls))visuals[key].image='data:image/webp;base64,'+mobileWalls.toString('base64');
  const emptyRoomSource=await readFile(new URL('assets/rv/interactive-bed/room.webp',root));if(visuals.composedRoom&&Buffer.from(visuals.composedRoom.image.split(',')[1],'base64').equals(emptyRoomSource)){const layersMatch=visuals.composedObjects?.sourceHash===visualFingerprint(visuals.composedRoom.image);visuals.composedRoom.image='data:image/webp;base64,'+(await readFile(new URL('assets/rv/interactive-bed/room-mobile.webp',root))).toString('base64');if(layersMatch)visuals.composedObjects.sourceHash=visualFingerprint(visuals.composedRoom.image);}
+ // The dog portrait is displayed at thumbnail size; retain sharp pixel edges and
+ // keep full-resolution originals and all authored images/crops untouched.
+ const dogSource=await readFile(new URL('assets/characters/dog/portrait.webp',root));
+ if(visuals.dogPortrait&&visuals.dogPortrait.width===1254&&visuals.dogPortrait.height===1254&&JSON.stringify(visuals.dogPortrait.frames)===JSON.stringify([[0,0,1254,1254]])&&Buffer.from(visuals.dogPortrait.image.split(',')[1],'base64').equals(dogSource))visuals.dogPortrait={...visuals.dogPortrait,width:512,height:512,frames:[[0,0,512,512]],image:'data:image/webp;base64,'+(await readFile(new URL('assets/characters/dog/portrait-mobile.webp',root))).toString('base64')};
  const visualModule=(await read('src/visual-system.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
  const payloads={officialItems:items,officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:compactVisualAtlases(visuals),officialArt:art,officialCharacters:characterConfig,officialWorld:world};

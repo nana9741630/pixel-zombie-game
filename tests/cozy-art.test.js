@@ -12,8 +12,8 @@ const root=new URL('../',import.meta.url).pathname;
 const seed=JSON.parse(readFileSync(join(root,'content/visuals.json')));
 const previous=JSON.parse(readFileSync(new URL('./fixtures/pre-chibi-composed.json',import.meta.url)));
 const oldRoom={...previous.room,image:'data:image/webp;base64,'+readFileSync(join(root,'assets/rv/interactive-bed/room-detailed.webp')).toString('base64')};
-test('map and room use the same chibi art revision; masks and PNGs match the actual source',()=>{
- assert.equal(seed.composedRoom.style,'cozy-chibi-pixel-v1');assert.equal(seed.travel.style,seed.composedRoom.style);
+test('refined room, plants and cloth share an art revision; masks and PNGs match the source',()=>{
+ assert.equal(seed.composedRoom.style,'refined-chibi-pixel-v2');assert.equal(seed.gardenGrowth.style,seed.composedRoom.style);assert.equal(seed.quiltCloth.style,seed.composedRoom.style);
  assert.equal(seed.composedRoom.image,'data:image/webp;base64,'+readFileSync(join(root,'assets/rv/interactive-bed/room.webp')).toString('base64'));
  assert.equal(seed.composedObjects.sourceHash,visualFingerprint(seed.composedRoom.image));
  for(const layer of seed.composedObjects.layers)assert.equal(layer.assetHash,createHash('sha256').update(readFileSync(join(root,layer.asset.slice(1)))).digest('hex'));
@@ -22,7 +22,7 @@ test('new foreground registration is opt-in, preserving the camera of existing a
  const box=composedRoomMetrics(390,844,seed.composedRoom).imageBox;
  const previous=composedForegroundMarkup(box,'blob:room');
  assert.equal(composedForegroundMarkup(box,'blob:room','',{},'authored-room'),previous);
- const updated=composedForegroundMarkup(box,'blob:room','',{},seed.composedRoom.style);
+ const updated=composedForegroundMarkup(box,'blob:room','',{},'cozy-chibi-pixel-v1');
  assert.notEqual(updated,previous);assert(!/NaN|Infinity/.test(updated));
  assert.equal((updated.match(/href="blob:room"/g)||[]).length,3);
 });

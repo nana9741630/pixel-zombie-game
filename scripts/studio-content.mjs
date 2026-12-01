@@ -80,9 +80,11 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  const canonical=value=>JSON.stringify(value,(key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item);
  // The simplified room and its masks form one registered artwork. Upgrade the
  // complete shipped pair only; even one authored crop or PNG preserves the pair.
- if(seed.composedRoom?.style==='cozy-chibi-pixel-v1'&&pack.composedRoom&&contentHash(canonical(pack.composedRoom))==='17b6c9f891f9defb17fb53b60495e5c659cc690fa0202750078f791bce77d65f'&&(!pack.composedObjects||contentHash(canonical(pack.composedObjects))==='5075c105367fa7efced9ee611528c03095d450fc550ce73b880bf386b720edfc')){
+ if(['cozy-chibi-pixel-v1','refined-chibi-pixel-v2'].includes(seed.composedRoom?.style)&&pack.composedRoom&&['17b6c9f891f9defb17fb53b60495e5c659cc690fa0202750078f791bce77d65f','8e6763586834b999d2e150a628310c9869ccc5e3728eec77da2e5f32251fb594'].includes(contentHash(canonical(pack.composedRoom)))&&(!pack.composedObjects||['5075c105367fa7efced9ee611528c03095d450fc550ce73b880bf386b720edfc','ace4238e8d4b75703d91692b3b312f8674b5a554fde62ea89b4024f50fb4e72e'].includes(contentHash(canonical(pack.composedObjects))))) {
   try{await writeFile(join(dataDir,'cozy-chibi-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.composedRoom=seed.composedRoom;pack.composedObjects=seed.composedObjects;changed=true;
+  if(seed.gardenGrowth&&(!pack.gardenGrowth||contentHash(canonical(pack.gardenGrowth))==='788e1d4f9b786b1695d82433c9a547de46697c0d62107424eb88154d4938e07a'))pack.gardenGrowth=seed.gardenGrowth;
+  if(!pack.quiltCloth&&seed.quiltCloth)pack.quiltCloth=seed.quiltCloth;
  }
  if(!Object.hasOwn(pack,'composedRoom')&&seed.composedRoom&&naturalKeys.every(key=>canonical(pack[key])===canonical(seed[key]))){
   try{await writeFile(join(dataDir,'composed-room-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
@@ -104,6 +106,7 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  if(!Object.hasOwn(pack,'composedObjects')&&seed.composedObjects&&pack.composedRoom&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){
   try{await writeFile(join(dataDir,'composed-objects-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}pack.composedObjects=seed.composedObjects;changed=true;
  }
+ if(!pack.quiltCloth&&seed.quiltCloth&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){pack.quiltCloth=seed.quiltCloth;changed=true;}
  if(pack.composedObjects&&seed.composedObjects&&pack.composedObjects.sourceHash===seed.composedObjects.sourceHash)for(const layer of pack.composedObjects.layers){const next=seed.composedObjects.layers.find(l=>l.id===layer.id);if(!layer.image&&next&&layer.assetHash!==next.assetHash&&seed.composedObjects.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&canonical([layer.frame,layer.rows])===canonical([next.frame,next.rows])){try{await writeFile(join(dataDir,'composed-outline-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}layer.assetHash=next.assetHash;changed=true;}}
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
