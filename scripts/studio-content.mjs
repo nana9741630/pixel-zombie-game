@@ -80,11 +80,11 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  const canonical=value=>JSON.stringify(value,(key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(k=>[k,item[k]])):item);
  // The simplified room and its masks form one registered artwork. Upgrade the
  // complete shipped pair only; even one authored crop or PNG preserves the pair.
- if(['cozy-chibi-pixel-v1','refined-chibi-pixel-v2'].includes(seed.composedRoom?.style)&&pack.composedRoom&&['17b6c9f891f9defb17fb53b60495e5c659cc690fa0202750078f791bce77d65f','8e6763586834b999d2e150a628310c9869ccc5e3728eec77da2e5f32251fb594'].includes(contentHash(canonical(pack.composedRoom)))&&(!pack.composedObjects||['5075c105367fa7efced9ee611528c03095d450fc550ce73b880bf386b720edfc','ace4238e8d4b75703d91692b3b312f8674b5a554fde62ea89b4024f50fb4e72e'].includes(contentHash(canonical(pack.composedObjects))))) {
+ if(['cozy-chibi-pixel-v1','refined-chibi-pixel-v2','muted-chibi-single-v3'].includes(seed.composedRoom?.style)&&pack.composedRoom&&['17b6c9f891f9defb17fb53b60495e5c659cc690fa0202750078f791bce77d65f','8e6763586834b999d2e150a628310c9869ccc5e3728eec77da2e5f32251fb594','d5e01688059894f6d178925241bd49d39863c0edee3999c9b6866645b6aedb38'].includes(contentHash(canonical(pack.composedRoom)))&&(!pack.composedObjects||['5075c105367fa7efced9ee611528c03095d450fc550ce73b880bf386b720edfc','ace4238e8d4b75703d91692b3b312f8674b5a554fde62ea89b4024f50fb4e72e','6ad6e4cafa52f747f3b0d7d1e2578ef1061b7b03478d1f7d0f8c80fdb01dc165'].includes(contentHash(canonical(pack.composedObjects))))) {
   try{await writeFile(join(dataDir,'cozy-chibi-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.composedRoom=seed.composedRoom;pack.composedObjects=seed.composedObjects;changed=true;
-  if(seed.gardenGrowth&&(!pack.gardenGrowth||contentHash(canonical(pack.gardenGrowth))==='788e1d4f9b786b1695d82433c9a547de46697c0d62107424eb88154d4938e07a'))pack.gardenGrowth=seed.gardenGrowth;
-  if(!pack.quiltCloth&&seed.quiltCloth)pack.quiltCloth=seed.quiltCloth;
+  if(seed.gardenGrowth&&(!pack.gardenGrowth||['788e1d4f9b786b1695d82433c9a547de46697c0d62107424eb88154d4938e07a','8d9d784ad6fd80a243620f3cb5397d21ac025e24659aae811738068542741461'].includes(contentHash(canonical(pack.gardenGrowth)))))pack.gardenGrowth=seed.gardenGrowth;
+  if(seed.quiltCloth&&(!pack.quiltCloth||contentHash(canonical(pack.quiltCloth))==='05c304c73589bbabee52024ea47210c0b7ec2402221f9e9a3ccb579473494f81'))pack.quiltCloth=seed.quiltCloth;
  }
  if(!Object.hasOwn(pack,'composedRoom')&&seed.composedRoom&&naturalKeys.every(key=>canonical(pack[key])===canonical(seed[key]))){
   try{await writeFile(join(dataDir,'composed-room-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}

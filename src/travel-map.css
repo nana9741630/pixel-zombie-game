@@ -71,3 +71,38 @@ body[data-player-ui] .travel-map.world-map :is(.travel-destinations .is-selected
 body[data-player-ui] .travel-map.world-map :is(button,summary):focus-visible{outline-color:#798364}
 body[data-player-ui] .travel-map.world-map .travel-menu>summary{background:transparent;padding:0;box-shadow:none}
 body[data-player-ui] .travel-map.world-map .travel-menu[open] .travel-destinations{background:transparent}
+
+/* B + C: preview on the map; the camper stays in its own fixed road scene. */
+body[data-player-ui] .confirm-road-map .travel-camper{width:12px;height:12px;transform:translate(-50%,-50%) scale(var(--map-label-scale));filter:none;pointer-events:none}
+.map-current-pin{display:block;width:10px;height:10px;border:2px solid #f5f0e6;border-radius:50%;background:#758064;box-shadow:0 1px 4px #5e614040}
+body[data-player-ui] .confirm-road-map footer{padding-top:9px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+body[data-player-ui] .confirm-road-map .map-selection-icon{width:34px;height:34px}
+body[data-player-ui] .confirm-road-map .map-selection h3{font-size:16px;margin:2px 0}
+body[data-player-ui] .confirm-road-map .map-selection p{display:none}
+body[data-player-ui] .confirm-road-map .map-trip{min-height:44px;margin-top:6px}
+body[data-player-ui] .confirm-road-map .travel-status{min-height:16px;margin:4px 0 0;font-size:10px}
+body[data-player-ui] .confirm-road-map .travel-menu{margin-top:3px}
+.journey-scene{position:absolute;inset:auto 0 0;height:100px;z-index:4;overflow:hidden;isolation:isolate;pointer-events:auto;background:#c7c8b7;border-top:1px solid #eeece04d;--road-ground:#a6ac92;--road-hills:#929a83}
+.journey-scene[data-scene=forest]{--road-ground:#929e87;--road-hills:#7e8b79}
+.journey-scene[data-scene=fields]{--road-ground:#b3b197;--road-hills:#a1a287}
+.journey-scene[data-scene=village]{--road-ground:#c2b6a0;--road-hills:#afa68e}
+.journey-scene[data-scene=road]{--road-ground:#a6a596;--road-hills:#919886}
+.road-horizon{position:absolute;inset:17px 0 25px;background:var(--road-ground);transition:background .5s}
+.road-horizon:before{content:'';position:absolute;inset:0;background:var(--road-hills);clip-path:polygon(0 60%,7% 40%,22% 55%,37% 15%,49% 42%,62% 25%,80% 62%,93% 30%,100% 50%,100% 100%,0 100%);opacity:.6;transition:background .5s}
+.journey-scene[data-scene=fields] .road-horizon:after{content:'';position:absolute;inset:50% 0 0;background:repeating-linear-gradient(0deg,#7e876d66 0 2px,transparent 2px 7px)}
+.road-lane{position:absolute;inset:auto 0 0;height:28px;background:#858176;border-top:3px solid #d7cebb}
+.road-lane:after{content:'';position:absolute;inset:13px 0 auto;height:2px;background:repeating-linear-gradient(90deg,#e9dfca 0 19px,transparent 19px 45px)}
+.road-scenery{position:absolute;inset:25px 0 23px;pointer-events:none}
+.road-prop{position:absolute;bottom:0;left:calc(12% + var(--prop-index)*32%);display:block;width:40px;height:auto;transform-origin:50% 100%}
+.road-prop .map-sprite,.fixed-camper .map-sprite{width:100%;height:auto;image-rendering:pixelated}
+.road-landmark-fallback{display:block;width:24px;height:30px;border-radius:45% 45% 4px 4px;background:#7c896e;box-shadow:0 5px 0 -2px #88765c}
+.fixed-camper{position:absolute;left:23%;bottom:9px;width:66px;height:auto;z-index:3;filter:drop-shadow(0 2px 1px #6d654d30)}
+.road-caption{position:absolute;inset:5px 8px auto;margin:0;text-align:center;color:#626554;font-size:10px;line-height:1.4;letter-spacing:.08em}
+body[data-player-ui] .confirm-road-map .travel-cancel{left:auto;right:10px;bottom:7px;transform:none;min-height:33px;padding:6px 11px;font-size:11px}
+.journey-scene[data-road-running=true] .road-lane:after{animation:road-stripes .7s linear infinite}
+.journey-scene[data-road-running=true] .road-prop{animation:roadside-pass 2.8s linear infinite;animation-delay:calc(var(--prop-index)*-.9s)}
+@keyframes road-stripes{to{background-position:-45px 0}}
+@keyframes roadside-pass{from{left:110%}to{left:-15%}}
+@media(max-height:650px){.journey-scene{height:74px}.road-scenery{top:23px}.road-prop{width:28px}.fixed-camper{width:52px}.road-caption{font-size:9px}.road-lane{height:24px}}
+@media(prefers-reduced-motion:reduce){.journey-scene *{animation:none!important;transition:none!important}}
+body[data-player-ui] .travel-map.world-map.confirm-road-map .travel-status{margin:4px 0 0;line-height:16px;min-height:16px;max-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
