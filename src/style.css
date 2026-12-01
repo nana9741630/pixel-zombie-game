@@ -390,11 +390,11 @@ body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{wid
 .camper-dock .camper-group summary{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;padding:5px 0;min-height:72px;background:none;letter-spacing:.08em}
 .camper-dock .camper-group summary>b{font-size:12px;font-weight:500}
 .camper-dock .camper-group summary>i{position:absolute;right:5px;bottom:9px;font-size:9px;opacity:.55;font-style:normal}
-.dock-emblem{position:relative;display:grid;place-items:center;width:43px;height:43px;opacity:1;overflow:hidden;border:1px solid #ffffff66;border-radius:15px;background:var(--system-glass);box-shadow:inset 0 1px 0 #ffffff66,0 3px 12px #8f928420;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);transform:none!important}
-.dock-emblem>svg,.dock-emblem>img{width:28px;height:28px;object-fit:contain;opacity:.9;color:var(--system-text)}
-.dock-emblem:after{content:'';position:absolute;inset:-70% -100%;background:linear-gradient(115deg,transparent 38%,#ffffff66 48%,#ffffff1c 53%,transparent 63%);transform:translateX(-40%);animation:dock-lustre 7s ease-in-out infinite;pointer-events:none}
+.dock-emblem{position:relative;display:grid;place-items:center;width:43px;height:43px;opacity:1;overflow:hidden;border:0;border-radius:17px;background:var(--system-glass);background-size:128px 128px,260% 100%,100% 100%;box-shadow:0 4px 14px #9d8d7518;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);transform:none!important}
+.dock-emblem>svg,.dock-emblem>img{width:26px;height:26px;object-fit:contain;opacity:.78;color:var(--system-text)}
+.dock-emblem:after{content:'';position:absolute;inset:-70% -100%;background:linear-gradient(115deg,transparent 20%,#fffdf612 50%,transparent 80%);transform:translateX(-40%);animation:dock-lustre 24s ease-in-out infinite;pointer-events:none}
 .camper-group:nth-child(2) .dock-emblem:after{animation-delay:-2s}.camper-group:nth-child(3) .dock-emblem:after{animation-delay:-4s}.camper-group:nth-child(4) .dock-emblem:after{animation-delay:-6s}
-.camper-group[open] .dock-emblem{border-color:#ffffff88;box-shadow:0 0 14px #ffffff33,inset 0 0 12px #ffffff22}
+.camper-group[open] .dock-emblem{border-color:transparent;box-shadow:0 5px 18px #a4927626}
 .immersive-hud .hud-day{font:inherit;display:grid;gap:2px;text-align:left;color:inherit;background:none}
 .immersive-hud .hud-tool[data-action=world]{display:flex;gap:4px;align-items:center}.immersive-hud .hud-tool .ui-icon{width:18px;height:18px}
 .character-status-panel{width:min(560px,100%)!important}.player-status{display:grid;gap:14px}.status-self{display:flex;gap:12px;align-items:center}.status-self>div{display:grid;gap:5px}.status-self b{font-size:17px;font-weight:500}.status-self small{font-size:11px;color:#bfc9ae}
@@ -410,18 +410,18 @@ body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{wid
 @media(max-width:350px){.game-shell .camper-dock{gap:3px;right:42px;left:8px}.dock-emblem{width:38px;height:38px}.camper-dock .camper-group summary>b{font-size:11px}.camper-group-items{grid-template-columns:1fr 1fr}.character-status-panel{padding:14px!important}.player-status{gap:10px}.status-person-art{width:46px;height:46px}.player-status .survival-stat{padding:7px}.player-status .survival-quick-supplies .inv-item-art{width:30px;height:30px}}
 @media(prefers-reduced-motion:reduce){.dock-emblem:after,.game-shell .actor-player.pose-interacting .actor-figure{animation:none!important}}
 
-/* Frosted glass uses the dock palette and softens the scene behind readable text. */
-body[data-player-ui]{--system-glass:linear-gradient(115deg,transparent 26%,#ffffff38 46%,#ffffff10 53%,transparent 70%),linear-gradient(145deg,#ffffffa3,#ffffff85);--system-frost:blur(14px) saturate(.45);--system-text:#33434b}
-body[data-player-ui] :is(.overlay,.overlay.system-overlay){background:#0907052b!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet,.quest-dock-toggle,.quest-dock-panel){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:none!important;border-radius:18px;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
-body[data-player-ui] .camper-group-items{padding:15px 18px;border-radius:15px}
+/* Warm matte surfaces: translucent paper tones, soft grain and quiet ambient light. */
+body[data-player-ui]{--system-glass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.025' filter='url(%23grain)'/%3E%3C/svg%3E"),linear-gradient(115deg,transparent 20%,#fffdf608 50%,transparent 80%),linear-gradient(145deg,#faf8f3c7,#f7f4edad);--system-frost:blur(20px) saturate(.62);--system-text:#625d55}
+body[data-player-ui] :is(.overlay,.overlay.system-overlay){background:#62533f18!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet,.quest-dock-toggle,.quest-dock-panel){background:var(--system-glass)!important;background-size:128px 128px,260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:0 10px 32px #a18c7012,0 2px 8px #a18c7008!important;border-radius:24px;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);animation:system-pane-arrive .24s ease-out,system-pane-light 28s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
+body[data-player-ui] .camper-group-items{padding:15px 18px;border-radius:24px}
 body[data-player-ui] .camper-group-items button{border:0!important;border-radius:0;padding:11px 7px;min-height:48px;background:transparent!important}
-body[data-player-ui] .camper-group-items button:is(:hover,:focus-visible){color:#fff3ce;text-decoration:underline;text-underline-offset:6px}
+body[data-player-ui] .camper-group-items button:is(:hover,:focus-visible){color:#514b43;background:#e4dfd544!important;border-radius:14px;text-decoration:none}
 body[data-player-ui] .modal>header{background:transparent!important;border:0!important;padding-bottom:14px}
-body[data-player-ui] .modal>header h2{letter-spacing:.09em;font-size:21px}
+body[data-player-ui] .modal>header h2{letter-spacing:.06em;font-size:20px;font-weight:400}
 body[data-player-ui] .modal>header .close{color:#f3e7c7}
 @keyframes system-pane-arrive{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
-@keyframes system-pane-light{0%,100%{background-position:140% 0,0 0}50%{background-position:-40% 0,0 0}}
+@keyframes system-pane-light{0%,100%{background-position:0 0,140% 0,0 0}50%{background-position:0 0,-40% 0,0 0}}
 .character-dossier-panel{width:min(500px,100%)!important}.character-dossier{display:grid;gap:14px}.dossier-identity{display:flex;align-items:center;gap:14px}.dossier-identity>div{min-width:0}.dossier-identity h3{margin:6px 0;font-weight:500;font-size:22px}.dossier-identity small{font-size:10px;letter-spacing:.14em;color:#bbd7ce}.dossier-identity p{font-size:12px;color:#c7d3c1;margin:0}.dossier-identity .status-person-art{width:68px;height:68px}.dossier-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #bce4cf29;border-radius:10px;padding:4px 12px;gap:0 18px}.dossier-facts>div{display:grid;gap:7px;padding:11px 0;border-bottom:1px solid #d0e6cc17}.dossier-facts>div:nth-last-child(-n+2){border-bottom:0}.dossier-facts small{color:#b0c9bf;font-size:10px}.dossier-facts b{font-size:13px;font-weight:500;overflow-wrap:anywhere}.dossier-facts em{font-style:normal;font-size:10px;opacity:.7}.dossier-skill,.dossier-readonly{font-size:11px;line-height:1.7;color:#bdd2c5;margin:0}.dossier-chronicle{border-top:1px solid #b8dbcd33;padding-top:12px}.dossier-chronicle summary{cursor:pointer;font-size:16px;color:#eadcb4;display:flex;align-items:center;justify-content:space-between}.dossier-chronicle summary>span{font-size:10px;color:#afc7bc}.dossier-bio,.dossier-story p{font-size:12px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere;margin:12px 0}.dossier-related{display:flex;align-items:center;flex-wrap:wrap;gap:7px}.dossier-related small{font-size:10px;color:#b3cbbd}.dossier-related span{font-size:11px;border:1px solid #badbcb30;border-radius:20px;padding:4px 9px}.dossier-story{padding:12px 0;border-bottom:1px solid #bddbcd20}.dossier-story h4{font-size:13px;font-weight:500;margin:0;color:#e8d8ad}.dossier-story small{font-size:10px;color:#afc7b9}.dossier-footprints{margin:14px 0 0}.dossier-footprints summary{font-size:12px}.dossier-footprints p{font-size:11px;color:#bad0c2}.dossier-footprints ol{list-style:none;padding:0;margin:10px 0;display:grid;gap:10px}.dossier-footprints li{display:grid;gap:4px;font-size:11px;line-height:1.6}.dossier-footprints li small{font-size:10px;color:#aac3b7}.character-dossier>[data-dossier-back]{font-size:12px;min-height:44px;margin:0}
 .outing-solo{display:flex;gap:14px;align-items:center;width:100%;padding:17px;border:1px solid #cfe9cd55;border-radius:12px;background:linear-gradient(110deg,#d4eed012,#b8ead707);color:#efe8c9;text-align:left;font:inherit;cursor:pointer}.outing-solo>span:nth-child(2){display:grid;gap:7px;flex:1}.outing-solo .ui-icon{width:28px;height:28px}.outing-solo b{font-size:18px;font-weight:500}.outing-solo small{font-size:11px;color:#bed3c2}.outing-solo i{font-size:18px;font-style:normal}
 /* Unframed hints keep the complete room readable instead of covering it with chips. */
@@ -431,12 +431,12 @@ body[data-player-ui] .modal>header .close{color:#f3e7c7}
 body[data-player-ui] .art-scene-image{object-fit:cover!important;object-position:center;image-rendering:pixelated}
 body[data-player-ui] .camper-group[open] .dock-emblem{transform:none}
 @media(prefers-reduced-motion:reduce){body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet,.quest-dock-toggle,.quest-dock-panel){animation:none!important}}
-body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){background:var(--system-glass)!important;background-size:260% 100%,100% 100%!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important;animation:system-pane-arrive .18s ease-out,system-pane-light 13s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
+body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){background:var(--system-glass)!important;background-size:128px 128px,260% 100%,100% 100%!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important;animation:system-pane-arrive .24s ease-out,system-pane-light 28s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
 body[data-player-ui] :is(.inv-fixed,.inv-bag-sheet>footer){background:transparent!important;backdrop-filter:none;border:0!important;box-shadow:none!important}
 body[data-player-ui] :is(.bond-face-modal>header,.bond-face-modal .bond-choice-panel){background:var(--system-glass)!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important}
 body[data-player-ui] :is(.dossier-facts,.dossier-facts>div,.dossier-chronicle,.dossier-story,.dossier-related span,.status-person,.outing-banner,.outing-solo,.outing-people>button){border:0!important;background:none!important;box-shadow:none!important}
 body[data-player-ui] :is(.status-utilities,.survival-stat,.survival-quick-supplies button,.inventory-screen .inv-card,.inventory-screen .inv-detail){background:none!important;border:0!important;box-shadow:none!important;color:var(--system-text)}
-body[data-player-ui] .modal .btn{background:linear-gradient(145deg,#ffffff33,#ffffff20);border:0;border-radius:10px;min-height:44px;box-shadow:none}
+body[data-player-ui] .modal .btn{background:linear-gradient(145deg,#efebe58c,#e9e4dc66);border:0;border-radius:14px;min-height:44px;box-shadow:none}
 body[data-player-ui] :is(.inv-detail p,.inv-detail h3,.inv-detail .item-effect-chip){color:var(--system-text)}
 body[data-player-ui] .modal .dossier-identity{justify-content:flex-start;padding:0;margin:0;border:0}
 @media(prefers-reduced-motion:reduce){body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){animation:none!important}}
@@ -446,20 +446,20 @@ body[data-player-ui] .bond-face-modal .bond-quote{background:transparent!importa
 body[data-player-ui]:has(.overlay,.inventory-screen,.quest-board-screen,.rebirth-screen,.avatar-editor) .game-shell>:is(.immersive-hud,.quest-dock,.camper-dock,.immersion-toggle){visibility:hidden;pointer-events:none}
 /* Compact trays open immediately above their own logo, with no navigation arrows. */
 body[data-player-ui] .camper-group{position:relative}
-body[data-player-ui] .camper-group-items{position:absolute;top:auto;bottom:calc(100% + 10px);left:0;right:auto;width:max-content;min-width:158px;max-width:min(220px,calc(100vw - 32px));max-height:min(50dvh,320px);overflow:auto;display:grid;grid-template-columns:1fr;gap:0;padding:6px 8px}
+body[data-player-ui] .camper-group-items{position:absolute;top:auto;bottom:calc(100% + 10px);left:0;right:auto;width:max-content;min-width:158px;max-width:min(220px,calc(100vw - 32px));max-height:min(50dvh,320px);overflow:auto;display:grid;grid-template-columns:1fr;gap:0;padding:8px}
 body[data-player-ui] .camper-group:is([data-dock-group=story],[data-dock-group=life]) .camper-group-items{left:auto;right:0}
-body[data-player-ui] .camper-group-items button{min-height:40px;font-size:13px;padding:8px 10px;line-height:1.5;white-space:nowrap;font-weight:500}
+body[data-player-ui] .camper-group-items button{min-height:40px;font-size:13px;padding:8px 12px;line-height:1.6;white-space:nowrap;font-weight:400;letter-spacing:.035em}
 body[data-player-ui] :is(.modal,.camper-group-items,.quest-dock-toggle,.quest-dock-panel,.inventory-screen,.rebirth-screen,.avatar-sheet){font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif;color:var(--system-text);text-shadow:none}
 body[data-player-ui] .modal :is(h2,h3,h4,p,small,label,summary,button),body[data-player-ui] .modal .survival-stat :is(span,b,small){color:inherit!important;text-shadow:none}
 body[data-player-ui] .modal .dossier-chronicle summary>span{color:inherit;opacity:.75}
 body[data-player-ui] :is(.inventory-screen,.rebirth-screen) :is(h2,h3,.inv-header small,.inv-header p,.rebirth-hint){color:var(--system-text)}
 body[data-player-ui] .quest-dock{color:var(--system-text)}
-body[data-player-ui] .quest-dock-toggle{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:5px 11px 5px 5px;border-radius:14px!important;font-size:12px!important;letter-spacing:.04em}
-body[data-player-ui] .quest-dock-toggle .dock-emblem{width:30px;height:30px;border-radius:10px;border:0;box-shadow:none;flex-shrink:0}
+body[data-player-ui] .quest-dock-toggle{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:5px 11px 5px 5px;border-radius:18px!important;font-size:12px!important;letter-spacing:.04em}
+body[data-player-ui] .quest-dock-toggle .dock-emblem{width:30px;height:30px;border-radius:12px;border:0;box-shadow:none;flex-shrink:0}
 .quest-dock-toggle .dock-emblem>svg,.quest-dock-toggle .dock-emblem>img{width:20px;height:20px;color:var(--system-text)}
 .quest-toggle-copy{display:flex;align-items:center;gap:8px}.quest-toggle-copy b{font-size:12px;font-weight:500}.quest-toggle-copy small{font-size:10px;color:inherit;opacity:.75}
-.quest-dock-toggle:after{content:'';position:absolute;inset:-80% -90%;background:linear-gradient(115deg,transparent 38%,#ffffff66 48%,#ffffff1c 53%,transparent 63%);transform:translateX(-40%);animation:dock-lustre 7s ease-in-out infinite;pointer-events:none;z-index:-1}
-body[data-player-ui] .quest-dock-panel{padding:9px 11px;border-radius:14px}
+.quest-dock-toggle:after{content:'';position:absolute;inset:-80% -90%;background:linear-gradient(115deg,transparent 20%,#fffdf612 50%,transparent 80%);transform:translateX(-40%);animation:dock-lustre 24s ease-in-out infinite;pointer-events:none;z-index:-1}
+body[data-player-ui] .quest-dock-panel{padding:10px 12px;border-radius:22px}
 body[data-player-ui] .quest-dock-panel button,body[data-player-ui] .quest-dock-panel :is(strong,small){color:inherit!important;text-shadow:none;border:0!important}
 body[data-player-ui] .quest-dock-panel .quest-dock-task{padding:8px 0}
 @media(prefers-reduced-motion:reduce){.quest-dock-toggle:after,.quest-dock-toggle .dock-emblem:after{animation:none!important}}
@@ -467,3 +467,5 @@ body[data-player-ui] .quest-dock-panel .quest-dock-task{padding:8px 0}
 body[data-player-ui] .camper-dock{font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif}
 body[data-player-ui] .camper-dock .dock-emblem{opacity:1}
 body[data-player-ui] .quest-dock-toggle .quest-toggle-copy small{color:var(--system-text);opacity:.72}
+
+body[data-player-ui] .dock-emblem svg{stroke-width:1.05}body[data-player-ui] .camper-group[open] .dock-emblem>svg{opacity:1}
