@@ -1,3 +1,5 @@
+import {mountStudioNav} from './studio-nav.js';
+mountStudioNav('characters');
 import {BOND_DEFAULTS} from './relationships.js';
 import {validateCharacters} from './npc-content.js';
 import {portraitSVG,characterChapterUsage} from './story-content.js';

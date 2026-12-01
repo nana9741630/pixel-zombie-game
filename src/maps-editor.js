@@ -1,3 +1,5 @@
+import {mountStudioNav} from './studio-nav.js';
+mountStudioNav('art');
 import {validateWorld,CORE_MAPS} from './world-content.js';
 import {drawDepthGround,worldObjectsMarkup,projectWorld} from './depth-world.js';
 const $=q=>document.querySelector(q);let config={version:1,maps:[],skins:[]},mapId='home',skinId=null,revision=null,dirty=false,loaded=false;const obstacleDrafts=new Map();

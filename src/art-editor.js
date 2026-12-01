@@ -1,3 +1,6 @@
+import {mountStudioNav} from './studio-nav.js';
+mountStudioNav('art');
+import {validateCamperPNG} from './camper-art.js';
 import {validateCharacters} from './npc-content.js';
 import {drawDepthGround,worldObjectsMarkup} from './depth-world.js';
 import {DEFAULT_ART,ART_HOTSPOTS,validateArt,artHotspot,applyArtInterface} from './art-config.js';
@@ -67,3 +70,42 @@ $('#save-art-npc').onclick=async()=>{const npc=selectedArtNpc();if(!npc)return;c
  }catch(error){artNpcMessage(error.message,true);}finally{button.disabled=!selectedArtNpc();}
 };
 window.addEventListener('beforeunload',event=>{if(artNpcDirty.size){event.preventDefault();event.returnValue='';}});loadNpcArt();
+
+// Art categories keep maps inside this workspace; the legacy maps URL remains available.
+function selectArtSection(section){
+ const name=['general','portraits','maps','camper'].includes(section)?section:'general';
+ document.querySelectorAll('[data-art-tab]').forEach(tab=>tab.setAttribute('aria-pressed',String(tab.dataset.artTab===name)));
+ document.querySelectorAll('[data-art-panel]').forEach(panel=>panel.hidden=panel.dataset.artPanel!==name);
+ $('#art-common-save').hidden=['maps','camper'].includes(name);
+ if(name==='maps'){const frame=$('#art-maps-frame');if(!frame.dataset.loaded){frame.dataset.loaded='true';if(globalThis.__studioDemo&&globalThis.__studioDemoHost?.studioDemoDocument)frame.srcdoc=globalThis.__studioDemoHost?.studioDemoDocument('maps','?embedded=1');else frame.src='/maps.html?embedded=1';}}
+ if(name==='camper'&&!camperData&&!camperLoading)loadCamperArt();
+}
+for(const button of document.querySelectorAll('[data-art-tab]'))button.onclick=()=>{selectArtSection(button.dataset.artTab);if(!globalThis.__studioDemo)history.replaceState(null,'','#'+button.dataset.artTab);};
+window.addEventListener('hashchange',()=>selectArtSection(location.hash.slice(1)));
+let camperData=null,camperChanges={objects:{}},camperLoading=false,camperEpoch=0;
+const camperMessage=(text,error=false)=>{const el=$('#camper-art-result');el.textContent=text;el.className=error?'editor-error':'editor-success';};
+function drawCamperPreview(){
+ if(!camperData)return;$('#camper-background-preview').src=camperData.background.image;const host=$('#camper-object-preview');host.replaceChildren();host.hidden=!$('#camper-show-objects').checked;
+ for(const object of camperData.objects){if(!object.image)continue;const image=document.createElement('img'),[x,y,w,h]=object.frame;image.src=object.image;image.alt=object.name;Object.assign(image.style,{left:100*x/camperData.background.width+'%',top:100*y/camperData.background.height+'%',width:100*w/camperData.background.width+'%',height:100*h/camperData.background.height+'%'});host.append(image);}
+}
+function renderCamperArt(){
+ if(!camperData)return;$('#camper-background-size').textContent=`整體圖：${camperData.background.width} × ${camperData.background.height}`;drawCamperPreview();const host=$('#camper-object-editors');host.replaceChildren();
+ for(const object of camperData.objects){const card=document.createElement('article');card.className='camper-object-card';const title=document.createElement('h3'),image=document.createElement('img'),note=document.createElement('p'),label=document.createElement('label'),input=document.createElement('input'),reset=document.createElement('button');title.textContent=object.name;image.src=object.image||'';image.alt=object.name+'圖片';note.className='note';note.textContent=`${object.frame[2]} × ${object.frame[3]} · 位置與功能保留`;label.className='btn secondary';label.textContent='更換'+object.name;input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true;input.dataset.camperObject=object.id;label.append(input);reset.type='button';reset.className='btn secondary';reset.textContent='還原'+object.name;
+ input.onchange=async()=>{const data=camperData;try{if(!input.files[0])return;const uri=await readCamperImage(input.files[0],object.frame[2],object.frame[3]);if(camperData!==data)return;object.image=uri;camperChanges.objects[object.id]=uri;camperEpoch++;renderCamperArt();camperMessage(object.name+'圖片已更新草稿，尚未儲存。');}catch(error){camperMessage(error.message,true);}finally{input.value='';}};
+ reset.onclick=()=>{object.image=object.defaultImage;camperChanges.objects[object.id]=null;camperEpoch++;renderCamperArt();camperMessage('還原'+object.name+'尚未儲存。');};card.append(title,image,note,label,reset);host.append(card);}
+}
+async function readCamperImage(file,width,height){
+ if(file.size>4*1024*1024||!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('請使用 4 MB 以下的 PNG、JPEG 或 WebP。');
+ const uri=await new Promise((yes,no)=>{const reader=new FileReader();reader.onload=()=>yes(reader.result);reader.onerror=()=>no(new Error('圖片讀取失敗。'));reader.readAsDataURL(file);}),image=new Image();image.src=uri;await image.decode();if(image.naturalWidth!==width||image.naturalHeight!==height)throw new Error(`圖片必須為 ${width} × ${height}，不會自動拉伸或移動家具。`);
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;canvas.getContext('2d').drawImage(image,0,0);return validateCamperPNG(canvas.toDataURL('image/png'),width,height);
+}
+async function loadCamperArt(){camperLoading=true;try{const response=await fetch('/api/camper-art',{cache:'no-store'}),data=await response.json();if(!response.ok)throw new Error(data.error||'房車美術讀取失敗。');camperData=data;camperChanges={objects:{}};camperEpoch++;renderCamperArt();$('#save-camper-art').disabled=false;camperMessage('已載入登入後的互動房車。圖片替換先留在草稿，儲存後才更新玩家版。');}catch(error){camperMessage(error.message,true);}finally{camperLoading=false;}}
+$('#camper-background-file').onchange=async event=>{const file=event.target.files[0],data=camperData;if(!file||!data)return;try{const uri=await readCamperImage(file,data.background.width,data.background.height);if(camperData!==data)return;data.background.image=uri;camperChanges.background=uri;camperEpoch++;renderCamperArt();camperMessage('房車整體圖尚未儲存。');}catch(error){camperMessage(error.message,true);}finally{event.target.value='';}};
+$('#reset-camper-background').onclick=()=>{if(!camperData)return;camperData.background.image=camperData.background.defaultImage;camperChanges.background=null;camperEpoch++;renderCamperArt();camperMessage('還原房車整體圖尚未儲存。');};
+$('#camper-show-objects').onchange=drawCamperPreview;
+const camperDirty=()=>Object.hasOwn(camperChanges,'background')||Object.keys(camperChanges.objects).length>0;
+$('#reload-camper-art').onclick=()=>{if(camperDirty()&&!confirm('放棄未儲存的房車圖片變更？'))return;loadCamperArt();};
+$('#save-camper-art').onclick=async()=>{if(!camperData)return;const button=$('#save-camper-art'),epoch=camperEpoch;button.disabled=true;try{const response=await fetch('/api/camper-art',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':document.querySelector('[name=author-token]').content},body:JSON.stringify({revision:camperData.revision,changes:structuredClone(camperChanges)})}),data=await response.json();if(!response.ok)throw new Error(data.error||'房車美術儲存失敗。');camperData.revision=data.revision;if(epoch===camperEpoch)camperChanges={objects:{}};camperMessage('房車美術已儲存並產生玩家版；家具位置、功能與玩家存檔未變動。'+(camperDirty()?'還有新變更尚未儲存。':''));}catch(error){camperMessage(error.message,true);}finally{button.disabled=false;}};
+$('#export-camper-art').onclick=()=>{if(!camperData)return;const url=URL.createObjectURL(new Blob([JSON.stringify(camperData,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='camper-art-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+window.addEventListener('beforeunload',event=>{if(camperDirty()){event.preventDefault();event.returnValue='';}});
+selectArtSection((globalThis.__studioDemoSearch?new URLSearchParams(globalThis.__studioDemoSearch).get('section'):location.hash.slice(1))||'general');
