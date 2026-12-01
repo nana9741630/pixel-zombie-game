@@ -52,7 +52,7 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  for(const key of ['backs','materials','sidesFemale','sidesMale'])if(!pack[key]&&seed[key]){pack[key]=seed[key];changed=true;}
  // Upgrade only recognized shipped images. Unknown artwork and custom crops stay authored.
  const oldBackdrops={room:['1e635de99c7a5ed30e45bc6e549d0c87d0ea847e4eaf6c2124ce5b361359f466','ec2c0da6a00d18a3bd72bc1af8f4f9375b2cae34258044684ac234c2e3633c36','816222357dc6a3042be8095192bb4d8292e2e1c9955c9e055dce6bc4b33fbe4b'],travel:['c6974f49d93450198ca56d3216a35f3fa669befc0895e75c75f098ac6f093948','64168f9eedb653a4f4326c157e9407b60d51eba37406d0789c5a40caffeb0a8f','7d5198037573a85d668b1bb9dbf9af0c63c4bf56514ec674bc1fe5d355e826db','eba1c9a7ff412aef81f4b2e837426013eee0f6dc332c6244515dd8a6be829160']};
- oldBackdrops.travel.push('fa11f919181c45f4e3fcb8748a5cdad12c9811f3b01e6fd4bc6e6a3433155b03');
+ oldBackdrops.travel.push('fa11f919181c45f4e3fcb8748a5cdad12c9811f3b01e6fd4bc6e6a3433155b03','ae20e146962d13ee7bebbcc271d0b85080a6506ed5b526e7044af99b2dc52735');
  for(const [key,hashes]of Object.entries(oldBackdrops)){const a=pack[key];if(a&&seed[key]&&hashes.includes(contentHash(a.image))&&!a.ground&&JSON.stringify(a.frames)===JSON.stringify([[0,0,a.width,a.height]])){pack[key]=seed[key];changed=true;}}
  const oldObjects=['141b5481153293203511932aa006cf719c35243dd72305b8d79256c074533d37'];
  if(pack.objects&&seed.objects&&oldObjects.includes(contentHash(pack.objects.image))&&pack.objects.width===seed.objects.width&&pack.objects.height===seed.objects.height){pack.objects.image=seed.objects.image;changed=true;}

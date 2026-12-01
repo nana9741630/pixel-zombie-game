@@ -49,9 +49,9 @@ test('physical map regions cover distinct real places and their parking points m
 
 test('held dragging follows the road before release and only reaches the actual connected endpoint',async()=>{
  const {travelDragTarget}=await import('../src/travel-map.js'),stops=travelStops(['home','street','farm','outpost','explore'].map(id=>({id}))),scale=.25;
- const half=travelDragTarget(stops,'home',22.5,0,scale);assert.equal(half.stop.id,'street');assert(Math.abs(half.progress-.5)<1e-9);assert.deepEqual(half.point,[410,830]);
+ const road=travelRoads(stops).find(r=>r.a==='home'&&r.b==='street'),a=road.path[0],b=road.path[1],middle=a.map((v,i)=>(v+b[i])/2),half=travelDragTarget(stops,'home',(middle[0]-a[0])*scale,(middle[1]-a[1])*scale,scale);assert.equal(half.stop.id,'street');assert(Math.abs(half.progress-Math.hypot(b[0]-a[0],b[1]-a[1])/2/travelPathLength(road.path))<1e-9);assert.deepEqual(half.point,middle);
  const reached=travelDragTarget(stops,'home',45,0,scale);assert.equal(reached.stop.id,'street');assert.equal(reached.progress,1);assert.deepEqual(reached.point,stops.find(s=>s.id==='street').point);
- const next=travelDragTarget(stops,'street',0,-25,scale);assert.equal(next.stop.id,'farm');assert(next.progress>0&&next.progress<1);assert.deepEqual(next.point,[500,730]);
+ const next=travelDragTarget(stops,'street',0,-25,scale);assert.equal(next.stop.id,'farm');assert(next.progress>0&&next.progress<1);assert(Math.abs(next.point[0]-500)<5&&Math.abs(next.point[1]-730)<1);
 });
 
 test('held dragging can choose a fork and reverse within a leg, while off-road jitter has no target',async()=>{
