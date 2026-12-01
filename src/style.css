@@ -413,7 +413,7 @@ body[data-player-ui] .overlay.camper-garden-overlay>.modal.camper-area-panel{wid
 /* Warm matte surfaces: translucent paper tones, soft grain and quiet ambient light. */
 body[data-player-ui]{--system-glass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.025' filter='url(%23grain)'/%3E%3C/svg%3E"),linear-gradient(115deg,transparent 20%,#fffdf608 50%,transparent 80%),linear-gradient(145deg,#faf8f3c7,#f7f4edad);--system-frost:blur(20px) saturate(.62);--system-text:#625d55}
 body[data-player-ui] :is(.overlay,.overlay.system-overlay){background:#62533f18!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet,.quest-dock-toggle,.quest-dock-panel){background:var(--system-glass)!important;background-size:128px 128px,260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:0 10px 32px #a18c7012,0 2px 8px #a18c7008!important;border-radius:24px;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);animation:system-pane-arrive .24s ease-out,system-pane-light 28s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
+body[data-player-ui] :is(.camper-group-items,.modal,.avatar-sheet,.quest-dock-toggle,.quest-dock-panel){background:var(--system-glass)!important;background-size:128px 128px,260% 100%,100% 100%!important;border:0!important;outline:0;box-shadow:0 10px 32px #a18c7012,0 2px 8px #a18c7008!important;border-radius:24px!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);animation:system-pane-arrive .24s ease-out,system-pane-light 28s ease-in-out infinite;color:var(--system-text);text-shadow:0 1px 3px #100d09,0 0 8px #100d0999}
 body[data-player-ui] .camper-group-items{padding:15px 18px;border-radius:24px}
 body[data-player-ui] .camper-group-items button{border:0!important;border-radius:0;padding:11px 7px;min-height:48px;background:transparent!important}
 body[data-player-ui] .camper-group-items button:is(:hover,:focus-visible){color:#514b43;background:#e4dfd544!important;border-radius:14px;text-decoration:none}
@@ -436,7 +436,7 @@ body[data-player-ui] :is(.inv-fixed,.inv-bag-sheet>footer){background:transparen
 body[data-player-ui] :is(.bond-face-modal>header,.bond-face-modal .bond-choice-panel){background:var(--system-glass)!important;backdrop-filter:var(--system-frost);-webkit-backdrop-filter:var(--system-frost);border:0!important;box-shadow:none!important}
 body[data-player-ui] :is(.dossier-facts,.dossier-facts>div,.dossier-chronicle,.dossier-story,.dossier-related span,.status-person,.outing-banner,.outing-solo,.outing-people>button){border:0!important;background:none!important;box-shadow:none!important}
 body[data-player-ui] :is(.status-utilities,.survival-stat,.survival-quick-supplies button,.inventory-screen .inv-card,.inventory-screen .inv-detail){background:none!important;border:0!important;box-shadow:none!important;color:var(--system-text)}
-body[data-player-ui] .modal .btn{background:linear-gradient(145deg,#efebe58c,#e9e4dc66);border:0;border-radius:14px;min-height:44px;box-shadow:none}
+body[data-player-ui] .modal .btn{background:linear-gradient(145deg,#efebe58c,#e9e4dc66)!important;border:0;border-radius:14px!important;min-height:44px;box-shadow:none}
 body[data-player-ui] :is(.inv-detail p,.inv-detail h3,.inv-detail .item-effect-chip){color:var(--system-text)}
 body[data-player-ui] .modal .dossier-identity{justify-content:flex-start;padding:0;margin:0;border:0}
 @media(prefers-reduced-motion:reduce){body[data-player-ui] :is(.inventory-screen,.quest-board-screen,.rebirth-screen,.inv-bag-sheet,.quest-form){animation:none!important}}
@@ -449,8 +449,8 @@ body[data-player-ui] .camper-group{position:relative}
 body[data-player-ui] .camper-group-items{position:absolute;top:auto;bottom:calc(100% + 10px);left:0;right:auto;width:max-content;min-width:158px;max-width:min(220px,calc(100vw - 32px));max-height:min(50dvh,320px);overflow:auto;display:grid;grid-template-columns:1fr;gap:0;padding:8px}
 body[data-player-ui] .camper-group:is([data-dock-group=story],[data-dock-group=life]) .camper-group-items{left:auto;right:0}
 body[data-player-ui] .camper-group-items button{min-height:40px;font-size:13px;padding:8px 12px;line-height:1.6;white-space:nowrap;font-weight:400;letter-spacing:.035em}
-body[data-player-ui] :is(.modal,.camper-group-items,.quest-dock-toggle,.quest-dock-panel,.inventory-screen,.rebirth-screen,.avatar-sheet){font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif;color:var(--system-text);text-shadow:none}
-body[data-player-ui] .modal :is(h2,h3,h4,p,small,label,summary,button),body[data-player-ui] .modal .survival-stat :is(span,b,small){color:inherit!important;text-shadow:none}
+body[data-player-ui] :is(.modal,.camper-group-items,.quest-dock-toggle,.quest-dock-panel,.inventory-screen,.rebirth-screen,.avatar-sheet){font-family:system-ui,-apple-system,'Noto Sans TC',sans-serif;color:var(--system-text)!important;text-shadow:none}
+body[data-player-ui] .modal :is(h2,h3,h4,p,small,label,summary,button),body[data-player-ui] .modal .survival-stat :is(span,b,small){color:var(--system-text)!important;text-shadow:none}
 body[data-player-ui] .modal .dossier-chronicle summary>span{color:inherit;opacity:.75}
 body[data-player-ui] :is(.inventory-screen,.rebirth-screen) :is(h2,h3,.inv-header small,.inv-header p,.rebirth-hint){color:var(--system-text)}
 body[data-player-ui] .quest-dock{color:var(--system-text)}
@@ -469,3 +469,17 @@ body[data-player-ui] .camper-dock .dock-emblem{opacity:1}
 body[data-player-ui] .quest-dock-toggle .quest-toggle-copy small{color:var(--system-text);opacity:.72}
 
 body[data-player-ui] .dock-emblem svg{stroke-width:1.05}body[data-player-ui] .camper-group[open] .dock-emblem>svg{opacity:1}
+
+body[data-player-ui] .modal>header{color:var(--system-text)!important}
+body[data-player-ui] .modal :is(.rest-panel,.rest-costs,.rest-costs span,.survival-clock,.survival-clock strong){color:var(--system-text)!important}
+body[data-player-ui] .modal h2,body[data-player-ui] .modal .survival-clock strong{font-family:inherit!important;font-weight:400}
+/* Product labels remain legible on the same pale matte surface. Category dots keep their colors. */
+body[data-player-ui] .inventory-screen :is(button,input,small,strong,b,p,span,select,label){color:var(--system-text)!important;text-shadow:none}
+body[data-player-ui] .inventory-screen .inv-category-label{color:var(--inv-category-ink)!important}
+body[data-player-ui] .inventory-screen .item-effect-chip{color:#637457!important}
+body[data-player-ui] .inventory-screen .item-effect-chip.is-negative{color:#9d6859!important}
+body[data-player-ui] .inventory-screen .inv-search input{background:#ede9e066;border:0;border-radius:16px;color:var(--system-text)}
+body[data-player-ui] .inventory-screen .inv-search input::placeholder{color:#8c857c}
+body[data-player-ui] .inventory-screen .inv-search label:before{color:#827b70}
+body[data-player-ui] .inventory-screen .inv-tabs [aria-pressed=true]{border-bottom-color:#9e9587}
+body[data-player-ui] .inventory-screen .inv-starter{border:0;background:#efebe53d;border-radius:18px}
