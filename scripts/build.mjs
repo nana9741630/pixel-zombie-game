@@ -1,3 +1,4 @@
+import {packEmbeddedMedia,reviveEmbeddedMedia} from './embedded-content.mjs';
 import {registeredModuleFiles} from './module-files.mjs';
 import {validateContentTables,CONTENT_TABLES} from './check-content.mjs';
 import {ITEM_CATALOG} from '../content/items.js';
@@ -99,10 +100,11 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  if(visuals.dogPortrait&&visuals.dogPortrait.width===1254&&visuals.dogPortrait.height===1254&&JSON.stringify(visuals.dogPortrait.frames)===JSON.stringify([[0,0,1254,1254]])&&Buffer.from(visuals.dogPortrait.image.split(',')[1],'base64').equals(dogSource))visuals.dogPortrait={...visuals.dogPortrait,width:512,height:512,frames:[[0,0,512,512]],image:'data:image/webp;base64,'+(await readFile(new URL('assets/characters/dog/portrait-mobile.webp',root))).toString('base64')};
  const visualModule=stripModule(await read('src/visual-system.js'));
  const game=(await read('src/game.js')).replace(/^import[^\n]+\n/gm,'');
- const payloads={officialItems:{art:items.art},officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:compactVisualAtlases(visuals),officialArt:art,officialCharacters:characterConfig,officialWorld:world};
+ const originalPayloads={officialItems:{art:items.art},officialStoryText:text,officialAvatarArt:avatarArt,officialVisuals:compactVisualAtlases(visuals),officialArt:art,officialCharacters:characterConfig,officialWorld:world};
+ const {payloads,media,marker}=packEmbeddedMedia(originalPayloads);
  let playerGame=game;
  for(const [key,value]of Object.entries(payloads)){
-  const literal=`JSON.parse(${JSON.stringify(JSON.stringify(value))})`;
+  const literal=`reviveEmbeddedMedia(JSON.parse(${JSON.stringify(JSON.stringify(value))}),embeddedMedia,${JSON.stringify(marker)})`;
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
@@ -111,7 +113,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource,{raw:true});
  const shell=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>html,body{margin:0;background:#1a291f;color:#eee5cf}</style></head><body><div id="app"></div><script type="module">`;
- const html=shell+`${embeddedContentDecoder}\nconst source=await readEmbeddedContent(${JSON.stringify(packedModule.encoded)},${packedModule.length},true);const moduleURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{await import(moduleURL);}catch(error){document.getElementById('app').textContent='遊戲載入未完成，請重新下載最新版，並使用新版 Chrome 或 Edge 開啟。';throw error;}finally{URL.revokeObjectURL(moduleURL);}</script></body></html>`;
+ const html=shell+`${embeddedContentDecoder}\nconst source=await readEmbeddedContent(${JSON.stringify(packedModule.encoded)},${packedModule.length},true);const mediaPackets=${JSON.stringify(media)},embeddedMedia=await Promise.all(mediaPackets.map(async packet=>{const bytes=await readEmbeddedContent(packet.encoded,packet.length,'bytes');let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));return packet.prefix+btoa(binary);}));const prelude='const embeddedMedia='+JSON.stringify(embeddedMedia)+';\\n'+${JSON.stringify(reviveEmbeddedMedia.toString())}+';\\n';const moduleURL=URL.createObjectURL(new Blob([prelude,source],{type:'text/javascript'}));try{await import(moduleURL);}catch(error){document.getElementById('app').textContent='遊戲載入未完成，請重新下載最新版，並使用新版 Chrome 或 Edge 開啟。';throw error;}finally{URL.revokeObjectURL(moduleURL);}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
  const mobileTest=html.replace('<head>','<head><meta name="gameplay-test" content="1">');

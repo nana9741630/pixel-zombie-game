@@ -1,6 +1,7 @@
 import {coreItemEffects} from '../core/game.js';
 import {itemEffectsMarkup,standaloneItemPicture} from './item-effects.js';
-import {ITEM_CATEGORIES,INVENTORY_RECIPES} from './inventory.js';
+import {ITEM_CATEGORIES} from '../content/items.js';
+import {INVENTORY_RECIPES} from '../content/recipes.js';
 import {escapeHTML} from './story-content.js';
 export function mountInventory({service,playerName='旅人',onChange=()=>{},onClose=()=>{},onCook=()=>{}}){
  const invAbort=new AbortController(),signal=invAbort.signal,previousFocus=document.activeElement,previousOverflow=document.body.style.overflow;

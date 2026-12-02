@@ -18,6 +18,6 @@ export function dispatchRebirth(state,catalog,siteId,cardId,token){
  if(cardId==='police'&&result.injury){const refund=Math.ceil(result.injury/REBIRTH_CARD_RULES.dispatch.police.injuryDivisor);trial.hp=Math.min(100,trial.hp+refund);result.injury-=refund;}
  if(cardId==='chef')trial.energy=Math.min(100,trial.energy+REBIRTH_CARD_RULES.dispatch.chef.energy);
  if(cardId==='engineer'){const inv=createInventoryService(trial,catalog,{canUseWarehouse:()=>false});const extra=inv.receive(REBIRTH_CARD_RULES.dispatch.engineer.item,REBIRTH_CARD_RULES.dispatch.engineer.quantity);if(extra.ok)result.loot.push({id:REBIRTH_CARD_RULES.dispatch.engineer.item,quantity:REBIRTH_CARD_RULES.dispatch.engineer.quantity,pending:extra.pending});}
- for(const key of ['inventory','survival','day','hp','energy','rebirth',...(isUnifiedCore(state)?['stamina','staminaAt']:[])])state[key]=trial[key];if(trial.inventoryOverflowNotice)state.inventoryOverflowNotice=true;
+ for(const key of ['inventory','survival','day','hp','energy','rebirth',...(isUnifiedCore(state)?['stamina','staminaAt']:[]),...(state.map?['map']:[])])state[key]=trial[key];if(trial.inventoryOverflowNotice)state.inventoryOverflowNotice=true;
  return {...result,message:'隊伍已帶回物資。'};
 }

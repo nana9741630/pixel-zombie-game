@@ -16,7 +16,7 @@ export const embeddedContentDecoder=`async function readEmbeddedContent(encoded,
  const alphabet=${JSON.stringify(alphabet)},lookup=new Uint8Array(128);for(let i=0;i<alphabet.length;i++)lookup[alphabet.charCodeAt(i)]=i;
  const bytes=new Uint8Array(encoded.length/5*4);let offset=0;
  for(let i=0;i<encoded.length;i+=5){let n=0;for(let j=0;j<5;j++)n=n*85+lookup[encoded.charCodeAt(i+j)];bytes[offset++]=n>>>24;bytes[offset++]=n>>>16;bytes[offset++]=n>>>8;bytes[offset++]=n;}
- const stream=new Blob([bytes.subarray(0,length)]).stream().pipeThrough(new DecompressionStream('gzip'));const text=await new Response(stream).text();return raw?text:JSON.parse(text);
+ const stream=new Blob([bytes.subarray(0,length)]).stream().pipeThrough(new DecompressionStream('gzip'));if(raw==='bytes')return new Uint8Array(await new Response(stream).arrayBuffer());const text=await new Response(stream).text();return raw?text:JSON.parse(text);
 }\n${expandVisualAtlases.toString()}`;
 
 // Strip nonvisual CSS comments/spacing without touching quoted values or calc operators.
@@ -32,3 +32,15 @@ export function compactPlayerCSS(css){
  }
  return result;
 }
+
+// Keep large compressed images as binary rather than base64 inside another gzip.
+// This changes transport bytes only; decoded artwork is byte-for-byte identical.
+export function packEmbeddedMedia(payloads){
+ let marker='__afterlight_media_';const original=JSON.stringify(payloads);while(original.includes(marker))marker+='_';const media=[],seen=new Map();
+ function visit(value){
+  if(typeof value==='string'&&value.length>50000){const match=/^(data:image\/[a-zA-Z0-9.+-]+;base64,)([A-Za-z0-9+/]+=*)$/.exec(value);if(match){const bytes=Buffer.from(match[2],'base64');if(bytes.toString('base64')===match[2]){if(!seen.has(value)){seen.set(value,media.length);media.push({prefix:match[1],...encodeEmbeddedContent(bytes,{raw:true})});}return marker+seen.get(value);}}}
+  if(Array.isArray(value))return value.map(visit);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,visit(v)]));return value;
+ }
+ return {payloads:visit(payloads),media,marker};
+}
+export function reviveEmbeddedMedia(value,media,marker){if(typeof value==='string'&&value.startsWith(marker)){const id=Number(value.slice(marker.length));if(!Number.isSafeInteger(id)||id<0||id>=media.length)throw new Error('Embedded image reference is missing');return media[id];}if(value&&typeof value==='object')for(const key of Object.keys(value))value[key]=reviveEmbeddedMedia(value[key],media,marker);return value;}
