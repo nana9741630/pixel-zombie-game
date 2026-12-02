@@ -5,7 +5,7 @@ test('each growth stage retains its full cell and roots land on the calibrated s
  for(const [frame,plot]of [[0,{day:2,minute:480}],[1,{day:2,minute:440}],[2,{day:2,minute:0}],[3,{day:1,minute:480}]]){
   const plants=gardenPlantSprites({day:2,survival:{minute:480},plots:Array(4).fill(plot)},seed);assert.equal(plants.length,13);
   for(const p of plants){assert.equal(p.frame,frame);assert.deepEqual(p.anchor,seed.gardenGrowth.groundAnchors[frame]);assert(p.anchor.every(n=>n>=0&&n<=1));const top=p.v-p.height*p.anchor[1];assert(Math.abs(top+p.height*p.anchor[1]-p.v)<1e-10);assert(p.height<=.033);}
-  const html=gardenOverlayMarkup({day:2,survival:{minute:480},plots:Array(4).fill(plot)},seed,{x:0,y:0,width:720,height:640},'blob:plants');assert.equal((html.match(/overflow="hidden"/g)||[]).length,4);assert(!/NaN|Infinity/.test(html));assert.match(gardenSpriteMarkup(GARDEN_STAGES[frame+1],seed,'blob:plants'),/overflow="hidden"/);
+  const html=gardenOverlayMarkup({day:2,survival:{minute:480},plots:Array(4).fill(plot)},seed,{x:0,y:0,width:720,height:640},'blob:plants',[2,3],'',{url:'blob:beds',width:100,height:100,frames:Array(16).fill([0,0,25,25]),bounds:Array(4).fill([0,0,25,25])});assert.equal((html.match(/data-integrated-bed=/g)||[]).length,2);assert(!/NaN|Infinity/.test(html));assert.match(gardenSpriteMarkup(GARDEN_STAGES[frame+1],seed,'blob:plants'),/overflow="hidden"/);
  }
 });
 test('the solar foreground contains furniture only, leaving mattress gaps transparent while retaining shelves',()=>{
