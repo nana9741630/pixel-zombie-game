@@ -108,6 +108,10 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  }
  if(!pack.quiltCloth&&seed.quiltCloth&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){pack.quiltCloth=seed.quiltCloth;changed=true;}
  if(pack.composedObjects&&seed.composedObjects&&pack.composedObjects.sourceHash===seed.composedObjects.sourceHash)for(const layer of pack.composedObjects.layers){const next=seed.composedObjects.layers.find(l=>l.id===layer.id);if(!layer.image&&next&&layer.assetHash!==next.assetHash&&seed.composedObjects.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&canonical([layer.frame,layer.rows])===canonical([next.frame,next.rows])){try{await writeFile(join(dataDir,'composed-outline-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}layer.assetHash=next.assetHash;changed=true;}}
+ if(!Object.hasOwn(pack,'roadside')&&seed.roadside&&canonical(pack.travel)===canonical(seed.travel)){
+  try{await writeFile(join(dataDir,'roadside-art-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack.roadside=seed.roadside;changed=true;
+ }
  if(!changed)return;try{await writeFile(join(dataDir,'visuals-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
  const temporary=join(dataDir,'content/.visuals-migration.json');await writeFile(temporary,JSON.stringify(pack)+'\n');await rename(temporary,file);
 }
