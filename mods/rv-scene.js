@@ -11,3 +11,6 @@ function camperScreen(G,{view='scene',quote=survivalRestQuote(G),composed=false,
  return `<section class="mobile-scene" aria-label="${esc(title)}互動場景"><div class="scene-plane"><canvas id="world" width="720" height="640" aria-label="${esc(title)}像素場景"></canvas>${background?`<img class="art-scene-image" src="${background}" alt="${esc(title)}場景美術">`:""}<div class="hotspot-layer">${hotspots}</div><div class="character-layer">${objects}${foreground}${actors}${bed}</div>${firelight?'<div class="scene-firelight" aria-hidden="true"></div><div class="scene-embers" aria-hidden="true">·<br>·</div>':''}</div>${placing?'<button class="cancel-placing btn secondary" data-action="decorate">取消布置</button>':''}</section><p class="scene-hint">✧ ${placing?'點步道下方的草地放置長椅。':esc(hint)}</p>`;
 }
 export const MOD_rv_scene={data:{stations:RV_STATIONS,animationStations:CAMPER_STATIONS},state:()=>({version:1}),screen:camperScreen,hooks:{}};
+
+// A saved legacy editor camera must never replace the player's living camper.
+export function restoreCamperPresentation(G,available=true){if(!available)return false;const changed=G.roomPresentation!=='composed'||G.roomView!==0;if(G.roomPresentation==='custom')G.legacyRoomPresentation??={mode:G.roomPresentation,view:G.roomView,pan:G.roomPan};G.roomPresentation='composed';G.roomView=0;return changed;}
