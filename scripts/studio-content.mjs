@@ -108,6 +108,10 @@ export async function initializeStudioVisuals(dataDir,sourceDir){
  }
  if(!pack.quiltCloth&&seed.quiltCloth&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){pack.quiltCloth=seed.quiltCloth;changed=true;}
  if(pack.composedObjects&&seed.composedObjects&&pack.composedObjects.sourceHash===seed.composedObjects.sourceHash)for(const layer of pack.composedObjects.layers){const next=seed.composedObjects.layers.find(l=>l.id===layer.id);if(!layer.image&&next&&layer.assetHash!==next.assetHash&&seed.composedObjects.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&canonical([layer.frame,layer.rows])===canonical([next.frame,next.rows])){try{await writeFile(join(dataDir,'composed-outline-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}layer.assetHash=next.assetHash;changed=true;}}
+ if(seed.gardenGrowth?.soilLayout==='painted-planter-planes-v1'&&pack.gardenGrowth&&contentHash(canonical(pack.gardenGrowth))==='8b7a0c32c6aba090aae456fbb3c44e7c48fbea071369876317157c2f4d9dc0a6'&&canonical(pack.composedRoom)===canonical(seed.composedRoom)){
+  try{await writeFile(join(dataDir,'garden-soil-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
+  pack.gardenGrowth=seed.gardenGrowth;changed=true;
+ }
  if(!Object.hasOwn(pack,'gardenPlanter')&&seed.gardenPlanter&&canonical(pack.gardenGrowth)===canonical(seed.gardenGrowth)){
   try{await writeFile(join(dataDir,'garden-planter-migration.json'),previous,{flag:'wx',mode:0o600});}catch(error){if(error.code!=='EEXIST')throw error;}
   pack.gardenPlanter=seed.gardenPlanter;changed=true;

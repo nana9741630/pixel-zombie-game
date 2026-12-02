@@ -19,7 +19,19 @@ export const GARDEN_PLANTERS=Object.freeze([
  {id:2,points:[[.333,.558],[.382,.558]],height:.032},
  {id:3,points:[[.333,.590],[.382,.590]],height:.032}
 ]);
-export function gardenPlantSprites(state,pack){const atlas=pack.gardenGrowth;if(!atlas)return [];return (atlas.planters||GARDEN_PLANTERS).flatMap(planter=>{const stage=gardenStage(state,state.plots?.[planter.id]);if(stage.frame<0)return [];const frame=atlas.frames[stage.frame],height=planter.height,width=height*pack.composedRoom.height/pack.composedRoom.width*frame[2]/frame[3],anchor=atlas.groundAnchors?.[stage.frame]||atlas.groundAnchor||[.5,1];return planter.points.map(([u,v])=>({plot:planter.id,stage:stage.id,frame:stage.frame,u,v,width,height,anchor}));});}
+// Bilinear positions belong to each painted soil surface, independently of the floor.
+// q: near-back, far-back, far-front, near-front; t advances towards the far end.
+export function gardenSoilPoint(q,t,v=.54){return [0,1].map(i=>(q[0][i]*(1-t)+q[1][i]*t)*(1-v)+(q[3][i]*(1-t)+q[2][i]*t)*v);}
+export function gardenPlantSprites(state,pack){
+ const atlas=pack.gardenGrowth;if(!atlas)return [];
+ return (atlas.planters||GARDEN_PLANTERS).flatMap(planter=>{
+  const stage=gardenStage(state,state.plots?.[planter.id]);if(stage.frame<0)return [];
+  const frame=atlas.frames[stage.frame],anchor=atlas.groundAnchors?.[stage.frame]||atlas.groundAnchor||[.5,1],sites=planter.soil?planter.slots.map(t=>[...gardenSoilPoint(planter.soil,t),1-t*(1-(planter.farScale??1))]):planter.points.map(p=>[...p,1]);
+  return sites.map(([u,v,scale])=>{const height=planter.height*scale,width=height*pack.composedRoom.height/pack.composedRoom.width*frame[2]/frame[3];return {plot:planter.id,stage:stage.id,frame:stage.frame,u,v,width,height,anchor};}).sort((a,b)=>a.v-b.v);
+ });
+}
+export function gardenRims(state,pack,plots=[0,1,2,3]){return (pack.gardenGrowth?.planters||[]).filter(p=>plots.includes(p.id)&&state.plots?.[p.id]&&p.rim).map(p=>({plot:p.id,points:p.rim}));}
+export function gardenRimMarkup(state,pack,box,roomURL,plots){if(!roomURL)return '';const room=pack.composedRoom;return gardenRims(state,pack,plots).map(r=>`<svg x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" viewBox="0 0 ${room.width} ${room.height}" preserveAspectRatio="none" data-garden-rim="${r.plot}" style="clip-path:polygon(${r.points.map(([u,v])=>`${u*100}% ${v*100}%`).join(',')})"><image href="${roomURL}" width="${room.width}" height="${room.height}"/></svg>`).join('');}
 // Map only one source rectangle into a viewport with the same aspect ratio.
 // A root SVG with a non-zero viewBox and `meet` can expose neighbouring atlas
 // cells in its letterbox; shifting the image into a zero-origin nested viewport
@@ -36,6 +48,6 @@ export function gardenSpriteMarkup(stage,pack,url,planterURL=''){
 export function gardenSceneMarkup(state,pack,roomURL,growthURL){
  const a=pack.composedRoom,crops=pack.gardenGrowth,images=gardenPlantSprites(state,pack).map(p=>gardenFrameMarkup(crops,crops.frames[p.frame],growthURL,`x="${(p.u-p.width*p.anchor[0])*a.width}" y="${(p.v-p.height*p.anchor[1])*a.height}" width="${p.width*a.width}" height="${p.height*a.height}"`)).join(''),r=[0,a.height*.395,a.width*.435,a.height*.225];
  // The inner scene viewport also clips the room itself before the outer card fits it.
- return `<svg viewBox="0 0 ${r[2]} ${r[3]}" preserveAspectRatio="xMidYMid meet" aria-label="種植架與目前生長進度" overflow="hidden"><svg width="${r[2]}" height="${r[3]}" viewBox="${r.join(' ')}" preserveAspectRatio="none" overflow="hidden"><image href="${roomURL}" width="${a.width}" height="${a.height}"/>${images}</svg></svg>`;
+ return `<svg viewBox="0 0 ${r[2]} ${r[3]}" preserveAspectRatio="xMidYMid meet" aria-label="種植架與目前生長進度" overflow="hidden"><svg width="${r[2]}" height="${r[3]}" viewBox="${r.join(' ')}" preserveAspectRatio="none" overflow="hidden"><image href="${roomURL}" width="${a.width}" height="${a.height}"/>${images}${gardenRimMarkup(state,pack,{x:0,y:0,width:a.width,height:a.height},roomURL)}</svg></svg>`;
 }
-export function gardenOverlayMarkup(state,pack,box,url,plots=[2,3]){const a=pack.gardenGrowth;return gardenPlantSprites(state,pack).filter(p=>plots.includes(p.plot)).map(p=>gardenFrameMarkup(a,a.frames[p.frame],url,`x="${box.x+box.width*(p.u-p.width*p.anchor[0])}" y="${box.y+box.height*(p.v-p.height*p.anchor[1])}" width="${box.width*p.width}" height="${box.height*p.height}"`)).join('');}
+export function gardenOverlayMarkup(state,pack,box,url,plots=[2,3],roomURL=''){const a=pack.gardenGrowth;return gardenPlantSprites(state,pack).filter(p=>plots.includes(p.plot)).map(p=>gardenFrameMarkup(a,a.frames[p.frame],url,`x="${box.x+box.width*(p.u-p.width*p.anchor[0])}" y="${box.y+box.height*(p.v-p.height*p.anchor[1])}" width="${box.width*p.width}" height="${box.height*p.height}"`)).join('')+gardenRimMarkup(state,pack,box,roomURL,plots);}

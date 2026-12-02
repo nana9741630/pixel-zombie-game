@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 // Exclude quotes, backslashes, backticks and angle brackets from script payloads.
 const alphabet=Array.from({length:94},(_,i)=>String.fromCharCode(33+i)).filter(c=>!['"',"'",'\\','`','<','>'].includes(c)).slice(0,85).join('');
 export function encodeEmbeddedContent(value){
- const bytes=gzipSync(JSON.stringify(value),{level:9}),parts=[];
+ const bytes=gzipSync(JSON.stringify(value),{level:9,memLevel:9}),parts=[];
  for(let i=0;i<bytes.length;i+=4){let n=bytes[i]*16777216+(bytes[i+1]??0)*65536+(bytes[i+2]??0)*256+(bytes[i+3]??0);const digits=Array(5);for(let j=4;j>=0;j--){digits[j]=alphabet[n%85];n=Math.floor(n/85);}parts.push(digits.join(''));}
  return {encoded:parts.join(''),length:bytes.length};
 }
