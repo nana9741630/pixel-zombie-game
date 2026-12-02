@@ -27,7 +27,7 @@ export const REBIRTH_DIARY_CONTENT=Object.freeze({
     "oddTitle": "雜貨店仍可能找到補給",
     "evenTitle": "林間仍有可收集材料",
     "eventTitle": "第 {day} 日 · {title}",
-    "eventDetail": "估計價格 ×{multiplier}，以商城當日實價為準。",
+    "eventDetail": "{itemName}價格 ×{multiplier}（{base} → {price} 金幣），第 {day}～{until} 日生效；其他品項不受影響。",
     "detail": "出征前查看剩餘額度與體力。"
   }
 });

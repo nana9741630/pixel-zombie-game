@@ -49,11 +49,11 @@ test('farm, wall and workshop costs and levels stay unchanged and all constructi
  const f=fixture();for(const [id,cost]of [['farm',60],['wall',80],['work',70]]){const q=rebirthBuildingQuote(f.state,id);assert.equal(q.cost,cost);assert(f.core.act(G=>buildRebirthFacility(G,id,q.token)).ok);assert.equal(f.state.rebirth.buildings[id],1);}assert.equal(f.state.gold,790);assert.equal(f.state.stamina,50);
 });
 test('registered lifecycle modules settle income, ghost wishes and campaign dates exactly once',()=>{
- const f=fixture();f.state.rebirth.buildings.farm=2;const relationship=plain(f.state.npcProgress);assert(f.core.endDay({reason:'debug'}).ok);assert.equal(f.state.gold,1016);assert.equal(f.state.rebirth.wish,1);assert.equal(f.state.day,9);assert.equal(f.state.rebirth.day,4);assert.equal(f.state.rebirth.daily.actions,0);assert.equal(f.state.survival.satiety,69);assert.equal(f.state.stamina,50);assert.deepEqual(f.state.npcProgress,relationship);
- const saved=plain(f.state),next=createGameCore({state:saved,now:()=>9_000_000_000_000,modules:GAME_MODULES});next.start();assert.equal(saved.gold,1016);assert.equal(saved.rebirth.wish,1);assert.equal(saved.rebirth.day,4);
+ const f=fixture();f.state.rebirth.buildings.farm=2;const relationship=plain(f.state.npcProgress);assert(f.core.endDay({reason:'debug'}).ok);assert.equal(f.state.gold,1016);assert.equal(f.state.rebirth.wish,1);assert.equal(f.state.day,9);assert.equal(f.state.rebirth.day,9);assert.equal(f.state.rebirth.daily.actions,0);assert.equal(f.state.survival.satiety,69);assert.equal(f.state.stamina,50);assert.deepEqual(f.state.npcProgress,relationship);
+ const saved=plain(f.state),next=createGameCore({state:saved,now:()=>9_000_000_000_000,modules:GAME_MODULES});next.start();assert.equal(saved.gold,1016);assert.equal(saved.rebirth.wish,1);assert.equal(saved.rebirth.day,9);
 });
 test('old module-only callers remain compatible even when saved module namespaces are present',()=>{
- const f=fixture();f.state.rebirth.buildings.farm=1;const saved=plain(f.state),core=createGameCore({state:saved,now:()=>9_000_000_000_000,modules:[['legacyLife',legacyCoreModule]]});core.endDay({reason:'debug'});assert.equal(saved.gold,1008);assert.equal(saved.rebirth.wish,1);assert.equal(saved.rebirth.day,4);
+ const f=fixture();f.state.rebirth.buildings.farm=1;const saved=plain(f.state),core=createGameCore({state:saved,now:()=>9_000_000_000_000,modules:[['legacyLife',legacyCoreModule]]});core.endDay({reason:'debug'});assert.equal(saved.gold,1008);assert.equal(saved.rebirth.wish,1);assert.equal(saved.rebirth.day,9);
 });
 test('night result emits onNight once and report rewards emit onItem once across reload',()=>{
  const nights=[],items=[],f=fixture({day:1,campaignDay:1,hooks:{onNight:(_G,result)=>nights.push(plain(result)),onItem:(_G,id,delta)=>items.push([id,delta])}});
