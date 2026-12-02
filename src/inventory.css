@@ -213,3 +213,10 @@
 .inventory-screen .inv-drag-handle{margin-right:0}
 
 .inv-item-art.inv-battery{background-image:none}
+
+/* Keep the item sheet separate from the collection under the shared matte theme. */
+body[data-player-ui] .inventory-screen.has-item-detail .inv-detail{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));max-width:620px;margin-inline:auto;background:rgba(249,247,241,.97)!important;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:0;box-shadow:0 -8px 36px #6d665b24!important;max-height:calc(100dvh - var(--inv-fixed-height) - 24px - env(safe-area-inset-bottom));isolation:isolate}
+.inventory-screen.has-item-detail .inv-browser{opacity:.24;pointer-events:none}
+.inventory-screen.has-item-detail .inv-detail>header{position:sticky;top:-16px;z-index:1;background:#f9f7f1;padding-block:8px}
+body:has(.inventory-screen) [data-core-debug]{z-index:1100!important}
+@media(min-width:750px){.inventory-screen.has-item-detail .inv-content{grid-template-columns:1fr}.inventory-screen.has-item-detail .inv-list{grid-template-columns:repeat(4,minmax(0,1fr))}}

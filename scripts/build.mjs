@@ -1,3 +1,4 @@
+import {registeredModuleFiles} from './module-files.mjs';
 import {validateContentTables,CONTENT_TABLES} from './check-content.mjs';
 import {ITEM_CATALOG} from '../content/items.js';
 import {createHash} from 'node:crypto';
@@ -11,11 +12,11 @@ import {validateCharacters,assertCharacterReferences} from '../src/npc-content.j
 import {validateWorld,assertWorldCharacters} from '../src/world-content.js';
 import {validateVisualPack,visualFingerprint} from '../src/visual-system.js';
 import {parseStory,escapeHTML} from '../src/story-content.js';
-import {encodeEmbeddedContent,embeddedContentDecoder,compactVisualAtlases,expandVisualAtlases} from './embedded-content.mjs';
+import {encodeEmbeddedContent,embeddedContentDecoder,compactVisualAtlases,expandVisualAtlases,compactPlayerCSS} from './embedded-content.mjs';
 const root=new URL('../',import.meta.url);
 // Omit optional identifier-key quotes only; all values and image bytes are retained.
 const dataLiteral=value=>JSON.stringify(value).replace(/([{,])"([A-Za-z_$][\w$]*)":/g,'$1$2:');
-const stripModule=code=>code.replace(/^import[^\n]+\n/gm,'').replace(/^export \{[^\n]+\n/gm,'').replace(/^export /gm,'');
+const stripModule=code=>code.replace(/^import[^\n]+\n/gm,'').replace(/^export \{[^\n]+\n/gm,'').replace(/^export /gm,'').replace(/^(?:\s*\/\/[^\n]*(?:\n|$))+/,'');
 export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRoot=root}={}){
  validateContentTables();
  const read=path=>readFile(new URL(path,path.startsWith('content/')?contentRoot:root),'utf8');
@@ -33,6 +34,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const itemEffects=stripModule(await read('src/item-effects.js'));
  const questsCode=stripModule(await read('src/quests.js'));
  const questsUI=stripModule(await read('src/quest-ui.js'));
+ const rebirthModules=(await Promise.all(registeredModuleFiles().map(path=>readFile(new URL(path,root),'utf8')))).map(stripModule).join('\n');
  const rebirthContent=stripModule(await read('src/rebirth-content.js'));
  const rebirthChapter=stripModule(await read('src/rebirth-chapter.js'));
  const rebirthEconomy=stripModule(await read('src/rebirth-economy.js'));
@@ -104,12 +106,12 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(css)};document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\n${rebirthModules}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(compactPlayerCSS(css))};document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
- const packedModule=encodeEmbeddedContent(moduleSource);
+ const packedModule=encodeEmbeddedContent(moduleSource,{raw:true});
  const shell=`<!doctype html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1a291f"><meta name="apple-mobile-web-app-capable" content="yes"><title>${escapeHTML(art.entry.title)} · 點開即玩</title><style>html,body{margin:0;background:#1a291f;color:#eee5cf}</style></head><body><div id="app"></div><script type="module">`;
- const html=shell+`${embeddedContentDecoder}\nconst source=await readEmbeddedContent(${JSON.stringify(packedModule.encoded)},${packedModule.length});const moduleURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{await import(moduleURL);}catch(error){document.getElementById('app').textContent='遊戲載入未完成，請重新下載最新版，並使用新版 Chrome 或 Edge 開啟。';throw error;}finally{URL.revokeObjectURL(moduleURL);}</script></body></html>`;
+ const html=shell+`${embeddedContentDecoder}\nconst source=await readEmbeddedContent(${JSON.stringify(packedModule.encoded)},${packedModule.length},true);const moduleURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{await import(moduleURL);}catch(error){document.getElementById('app').textContent='遊戲載入未完成，請重新下載最新版，並使用新版 Chrome 或 Edge 開啟。';throw error;}finally{URL.revokeObjectURL(moduleURL);}</script></body></html>`;
  const previewBytes=Buffer.byteLength(html);if(previewBytes>5*1024*1024)throw new Error(`手機預覽超過 5 MiB（${previewBytes} bytes），請先最佳化內嵌素材。`);
  await writeFile(new URL('play.html',outputRoot),html);
  const mobileTest=html.replace('<head>','<head><meta name="gameplay-test" content="1">');
