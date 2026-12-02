@@ -10,7 +10,7 @@ export function registeredModuleFiles(root=project){
   pending.add(file);const text=readFileSync(resolve(root,file),'utf8');
   for(const match of text.matchAll(/^import[^\n]*?from\s*['"]([^'"]+)['"]/gm)){
    const path=relative(root,resolve(root,dirname(file),match[1])).replaceAll('\\','/');
-   if(path.startsWith('mods/')&&path.endsWith('.js'))visit(path);
+   if((path.startsWith('mods/')||path.startsWith('legacy/'))&&path.endsWith('.js'))visit(path);
   }
   pending.delete(file);visited.add(file);files.push(file);
  }
