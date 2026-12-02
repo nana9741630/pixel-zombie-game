@@ -20,6 +20,22 @@ export const GARDEN_PLANTERS=Object.freeze([
  {id:3,points:[[.333,.590],[.382,.590]],height:.032}
 ]);
 export function gardenPlantSprites(state,pack){const atlas=pack.gardenGrowth;if(!atlas)return [];return (atlas.planters||GARDEN_PLANTERS).flatMap(planter=>{const stage=gardenStage(state,state.plots?.[planter.id]);if(stage.frame<0)return [];const frame=atlas.frames[stage.frame],height=planter.height,width=height*pack.composedRoom.height/pack.composedRoom.width*frame[2]/frame[3],anchor=atlas.groundAnchors?.[stage.frame]||atlas.groundAnchor||[.5,1];return planter.points.map(([u,v])=>({plot:planter.id,stage:stage.id,frame:stage.frame,u,v,width,height,anchor}));});}
-export function gardenSpriteMarkup(stage,pack,url){const a=pack.gardenGrowth;if(!a||stage.frame<0)return '<span class="garden-empty-soil" aria-hidden="true"></span>';const r=a.frames[stage.frame];return `<svg class="garden-growth-art" overflow="hidden" viewBox="${r.join(' ')}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="${stage.name}" data-growth-stage="${stage.id}"><image href="${url}" width="${a.width}" height="${a.height}"/></svg>`;}
-export function gardenSceneMarkup(state,pack,roomURL,growthURL){const a=pack.composedRoom,crops=pack.gardenGrowth,images=gardenPlantSprites(state,pack).map(p=>`<svg x="${(p.u-p.width*p.anchor[0])*a.width}" y="${(p.v-p.height*p.anchor[1])*a.height}" width="${p.width*a.width}" height="${p.height*a.height}" viewBox="${crops.frames[p.frame].join(' ')}" preserveAspectRatio="none" overflow="hidden"><image href="${growthURL}" width="${crops.width}" height="${crops.height}"/></svg>`).join('');return `<svg viewBox="0 ${a.height*.395} ${a.width*.435} ${a.height*.225}" preserveAspectRatio="xMidYMid meet" aria-label="種植架與目前生長進度" overflow="hidden"><image href="${roomURL}" width="${a.width}" height="${a.height}"/>${images}</svg>`;}
-export function gardenOverlayMarkup(state,pack,box,url,plots=[2,3]){const a=pack.gardenGrowth;return gardenPlantSprites(state,pack).filter(p=>plots.includes(p.plot)).map(p=>`<svg x="${box.x+box.width*(p.u-p.width*p.anchor[0])}" y="${box.y+box.height*(p.v-p.height*p.anchor[1])}" width="${box.width*p.width}" height="${box.height*p.height}" viewBox="${a.frames[p.frame].join(' ')}" preserveAspectRatio="none" overflow="hidden"><image href="${url}" width="${a.width}" height="${a.height}"/></svg>`).join('');}
+// Map only one source rectangle into a viewport with the same aspect ratio.
+// A root SVG with a non-zero viewBox and `meet` can expose neighbouring atlas
+// cells in its letterbox; shifting the image into a zero-origin nested viewport
+// keeps the crop exact even inside a wide card or a tall mobile preview.
+export function gardenFrameMarkup(atlas,rect,url,attributes=''){
+ const [x,y,w,h]=rect;
+ return `<svg ${attributes} viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" overflow="hidden"><image x="${-x}" y="${-y}" href="${url}" width="${atlas.width}" height="${atlas.height}"/></svg>`;
+}
+export function gardenSpriteMarkup(stage,pack,url,planterURL=''){
+ const a=pack.gardenGrowth,planter=pack.gardenPlanter,base=planter&&planterURL?`<image href="${planterURL}" x="12" y="65" width="136" height="51" preserveAspectRatio="xMidYMid meet"/>`:'<path fill="#b8a184" d="M12 70h136l-7 39H19z"/><path fill="#674c39" d="M19 74h122l-4 17H23z"/>';
+ let plant='';if(a&&stage.frame>=0){const r=a.frames[stage.frame],anchor=a.groundAnchors?.[stage.frame]||a.groundAnchor||[.5,1],h=72,w=h*r[2]/r[3];plant=gardenFrameMarkup(a,r,url,`x="${80-w*anchor[0]}" y="${84-h*anchor[1]}" width="${w}" height="${h}" data-garden-crop="${stage.frame}"`);}
+ return `<svg class="garden-growth-art" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid meet" overflow="hidden" role="img" aria-label="${stage.name}" data-growth-stage="${stage.id}">${base}${plant}</svg>`;
+}
+export function gardenSceneMarkup(state,pack,roomURL,growthURL){
+ const a=pack.composedRoom,crops=pack.gardenGrowth,images=gardenPlantSprites(state,pack).map(p=>gardenFrameMarkup(crops,crops.frames[p.frame],growthURL,`x="${(p.u-p.width*p.anchor[0])*a.width}" y="${(p.v-p.height*p.anchor[1])*a.height}" width="${p.width*a.width}" height="${p.height*a.height}"`)).join(''),r=[0,a.height*.395,a.width*.435,a.height*.225];
+ // The inner scene viewport also clips the room itself before the outer card fits it.
+ return `<svg viewBox="0 0 ${r[2]} ${r[3]}" preserveAspectRatio="xMidYMid meet" aria-label="種植架與目前生長進度" overflow="hidden"><svg width="${r[2]}" height="${r[3]}" viewBox="${r.join(' ')}" preserveAspectRatio="none" overflow="hidden"><image href="${roomURL}" width="${a.width}" height="${a.height}"/>${images}</svg></svg>`;
+}
+export function gardenOverlayMarkup(state,pack,box,url,plots=[2,3]){const a=pack.gardenGrowth;return gardenPlantSprites(state,pack).filter(p=>plots.includes(p.plot)).map(p=>gardenFrameMarkup(a,a.frames[p.frame],url,`x="${box.x+box.width*(p.u-p.width*p.anchor[0])}" y="${box.y+box.height*(p.v-p.height*p.anchor[1])}" width="${box.width*p.width}" height="${box.height*p.height}"`)).join('');}
