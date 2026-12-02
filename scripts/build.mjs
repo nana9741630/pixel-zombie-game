@@ -21,10 +21,11 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const tutorial=(await read('src/tutorial.js')).replace(/^export /gm,'');
  const css=(await read('src/style.css')).replace(/^@import[^;]+;\s*/gm,'')+'\n'+await read('src/entry-screen.css')+'\n'+await read('src/room-3d.css')+'\n'+await read('src/inventory.css')+'\n'+await read('src/survival.css')+'\n'+await read('src/travel-map.css')+'\n'+await read('src/quests.css')+'\n'+await read('src/bond-face.css')+'\n'+await read('src/test-session.css')+'\n'+await read('src/rebirth.css');
  const packedCSS=encodeEmbeddedContent(css);
+ const coreCode=(await Promise.all(['core/hooks.js','core/save.js','core/game.js','core/ui.js','src/unified-core.js'].map(read))).map(code=>code.replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'')).join('\n');
  const survivalCode=(await read('src/survival.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const survivalUI=(await read('src/survival-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
- const inventoryCode=(await read('src/inventory.js')).replace(/^export /gm,'');
- const itemEffects=(await read('src/item-effects.js')).replace(/^export /gm,'');
+ const inventoryCode=(await read('src/inventory.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
+ const itemEffects=(await read('src/item-effects.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const questsCode=(await read('src/quests.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const questsUI=(await read('src/quest-ui.js')).replace(/^import[^\n]+\n/gm,'').replace(/^export /gm,'');
  const rebirthContent=(await read('src/rebirth-content.js')).replace(/^export /gm,'');
@@ -73,6 +74,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  for(const layer of visuals.composedObjects?.layers||[]){if(layer.asset){const bytes=await readFile(new URL('.'+layer.asset,root)),hash=createHash('sha256').update(bytes).digest('hex'),factory=factoryObjects?.layers.find(l=>l.id===layer.id),knownOld=factoryObjects?.previousAssetHashes?.[layer.id]?.includes(layer.assetHash)&&factory?.assetHash===hash&&visuals.composedObjects.sourceHash===factoryObjects.sourceHash&&JSON.stringify([layer.frame,layer.rows])===JSON.stringify([factory.frame,factory.rows]);if(!layer.image&&hash!==layer.assetHash&&!knownOld)layer.image='data:image/png;base64,'+bytes.toString('base64');delete layer.asset;delete layer.assetHash;}}
  if(visuals.composedObjects)delete visuals.composedObjects.previousAssetHashes;
  delete visuals.roomLayout; // Legacy projective surface atlas is not part of the fixed illustration scene.
+ if(visuals.gardenGrowth?.integratedSoil)delete visuals.gardenPlanter; // Unused by combined soil cards; source/custom legacy art remains intact.
  delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
  // Compact only the exact factory wall atlas in portable downloads. Originals and
  // custom art are untouched; pixels keep their original dimensions/frame rectangles.
@@ -93,7 +95,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${coreCode}\n${inventoryCode}\n${itemEffects}\n${questsCode}\n${questsUI}\n${survivalCode}\n${survivalUI}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${entry}\n${furniture}\n${furnitureEditor}\nconst esc=escapeHTML;\n${embeddedContentDecoder}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=await readEmbeddedContent(${JSON.stringify(packedCSS.encoded)},${packedCSS.length});document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource);
