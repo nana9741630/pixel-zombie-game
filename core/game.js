@@ -1,6 +1,7 @@
+import {CORE_RULES} from '../content/items.js';
+export {CORE_RULES};
 import {createHooks} from './hooks.js';
-export const CORE_RULES=Object.freeze({maxStamina:100,staminaInterval:180000,dispatchCost:5,sleepRecovery:30,soupRecovery:20});
-const coreRuntimes=new WeakMap(),coreEndingDays=new WeakSet(),coreCap=n=>Math.max(0,Math.min(100,n));
+const coreRuntimes=new WeakMap(),coreEndingDays=new WeakSet(),coreCap=n=>Math.max(0,Math.min(CORE_RULES.maxStamina,n));
 export const isUnifiedCore=state=>state?.core?.version===1;
 export const coreNow=state=>coreRuntimes.get(state)?.now()??Date.now();
 export function initializeCoreState(state,now=Date.now()){
@@ -8,21 +9,21 @@ export function initializeCoreState(state,now=Date.now()){
  state.core??={version:1,startedDay:null,lastEndedDay:null,dayReceipts:[],nightReceipts:[]};
  state.core.dayReceipts??=[];state.core.nightReceipts??=[];
  if(!Array.isArray(state.core.dayReceipts)||!Array.isArray(state.core.nightReceipts))throw new Error('核心結算紀錄無法讀取。');
- state.stamina=coreCap(Number.isFinite(state.stamina)?state.stamina:Number.isFinite(state.energy)?state.energy:100);
+ state.stamina=coreCap(Number.isFinite(state.stamina)?state.stamina:Number.isFinite(state.energy)?state.energy:CORE_RULES.maxStamina);
  state.staminaAt=Number.isFinite(state.staminaAt)&&state.staminaAt>=0?state.staminaAt:now;
  Object.defineProperty(state,'energy',{enumerable:true,configurable:true,get(){return state.stamina;},set(value){if(Number.isFinite(value))state.stamina=coreCap(value);}});
  settleStamina(state,now);return state;
 }
 export function settleStamina(state,now=coreNow(state)){
  if(!isUnifiedCore(state)||!Number.isFinite(now)||now<state.staminaAt)return 0;
- const before=state.stamina;if(before>=100){state.staminaAt=now;return 0;}
+ const before=state.stamina;if(before>=CORE_RULES.maxStamina){state.staminaAt=now;return 0;}
  const ticks=Math.floor((now-state.staminaAt)/CORE_RULES.staminaInterval);if(!ticks)return 0;
  state.stamina=coreCap(before+ticks);state.staminaAt+=ticks*CORE_RULES.staminaInterval;
- if(state.stamina===100)state.staminaAt=now; // Full stamina never banks time, including fractional time.
+ if(state.stamina===CORE_RULES.maxStamina)state.staminaAt=now; // Full stamina never banks time, including fractional time.
  return state.stamina-before;
 }
 export function recoverStamina(state,amount,now=coreNow(state)){
- if(!Number.isFinite(amount)||amount<0)throw new Error('體力回復數值不正確。');settleStamina(state,now);const before=state.stamina;state.stamina=coreCap(before+amount);if(state.stamina===100)state.staminaAt=now;return state.stamina-before;
+ if(!Number.isFinite(amount)||amount<0)throw new Error('體力回復數值不正確。');settleStamina(state,now);const before=state.stamina;state.stamina=coreCap(before+amount);if(state.stamina===CORE_RULES.maxStamina)state.staminaAt=now;return state.stamina-before;
 }
 export function spendStamina(state,amount,now=coreNow(state)){
  if(!Number.isFinite(amount)||amount<0)return false;settleStamina(state,now);if(state.stamina<amount)return false;state.stamina-=amount;return true;

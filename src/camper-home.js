@@ -1,9 +1,10 @@
+import {CAMPER_STARTERS} from '../content/furniture.js';
 // Keep owned items and migrate the former yard into the shared furniture box.
 export function settleCamperHome(state,canPlace=()=>true){
  const leftover=state.decor.filter(item=>item.id==='camper-table'&&(item.kind==='table'||item.type==='table'));if(leftover.length){state.removedStarterTable??=structuredClone(leftover[0]);state.decor=state.decor.filter(item=>!leftover.includes(item));if(state.lastFurnitureUsed==='camper-table')delete state.lastFurnitureUsed;}
  if(state.camperHomeVersion===1)return;
  state.decor=state.decor.map(item=>item.scene==='home'?{...item,stored:true}:item);
- const starters=[{kind:'bed',x:23,y:57,color:'#a1b5a5'},{kind:'bench',x:26,y:83,color:'#a38270'}];
+ const starters=CAMPER_STARTERS;
  for(const spec of starters){if(state.decor.length>=32||state.decor.some(item=>item.scene==='house'&&item.kind===spec.kind))continue;const item={version:2,id:'camper-'+spec.kind,scene:'house',stored:false,scale:1,stretchX:1,stretchY:1,rotation:0,...spec};if(state.decor.some(other=>other.id===item.id))continue;const candidates=[{x:item.x,y:item.y}];for(let y=48;y<=88;y+=4)for(let x=16;x<=84;x+=4)candidates.push({x,y});const free=candidates.find(point=>canPlace({...item,...point}));if(free)Object.assign(item,free);else item.stored=true;state.decor.push(item);}
  state.camperHomeVersion=1;
 }

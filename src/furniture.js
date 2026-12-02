@@ -1,21 +1,13 @@
+import {FURNITURE_DIRECTIONS} from '../content/furniture.js';
+export {FURNITURE_DIRECTIONS};
+import {FURNITURE_CATALOG} from '../content/furniture.js';
+export {FURNITURE_CATALOG};
 import {isRoomFurniture,normalizeRoomFurniture,furnitureType,roomSize,roomFootprint,roomPlacementError,roomAnchor,roomScreenRotation} from './room-grid.js';
 import {roomFurnitureObjectMarkup} from './room-furniture.js';
 import {getObjectArt} from './visual-system.js';
 import {projectWorld,getGroundProjection,groundDepth,roomSpriteSlope,roomObjectColorMatrix,floorObjectShadow,floorShadowLayer} from './depth-world.js';
-export const FURNITURE_CATALOG={
- kitchen:{name:'車內廚房',wood:20,w:26,d:18,h:12,color:'#aa8961'},wardrobe:{name:'車用衣櫃',wood:18,w:18,d:18,h:18,color:'#aa8961'},
- bench:{name:'收納長椅',wood:8,w:26,d:10,h:8,color:'#ac8861'},
- table:{name:'折疊餐桌',wood:12,w:26,d:18,h:8,color:'#ba936b'},
- chair:{name:'露營折疊椅',wood:5,w:12,d:12,h:10,color:'#9b7756'},
- large_bed:{name:'同居加大床',wood:0,shopOnly:true,price:120,w:34,d:28,h:6,color:'#a38a9c'},
- bed:{name:'房車單人床',wood:16,w:24,d:28,h:6,color:'#8eaa98'},
- shelf:{name:'車用收納櫃',wood:14,w:26,d:10,h:15,color:'#a98961'},
- rug:{name:'編織地毯',wood:4,w:30,d:22,h:0,color:'#b88f79'},
- planter:{name:'盆栽',wood:6,w:11,d:11,h:6,color:'#b37f62'}
-};
 const furnitureClamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const furnitureNumber=(v,fallback)=>Number.isFinite(v)?v:fallback;
-export const FURNITURE_DIRECTIONS=[{angle:180,label:'上',icon:'↑'},{angle:90,label:'左',icon:'←'},{angle:0,label:'下',icon:'↓'},{angle:270,label:'右',icon:'→'}];
 export function furnitureFacingAngle(angle=0){return ((Math.round(furnitureNumber(angle,0)/90)*90)%360+360)%360;}
 export function furnitureFacingLabel(angle=0){return FURNITURE_DIRECTIONS.find(d=>d.angle===furnitureFacingAngle(angle)).label;}
 export function normalizeFurniture(items=[]){return (Array.isArray(items)?items:[]).slice(0,34).map((item,i)=>{

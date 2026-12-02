@@ -1,12 +1,8 @@
+import {ROOM_GRID} from '../content/furniture.js';
+export {ROOM_GRID};
+import {ROOM_FURNITURE} from '../content/furniture.js';
+export {ROOM_FURNITURE};
 // The camper's only world coordinate system: cells across, cells toward camera, height up.
-export const ROOM_GRID=Object.freeze({width:6,depth:15,actorHeight:1.7,walkSpeed:2.4});
-export const ROOM_FURNITURE={
- bed:{w:2,d:4,h:.65,interaction:'rest'},large_bed:{w:3,d:4,h:.65,interaction:'rest'},
- table:{w:2,d:2,h:.9,interaction:'table'},bench:{w:2,d:1,h:1,interaction:'chair'},
- chair:{w:1,d:1,h:1,interaction:'chair'},shelf:{w:2,d:1,h:1.6,interaction:'wardrobe'},
- rug:{w:3,d:4,h:.015},planter:{w:1,d:1,h:.7},
- kitchen:{w:2,d:2,h:1.15,interaction:'cook'},wardrobe:{w:1,d:2,h:1.8,interaction:'wardrobe'}
-};
 let roomCamera=null,roomView=0,roomPan=null;
 export const furnitureType=item=>item?.type||item?.kind;
 export const isRoomFurniture=item=>(item?.version===3||typeof item?.type==='string')&&Number.isFinite(item.gridX)&&Number.isFinite(item.gridY);

@@ -1,7 +1,11 @@
+import {INVENTORY_RECIPES} from '../content/recipes.js';
+export {INVENTORY_RECIPES};
+import {LEGACY_ITEM_IDS} from '../content/items.js';
+export {LEGACY_ITEM_IDS};
+import {ITEM_CATEGORIES} from '../content/items.js';
+export {ITEM_CATEGORIES};
 import {coreItemEffects,isUnifiedCore,settleStamina} from '../core/game.js';
 // Canonical item quantities live in inventory. Legacy resource counters are adapters only.
-export const ITEM_CATEGORIES=Object.freeze({material:'材料',ingredient:'食材',food:'食物',medicine:'藥品',weapon:'武器',fuel:'燃油'});
-export const LEGACY_ITEM_IDS=Object.freeze({wood:'wood',food:'vegetable_soup',carrots:'carrot'});
 const inventoryBindings=new WeakMap(),INV_MAX=1000000000;
 const invQuantity=n=>Number.isFinite(n)?Math.max(0,Math.min(INV_MAX,Math.floor(n))):0;
 const invPositive=n=>Number.isSafeInteger(n)&&n>0&&n<=INV_MAX;
@@ -15,7 +19,6 @@ export function validateItems(config){
  const kit=config.starterKit;if(!kit||typeof kit.id!=='string'||!/^[a-z0-9-]{1,60}$/.test(kit.id)||!Array.isArray(kit.items)||!kit.items.length||kit.items.length>20||kit.items.some(i=>!seen.has(i.id)||!invPositive(i.quantity)))throw new Error('應急包設定不正確。');return config;
 }
 export function inventoryItem(catalog,id){return catalog.items.find(item=>item.id===id)||null;}
-export const INVENTORY_RECIPES=Object.freeze({vegetable_soup:{name:'煮蔬菜湯',ingredients:{carrot:2}},carrot_soup:{name:'煮蘿蔔湯',ingredients:{carrot:2,drinking_water:1}}});
 const invBagName=value=>Array.from(String(value||'').trim().normalize('NFC').replace(/[\u0000-\u001f\u007f]/g,'')).slice(0,20).join('');
 function invNewBagId(){if(typeof globalThis.crypto?.randomUUID==='function')return 'pouch_'+crypto.randomUUID();const bytes=new Uint8Array(16);if(globalThis.crypto?.getRandomValues)crypto.getRandomValues(bytes);else for(let i=0;i<16;i++)bytes[i]=Math.floor(Math.random()*256);bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const hex=Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');return 'pouch_'+[hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');}
 const invBagId=id=>typeof id==='string'&&/^pouch_[a-f0-9-]{36}$/.test(id);
