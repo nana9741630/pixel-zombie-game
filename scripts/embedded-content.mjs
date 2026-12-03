@@ -38,7 +38,7 @@ export function compactPlayerCSS(css){
 export function packEmbeddedMedia(payloads){
  let marker='__afterlight_media_';const original=JSON.stringify(payloads);while(original.includes(marker))marker+='_';const media=[],seen=new Map();
  function visit(value){
-  if(typeof value==='string'&&value.length>50000){const match=/^(data:image\/[a-zA-Z0-9.+-]+;base64,)([A-Za-z0-9+/]+=*)$/.exec(value);if(match){const bytes=Buffer.from(match[2],'base64');if(bytes.toString('base64')===match[2]){if(!seen.has(value)){seen.set(value,media.length);media.push({prefix:match[1],...encodeEmbeddedContent(bytes,{raw:true})});}return marker+seen.get(value);}}}
+  if(typeof value==='string'&&value.length>10000){const match=/^(data:image\/[a-zA-Z0-9.+-]+;base64,)([A-Za-z0-9+/]+=*)$/.exec(value);if(match){const bytes=Buffer.from(match[2],'base64');if(bytes.toString('base64')===match[2]){if(!seen.has(value)){seen.set(value,media.length);media.push({prefix:match[1],...encodeEmbeddedContent(bytes,{raw:true})});}return marker+seen.get(value);}}}
   if(Array.isArray(value))return value.map(visit);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,visit(v)]));return value;
  }
  return {payloads:visit(payloads),media,marker};
