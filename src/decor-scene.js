@@ -1,0 +1,28 @@
+import {ROOM_FURNITURE} from '../content/furniture.js';
+import {roomSize,furnitureType,roomYSort} from './room-grid.js';
+import {COMPOSED_OBSTACLES,COMPOSED_ROOM,composedRoomFreePoint} from './composed-room.js';
+import {COMPOSED_BASE_COLORS} from './composed-objects.js';
+export const decorSceneActive=(G,pack)=>!!(G?.decorModule?.sceneApplied&&!G.decorModule.migrationBlocked&&pack?.decorRoom&&pack?.decorDirections);
+export const decorSceneItems=G=>(G.decor||[]).filter(i=>!i.stored&&i.scene==='house'&&ROOM_FURNITURE[furnitureType(i)]);
+const decorWorld=(u,v)=>({x:u*6,y:(v-COMPOSED_ROOM.floorTop)/(COMPOSED_ROOM.floorBottom-COMPOSED_ROOM.floorTop)*15});
+export function decorItemLayout(item,art){
+ const size=roomSize(item),w=Math.min(.41,.20+size.w*.04),u=.29+w/2+(.55-w)*(size.w>=6?.5:item.gridX/(6-size.w)),v=.55+(item.gridY+size.d)/6*.39,h=w*(art?.rect?.[3]||1)/(art?.rect?.[2]||1)*941/1671;
+ const foot=decorWorld(u,v);return {u:u-w/2,v:v-h,w,h,foot,anchor:decorWorld(u,Math.min(.975,v+.03)),depth:roomYSort(foot.y,foot.x)};
+}
+export function decorBedItem(G){return decorSceneItems(G).find(i=>i.id===G.camperBedId&&['bed','large_bed'].includes(furnitureType(i)))||decorSceneItems(G).find(i=>['bed','large_bed'].includes(furnitureType(i)));}
+export function decorSceneObstacles(G,art){return [...COMPOSED_OBSTACLES.filter(r=>!['bed','kettle-kitchen','wicker-chair'].includes(r.id)),...decorSceneItems(G).filter(i=>furnitureType(i)!=='rug').map(i=>{const l=decorItemLayout(i,art(furnitureType(i),i.rotation)),p=decorWorld(l.u,l.v+l.h-.035);return {id:i.id,x:p.x,y:p.y,w:l.w*6,h:.65};})];}
+export function decorSceneStation(G,id,art,fallback,preferredId=null){
+ const kinds={bed:['bed','large_bed'],kitchen:['kitchen'],chair:['bench','chair','table'],wardrobe:['wardrobe','shelf'],plants:['planter']},preferred=decorSceneItems(G).find(i=>i.id===preferredId&&kinds[id]?.includes(furnitureType(i))),item=preferred||(id==='bed'?decorBedItem(G):id==='plants'?null:decorSceneItems(G).find(i=>kinds[id]?.includes(furnitureType(i))));
+ if(!item)return fallback;const l=decorItemLayout(item,art(furnitureType(item),item.rotation));return {...fallback,anchor:composedRoomFreePoint(l.anchor,[],decorSceneObstacles(G,art))};
+}
+export function decorBedMetrics(metrics,G,art,atlas){
+ const item=decorBedItem(G);if(!item)return metrics;const l=decorItemLayout(item,art(furnitureType(item),item.rotation)),b=metrics.imageBox,ref=[.445,.37,.36,.235],width=b.width*l.w/ref[2],height=b.height*l.h/ref[3];
+ const facing=((item.rotation||0)%360+360)%360;return {...metrics,bedDepth:l.depth,imageBox:{x:b.x+b.width*l.u-ref[0]*width,y:b.y+b.height*l.v-ref[1]*height,width,height},actorImageHeight:COMPOSED_ROOM.actorImageHeight*b.height/height,bedLayout:{...atlas.bedLayout,centerU:.445+(facing===90?.23:facing===270?.77:.5)*.36,actorBottom:facing===180?.435:.53,actorHeight:.085*b.height/height,quiltOffset:.032,quiltRegion:{x:.445,y:.37,w:.36,h:.28}}};
+}
+export function decorFurnitureMarkup(G,box,art){return decorSceneItems(G).map(item=>{
+ const type=furnitureType(item),a=art(type,item.rotation);if(!a)return '';const l=decorItemLayout(item,a),[x,y,w,h]=a.rect,key=item.id.replace(/[^\w-]/g,''),base=COMPOSED_BASE_COLORS[{bed:'bed',kitchen:'kitchen',bench:'chair',chair:'chair'}[type]]||'#aa8961',rgb=[1,3,5].map(i=>parseInt((item.color||base).slice(i,i+2),16)/(parseInt(base.slice(i,i+2),16)||1));
+ const style=`position:absolute;left:${(box.x+box.width*l.u)/7.2}%;top:${(box.y+box.height*l.v)/6.4}%;width:${box.width*l.w/7.2}%;height:${box.height*l.h/6.4}%;pointer-events:none`,picture=suffix=>`<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" preserveAspectRatio="none"><defs><filter id="room-tint-${key}${suffix}" color-interpolation-filters="sRGB"><feColorMatrix values="${rgb[0]} 0 0 0 0 0 ${rgb[1]} 0 0 0 0 0 ${rgb[2]} 0 0 0 0 0 1 0"/></filter></defs><svg viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" overflow="hidden"><image href="${a.url}" width="${a.width}" height="${a.height}" filter="url(#room-tint-${key}${suffix})"/></svg></svg>`;
+ const front={0:'polygon(0 79%,100% 79%,100% 100%,0 100%)',90:'polygon(88% 38%,100% 38%,100% 100%,88% 100%)',180:'polygon(0 25%,100% 25%,100% 100%,0 100%)',270:'polygon(0 38%,12% 38%,12% 100%,0 100%)'}[item.rotation||0];
+ return `<div class="decor-room-piece" data-decor-room-piece="${key}" data-rotation="${item.rotation}" style="${style};z-index:${l.depth};filter:drop-shadow(0 3px 2px #92785c33)">${picture('')}</div>`+(['bed','large_bed'].includes(type)?`<div data-decor-bed-front="${key}" aria-hidden="true" style="${style};z-index:${l.depth+35};clip-path:${front}">${picture('-front')}</div>`:'');
+ }).join('');}
+export function decorHotspotsMarkup(G,box,art){return decorSceneItems(G).map(item=>{const kind=furnitureType(item),id=['bed','large_bed'].includes(kind)?'bed':kind==='kitchen'?'kitchen':['bench','chair','table'].includes(kind)?'chair':['wardrobe','shelf'].includes(kind)?'wardrobe':kind==='planter'?'plants':null;if(!id)return '';const action={bed:'rest',kitchen:'cook',chair:'read-story',wardrobe:'wardrobe',plants:'garden'}[id],l=decorItemLayout(item,art(kind,item.rotation));return `<button class="scene-hotspot composed-hotspot" data-room-piece="${item.id}" data-composed-object="${id}" data-${id==='wardrobe'?'page':'action'}="${action}" style="left:${(box.x+box.width*l.u)/7.2}%;top:${(box.y+box.height*l.v)/6.4}%;width:${box.width*l.w/7.2}%;height:${box.height*l.h/6.4}%" aria-label="${{bed:'床鋪 · 休息',kitchen:'小廚房 · 料理',chair:'藤椅 · 旅行手帳',wardrobe:'衣櫃',plants:'菜園'}[id]}"><span>${{bed:'休息',kitchen:'料理',chair:'旅行手帳',wardrobe:'衣櫃',plants:'菜園'}[id]}</span></button>`;}).join('');}
