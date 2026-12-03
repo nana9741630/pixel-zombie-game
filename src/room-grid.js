@@ -29,8 +29,8 @@ export function roomSceneMetrics(viewWidth,viewHeight,config={}){
 }
 export function setRoomProjection(metrics){roomCamera=metrics?.grid?metrics:null;}
 export const getRoomProjection=()=>roomCamera;
-// An affine screen mapping; no perspective matrix or projective denominator.
-export function project(x,y,z=0){const m=roomCamera;if(!m)throw new Error('房車場景尚未設定。');const p=roomViewPoint({x,y}),size=roomViewSize(),v=p.y/size.depth,scale=.85+.15*roomClamp(v,0,1);return {x:m.x+m.width*p.x/size.width,y:m.y+m.height*v-z*m.cellWidth/m.pixelAspect*scale,scale,depth:roomYSort(y,x)};}
+// Foot coordinates remain calibrated to the image; optional camera depth scales sprites uniformly.
+export function project(x,y,z=0){const m=roomCamera;if(!m)throw new Error('房車場景尚未設定。');const p=roomViewPoint({x,y}),size=roomViewSize(),v=p.y/size.depth,scale=m.spritePerspective?m.spritePerspective.nearScale*roomClamp(((m.y+m.height*v-m.imageBox.y)/m.imageBox.height-m.spritePerspective.vanishV)/(m.spritePerspective.nearV-m.spritePerspective.vanishV),m.spritePerspective.minScale??.6,1):.85+.15*roomClamp(v,0,1);return {x:m.x+m.width*p.x/size.width,y:m.y+m.height*v-z*m.cellWidth/m.pixelAspect*scale,scale,depth:roomYSort(y,x)};}
 export function unproject(point){const m=roomCamera;if(!m)throw new Error('房車場景尚未設定。');const size=roomViewSize();return roomWorldPoint({x:(point.x-m.x)/m.width*size.width,y:(point.y-m.y)/m.height*size.depth});}
 export const roomYSort=(y,x=0)=>100+Math.round(roomViewPoint({x,y}).y*1000);
 export function roomActorLayout(point,height=ROOM_GRID.actorHeight){const foot=project(point.x,point.y),head=project(point.x,point.y,height),h=foot.y-head.y;return {x:foot.x/720*100,y:foot.y/640*100,w:h*roomCamera.pixelAspect*.8/720*100,h:h/640*100,depth:roomYSort(point.y,point.x)+1,worldHeight:height};}
