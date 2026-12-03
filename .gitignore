@@ -7,3 +7,4 @@ node_modules/
 
 .studio-data/
 cloudflared*.exe
+play-mobile-*.html
