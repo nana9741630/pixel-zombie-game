@@ -54,6 +54,10 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=stripModule(await read('src/camper-home.js'));
  const roomGrid=stripModule(await read('src/room-grid.js'));
+ const roomSolids=stripModule(await read('src/room-3d.js')).replace(/\broomCamera\b/g,'legacySolidCamera');
+ const isometricArtCode=stripModule(await read('src/isometric-art.js'));
+ const isometricRoom=stripModule(await read('src/isometric-room.js'));
+ const isometricCamper=stripModule(await read('src/isometric-camper.js'));
  const composedObjects=stripModule(await read('src/composed-objects.js'));
  const decorSceneCode=stripModule(await read('src/decor-scene.js'));
  const composedRoom=stripModule(await read('src/composed-room.js'));
@@ -87,7 +91,8 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const travel=stripModule(await read('src/travel-map.js'));
  const visuals=validateVisualPack(JSON.parse(await read('content/visuals.json')));
  const sourceVisuals=JSON.parse(await readFile(new URL('content/visuals.json',root),'utf8'));
- for(const key of ['decorRoom','decorDirections'])if(visuals[key]?.image===sourceVisuals[key]?.image){const path=key==='decorRoom'?'empty-room-mobile.webp':'directions-mobile.webp';visuals[key].image='data:image/webp;base64,'+(await readFile(new URL('assets/rv/decor/'+path,root))).toString('base64');if(key==='decorRoom'){visuals[key].width=471;visuals[key].height=836;visuals[key].frames=[[0,0,471,836]];}else{visuals[key].width=800;visuals[key].height=800;visuals[key].frames=JSON.parse(await readFile(new URL('assets/rv/decor/mobile-frames.json',root),'utf8'));}}
+ for(const key of ['isoRoom','isoFurniture'])if(visuals[key]?.image===sourceVisuals[key]?.image){const isRoom=key==='isoRoom',path=isRoom?'room-mobile.webp':'furniture-mobile.webp',oldWidth=visuals[key].width,oldHeight=visuals[key].height,width=isRoom?640:800,height=isRoom?800:800;visuals[key]={...visuals[key],width,height,image:'data:image/webp;base64,'+(await readFile(new URL('assets/rv/isometric/'+path,root))).toString('base64'),frames:visuals[key].frames.map(([x,y,w,h])=>[x/oldWidth*width,y/oldHeight*height,w/oldWidth*width,h/oldHeight*height])};}
+ for(const key of ['decorRoom','decorDirections'])if(visuals[key]?.image===sourceVisuals[key]?.image){const path=key==='decorRoom'?'empty-room-mobile.webp':'directions-compact.webp';visuals[key].image='data:image/webp;base64,'+(await readFile(new URL('assets/rv/decor/'+path,root))).toString('base64');if(key==='decorRoom'){visuals[key].width=471;visuals[key].height=836;visuals[key].frames=[[0,0,471,836]];}else{visuals[key].width=640;visuals[key].height=640;visuals[key].frames=JSON.parse(await readFile(new URL('assets/rv/decor/mobile-frames.json',root),'utf8')).map(r=>r.map(n=>n*.8));}}
  const factoryEntry=JSON.parse(await readFile(new URL('content/art.json',root),'utf8')).entry;
  for(let i=0;i<art.entry.slides.length;i++)if(art.entry.slides[i].image===factoryEntry.slides[i]?.image)art.entry.slides[i].image='data:image/webp;base64,'+(await readFile(new URL('assets/entry/mobile/slide-'+i+'.webp',root))).toString('base64');
  const factoryObjects=JSON.parse(await readFile(new URL('content/visuals.json',root),'utf8')).composedObjects;
@@ -95,13 +100,14 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  if(visuals.composedObjects)delete visuals.composedObjects.previousAssetHashes;
  delete visuals.roomLayout; // Legacy projective surface atlas is not part of the fixed illustration scene.
  if(visuals.gardenGrowth?.integratedSoil)delete visuals.gardenPlanter; // Unused by combined soil cards; source/custom legacy art remains intact.
- delete visuals.materials; // The current 2.5D editor uses the illustrated direction atlases.
+ // The isometric room shares these material tiles with every movable solid.
+ if(visuals.materials?.image===sourceVisuals.materials?.image)visuals.materials={...visuals.materials,width:320,height:320,frames:visuals.materials.frames.map(r=>r.map(n=>n/2)),image:'data:image/webp;base64,'+(await readFile(new URL('assets/room-3d/materials-mobile.webp',root))).toString('base64')};
  // Compact only the exact factory wall atlas in portable downloads. Originals and
  // custom art are untouched; pixels keep their original dimensions/frame rectangles.
  const factoryWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas.webp',root));
- const mobileWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas-mobile.webp',root));
- for(const key of ['room','roomBack','roomLeft','roomRight'])if(visuals[key]&&Buffer.from(visuals[key].image.split(',')[1],'base64').equals(factoryWalls))visuals[key].image='data:image/webp;base64,'+mobileWalls.toString('base64');
- const emptyRoomSource=await readFile(new URL('assets/rv/interactive-bed/room.webp',root));if(visuals.composedRoom&&Buffer.from(visuals.composedRoom.image.split(',')[1],'base64').equals(emptyRoomSource)){const layersMatch=visuals.composedObjects?.sourceHash===visualFingerprint(visuals.composedRoom.image);visuals.composedRoom.image='data:image/webp;base64,'+(await readFile(new URL('assets/rv/interactive-bed/room-mobile.webp',root))).toString('base64');if(layersMatch)visuals.composedObjects.sourceHash=visualFingerprint(visuals.composedRoom.image);}
+ const mobileWalls=await readFile(new URL('assets/rv/muted-natural/room-atlas-legacy-compact.webp',root));
+ for(const key of ['room','roomBack','roomLeft','roomRight'])if(visuals[key]&&Buffer.from(visuals[key].image.split(',')[1],'base64').equals(factoryWalls)){visuals[key].image='data:image/webp;base64,'+mobileWalls.toString('base64');visuals[key].restoreFrameSize=true;}
+ const emptyRoomSource=await readFile(new URL('assets/rv/interactive-bed/room.webp',root));if(visuals.composedRoom&&Buffer.from(visuals.composedRoom.image.split(',')[1],'base64').equals(emptyRoomSource)){const layersMatch=visuals.composedObjects?.sourceHash===visualFingerprint(visuals.composedRoom.image);visuals.composedRoom.image='data:image/webp;base64,'+(await readFile(new URL('assets/rv/interactive-bed/room-legacy-compact.webp',root))).toString('base64');visuals.composedRoom.restoreFrameSize=true;if(layersMatch)visuals.composedObjects.sourceHash=visualFingerprint(visuals.composedRoom.image);}
  // The dog portrait is displayed at thumbnail size; retain sharp pixel edges and
  // keep full-resolution originals and all authored images/crops untouched.
  const dogSource=await readFile(new URL('assets/characters/dog/portrait.webp',root));
@@ -116,7 +122,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${decorSceneCode}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${buildInfo}\n${entry}\n${furniture}\n${furnitureEditor}\n${rebirthModules}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(compactPlayerCSS(css))};document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${decorSceneCode}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${buildInfo}\n${entry}\n${furniture}\n${furnitureEditor}\n${roomSolids}\n${isometricArtCode}\n${isometricRoom}\n${isometricCamper}\n${rebirthModules}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(compactPlayerCSS(css))};document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource,{raw:true});
