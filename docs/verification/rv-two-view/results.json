@@ -1,0 +1,102 @@
+{
+  "viewport": "390x844",
+  "steps": [
+    {
+      "step": "start",
+      "view": 0,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 0,
+        "y": 1,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "move bed",
+      "view": 0,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "switch camera only",
+      "view": 180,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 1,
+        "y": 1,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "drag in reverse view",
+      "view": 180,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "return camera",
+      "view": 0,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "bed rest menu retained",
+      "view": 180,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    },
+    {
+      "step": "bed rest menu retained",
+      "view": 0,
+      "bed": {
+        "id": "prototype-bed",
+        "x": 0,
+        "y": 0,
+        "rotation": 0
+      }
+    }
+  ],
+  "finalBed": {
+    "version": 3,
+    "id": "prototype-bed",
+    "type": "bed",
+    "scene": "house",
+    "gridX": 0,
+    "gridY": 0,
+    "rotation": 0,
+    "scale": 1,
+    "stretchX": 1,
+    "stretchY": 1,
+    "color": "#8eaa98",
+    "stored": false
+  },
+  "projectionScale": {
+    "a": 0.5416666666666666,
+    "b": 0,
+    "c": 0,
+    "d": 0.5416666666666666
+  },
+  "saveFormatChanged": false,
+  "cameraPersisted": false,
+  "apply": "one existing commitDecorDraft",
+  "cancel": "discarded draft",
+  "bedInteraction": "rest menu at both views; reverse sleep next day +30; wake and reload pass",
+  "errors": [],
+  "requests": []
+}

@@ -38,3 +38,36 @@ ISO_HTML=play.html node scripts/check-isometric-camper.cjs
 ```
 
 可用 `ISO_ARTIFACTS` 指定截圖目錄；需要 Playwright 與 Chromium。離線邏輯檢查用會保留存檔的 `play.html`，手機測試版依原規則每次開啟重備物資與任務。
+
+
+## 雙視角 2D 原型（2026-12-04，僅本機）
+
+在 `prototype/rv-two-view` 開發，從 `restructure/unified` 的 `244a9bb` 分出；不改 main、不發布、不取代已交付的 HTML。
+
+原始頁面加 `?rv-two-view=1` 才載入 `content/rv-two-view.json` 並顯示主視角／對向 180° 按鈕。未加參數維持原有固定視角與素材。鏡頭只存於模組的暫時變數，重新載入回主視角，`G`、草稿、復原及存檔格式都不增加鏡頭欄位。未開放 90°／270°。
+
+房間物理尺寸仍是既有 6×6 佈置區加前方 2 格生活走道（6×8）；轉鏡頭將顯示座標換成 `(6-x,8-y)`，反投影後才交給原拖移／放置函式。格位與家具實際 rotation 不變。主畫面與佈置都用 `isoRoomMarkup`、同一個 `isoSpriteLayout`、同一個 SVG 比例與素材。
+
+`ISO_FIXTURES` 記錄固定位置：北牆 y=0 的門 x=2.4～3.3、西側 x=-0.9～0 的種植架 y=2.1～6.5、東側窗、南側前窗及既有物資籃。0° 看西／北牆，180° 看東／南牆。對向的北門只露近側門檻，種植架露出背板；背後物資籃被東牆遮住，不搬到可見的另一邊。原主圖不變。
+
+`assets/rv/two-view/room-180-source.png` 是依主圖風格及物理配置獨立生成的對向背景；`table-rug-source.png` 是四方向獨立桌／地毯圖集。PNG 原件保留，網頁用 WebP；床和椅子取原有圖集的獨立方向圖。沒有鏡射、斜拉原圖或用立方體代替成品。所有素材保持原圖比例。對向床頭板的遮擋與人物、被子錨點是素材設定，沒有新增睡覺結算或互動流程。
+
+地毯先畫在地板層，家具各自的接地陰影隨世界格位投影，家具與人物按鏡頭下的遠近重新排序，近側種植架背板也有遮擋層。沿用既有放置碰撞規則，此輪沒有變更可重疊規則或擴充其他家具素材。
+
+### 驗證
+
+```sh
+PORT=3068 npm start
+NODE_PATH=/tmp/afterlight-test/node_modules ISO_TEST_URL='http://127.0.0.1:3068/?rv-two-view=1' node scripts/check-isometric-two-view.cjs
+NODE_PATH=/tmp/afterlight-test/node_modules ISO_TEST_URL='http://127.0.0.1:3068/' node scripts/check-isometric-camper.cjs
+npm run check
+npm test
+```
+
+Playwright 必須可由 Node 載入；若已安裝在一般相依目錄可省略 `NODE_PATH`。截圖輸出目錄可用 `ISO_ARTIFACTS` 指定。測試只使用隔離的瀏覽器 context，每次重備物資／任務和四件測試家具，不覆寫玩家瀏覽器資料。
+
+390×844 Chromium 手機模式以 CDP 真實 touchStart／touchMove／touchEnd 事件測試：床 `(0,1)` → `(1,1)` → 轉 180° 仍為 `(1,1)` → 拖到 `(0,0)` → 轉回仍為 `(0,0)`；id 與 rotation=0 全程不變，完成前存檔不變，完成只執行原套用交易一次。另驗證取消、兩面點床休息、對向睡到隔天 +30 體力、抓起睡者起床、重載保留家具。這是手機瀏覽器模擬，未宣稱實機驗證。
+
+同尺寸主畫面截圖與操作紀錄在 `docs/verification/rv-two-view/`。其兩張圖使用完全相同投影縮放（0.5416666667），同一份套用後資料。先確認這兩面，再製作其他角度與家具。
+
+原 587 項單元測試和舊回歸腳本全部保留，新增 7 項雙視角測試，共 594 項；本輪沒有封存、刪除或跳過舊測試。戀愛 10 心、工作室、存檔、家具成本、套用／取消交易及角色互動程式保持原有流程。

@@ -1,3 +1,4 @@
+import {configureIsoPrototype} from './isometric-art.js';
 import {mountIsometricCamper} from './isometric-camper.js';
 import {decorSceneActive,decorBedItem,decorFurnitureMarkup,decorHotspotsMarkup,decorSceneStation,decorBedMetrics,decorSceneObstacles} from './decor-scene.js';
 import {MOD_decor,initializeDecor,legacyDecorScreen,decorSceneBindings} from '../mods/decor.js';
@@ -57,6 +58,8 @@ applyArtInterface(document.body,artwork.ui);document.body.dataset.playerUi='full
 const officialCharacters=await fetch('/content/characters.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('角色設定載入失敗。');return r.json();});
 const npcConfig=validateCharacters(officialCharacters);
 const officialVisuals=await fetch('/content/visuals.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('視覺素材載入失敗。');return r.json();});
+// Local-only camera prototype; the normal player and save payload stay unchanged.
+if(new URLSearchParams(location.search).get('rv-two-view')==='1')configureIsoPrototype(officialVisuals,await fetch('/content/rv-two-view.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('雙視角原型素材載入失敗');return r.json();}));
 const visualSystem=createVisualSystem(officialVisuals,{traveler:artwork.portraits.traveler,gardener:artwork.portraits.linmu,survivor:npcConfig.characters.find(n=>n.id==='npc_02')?.portrait||''});
 const officialAvatarArt=await fetch('/content/avatar-art.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('捏角素材載入失敗');return r.json();});
 const detailedAvatar=await createAvatarArt(officialAvatarArt,officialVisuals);setAvatarArtRenderer((...args)=>detailedAvatar.markup(...args));
