@@ -1,3 +1,4 @@
+import {applyIsoNewGameLayout} from './isometric-interior.js';
 import {configureIsoPrototype} from './isometric-art.js';
 import {mountIsometricCamper} from './isometric-camper.js';
 import {decorSceneActive,decorBedItem,decorFurnitureMarkup,decorHotspotsMarkup,decorSceneStation,decorBedMetrics,decorSceneObstacles} from './decor-scene.js';
@@ -12,7 +13,7 @@ import {MOD_rv_scene,camperHotspotsMarkup,sleepCamper,restoreCamperPresentation}
 import {GAME_MODULES} from '../mods/registry.js';
 import {ROAD_ENCOUNTER} from '../content/zombies.js';
 import {PLAYER_START_RESOURCES} from '../content/items.js';
-import {createGameCore,initializeCoreState,isUnifiedCore} from '../core/game.js';
+import {CORE_RULES,createGameCore,initializeCoreState,isUnifiedCore} from '../core/game.js';
 import {createSaveStore} from '../core/save.js';
 import {mountCoreDebug} from '../core/ui.js';
 import {legacyCoreObservation} from './unified-core.js';
@@ -59,7 +60,9 @@ const officialCharacters=await fetch('/content/characters.json',{cache:'no-store
 const npcConfig=validateCharacters(officialCharacters);
 const officialVisuals=await fetch('/content/visuals.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('視覺素材載入失敗。');return r.json();});
 // Local-only camera prototype; the normal player and save payload stay unchanged.
-if(new URLSearchParams(location.search).get('rv-two-view')==='1')configureIsoPrototype(officialVisuals,await fetch('/content/rv-two-view.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('雙視角原型素材載入失敗');return r.json();}));
+const rvPrototypeMode=new URLSearchParams(location.search).get('rv-two-view');
+const rvPrototypeConfig=['1','legacy'].includes(rvPrototypeMode)?await fetch(rvPrototypeMode==='1'?'/content/rv-four-view.json':'/content/rv-two-view.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('房車試玩素材載入失敗');return r.json();}):null;
+if(rvPrototypeConfig)configureIsoPrototype(officialVisuals,rvPrototypeConfig);
 const visualSystem=createVisualSystem(officialVisuals,{traveler:artwork.portraits.traveler,gardener:artwork.portraits.linmu,survivor:npcConfig.characters.find(n=>n.id==='npc_02')?.portrait||''});
 const officialAvatarArt=await fetch('/content/avatar-art.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('捏角素材載入失敗');return r.json();});
 const detailedAvatar=await createAvatarArt(officialAvatarArt,officialVisuals);setAvatarArtRenderer((...args)=>detailedAvatar.markup(...args));
@@ -88,6 +91,7 @@ function loadTravelerState(key){
 let value=initial(),loadedSave=false;const stored=gameSave.read(key);if(stored){loadedSave=true;value={...value,...stored};if(stored.arrivalComplete===undefined)value.arrivalComplete=true;}
 if(gameplayTest&&!loadedSave)value={...value,...createGameplayTestState(itemCatalog)};
 if(relationshipTest&&!loadedSave&&globalThis.__relationshipDemoSeed)value={...value,...structuredClone(globalThis.__relationshipDemoSeed)};
+if(rvPrototypeConfig?.version===2&&(!loadedSave||gameplayTest))applyIsoNewGameLayout(value,rvPrototypeConfig);
 restoreCamperPresentation(value,!!officialVisuals.composedRoom);
 value.decor=value.decorModule?.version===1?value.decor||[]:(Array.isArray(value.decor)?value.decor:[]).map((item,i)=>normalizeFurniture([{...item,id:typeof item.id==='string'&&/^[\w-]{1,64}$/.test(item.id)?item.id:'legacy-'+i}])[0]);
 settleCamperHome(value,item=>{const map=worldConfig.maps.find(m=>m.id==='house');return !furniturePlacementError(item,value.decor,map,[map.spawn,...map.portals,...map.services]);});
@@ -143,7 +147,18 @@ function isoInteraction(target,drop=false){
 }
 function mountLivingIsometricRoom(){
  if(!composedActive()||!officialVisuals.isoRoom||!officialVisuals.isoFurniture)return;const host=$('.scene-plane');if(!host)return;
- isoCamper=mountIsometricCamper(host,s,{materials:officialVisuals.materials,visualPack:officialVisuals,portrait:id=>scenePortrait(id==='player'?'traveler':'npc:'+id),restPortrait:()=>!s.avatar&&s.outfit==='wanderer'?visualSystem.restMarkup():scenePortrait('traveler'),climbPortrait:()=>!s.avatar&&s.outfit==='wanderer'?visualSystem.climbMarkup():scenePortrait('traveler'),residents:residentActors,onChange:save,onInteract:t=>isoInteraction(t),onFurnitureDrop:t=>isoInteraction(t,true),onPerson:id=>people(id),notify:toast,reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches,onPhase:phase=>{const shell=$('.game-shell');if(shell){shell.dataset.camperPhase=phase;shell.dataset.bedActive=String(phase!=='awake');shell.setAttribute('aria-busy',String(!['awake','sleeping'].includes(phase)));}}});
+ isoCamper=mountIsometricCamper(host,s,{materials:officialVisuals.materials,visualPack:officialVisuals,portrait:id=>scenePortrait(id==='player'?'traveler':'npc:'+id),restPortrait:()=>!s.avatar&&s.outfit==='wanderer'?visualSystem.restMarkup():scenePortrait('traveler'),climbPortrait:()=>!s.avatar&&s.outfit==='wanderer'?visualSystem.climbMarkup():scenePortrait('traveler'),residents:residentActors,onChange:save,onInteract:t=>isoInteraction(t),onFurnitureDrop:t=>isoInteraction(t,true),onRestRequest:(item,decision)=>showIsoRestConfirmation(item,decision),onPerson:id=>people(id),notify:toast,reduced:()=>matchMedia('(prefers-reduced-motion: reduce)').matches,onPhase:phase=>{const shell=$('.game-shell');if(shell){shell.dataset.camperPhase=phase;shell.dataset.bedActive=String(phase!=='awake');shell.setAttribute('aria-busy',String(!['awake','sleeping'].includes(phase)));}}});
+}
+
+function showIsoRestConfirmation(item,decision){
+ const quote=survivalRestQuote(s),overlay=document.createElement('div'),abort=new AbortController();overlay.className='overlay system-overlay iso-rest-confirmation';
+ overlay.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-label="要休息嗎？"><h2>要休息嗎？</h2><p>休息至第 ${quote.day} 日 08:00<br>體力回復 ${CORE_RULES.sleepRecovery} 點</p><div class="iso-rest-choices"><button type="button" data-rest-cancel>取消</button><button type="button" data-rest-confirm>確認休息</button></div></section>`;
+ document.body.append(overlay);const cancel=()=>decision.cancel();
+ overlay.querySelector('[data-rest-cancel]').onclick=cancel;
+ const confirmButton=overlay.querySelector('[data-rest-confirm]');let armed=false;confirmButton.onpointerdown=()=>{armed=true;};confirmButton.onpointercancel=()=>{armed=false;};
+ confirmButton.onclick=e=>{if(e.detail>0&&!armed)return;armed=false;overlay.querySelectorAll('button').forEach(b=>b.disabled=true);decision.confirm();};
+ overlay.onclick=e=>{if(e.target===overlay)cancel();};document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}},{capture:true,signal:abort.signal});overlay.querySelector('[data-rest-cancel]').focus();
+ return ()=>{abort.abort();overlay.remove();};
 }
 
 function applyCamperPhase(phase,station){

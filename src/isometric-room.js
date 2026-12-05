@@ -1,3 +1,4 @@
+import {isoInteriorMarkup} from './isometric-interior.js';
 import {COMPOSED_BASE_COLORS} from './composed-objects.js';
 import {gardenStage} from '../mods/farm-state.js';
 import {isoArtFrame} from './isometric-art.js';
@@ -9,15 +10,17 @@ export const ISO_ROOM=Object.freeze({width:6,depth:8,unit:46,originX:414,originY
 // View state is ephemeral: never put it on G, a decor draft, undo history or a save.
 let isoCameraView=0;
 export function getIsoView(){return isoCameraView;}
-export function setIsoView(view){if(view!==0&&view!==180)throw new RangeError('原型只支援 0° 與 180°');isoCameraView=view;return view;}
-export function isoViewPoint(x,y,view=0){return view===180?{x:ISO_ROOM.width-x,y:ISO_ROOM.depth-y}:{x,y};}
-export function isoProject(x,y,z=0,view=0){const p=isoViewPoint(x,y,view);return {x:ISO_ROOM.originX+(p.x-p.y)*ISO_ROOM.unit,y:ISO_ROOM.originY+(p.x+p.y)*ISO_ROOM.unit/2-z*ISO_ROOM.unit};}
-export function isoUnproject(x,y,view=0){const a=(x-ISO_ROOM.originX)/ISO_ROOM.unit,b=(y-ISO_ROOM.originY)/(ISO_ROOM.unit/2);return isoViewPoint((a+b)/2,(b-a)/2,view);}
-export function isoClientPoint(svg,clientX,clientY){const matrix=svg.getScreenCTM();if(!matrix)return null;const p=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());return isoUnproject(p.x,p.y,Number(svg.dataset.cameraView)||0);}
-export function isoCameraControls(art,disabled=false){return art?.twoView?`<nav class="iso-camera-controls" aria-label="房間視角">${[0,180].map(view=>`<button type="button" data-iso-view="${view}" aria-pressed="${getIsoView()===view}" ${disabled?'disabled':''}>${view===0?'主視角':'對向 180°'}</button>`).join('')}</nav>`:'';}
+export function setIsoView(view){if(![0,90,180,270].includes(view))throw new RangeError('視角必須是 0°、90°、180° 或 270°');isoCameraView=view;return view;}
+export function isoViewPoint(x,y,view=0){const dx=x-3,dy=y-4;return view===90?{x:3-dy,y:4+dx}:view===180?{x:3-dx,y:4-dy}:view===270?{x:3+dy,y:4-dx}:{x,y};}
+export function isoCameraSpace(art,view=0){return art?.fullBleed?{...ISO_ROOM,...art.cameras?.[view],viewHeight:1560}:ISO_ROOM;}
+export function isoSvgSpace(svg){return {...ISO_ROOM,originX:Number(svg.dataset.originX)||ISO_ROOM.originX,originY:Number(svg.dataset.originY)||ISO_ROOM.originY,unit:Number(svg.dataset.unit)||ISO_ROOM.unit};}
+export function isoProject(x,y,z=0,view=0,space=ISO_ROOM){const p=isoViewPoint(x,y,view);return {x:space.originX+(p.x-p.y)*space.unit,y:space.originY+(p.x+p.y)*space.unit/2-z*space.unit};}
+export function isoUnproject(x,y,view=0,space=ISO_ROOM){const a=(x-space.originX)/space.unit,b=(y-space.originY)/(space.unit/2);return isoViewPoint((a+b)/2,(b-a)/2,(360-view)%360);}
+export function isoClientPoint(svg,clientX,clientY){const matrix=svg.getScreenCTM();if(!matrix)return null;const p=new DOMPoint(clientX,clientY).matrixTransform(matrix.inverse());return isoUnproject(p.x,p.y,Number(svg.dataset.cameraView)||0,isoSvgSpace(svg));}
+export function isoCameraControls(art,disabled=false){if(art?.fullBleed)return `<nav class="iso-camera-controls" aria-label="房間視角"><button type="button" data-iso-turn="-90" aria-label="向左轉 90 度" ${disabled?'disabled':''}>‹</button><span data-iso-view-label>${getIsoView()}°</span><button type="button" data-iso-turn="90" aria-label="向右轉 90 度" ${disabled?'disabled':''}>›</button></nav>`;return art?.twoView?`<nav class="iso-camera-controls" aria-label="房間視角">${[0,180].map(view=>`<button type="button" data-iso-view="${view}" aria-pressed="${getIsoView()===view}" ${disabled?'disabled':''}>${view===0?'主視角':'對向 180°'}</button>`).join('')}</nav>`:'';}
 // Physical fixture positions are shared by both backgrounds. Near walls are cut away.
 export const ISO_FIXTURES=Object.freeze({door:{wall:'north',x:[2.4,3.3],y:0},garden:{wall:'west',x:[-.9,0],y:[2.1,6.5],height:.8},basket:{x:6.1,y:6.5},windows:{west:[[1,3.3],[4,6.3]],north:[[.6,2.3],[3.5,5.4]],east:[[1,3.3],[4,6.3]],south:[[.6,5.4]]}});
-export function isoVisibleWalls(view=0){return view===180?['east','south']:['west','north'];}
+export function isoVisibleWalls(view=0){return ({0:['west','north'],90:['south','west'],180:['east','south'],270:['north','east']})[view]||['west','north'];}
 export function isoDepth(x,y,view=0){const p=isoViewPoint(x,y,view);return p.x+p.y;}
 export const isoItems=G=>(G.decor||[]).filter(i=>!i.stored&&i.scene==='house'&&ROOM_FURNITURE[furnitureType(i)]);
 export function isoWalkable(p,items){return Number.isFinite(p?.x)&&Number.isFinite(p?.y)&&p.x>=.2&&p.x<=5.8&&p.y>=.2&&p.y<=7.8&&!items.some(i=>{if(furnitureType(i)==='rug')return false;const r=roomSize(i);return p.x>i.gridX-.14&&p.x<i.gridX+r.w+.14&&p.y>i.gridY-.14&&p.y<i.gridY+r.d+.14;});}
@@ -33,11 +36,12 @@ export function isoFurnitureFaces(item){
 export function isoBedPoint(item){const r=roomSize(item),base=ROOM_FURNITURE[furnitureType(item)],a=-(item.rotation||0)*Math.PI/180,y=-base.d*.28;return {x:item.gridX+r.w/2-y*Math.sin(a),y:item.gridY+r.d/2+y*Math.cos(a),z:.70};}
 export function isoSpriteLayout(item,art,view=0){
  const frame=isoArtFrame(art,furnitureType(item),item.rotation,view);if(!frame)return null;
- const r=roomSize(item),p=isoProject(item.gridX+r.w/2,item.gridY+r.d/2,0,view),front=isoProject(view===180?item.gridX:item.gridX+r.w,view===180?item.gridY:item.gridY+r.d,0,view),maxW=(r.w+r.d)*ISO_ROOM.unit*.96,maxH=(r.w+r.d)*ISO_ROOM.unit/2+({bed:1.4,large_bed:1.4,kitchen:1.5,wardrobe:2.1,bench:1.7,chair:1.7,table:1.3,shelf:1.9,planter:1.2,rug:.02}[furnitureType(item)]||1.5)*ISO_ROOM.unit,scale=Math.min(maxW/frame.rect[2],maxH/frame.rect[3]),w=frame.rect[2]*scale,h=frame.rect[3]*scale;
+ const space=isoCameraSpace(art,view),r=roomSize(item),p=isoProject(item.gridX+r.w/2,item.gridY+r.d/2,0,view,space),corners=[[0,0],[r.w,0],[r.w,r.d],[0,r.d]].map(([x,y])=>isoProject(item.gridX+x,item.gridY+y,0,view,space)),front=corners.reduce((a,b)=>a.y>b.y?a:b),maxW=(r.w+r.d)*ISO_ROOM.unit*.96,maxH=(r.w+r.d)*ISO_ROOM.unit/2+({bed:1.4,large_bed:1.4,kitchen:1.5,wardrobe:2.1,bench:1.7,chair:1.7,table:1.3,shelf:1.9,planter:1.2,rug:.02}[furnitureType(item)]||1.5)*ISO_ROOM.unit,scale=Math.min(maxW/frame.rect[2],maxH/frame.rect[3]),w=frame.rect[2]*scale,h=frame.rect[3]*scale;
  return {x:p.x-w/2,y:front.y-h-1,w,h,frame};
 }
 // Render planar UVs with one atlas reference; no side-view picture is stretched onto a grid.
 export function isoRoomMarkup(G,{materials=null,art=null,editor=false,selected=null,actor='',actorPoint=null,actorHeight=ISO_ROOM.actorHeight,actorId='player',phase='awake',bedId=null,scope='room',grid=editor,extraActors=[],view=0}={}){
+ if(art?.fullBleed)return isoInteriorMarkup(G,{art,editor,selected,actor,actorPoint,actorHeight,actorId,phase,bedId,scope,grid,extraActors,view});
  const project=(x,y,z=0)=>isoProject(x,y,z,view),roomArt=view===180?art?.room180:art?.room,depth=(x,y)=>isoDepth(x,y,view);
  const items=isoItems(G),defs=[],filters=new Map(),spriteAtlases=new Map();let serial=0,furniturePass=false;
  const poly=(xyz,fill,extra='')=>isoPoly(xyz.map(([x,y,z=0])=>project(x,y,z)),fill,extra),texture=(xyz,tile=0,color=[1,1,1],uv=[[0,1],[1,1],[1,0],[0,0]])=>{if(art?.room&&!furniturePass)return '';
@@ -83,4 +87,4 @@ export function isoRoomMarkup(G,{materials=null,art=null,editor=false,selected=n
  const vignette='<radialGradient id="'+scope+'-ambience"><stop stop-color="#7b8974"/><stop offset="1" stop-color="#2c483c"/></radialGradient>';
  return `<svg class="iso-room-svg" data-camera-view="${view}" data-visible-walls="${isoVisibleWalls(view).join(',')}" data-iso-room="${editor?'editor':'home'}" viewBox="0 0 720 900" preserveAspectRatio="xMidYMid meet" aria-label="斜俯視房車 ${view}°"><defs>${vignette}<linearGradient id="${scope}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="white" stop-opacity="0"/><stop offset=".1" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient><mask id="${scope}-bg-fade"><rect width="720" height="900" fill="url(#${scope}-fade)"/></mask><filter id="${scope}-selection"><feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f5dc9b"/></filter>${materials?.image?`<image id="${scope}-atlas" href="${materials.image}" width="${materials.width}" height="${materials.height}"/>`:''}${defs.join('')}</defs>${roomArt?`<image href="${roomArt.url}" x="0" y="0" width="720" height="900" preserveAspectRatio="xMidYMid meet" mask="url(#${scope}-bg-fade)"/>`:chassis+walls+details+floor.join('')}${lines}${roomArt?`<g opacity="0">${fixtures}</g>`:fixtures}${growth}${layers.map(l=>l.markup).join('')}<g data-iso-drop-marker pointer-events="none" visibility="hidden"><ellipse rx="30" ry="15" fill="#ebddb833" stroke="#f0ddb0" stroke-width="3"/></g></svg>`;
 }
-function isoActorMarkup(markup,p,height,id,sleeping,phase){const h=height*ISO_ROOM.unit,w=h*.8;return `<foreignObject data-iso-person="${id}" data-sleeping="${sleeping}" x="${p.x-w/2}" y="${p.y-h}" width="${w}" height="${h}" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" class="iso-person ${sleeping?'iso-sleeper':''}" data-facing="front" data-phase="${phase}" role="button" tabindex="0" aria-label="長按抓起人物" style="width:100%;height:100%">${markup}</div></foreignObject>`;}
+export function isoActorMarkup(markup,p,height,id,sleeping,phase){const h=height*ISO_ROOM.unit,w=h*.8;return `<foreignObject data-iso-person="${id}" data-sleeping="${sleeping}" x="${p.x-w/2}" y="${p.y-h}" width="${w}" height="${h}" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" class="iso-person ${sleeping?'iso-sleeper':''}" data-facing="front" data-phase="${phase}" role="button" tabindex="0" aria-label="長按抓起人物" style="width:100%;height:100%">${markup}</div></foreignObject>`;}

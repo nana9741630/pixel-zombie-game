@@ -1,0 +1,698 @@
+{
+  "mode": "source",
+  "viewport": "390x844",
+  "views": [
+    {
+      "view": 0,
+      "sameSavedPosition": true,
+      "props": {
+        "[data-iso-item=camper-bed]": {
+          "x": 184.27303314208984,
+          "y": 397.3681945800781,
+          "visibleSamples": 579,
+          "bounds": {
+            "x": 113.27303314208984,
+            "y": 350.3681945800781,
+            "width": 113.46147918701172,
+            "height": 109.38851928710938
+          }
+        },
+        "[data-iso-item=camper-kitchen]": {
+          "x": 316.29327392578125,
+          "y": 417.21026611328125,
+          "visibleSamples": 184,
+          "bounds": {
+            "x": 287.29327392578125,
+            "y": 385.21026611328125,
+            "width": 64.2117919921875,
+            "height": 87.2442626953125
+          }
+        },
+        "[data-iso-item=camper-wardrobe]": {
+          "x": 276.71458435058594,
+          "y": 395.8343811035156,
+          "visibleSamples": 334,
+          "bounds": {
+            "x": 250.71458435058594,
+            "y": 357.8343811035156,
+            "width": 62.73594665527344,
+            "height": 89.79852294921875
+          }
+        },
+        "[data-iso-item=camper-chair]": {
+          "x": 153.5784912109375,
+          "y": 443.5635681152344,
+          "visibleSamples": 103,
+          "bounds": {
+            "x": 121.5784912109375,
+            "y": 417.5635681152344,
+            "width": 47.26948547363281,
+            "height": 67.23428344726562
+          }
+        },
+        "[data-iso-fixture=plants]": {
+          "x": 280.05906677246094,
+          "y": 479.8849792480469,
+          "visibleSamples": 747,
+          "bounds": {
+            "x": 215.05906677246094,
+            "y": 426.8849792480469,
+            "width": 126.62596130371094,
+            "height": 115.11453247070312
+          }
+        },
+        "[data-iso-fixture=door]": {
+          "x": 297.237060546875,
+          "y": 335.81561279296875,
+          "visibleSamples": 164,
+          "bounds": {
+            "x": 277.237060546875,
+            "y": 306.81561279296875,
+            "width": 40.098541259765625,
+            "height": 101.78857421875
+          }
+        },
+        "[data-iso-fixture=basket]": {
+          "x": 51.52698516845703,
+          "y": 473.93951416015625,
+          "visibleSamples": 117,
+          "bounds": {
+            "x": 31.52698516845703,
+            "y": 444.93951416015625,
+            "width": 40.74346923828125,
+            "height": 48.529998779296875
+          }
+        }
+      },
+      "bedAndGardenFunctions": "pass"
+    },
+    {
+      "view": 90,
+      "sameSavedPosition": true,
+      "props": {
+        "[data-iso-item=camper-bed]": {
+          "x": 284.04664611816406,
+          "y": 501.98358154296875,
+          "visibleSamples": 468,
+          "bounds": {
+            "x": 231.04664611816406,
+            "y": 463.98358154296875,
+            "width": 127.28517150878906,
+            "height": 109.72857666015625
+          }
+        },
+        "[data-iso-item=camper-kitchen]": {
+          "x": 246.22354125976562,
+          "y": 586.5999755859375,
+          "visibleSamples": 256,
+          "bounds": {
+            "x": 217.22354125976562,
+            "y": 548.5999755859375,
+            "width": 55.138397216796875,
+            "height": 87.24432373046875
+          }
+        },
+        "[data-iso-item=camper-wardrobe]": {
+          "x": 285.86358642578125,
+          "y": 562.22412109375,
+          "visibleSamples": 335,
+          "bounds": {
+            "x": 253.86358642578125,
+            "y": 521.22412109375,
+            "width": 56.582427978515625,
+            "height": 89.1478271484375
+          }
+        },
+        "[data-iso-item=camper-chair]": {
+          "x": 197.10830688476562,
+          "y": 498.3067626953125,
+          "visibleSamples": 186,
+          "bounds": {
+            "x": 171.10830688476562,
+            "y": 469.3067626953125,
+            "width": 47.81822204589844,
+            "height": 66.7093505859375
+          }
+        },
+        "[data-iso-fixture=plants]": {
+          "x": 120.26983642578125,
+          "y": 563.7359008789062,
+          "visibleSamples": 736,
+          "bounds": {
+            "x": 58.26983642578125,
+            "y": 507.73590087890625,
+            "width": 126.6259765625,
+            "height": 115.525634765625
+          }
+        },
+        "[data-iso-fixture=door]": {
+          "x": 337.5191955566406,
+          "y": 555.2963256835938,
+          "visibleSamples": 311,
+          "bounds": {
+            "x": 317.5191955566406,
+            "y": 505.29632568359375,
+            "width": 39.173187255859375,
+            "height": 101.78851318359375
+          }
+        },
+        "[data-iso-fixture=basket]": {
+          "x": 179.9047088623047,
+          "y": 466.3407897949219,
+          "visibleSamples": 60,
+          "bounds": {
+            "x": 156.9047088623047,
+            "y": 440.3407897949219,
+            "width": 38.85981750488281,
+            "height": 48.529998779296875
+          }
+        }
+      },
+      "bedAndGardenFunctions": "pass"
+    },
+    {
+      "view": 180,
+      "sameSavedPosition": true,
+      "props": {
+        "[data-iso-item=camper-bed]": {
+          "x": 221.09022521972656,
+          "y": 486.1451110839844,
+          "visibleSamples": 870,
+          "bounds": {
+            "x": 159.09022521972656,
+            "y": 433.1451110839844,
+            "width": 127.28520202636719,
+            "height": 109.72860717773438
+          }
+        },
+        "[data-iso-item=camper-kitchen]": {
+          "x": 60.247562408447266,
+          "y": 456.21282958984375,
+          "visibleSamples": 139,
+          "bounds": {
+            "x": 43.247562408447266,
+            "y": 418.21282958984375,
+            "width": 60.09408187866211,
+            "height": 86.95965576171875
+          }
+        },
+        "[data-iso-item=camper-wardrobe]": {
+          "x": 124.89769744873047,
+          "y": 463.1676940917969,
+          "visibleSamples": 160,
+          "bounds": {
+            "x": 80.89769744873047,
+            "y": 428.1676940917969,
+            "width": 59.43187713623047,
+            "height": 89.55490112304688
+          }
+        },
+        "[data-iso-item=camper-chair]": {
+          "x": 249.58779907226562,
+          "y": 431.4270935058594,
+          "visibleSamples": 37,
+          "bounds": {
+            "x": 223.58779907226562,
+            "y": 420.4270935058594,
+            "width": 47.880279541015625,
+            "height": 47.60028076171875
+          }
+        },
+        "[data-iso-fixture=plants]": {
+          "x": 119.73429107666016,
+          "y": 386.08514404296875,
+          "visibleSamples": 645,
+          "bounds": {
+            "x": 51.734291076660156,
+            "y": 336.08514404296875,
+            "width": 125.19756317138672,
+            "height": 115.725341796875
+          }
+        },
+        "[data-iso-fixture=door]": {
+          "x": 95.61800384521484,
+          "y": 482.149658203125,
+          "visibleSamples": 312,
+          "bounds": {
+            "x": 75.61800384521484,
+            "y": 432.149658203125,
+            "width": 39.60163116455078,
+            "height": 101.78857421875
+          }
+        },
+        "[data-iso-fixture=basket]": {
+          "x": 340.2674865722656,
+          "y": 438.5023193359375,
+          "visibleSamples": 118,
+          "bounds": {
+            "x": 320.2674865722656,
+            "y": 409.5023193359375,
+            "width": 41.07781982421875,
+            "height": 48.529998779296875
+          }
+        }
+      },
+      "bedAndGardenFunctions": "pass"
+    },
+    {
+      "view": 270,
+      "sameSavedPosition": true,
+      "props": {
+        "[data-iso-item=camper-bed]": {
+          "x": 126.15839385986328,
+          "y": 452.3553771972656,
+          "visibleSamples": 734,
+          "bounds": {
+            "x": 76.15839385986328,
+            "y": 396.3553771972656,
+            "width": 113.2575912475586,
+            "height": 109.73663330078125
+          }
+        },
+        "[data-iso-item=camper-kitchen]": {
+          "x": 190.1447296142578,
+          "y": 369.6487121582031,
+          "visibleSamples": 170,
+          "bounds": {
+            "x": 155.1447296142578,
+            "y": 331.6487121582031,
+            "width": 54.789398193359375,
+            "height": 87.24429321289062
+          }
+        },
+        "[data-iso-item=camper-wardrobe]": {
+          "x": 148.45098114013672,
+          "y": 382.6036071777344,
+          "visibleSamples": 382,
+          "bounds": {
+            "x": 116.45098114013672,
+            "y": 341.6036071777344,
+            "width": 57.40546417236328,
+            "height": 89.79852294921875
+          }
+        },
+        "[data-iso-item=camper-chair]": {
+          "x": 231.43907165527344,
+          "y": 464.9333801269531,
+          "visibleSamples": 188,
+          "bounds": {
+            "x": 208.43907165527344,
+            "y": 435.9333801269531,
+            "width": 47.75831604003906,
+            "height": 57.54730224609375
+          }
+        },
+        "[data-iso-fixture=plants]": {
+          "x": 305.3550720214844,
+          "y": 387.6487121582031,
+          "visibleSamples": 723,
+          "bounds": {
+            "x": 243.35507202148438,
+            "y": 331.6487121582031,
+            "width": 124.78573608398438,
+            "height": 115.72540283203125
+          }
+        },
+        "[data-iso-fixture=door]": {
+          "x": 90.39004516601562,
+          "y": 360.49462890625,
+          "visibleSamples": 302,
+          "bounds": {
+            "x": 70.39004516601562,
+            "y": 310.49462890625,
+            "width": 39.66986083984375,
+            "height": 101.78857421875
+          }
+        },
+        "[data-iso-fixture=basket]": {
+          "x": 250.29953002929688,
+          "y": 516.9266662597656,
+          "visibleSamples": 119,
+          "bounds": {
+            "x": 230.29953002929688,
+            "y": 490.9266662597656,
+            "width": 41.393218994140625,
+            "height": 48.529998779296875
+          }
+        }
+      },
+      "bedAndGardenFunctions": "pass"
+    }
+  ],
+  "rest": {
+    "cancel": {
+      "before": {
+        "day": 1,
+        "minute": 480,
+        "stamina": 65,
+        "gold": 500,
+        "wood": 50,
+        "position": {
+          "x": 3.8,
+          "y": 7.4
+        },
+        "posture": "awake",
+        "bedId": "camper-bed",
+        "decor": [
+          {
+            "version": 3,
+            "id": "camper-bed",
+            "type": "bed",
+            "scene": "house",
+            "gridX": 0,
+            "gridY": 1,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#8eaa98",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-kitchen",
+            "type": "kitchen",
+            "scene": "house",
+            "gridX": 4,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-wardrobe",
+            "type": "wardrobe",
+            "scene": "house",
+            "gridX": 3,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-chair",
+            "type": "chair",
+            "scene": "house",
+            "gridX": 2,
+            "gridY": 5,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#9b7756",
+            "stored": false
+          }
+        ]
+      },
+      "after": {
+        "day": 1,
+        "minute": 480,
+        "stamina": 65,
+        "gold": 500,
+        "wood": 50,
+        "position": {
+          "x": 3.8,
+          "y": 7.4
+        },
+        "posture": "awake",
+        "bedId": "camper-bed",
+        "decor": [
+          {
+            "version": 3,
+            "id": "camper-bed",
+            "type": "bed",
+            "scene": "house",
+            "gridX": 0,
+            "gridY": 1,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#8eaa98",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-kitchen",
+            "type": "kitchen",
+            "scene": "house",
+            "gridX": 4,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-wardrobe",
+            "type": "wardrobe",
+            "scene": "house",
+            "gridX": 3,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-chair",
+            "type": "chair",
+            "scene": "house",
+            "gridX": 2,
+            "gridY": 5,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#9b7756",
+            "stored": false
+          }
+        ]
+      },
+      "dateTimeStaminaAndPositionUnchanged": true
+    },
+    "confirm": {
+      "before": {
+        "day": 1,
+        "minute": 480,
+        "stamina": 65,
+        "gold": 500,
+        "wood": 50,
+        "position": {
+          "x": 3.8,
+          "y": 7.4
+        },
+        "posture": "awake",
+        "bedId": "camper-bed",
+        "decor": [
+          {
+            "version": 3,
+            "id": "camper-bed",
+            "type": "bed",
+            "scene": "house",
+            "gridX": 0,
+            "gridY": 1,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#8eaa98",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-kitchen",
+            "type": "kitchen",
+            "scene": "house",
+            "gridX": 4,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-wardrobe",
+            "type": "wardrobe",
+            "scene": "house",
+            "gridX": 3,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-chair",
+            "type": "chair",
+            "scene": "house",
+            "gridX": 2,
+            "gridY": 5,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#9b7756",
+            "stored": false
+          }
+        ]
+      },
+      "after": {
+        "day": 2,
+        "minute": 480,
+        "stamina": 95,
+        "gold": 505,
+        "wood": 50,
+        "position": {
+          "x": 3.8,
+          "y": 7.4
+        },
+        "posture": "sleeping",
+        "bedId": "camper-bed",
+        "decor": [
+          {
+            "version": 3,
+            "id": "camper-bed",
+            "type": "bed",
+            "scene": "house",
+            "gridX": 0,
+            "gridY": 1,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#8eaa98",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-kitchen",
+            "type": "kitchen",
+            "scene": "house",
+            "gridX": 4,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-wardrobe",
+            "type": "wardrobe",
+            "scene": "house",
+            "gridX": 3,
+            "gridY": 0,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#aa8961",
+            "stored": false
+          },
+          {
+            "version": 3,
+            "id": "camper-chair",
+            "type": "chair",
+            "scene": "house",
+            "gridX": 2,
+            "gridY": 5,
+            "rotation": 0,
+            "scale": 1,
+            "stretchX": 1,
+            "stretchY": 1,
+            "color": "#9b7756",
+            "stored": false
+          }
+        ]
+      },
+      "duplicateConfirmEvents": 3,
+      "settlements": 1
+    }
+  },
+  "editor": {
+    "drags": [
+      {
+        "view": 0,
+        "gridX": 0,
+        "gridY": 2,
+        "rotation": 0
+      },
+      {
+        "view": 90,
+        "gridX": 0,
+        "gridY": 1,
+        "rotation": 0
+      },
+      {
+        "view": 180,
+        "gridX": 0,
+        "gridY": 2,
+        "rotation": 0
+      },
+      {
+        "view": 270,
+        "gridX": 0,
+        "gridY": 1,
+        "rotation": 0
+      }
+    ],
+    "cancelKeptLayout": true,
+    "applyKeptWorldPosition": true
+  },
+  "emptyFloor": [
+    {
+      "view": 0,
+      "position": {
+        "x": 3.8,
+        "y": 7.4
+      }
+    },
+    {
+      "view": 90,
+      "position": {
+        "x": 3,
+        "y": 6.8
+      }
+    },
+    {
+      "view": 180,
+      "position": {
+        "x": 2,
+        "y": 7.5
+      }
+    },
+    {
+      "view": 270,
+      "position": {
+        "x": 3.8,
+        "y": 7.4
+      }
+    }
+  ],
+  "existingSaveLayoutPreserved": true,
+  "errors": [],
+  "failedRequests": []
+}
