@@ -15,7 +15,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": null,
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "victory": {
         "day": 1,
@@ -29,7 +34,12 @@
         "infectedAlive": false,
         "fuelCans": 0,
         "choice": "kill",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "returned": {
         "day": 1,
@@ -43,7 +53,12 @@
         "infectedAlive": false,
         "fuelCans": 0,
         "choice": "kill",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "shortTrip": {
         "day": 1,
@@ -57,7 +72,12 @@
         "infectedAlive": false,
         "fuelCans": 0,
         "choice": "kill",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       }
     },
     "capture": {
@@ -73,7 +93,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": null,
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "returned": {
         "day": 1,
@@ -87,7 +112,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": "capture",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "waited": {
         "day": 1,
@@ -101,7 +131,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": "capture",
-        "machine": "ready"
+        "machine": "ready",
+        "floor": "basement",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "claimed": {
         "day": 1,
@@ -115,7 +150,12 @@
         "infectedAlive": true,
         "fuelCans": 1,
         "choice": "capture",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "basement",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "refueled": {
         "day": 1,
@@ -129,7 +169,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": "capture",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       },
       "longTrip": {
         "day": 1,
@@ -143,7 +188,12 @@
         "infectedAlive": true,
         "fuelCans": 0,
         "choice": "capture",
-        "machine": "empty"
+        "machine": "empty",
+        "floor": "living",
+        "tutorial": {
+          "chapter": 2,
+          "step": "fuel-production"
+        }
       }
     }
   },
@@ -159,9 +209,18 @@
     "infectedAlive": true,
     "fuelCans": 0,
     "choice": null,
-    "machine": "empty"
+    "machine": "empty",
+    "floor": "living",
+    "tutorial": {
+      "chapter": 1,
+      "step": "locked"
+    }
   },
+  "chapter1EntryBlocked": true,
   "bedCancelUnchanged": true,
+  "chapter1CaptureBlocked": true,
+  "chapter2FloorRoundTripUnchanged": true,
+  "machinePersistsBetweenFloors": true,
   "retreatNoRewards": true,
   "dismissDownedNoRewards": true,
   "combatRetreatNoRewards": true,
