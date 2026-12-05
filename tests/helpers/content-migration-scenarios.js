@@ -32,7 +32,10 @@ export async function collectContentScenarios(root){
   next(dog);next('next');next('next');next('next');next('buy');next(pick);
   if(pick==='chef'){next(help);next('next');}
   lines.push(chapter.rebirthChapterScene(state));state.rebirth.chapter.position=.5;chapter.injectRebirthSerum(state);next('next');
-  if(pick==='chef')next('next');else{next(help);next('next');}next('next');
+  if(pick==='chef')next('next');else{next(help);next('next');}
+  // This snapshot isolates the original dialogue/rewards. The new mandatory battle
+  // has its own integration tests; satisfy its prerequisite without adding its loot.
+  state.chapterCardBattle={status:'won',claimed:true,returned:true};next('next');delete state.chapterCardBattle;
   chapterCases.push({dog,pick,help,lines,entries:journal.rebirthJournalEntries(state),replay:journal.rebirthJournalReplay(state,'prologue'),state:plain(state)});
  }
  const cook={outcomes:[0,54,55,84,85,100].map(score=>cooking.cookingOutcome([score,score,score])),positions:[0,.5,1,3].flatMap(t=>cooking.COOKING_STEPS.map(step=>cooking.cookingPosition(t,step.speed)))};

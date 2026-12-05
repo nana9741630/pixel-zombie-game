@@ -80,3 +80,11 @@ export const REBIRTH_CARD_RULES=({
     "engineer": "工程師撐起身體：「我弟呢？」"
   }
 });
+
+// Chapter-one tutorial hand. These are always available, never drawn or collected.
+export const CHAPTER_BATTLE_CARDS=[
+ {id:'heavy',name:'重擊',symbol:'⚔',description:'直接造成傷害；不阻止敵人出手。'},
+ {id:'guard',name:'格擋',symbol:'◇',description:'反擊並減輕本回合受到的傷害。'},
+ {id:'interrupt',name:'打斷',symbol:'ϟ',description:'造成較少傷害；阻止本回合的蓄力攻擊。'}
+];
+export const CHAPTER_BATTLE_RULES={chargedMultiplier:2,interruptRatio:.5};

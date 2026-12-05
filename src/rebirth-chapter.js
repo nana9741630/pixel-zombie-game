@@ -1,3 +1,4 @@
+import {chapterCardBattleComplete} from './chapter-card-battle.js';
 import {REBIRTH_CHAPTER_VARIANTS,REBIRTH_CHAPTER_RULES} from '../content/events.js';
 import {REBIRTH_CARD_RULES} from '../content/cards.js';
 import {advanceSurvivalTime} from './survival.js';
@@ -18,7 +19,7 @@ export function advanceRebirthChapter(state,choice='next'){
  else if(key==='girl-result'&&choice==='next')s.step=s.pick==='chef'?'jab':'outcome';
  else if(key==='rescued'&&choice==='next')s.step=s.pick==='chef'?'reunion':'girl';
  else if(key==='reunion'&&choice==='next')s.step='outcome';
- else if(key==='outcome'&&choice==='next'){s.step='done';c.daily.read=true;}
+ else if(key==='outcome'&&choice==='next'){if(!chapterCardBattleComplete(state))return chapterFail('先完成第一章教學戰，再繼續旅程。');s.step='done';c.daily.read=true;}
  else return chapterFail('先完成畫面中的動作。');return {ok:true};
 }
 export function stepRebirthInjection(state,dt){const s=state.rebirth?.chapter;if(s?.step!=='jab'||!Number.isFinite(dt)||dt<=0||dt>REBIRTH_CHAPTER_RULES.stepMax)return;let p=s.position+s.direction*dt*REBIRTH_CHAPTER_RULES.pointerSpeed;if(p>1){p=2-p;s.direction=-1;}if(p<0){p=-p;s.direction=1;}s.position=p;s.left-=dt;if(s.left<=0){s.left=s.window;s.retries++;}}
