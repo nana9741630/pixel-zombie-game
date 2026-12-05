@@ -1,0 +1,126 @@
+{
+  "mode": "source",
+  "viewport": "390x844",
+  "paths": {
+    "defeat": {
+      "victory": {
+        "day": 1,
+        "minute": 600,
+        "stamina": 60,
+        "hp": 60,
+        "fuel": 8,
+        "location": "explore",
+        "cannedFood": 2,
+        "fuelCans": 0,
+        "choice": "defeat",
+        "machine": "empty"
+      },
+      "returned": {
+        "day": 1,
+        "minute": 690,
+        "stamina": 55,
+        "hp": 60,
+        "fuel": 2,
+        "location": "home",
+        "cannedFood": 2,
+        "fuelCans": 0,
+        "choice": "defeat",
+        "machine": "empty"
+      },
+      "shortTrip": {
+        "day": 1,
+        "minute": 705,
+        "stamina": 50,
+        "hp": 60,
+        "fuel": 1,
+        "location": "street",
+        "cannedFood": 2,
+        "fuelCans": 0,
+        "choice": "defeat",
+        "machine": "empty"
+      }
+    },
+    "capture": {
+      "returned": {
+        "day": 1,
+        "minute": 690,
+        "stamina": 55,
+        "hp": 80,
+        "fuel": 2,
+        "location": "home",
+        "cannedFood": 1,
+        "fuelCans": 0,
+        "choice": "capture",
+        "machine": "empty"
+      },
+      "waited": {
+        "day": 1,
+        "minute": 750,
+        "stamina": 55,
+        "hp": 80,
+        "fuel": 2,
+        "location": "home",
+        "cannedFood": 1,
+        "fuelCans": 0,
+        "choice": "capture",
+        "machine": "ready"
+      },
+      "claimed": {
+        "day": 1,
+        "minute": 750,
+        "stamina": 55,
+        "hp": 80,
+        "fuel": 2,
+        "location": "home",
+        "cannedFood": 1,
+        "fuelCans": 1,
+        "choice": "capture",
+        "machine": "empty"
+      },
+      "refueled": {
+        "day": 1,
+        "minute": 750,
+        "stamina": 55,
+        "hp": 80,
+        "fuel": 27,
+        "location": "home",
+        "cannedFood": 1,
+        "fuelCans": 0,
+        "choice": "capture",
+        "machine": "empty"
+      },
+      "longTrip": {
+        "day": 1,
+        "minute": 825,
+        "stamina": 50,
+        "hp": 80,
+        "fuel": 22,
+        "location": "search:store",
+        "cannedFood": 1,
+        "fuelCans": 0,
+        "choice": "capture",
+        "machine": "empty"
+      }
+    }
+  },
+  "start": {
+    "day": 1,
+    "minute": 480,
+    "stamina": 65,
+    "hp": 80,
+    "fuel": 14,
+    "location": "home",
+    "cannedFood": 1,
+    "fuelCans": 0,
+    "choice": null,
+    "machine": "empty"
+  },
+  "bedCancelUnchanged": true,
+  "retreatNoRewards": true,
+  "dismissEncounterNoRewards": true,
+  "restConfirmExactlyOnce": true,
+  "formalSaveUnchanged": true,
+  "resetSameStart": true,
+  "errors": [],
+  "failedRequests": []
+}
