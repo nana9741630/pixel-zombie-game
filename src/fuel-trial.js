@@ -5,14 +5,14 @@ import {ROAD_ENCOUNTER} from '../content/zombies.js';
 import {GAMEPLAY_TEST_SAVE,GAMEPLAY_TEST_PROFILE} from './test-session.js';
 
 // Opt-in disposable prototype. No production save is read or migrated.
-export const FUEL_TRIAL_RULES=Object.freeze({initialFuel:14,waitMinutes:60,item:'fuel_canister',reward:'canned_food',encounterSite:'explore',nextSite:'search:store'});
+export const FUEL_TRIAL_RULES=Object.freeze({initialFuel:14,waitMinutes:60,item:'fuel_canister',reward:'scrap_metal',encounterSite:'explore',nextSite:'search:store'});
 export function createFuelTrialState(catalog){
  const G={day:1,gold:20,hp:80,energy:65,wood:0,food:0,carrots:0,vehicleFuel:FUEL_TRIAL_RULES.initialFuel,arrivalComplete:true,visitedScenes:{home:true,house:true},kills:0,harvests:0,cooked:0,totalTalks:0,meals:0,travelMapLocation:'home',survival:{version:1,minute:480,satiety:80,hydration:80,seed:42}};
  initializeSurvival(G);initializeInventory(G,catalog);const bag=createInventoryService(G,catalog);
  bag.receive('drinking_water',2);bag.receive('canned_food',1);
  // The regular starter parcel contains petrol, so this test begins with it already accounted for.
  G.inventory.receipts.push(catalog.starterKit.id);initializeQuests(G);
- G.fuelTrial={version:1,id:'infected:1',stage:'fresh',choice:null,machine:'empty',captive:false,lootClaimed:false,waited:false,fuelClaimed:false,refueled:false,returnedFuel:null,waitReceipt:null};
+ G.fuelTrial={version:2,id:'infected:1',stage:'fresh',choice:null,knockedDown:false,infectedAlive:true,machine:'empty',captive:false,lootClaimed:false,waited:false,fuelClaimed:false,refueled:false,returnedFuel:null,waitReceipt:null};
  return JSON.parse(JSON.stringify(G));
 }
 export function createFuelTrialStorage(catalog){
@@ -22,22 +22,32 @@ export function createFuelTrialStorage(catalog){
 const fuelFailure=message=>({ok:false,message});
 export function beginFuelTrialEncounter(G){
  const f=G.fuelTrial;if(!f||G.travelMapLocation!==FUEL_TRIAL_RULES.encounterSite)return fuelFailure('先開車抵達村外公路。');
- if(f.stage==='encounter')return {ok:true};
+ if(['encounter','downed'].includes(f.stage))return {ok:true};
  if(f.stage!=='fresh')return fuelFailure('這場遭遇已處理；重置後可以試另一個選擇。');
  if(G.hp<ROAD_ENCOUNTER.requiredHp)return fuelFailure('先恢復生命再出門。');
  f.stage='encounter';return {ok:true};
 }
-export function chooseFuelTrialEncounter(G,choice,id){
- const f=G.fuelTrial;if(!f||f.id!==id||f.stage!=='encounter'||f.choice||G.travelMapLocation!==FUEL_TRIAL_RULES.encounterSite||!['defeat','capture','retreat'].includes(choice))return fuelFailure('這場遭遇已處理。');
- f.choice=choice;f.stage=choice==='defeat'?'combat':choice==='capture'?'captured':'retreated';f.captive=choice==='capture';
- if(choice!=='retreat')advanceSurvivalTime(G,ROAD_ENCOUNTER.minutes,{reason:choice==='defeat'?'探索戰鬥':'固定感染者，準備帶回'});
- return {ok:true};
+export function startFuelTrialCombat(G){
+ const f=G.fuelTrial;if(!f||f.stage!=='encounter'||f.choice||G.travelMapLocation!==FUEL_TRIAL_RULES.encounterSite)return fuelFailure('無法開始這場戰鬥。');
+ f.stage='combat';advanceSurvivalTime(G,ROAD_ENCOUNTER.minutes,{reason:'探索戰鬥'});return {ok:true};
 }
-export function settleFuelTrialCombat(G,catalog,won){
- const f=G.fuelTrial;if(!f||f.stage!=='combat'||f.choice!=='defeat')return fuelFailure('這場戰鬥已結算。');
- if(!won){f.stage='retreated';return {ok:true,message:'未獲得戰利品。'};}
+export function fuelTrialCaptureReason(G){
+ const f=G.fuelTrial;if(!f)return '沒有可活捉的感染者。';
+ if(f.machine!=='empty'||f.captive)return '汽油機已滿：最多只能容納一隻感染者。';
+ return f.fuelClaimed?'這個原型只生產一批，本批已完成。':'';
+}
+export function chooseFuelTrialEncounter(G,choice,id,catalog){
+ const f=G.fuelTrial;if(!f||f.id!==id||f.choice||G.travelMapLocation!==FUEL_TRIAL_RULES.encounterSite)return fuelFailure('這場遭遇已處理。');
+ if(choice==='retreat'&&['encounter','downed'].includes(f.stage)){f.choice='retreat';f.stage='retreated';return {ok:true,message:'已離開，沒有取得獎勵。'};}
+ if(f.stage!=='downed'||!f.knockedDown||!f.infectedAlive||!['kill','capture'].includes(choice))return fuelFailure('必須先打贏同一場戰鬥、擊倒感染者，才能選擇。');
+ if(choice==='capture'){const reason=fuelTrialCaptureReason(G);if(reason)return fuelFailure(reason);f.choice='capture';f.stage='captured';f.captive=true;return {ok:true,message:'已活捉感染者，放棄本場戰利品。回房車後才能放入汽油機。'};}
  const result=createInventoryService(G,catalog,{canUseWarehouse:()=>false}).receive(FUEL_TRIAL_RULES.reward,1);if(!result.ok)return result;
- f.stage='victory';f.lootClaimed=true;G.kills++;return {ok:true,message:'獲得罐頭食品 ×1；沒有感染者或汽油。'};
+ f.choice='kill';f.stage='victory';f.infectedAlive=false;f.lootClaimed=true;G.kills++;return {ok:true,message:'獲得金屬廢料 ×1；沒有帶回感染者或取得汽油。'};
+}
+export function settleFuelTrialCombat(G,_catalog,won){
+ const f=G.fuelTrial;if(!f||f.stage!=='combat'||f.choice)return fuelFailure('這場戰鬥已結算。');
+ if(!won){f.stage='retreated';f.choice='retreat';return {ok:true,message:'未獲得戰利品。'};}
+ f.stage='downed';f.knockedDown=true;return {ok:true,message:'已擊倒感染者。牠還活著，尚未發放戰利品。'};
 }
 export function recordFuelTrialReturn(G,{atCamper=false}={}){
  const f=G.fuelTrial;if(!f||!atCamper||G.travelMapLocation!=='home'||!['captured','victory','retreated'].includes(f.stage)||f.returnedFuel!==null)return false;

@@ -10,7 +10,7 @@ export async function buildFuelTrial(outputDir='/workspace/artifacts'){
   await buildPlayer(undefined,{outputRoot:pathToFileURL(temporary+'/')});
   const html=(await readFile(join(temporary,'play-mobile.html'),'utf8')).replace('<head>','<head><meta name="fuel-trial" content="1">');
   if(Buffer.byteLength(html)>5*1024*1024)throw new Error('手機汽油試玩檔超過 5 MiB');
-  await mkdir(outputDir,{recursive:true});const file=resolve(outputDir,`暮光小鎮-踩油機試玩-${revision}.html`);await writeFile(file,html);
+  await mkdir(outputDir,{recursive:true});const file=resolve(outputDir,`暮光小鎮-活捉跑步機試玩-${revision}.html`);await writeFile(file,html);
   return {file,revision,bytes:Buffer.byteLength(html)};
  }finally{await rm(temporary,{recursive:true,force:true});}
 }
