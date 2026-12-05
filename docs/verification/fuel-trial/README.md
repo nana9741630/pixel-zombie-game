@@ -1,6 +1,14 @@
 # 地下室產油手機原型
 
-從 `prototype/rv-two-view` 的 `abb8be9` 接續。不改 main、不推送、不發布。只有原生活層與地下室兩個固定場景，不建其他樓層或通用樓層選單。
+從 `prototype/rv-two-view` 的 `0e3ebc3` 接續。不改 main、不推送、不發布。只有原生活層與地下室兩個固定場景，不建其他樓層或通用樓層選單。
+
+## Android 本機檔修復
+
+錄影顯示遊戲正常進入後，點第二章測試入口才變成 ERR_FILE_NOT_FOUND。舊入口修改網址 hash 並 reload，導致 Android content:// 檔案被再次開啟；更換檔名無法消除這個程式問題。
+
+現在章節切換與重置都在同一份文件內完成：取消舊互動／旅行、在原獨立記憶體儲存重建當前旅人的固定起點，重新綁定核心及物資介面，再回生活層。保留當前登入旅人，不重新登入、不寫網址、不 reload、不重新讀 HTML。角色狀態內的重置按鈕也使用此流程。其他試玩模式與正式遊戲不套用此修復。
+
+驗證模擬下載檔只允許讀取一次：0e3ebc3 按第二章後嘗試讀取第二次，落到瀏覽器錯誤頁；新版完整走完章節切換、多次重置、活捉／產油／出門，全程只有一次文件讀取、一次初始導航、零 hashchange／beforeunload，且沒有重現登入畫面。這是瀏覽器模擬驗證，不宣稱 Android 真機自動化。
 
 ## 目前劇情接點
 
@@ -22,7 +30,7 @@
 
 要試產油：
 
-1. 點生活層右上「出門準備」→ 手機測試入口 →「第二章・跳到產油教學」，登入／選旅人後從相同 14 油起點開始。
+1. 點生活層右上「出門準備」→ 手機測試入口 →「第二章・跳到產油教學」，直接在遊戲內回到相同 14 油起點，無需再次登入。
 2. 艙門顯示「地下室・下樓」。可以先進去查看空機器，再按「回生活層」返回；不扣時間、體力或燃油。
 3. 出門準備 → 村外公路 → 確認出發 → 抵達後進入、迎戰。
 4. 打贏後感染者倒地但還活著，零戰利品。選「活捉」，放棄金屬廢料。
@@ -30,7 +38,7 @@
 6. 地下室直接顯示機器和目前狀態，並不自動開面板。點機器 → 放入感染者 → 等待 60 遊戲分鐘 → 領取汽油。
 7. 按「回生活層」上樓，點出門準備使用這份汽油加油，或從原本背包使用燃油罐，再去雜貨店。
 
-「重置本次試玩」或重新整理會重置目前情境；「第一章・驗證艙門鎖定」及「第二章・跳到產油教學」會各自重建對應的同一起點。這些入口只在獨立燃油試玩啟用，使用記憶體儲存，不讀寫、清除或遷移正式存檔。一般遊戲不會因網址 hash 開放地下室。
+「重置本次試玩」會在目前頁面重置當前情境；「第一章・驗證艙門鎖定」及「第二章・跳到產油教學」會各自重建對應的同一起點。這些入口只在獨立燃油試玩啟用，使用記憶體儲存，不讀寫、清除或遷移正式存檔。本機檔請用遊戲內重置，無需瀏覽器重新整理；一般遊戲不會因網址 hash 開放地下室。
 
 ## 場景與操作約束
 
@@ -57,9 +65,9 @@
 - `src/fuel-trial-ui.js`：地板艙門、獨立地下室場景、分離的出門面板與機器面板、兩個章節測試入口。
 - `src/game.js`：兩場景顯示與事件、點物件才開面板、上下樓保留角色位置、依測試入口建立對應教學進度。
 - `src/isometric-camper.js`：可選的繪製完成 callback，讓生活層重繪後仍能放回艙門；其餘行為不變。
-- `scripts/build-fuel-trial.mjs`：新檔名「暮光小鎮-地下室產油試玩-版本.html」，仍用原 buildPlayer 在專屬暫存目錄建置、內嵌素材、檢查 5 MiB 上限，不覆寫正式 HTML。
+- `scripts/build-fuel-trial.mjs`：英文檔名「twilight-basement-版本.html」，仍用原 buildPlayer 在專屬暫存目錄建置、內嵌素材、檢查 5 MiB 上限，不覆寫正式 HTML。
 - `tests/fuel-trial.test.js`：原 11 項改由第二章教學 fixture 延續驗證，新增 5 項章節精確門檻、禁止提前活捉、上下樓資源保留、樓層／鎖定繞過拒絕。全套 622 項通過，0 失敗、0 跳過，沒有刪除或封存舊單元測試。
-- `scripts/check-fuel-trial.cjs`：390×844 Chromium 手機觸控模擬，實測第一章艙門／活捉鎖定、章節入口、第二章空機器先可見但不開面板、兩場景無成本來回、機器狀態跨樓層保留、完整領油／上樓／原背包加油／耗油出門。另驗證重置、正式存檔不改、重複結算、床確認及 320×640 面板操作尺寸。不宣稱實體手機硬體測試。
+- `scripts/check-fuel-trial.cjs`：390×844 Chromium 手機觸控模擬，只允許初次載入一份 HTML，觀察每次重置與章節切換均保持同一文件與網址、不再次讀檔或登入；實測第一章艙門／活捉鎖定、章節入口、第二章空機器先可見但不開面板、兩場景無成本來回、機器狀態跨樓層保留、完整領油／上樓／原背包加油／耗油出門。另驗證重置、正式存檔不改、重複結算、床確認及 320×640 面板操作尺寸。不宣稱實體手機硬體測試。
 - `source-results.json`、`offline-results.json` 是本次原始頁與離線手機檔的結果。交付 artifacts 另有最後 HTML 的實測結果和截圖。前兩版記錄保留於 `v1-precombat-choice/`、`v2-postcombat-living-machine/`。
 
 ```sh
@@ -67,5 +75,5 @@ npm run check
 npm test
 npm run build:fuel-trial
 NODE_PATH=/tmp/afterlight-test/node_modules FUEL_TEST_URL='http://127.0.0.1:3071/?fuel-trial=1' node scripts/check-fuel-trial.cjs
-NODE_PATH=/tmp/afterlight-test/node_modules FUEL_HTML='/workspace/artifacts/暮光小鎮-地下室產油試玩-版本.html' FUEL_ARTIFACTS='/workspace/artifacts/fuel-basement-版本' node scripts/check-fuel-trial.cjs
+NODE_PATH=/tmp/afterlight-test/node_modules FUEL_HTML='/workspace/artifacts/twilight-basement-版本.html' FUEL_ARTIFACTS='/workspace/artifacts/fuel-basement-版本' node scripts/check-fuel-trial.cjs
 ```

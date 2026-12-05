@@ -217,6 +217,7 @@
     }
   },
   "chapter1EntryBlocked": true,
+  "chapterSwitchInPlace": true,
   "bedCancelUnchanged": true,
   "chapter1CaptureBlocked": true,
   "chapter2FloorRoundTripUnchanged": true,
@@ -227,6 +228,9 @@
   "restConfirmExactlyOnce": true,
   "formalSaveUnchanged": true,
   "resetSameStart": true,
+  "noReloadOrNavigation": true,
+  "documentRequests": 1,
+  "documentNavigations": 1,
   "errors": [],
   "failedRequests": []
 }

@@ -80,7 +80,8 @@ document.body.dataset.artRendering=artwork.rendering;document.body.dataset.artFo
 let hudHidden=false;
 const relationshipTest=!!document.querySelector('meta[name=relationship-test]');
 const fuelTrialEnabled=!!document.querySelector('meta[name=fuel-trial]')||new URLSearchParams(location.search).get('fuel-trial')==='1';
-function fuelTutorialTestOptions(){return {startAtFuelTutorial:location.hash==='#fuel-chapter-2'};}
+let fuelTrialTestAtProduction=location.hash==='#fuel-chapter-2';
+function fuelTutorialTestOptions(){return {startAtFuelTutorial:fuelTrialTestAtProduction};}
 const gameplayTest=fuelTrialEnabled||!!document.querySelector('meta[name=gameplay-test]');if(gameplayTest&&!fuelTrialEnabled)mountGameplayTestBadge();
 let profileStorage;try{profileStorage=fuelTrialEnabled?createFuelTrialStorage(itemCatalog,fuelTutorialTestOptions()):gameplayTest?createGameplayTestStorage(itemCatalog):localStorage;}catch{}
 const travelerProfiles=createTravelerProfiles(profileStorage,gameplayTest?GAMEPLAY_TEST_SAVE:relationshipTest?'afterlight-relationship-test-v1':'afterlight-v1',gameplayTest?GAMEPLAY_TEST_PROFILE:relationshipTest?'afterlight-relationship-profile-v1':'afterlight-profile-v1');
@@ -145,11 +146,24 @@ function showFuelTrial(){
 function bindFuelTrialPanel(machine){
  document.querySelectorAll('[data-fuel-act]').forEach(b=>b.onclick=()=>{
   if(b.disabled||!b.isConnected)return;b.disabled=true;const id=b.dataset.fuelAct;
-  if(id==='reset'){location.reload();return;}if(id==='test-ch1'||id==='test-ch2'){location.hash=id==='test-ch2'?'fuel-chapter-2':'fuel-chapter-1';location.reload();return;}
+  if(id==='reset'){resetFuelTrialSession();return;}if(id==='test-ch1'||id==='test-ch2'){resetFuelTrialSession({startAtFuelTutorial:id==='test-ch2'});return;}
   if(id==='up'){goFuelLiving();return;}if(id==='outbound'){showWorld('explore');return;}if(id==='return'){showWorld('home');return;}if(id==='bag'){showInventory();return;}if(id==='encounter'){showFuelTrialEncounter();return;}if(id==='combat'){if(battle)fight();else showFuelTrial();return;}
   const operation={insert:insertFuelTrialInfected,wait:waitFuelTrialBatch,claim:(G,o)=>claimFuelTrialBatch(G,itemCatalog,o),refuel:(G,o)=>refuelFuelTrialBatch(G,itemCatalog,o)}[id];
   if(operation){const result=unifiedCore.act(()=>operation(s,{atCamper:scenePage==='house'}));render();if(machine)showFuelMachine();else showFuelTrial();toast(result.message);}
  });
+}
+// Reset the disposable session in this document. Android content:// grants may not survive navigation.
+function resetFuelTrialSession({startAtFuelTutorial=fuelBasementUnlocked(s)}={}){
+ if(!fuelTrialEnabled)return;
+ stopMinigame();cancelSceneAction();document.querySelector('.travel-map [data-close]')?.click();document.querySelector('.rebirth-screen [data-rebirth=close]')?.click();
+ if(isoCamper){isoCamper.destroy();isoCamper=null;}movementControls?.destroy();movementControls=null;removeCoreDebug();document.querySelector('.overlay')?.remove();document.querySelector('.toast')?.remove();
+ fuelTrialTestAtProduction=!!startAtFuelTutorial;const fresh=createFuelTrialState(itemCatalog,fuelTutorialTestOptions());if(!gameSave.write(fresh).ok)return;
+ const next=loadTravelerState(saveKey);for(const key of Object.keys(s))delete s[key];Object.assign(s,next);
+ scenePage=page='house';unifiedCore=createGameCore({state:s,store:gameSave,observeState:legacyCoreObservation,modules:GAME_MODULES});unifiedCore.start();bindInventoryResources(s,itemCatalog,canUseWarehouse);
+ roomPositions.clear();nearbyTarget=null;placing=null;battle=null;camperTargetItemId=null;hudHidden=false;heroPose='idle';heroLine='';heroFacing='front';invitedCompanion=null;
+ ownCamperPresentation=s.roomPresentation||'composed';selectedNpcId=primaryNpc()?.id||null;visitingNpcId=selectedNpcId;s.camperRoutine=normalizeCamperRoutine(s.camperRoutine);heroPosition=composedActive()?currentCamperStationPoint():{...mapInfo('house').spawn};
+ removeCoreDebug=mountCoreDebug(unifiedCore,{onChange:refreshCoreDebug});playing=true;render();window.scrollTo({top:0,behavior:'instant'});
+ toast(startAtFuelTutorial?'第二章產油教學已就緒，點生活層艙門下樓。':'第一章測試已重置，地下室艙門保持鎖定。');
 }
 function mountFuelHatch(host){
  if(!host||s.fuelTrial.floor==='basement')return;host.querySelector('[data-basement-hatch]')?.remove();const svg=host.querySelector('[data-iso-room=home]');if(!svg)return;
@@ -325,7 +339,7 @@ function showStatus(feedback=''){
  modal('角色狀態',`<div class="player-status"><header class="status-self"><span class="status-self-art">${portrait('traveler')}</span><div><b>${esc(playerName||'旅人')}</b><small>身體狀態 · 吃喝補充</small></div></header>${survivalPanel(s,inventory,{embedded:true})}<section class="status-connections"><h3>牽絆與同住</h3><div class="status-people-grid">${companions.slice(0,6).map(person).join('')}</div>${companions.length>6?`<details class="status-more-people" ${expanded?'open':''}><summary>其他角色 · ${companions.length-6}</summary><div class="status-people-grid">${companions.slice(6).map(person).join('')}</div></details>`:''}${!companions.length?'<p>相遇之後，名字會留在這裡。</p>':''}</section><details class="status-utilities"><summary>旅人設定</summary>${gameplayTest?btn('重備測試物資與任務','reset-test'):''}${btn('返回開始畫面','entry-screen')}</details></div>`);
  const panel=$('.overlay .modal');panel.classList.add('character-status-panel');applySupplyAtlas(panel,itemCatalog);panel.scrollTop=scroll;const label=panel.querySelector('[data-survival-feedback]');if(label)label.textContent=feedback;
  panel.querySelectorAll('[data-supply-use]').forEach(button=>button.onclick=()=>{button.disabled=true;const result=inventory.useAccessible(button.dataset.supplyUse);save();render();showStatus(result.message);});panel.querySelectorAll('[data-status-person]').forEach(button=>button.onclick=()=>showCharacterDossier(button.dataset.statusPerson));
- bind(id=>{if(id==='relief'){const result=claimCampRelief(s,itemCatalog,{atCamp:canUseWarehouse()});save();render();showStatus(result.message);}if(id==='reset-test')location.reload();if(id==='entry-screen')enterGame();});
+ bind(id=>{if(id==='relief'){const result=claimCampRelief(s,itemCatalog,{atCamp:canUseWarehouse()});save();render();showStatus(result.message);}if(id==='reset-test'){if(fuelTrialEnabled)resetFuelTrialSession();else location.reload();}if(id==='entry-screen')enterGame();});
 }
 function showCharacterDossier(id){
  const npc=npcConfig.characters.find(n=>n.id===id&&n.active);if(!npc)return;cancelSceneAction();const info=characterDossier(s,npc,npcConfig.characters,itemCatalog);modal('旅伴資訊',characterDossierMarkup(info,portrait('npc:'+id)));$('.modal').classList.add('character-dossier-panel');document.querySelector('[data-dossier-back]').onclick=()=>showStatus();
