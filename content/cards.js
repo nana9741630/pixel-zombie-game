@@ -1,5 +1,5 @@
 // Stage 2: existing content moved without changing values or wording.
-export const REBIRTH_CARDS=Object.freeze([
+export const REBIRTH_CARDS=([
  {id:'police',name:'警察',role:'前排',rarity:'主線',power:2.6,skill:'掩護：本路敵人減速',symbol:'🛡'},
  {id:'chef',name:'廚師',role:'支援',rarity:'主線',power:.8,skill:'暖餐：每六秒修復基地',symbol:'♨'},
  {id:'engineer',name:'工程師',role:'範圍',rarity:'主線',power:2,skill:'機關：本路追加範圍傷害',symbol:'⚙'},
@@ -10,7 +10,7 @@ export const REBIRTH_CARDS=Object.freeze([
  {id:'ranger',name:'巡林者',role:'遠程',rarity:'特別',power:3.1,weight:2.5,symbol:'✦'},
  {id:'artisan',name:'製械師',role:'範圍',rarity:'特別',power:3.2,weight:2.5,symbol:'❖'}
 ]);
-export const REBIRTH_CARD_RULES=Object.freeze({
+export const REBIRTH_CARD_RULES=({
   "main": [
     "police",
     "chef",

@@ -1,4 +1,5 @@
-// One active JSON save at the existing key. No new slot registry or storage envelope.
+// One full JSON game state at the active key; the slot manager selects the key.
+export {createSaveSlots,legacyProgressOnly} from './slots.js';
 export function createSaveStore({storage,key,onError=()=>{}}){
  const resolveKey=()=>typeof key==='function'?key():key;
  return {

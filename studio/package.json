@@ -1,0 +1,11 @@
+{
+  "name": "twilight-town-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/author-server.mjs",
+    "start:hosted": "node scripts/hosted-author.mjs",
+    "admin:hash": "node scripts/hash-admin-password.mjs",
+    "sync": "node scripts/sync-studio.mjs"
+  }
+}

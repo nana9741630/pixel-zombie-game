@@ -18,9 +18,9 @@ export const ROOM_FURNITURE={
  rug:{w:3,d:4,h:.015},planter:{w:1,d:1,h:.7},
  kitchen:{w:2,d:2,h:1.15,interaction:'cook'},wardrobe:{w:1,d:2,h:1.8,interaction:'wardrobe'}
 };
-export const ROOM_GRID=Object.freeze({width:6,depth:15,actorHeight:1.7,walkSpeed:2.4});
-export const REBIRTH_BUILDINGS=Object.freeze([{id:'farm',name:'補給菜圃',symbol:'♧',base:60,description:'每次隔日結算，金幣 +8／級'},{id:'wall',name:'防護圍牆',symbol:'▥',base:80,description:'守夜基地上限 +3／級'},{id:'work',name:'機關工坊',symbol:'⚙',base:70,description:'工程師每秒傷害 +1／級'}]);
+export const ROOM_GRID=({width:6,depth:15,actorHeight:1.7,walkSpeed:2.4});
+export const REBIRTH_BUILDINGS=([{id:'farm',name:'補給菜圃',symbol:'♧',base:60,description:'每次隔日結算，金幣 +8／級'},{id:'wall',name:'防護圍牆',symbol:'▥',base:80,description:'守夜基地上限 +3／級'},{id:'work',name:'機關工坊',symbol:'⚙',base:70,description:'工程師每秒傷害 +1／級'}]);
 export const CAMPER_STARTERS=[{kind:'bed',x:23,y:57,color:'#a1b5a5'},{kind:'bench',x:26,y:83,color:'#a38270'}];
-export const REBIRTH_BUILDING_RULES=Object.freeze({
+export const REBIRTH_BUILDING_RULES=({
   "maxLevel": 3
 });

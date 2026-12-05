@@ -18,7 +18,7 @@ import {GAME_MODULES} from '../mods/registry.js';
 import {ROAD_ENCOUNTER} from '../content/zombies.js';
 import {PLAYER_START_RESOURCES} from '../content/items.js';
 import {CORE_RULES,createGameCore,initializeCoreState,isUnifiedCore} from '../core/game.js';
-import {createSaveStore} from '../core/save.js';
+import {createSaveStore,createSaveSlots,legacyProgressOnly} from '../core/save.js';
 import {mountCoreDebug} from '../core/ui.js';
 import {legacyCoreObservation} from './unified-core.js';
 import {characterDossier,characterDossierMarkup} from './character-dossier.js';
@@ -38,7 +38,9 @@ import {applySupplyAtlas,supplyPicture,survivalPanel,survivalMeters,scavengePane
 import {initializeInventory,bindInventoryResources,createInventoryService,INVENTORY_RECIPES} from './inventory.js';
 import {ROOM_GRID,ROOM_FURNITURE,project,unproject,furnitureType,isRoomFurniture,roomGeometry,roomFreePoint,roomWalkable,roomObstacles,roomInteractionPoint,roomAnchor,legacyToRoom,migrateRoomState,settleRoomView,roomScreenFacing,roomViewPoint,setRoomView,setRoomPan,getRoomPan} from './room-grid.js';
 import {roomGridMarkup,roomViewButtons} from './room-furniture.js';
-import {createTravelerProfiles} from './traveler-profiles.js';
+import {restoreContent} from '../content/runtime.js';
+import {mountContentInspector} from './content-inspector.js';
+import {importArchitectureSave} from './rebirth-economy.js';
 import {createAvatarArt} from './avatar-art.js';
 import {normalizeAvatar,setAvatarArtRenderer,avatarSVG,avatarTraits,mountAvatarEditor} from './avatar.js';
 import {createVisualSystem,visualExpression,setObjectArtProvider} from './visual-system.js';
@@ -47,7 +49,7 @@ import {initializeRelationships,bondProgress,bondRules,recordBondEvent,validateH
 import {settleCamperHome} from './camper-home.js';
 import {arrivalChapter,camperSceneArt} from './arrival.js';
 import {FURNITURE_CATALOG,normalizeFurniture,settleFurnitureDirections,reconcileFurnitureLayout,furnitureMarkup,furnitureRect,furniturePlacementError} from './furniture.js';
-import {showEntryScreen} from './entry-screen.js';
+import {showTitleScreen} from './title-screen.js';
 import {mountStoryReader} from './story-reader.js';
 import {validateWorld,availability,equippedWorldSkin,purchaseWorldSkin,assertWorldCharacters,CORE_MAPS} from './world-content.js';
 import {validateCharacters,resolveCharacterChapters} from './npc-content.js';
@@ -84,21 +86,22 @@ let fuelTrialTestAtProduction=location.hash==='#fuel-chapter-2';
 function fuelTutorialTestOptions(){return {startAtFuelTutorial:fuelTrialTestAtProduction};}
 const gameplayTest=fuelTrialEnabled||!!document.querySelector('meta[name=gameplay-test]');if(gameplayTest&&!fuelTrialEnabled)mountGameplayTestBadge();
 let profileStorage;try{profileStorage=fuelTrialEnabled?createFuelTrialStorage(itemCatalog,fuelTutorialTestOptions()):gameplayTest?createGameplayTestStorage(itemCatalog):localStorage;}catch{}
-const travelerProfiles=createTravelerProfiles(profileStorage,gameplayTest?GAMEPLAY_TEST_SAVE:relationshipTest?'afterlight-relationship-test-v1':'afterlight-v1',gameplayTest?GAMEPLAY_TEST_PROFILE:relationshipTest?'afterlight-relationship-profile-v1':'afterlight-profile-v1');
-let activeTraveler=travelerProfiles.active(),saveKey=activeTraveler.saveKey,profileKey=activeTraveler.profileKey;
-let playing=false,playerName='';
+const saveSlots=createSaveSlots({storage:profileStorage,namespace:gameplayTest?GAMEPLAY_TEST_SAVE:relationshipTest?'afterlight-relationship-test-v1':'afterlight-saves-v1'});
+let saveKey=saveSlots.keyFor(saveSlots.active());
+let playing=false,playerName='旅人';
 const gameSave=createSaveStore({storage:profileStorage,key:()=>saveKey,onError:()=>toast('瀏覽器無法儲存，請保持此分頁開啟。')});
-try{playerName=JSON.parse(profileStorage.getItem(profileKey))?.name||'';}catch{}
 let movementControls=null,nearbyTarget=null,activeMinigame=null;
 const roomPositions=new Map();
 let scenePage='house';
 const canUseWarehouse=()=>['house','home'].includes(scenePage);
 const initial=()=>({day:1,...structuredClone(PLAYER_START_RESOURCES),affection:15,outfit:'wanderer',owned:['wanderer'],plots:[null,null,null,null],decor:[],story:0,storyDay:0,talkDay:0,kills:0,harvests:0,cooked:0,cookingBest:0,npcProgress:{},totalTalks:0,visitedScenes:{home:true},tutorialRewardClaimed:false,worldSkins:[],equippedWorldSkins:{},lastMealNpc:null,meals:0,lastMealDay:0,returning:false,arrivalComplete:false});
-function loadTravelerState(key){
-let value=initial(),loadedSave=false;const stored=gameSave.read(key);if(stored){loadedSave=true;value={...value,...stored};if(stored.arrivalComplete===undefined)value.arrivalComplete=true;}
+function loadTravelerState(key,{fresh=false,seed=null}={}){
+const stored=fresh?null:gameSave.read(key);restoreContent(stored?.contentOverrides||{});refreshItemCatalog();
+let value=initial(),loadedSave=false;if(stored){loadedSave=true;value={...value,...stored};if(stored.arrivalComplete===undefined)value.arrivalComplete=true;}
 if(gameplayTest&&!loadedSave)value={...value,...(fuelTrialEnabled?createFuelTrialState(itemCatalog,fuelTutorialTestOptions()):createGameplayTestState(itemCatalog))};
 if(relationshipTest&&!loadedSave&&globalThis.__relationshipDemoSeed)value={...value,...structuredClone(globalThis.__relationshipDemoSeed)};
 if(rvPrototypeConfig?.version===2&&(!loadedSave||gameplayTest))applyIsoNewGameLayout(value,rvPrototypeConfig);
+if(seed)value={...value,...structuredClone(seed)};
 restoreCamperPresentation(value,!!officialVisuals.composedRoom);
 value.decor=value.decorModule?.version===1?value.decor||[]:(Array.isArray(value.decor)?value.decor:[]).map((item,i)=>normalizeFurniture([{...item,id:typeof item.id==='string'&&/^[\w-]{1,64}$/.test(item.id)?item.id:'legacy-'+i}])[0]);
 settleCamperHome(value,item=>{const map=worldConfig.maps.find(m=>m.id==='house');return !furniturePlacementError(item,value.decor,map,[map.spawn,...map.portals,...map.services]);});
@@ -110,7 +113,9 @@ initializeRelationships(value,npcConfig.characters);
 initializeCoreState(value);initializeSurvival(value);initializeInventory(value,itemCatalog);initializeRebirth(value);initializeQuests(value);bindInventoryResources(value,itemCatalog,canUseWarehouse);initializeDecor(value,{characters:npcConfig.characters});
 return value;
 }
-const s=loadTravelerState(saveKey);let unifiedCore=createGameCore({state:s,store:gameSave,observeState:legacyCoreObservation,modules:GAME_MODULES});unifiedCore.start();let removeCoreDebug=()=>{};
+function refreshItemCatalog(){const next=sharedItemCatalog(officialItems);for(const key of Object.keys(itemCatalog))delete itemCatalog[key];Object.assign(itemCatalog,next);}
+function safeInitialState(){try{return loadTravelerState(saveKey);}catch(error){console.warn('存檔保留，請由選存檔更換或匯入。',error);return loadTravelerState(saveKey,{fresh:true});}}
+const s=safeInitialState();let unifiedCore=createGameCore({state:s,store:gameSave,observeState:legacyCoreObservation,modules:GAME_MODULES});unifiedCore.start();let removeCoreDebug=()=>{};
 const inventory=createInventoryService(s,itemCatalog,{canUseWarehouse});
 const sequence=new SceneSequence();
 let heroFacing='front';
@@ -336,10 +341,10 @@ function explore(siteId=null){if(fuelTrialEnabled){showFuelTrialEncounter();retu
 function showSurvival(feedback=''){showStatus(feedback);}
 function showStatus(feedback=''){
  cancelSceneAction();const previous=$('.character-status-panel'),scroll=previous?.scrollTop||0,expanded=!!previous?.querySelector('.status-more-people[open]');const companions=npcConfig.characters.filter(n=>n.active),person=n=>`<button class="status-person" data-status-person="${n.id}" aria-label="${esc(n.name)}的牽絆與同住"><span class="status-person-art">${portrait('npc:'+n.id)}</span><b>${esc(n.name)}</b></button>`;
- modal('角色狀態',`<div class="player-status"><header class="status-self"><span class="status-self-art">${portrait('traveler')}</span><div><b>${esc(playerName||'旅人')}</b><small>身體狀態 · 吃喝補充</small></div></header>${survivalPanel(s,inventory,{embedded:true})}<section class="status-connections"><h3>牽絆與同住</h3><div class="status-people-grid">${companions.slice(0,6).map(person).join('')}</div>${companions.length>6?`<details class="status-more-people" ${expanded?'open':''}><summary>其他角色 · ${companions.length-6}</summary><div class="status-people-grid">${companions.slice(6).map(person).join('')}</div></details>`:''}${!companions.length?'<p>相遇之後，名字會留在這裡。</p>':''}</section><details class="status-utilities"><summary>旅人設定</summary>${gameplayTest?btn('重備測試物資與任務','reset-test'):''}${btn('返回開始畫面','entry-screen')}</details></div>`);
+ modal('角色狀態',`<div class="player-status"><header class="status-self"><span class="status-self-art">${portrait('traveler')}</span><div><b>${esc(playerName||'旅人')}</b><small>身體狀態 · 吃喝補充</small></div></header>${survivalPanel(s,inventory,{embedded:true})}<section class="status-connections"><h3>牽絆與同住</h3><div class="status-people-grid">${companions.slice(0,6).map(person).join('')}</div>${companions.length>6?`<details class="status-more-people" ${expanded?'open':''}><summary>其他角色 · ${companions.length-6}</summary><div class="status-people-grid">${companions.slice(6).map(person).join('')}</div></details>`:''}${!companions.length?'<p>相遇之後，名字會留在這裡。</p>':''}</section><details class="status-utilities"><summary>旅人設定</summary>${gameplayTest?btn('重備測試物資與任務','reset-test'):''}${btn('返回開始畫面','entry-screen')}<details><summary>開發者選單</summary>${btn('內容檢視頁','content-inspector')}</details></details></div>`);
  const panel=$('.overlay .modal');panel.classList.add('character-status-panel');applySupplyAtlas(panel,itemCatalog);panel.scrollTop=scroll;const label=panel.querySelector('[data-survival-feedback]');if(label)label.textContent=feedback;
  panel.querySelectorAll('[data-supply-use]').forEach(button=>button.onclick=()=>{button.disabled=true;const result=inventory.useAccessible(button.dataset.supplyUse);save();render();showStatus(result.message);});panel.querySelectorAll('[data-status-person]').forEach(button=>button.onclick=()=>showCharacterDossier(button.dataset.statusPerson));
- bind(id=>{if(id==='relief'){const result=claimCampRelief(s,itemCatalog,{atCamp:canUseWarehouse()});save();render();showStatus(result.message);}if(id==='reset-test'){if(fuelTrialEnabled)resetFuelTrialSession();else location.reload();}if(id==='entry-screen')enterGame();});
+ bind(id=>{if(id==='relief'){const result=claimCampRelief(s,itemCatalog,{atCamp:canUseWarehouse()});save();render();showStatus(result.message);}if(id==='reset-test'){if(fuelTrialEnabled)resetFuelTrialSession();else location.reload();}if(id==='entry-screen')enterGame();if(id==='content-inspector')showContentInspector();});
 }
 function showCharacterDossier(id){
  const npc=npcConfig.characters.find(n=>n.id===id&&n.active);if(!npc)return;cancelSceneAction();const info=characterDossier(s,npc,npcConfig.characters,itemCatalog);modal('旅伴資訊',characterDossierMarkup(info,portrait('npc:'+id)));$('.modal').classList.add('character-dossier-panel');document.querySelector('[data-dossier-back]').onclick=()=>showStatus();
@@ -361,7 +366,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!playing)return;
 function draw(){const canvas=$('#world'),ctx=canvas.getContext('2d');if(scenePage==='house'){visualSystem.drawScene(ctx,scenePage,'house',s);return;}drawDepthGround(ctx,mapBase(),s);if(!sceneBackground()&&visualSystem.drawScene(ctx,scenePage,mapBase(),s))drawIllustratedPlots(ctx,mapBase(),s);}
 function showArrival(replay=true){return new Promise(resolve=>{mountStoryReader({chapter:{...arrivalChapter(primaryNpc()),title:'旅途片段・抵達松林村',lines:arrivalChapter(primaryNpc()).lines.map((line,i)=>({...line,background:visualSystem.sceneImage(i<2||i===5?'house':i===2?'explore':'street')||line.background}))},portrait,background:camperSceneArt('interior'),onExit:()=>resolve(false),onChoice:()=>{if(!replay){s.arrivalComplete=true;save();}resolve(true);}});});}
 async function replayArrival(){cancelSceneAction();document.querySelector('.overlay')?.remove();await showArrival(true);render();showStoryList();}
-async function enterGame(){playing=false;movementControls?.destroy();movementControls=null;stopMinigame();cancelSceneAction();document.querySelector('.overlay')?.remove();let hasSave=false;try{hasSave=gameSave.exists();}catch{}const chooseTraveler=showEntryScreen({host:$('#app'),hasSave,disposable:gameplayTest,day:s.day,name:playerName,background:mapInfo('home')?.background||artwork.scenes.home||visualSystem.sceneImage('house'),entry:artwork.entry,listProfiles:()=>travelerProfiles.list(),createProfile:name=>travelerProfiles.create(name),renderProfile:p=>p.avatar?avatarSVG(p.avatar,p.outfit):visualSystem.markup('traveler',p.outfit)});if(gameplayTest)document.querySelector('.entry-edition').textContent='物資・任務測試 · 每次開啟重備';const chosen=await chooseTraveler;activeTraveler=travelerProfiles.select(chosen.id);if(saveKey!==activeTraveler.saveKey){saveKey=activeTraveler.saveKey;profileKey=activeTraveler.profileKey;const next=loadTravelerState(saveKey);for(const key of Object.keys(s))delete s[key];Object.assign(s,next);unifiedCore=createGameCore({state:s,store:gameSave,observeState:legacyCoreObservation,modules:GAME_MODULES});unifiedCore.start();bindInventoryResources(s,itemCatalog,canUseWarehouse);roomPositions.clear();scenePage=page='house';heroPosition={...mapInfo('house').spawn};heroPose='idle';heroLine='';heroFacing='front';invitedCompanion=null;battle=null;selectedNpcId=primaryNpc()?.id||null;visitingNpcId=selectedNpcId;}removeCoreDebug();removeCoreDebug=mountCoreDebug(unifiedCore,{onChange:refreshCoreDebug});ownCamperPresentation=s.roomPresentation||'composed';playerName=activeTraveler.name;try{profileStorage.setItem(profileKey,JSON.stringify({name:playerName}));}catch{}if(composedActive()){s.camperRoutine=normalizeCamperRoutine(s.camperRoutine);heroPosition=currentCamperStationPoint();heroFacing=CAMPER_STATIONS[s.camperRoutine.station]?.facing||'front';heroLine='';}const firstEntry=!s.arrivalComplete;if(firstEntry)s.arrivalComplete=true;playing=true;render();if(s.furnitureLayoutNotice){toast(s.furnitureLayoutNotice);delete s.furnitureLayoutNotice;save();}}
+async function enterGame(){
+ if(playing)save();playing=false;movementControls?.destroy();movementControls=null;stopMinigame();cancelSceneAction();document.querySelector('.overlay')?.remove();
+ const chosen=await showTitleScreen({host:$('#app'),slots:saveSlots,disposable:gameplayTest,background:mapInfo('home')?.background||artwork.scenes.home,entry:artwork.entry,onSelect:id=>loadTravelerState(saveSlots.keyFor(id)),renderPreset:p=>p.avatar?avatarSVG(p.avatar,p.outfit):visualSystem.markup('traveler',p.outfit),onNew:(id,preset,overwrite)=>{
+  const next=loadTravelerState(saveSlots.keyFor(id),{fresh:true,seed:{playerName:'旅人',protagonistPreset:preset.id,avatar:preset.avatar,outfit:preset.outfit}});saveSlots.write(id,next,{overwrite});
+ },onImport:(id,key,overwrite)=>saveSlots.importLegacy(id,key,(raw,source)=>{
+  const next=loadTravelerState(saveSlots.keyFor(id),{fresh:true,seed:{...legacyProgressOnly(source.architecture?{day:raw.day}:raw),playerName:'旅人',protagonistPreset:'original',avatar:null,arrivalComplete:true}});
+  if(source.architecture){const result=importArchitectureSave(next,itemCatalog,raw);if(!result.ok)throw new Error(result.message);}return next;
+ },{overwrite})});
+ saveKey=saveSlots.keyFor(chosen.id);const next=loadTravelerState(saveKey);for(const key of Object.keys(s))delete s[key];Object.assign(s,next);
+ unifiedCore=createGameCore({state:s,store:gameSave,observeState:legacyCoreObservation,modules:GAME_MODULES});unifiedCore.start();bindInventoryResources(s,itemCatalog,canUseWarehouse);roomPositions.clear();scenePage=page='house';heroPosition={...mapInfo('house').spawn};heroPose='idle';heroLine='';heroFacing='front';invitedCompanion=null;battle=null;selectedNpcId=primaryNpc()?.id||null;visitingNpcId=selectedNpcId;
+ removeCoreDebug();removeCoreDebug=mountCoreDebug(unifiedCore,{onChange:refreshCoreDebug});ownCamperPresentation=s.roomPresentation||'composed';playerName=s.playerName||'旅人';
+ if(composedActive()){s.camperRoutine=normalizeCamperRoutine(s.camperRoutine);heroPosition=currentCamperStationPoint();heroFacing=CAMPER_STATIONS[s.camperRoutine.station]?.facing||'front';heroLine='';}
+ if(!s.arrivalComplete)s.arrivalComplete=true;playing=true;render();if(s.furnitureLayoutNotice){toast(s.furnitureLayoutNotice);delete s.furnitureLayoutNotice;}save();
+}
+function showContentInspector(){cancelSceneAction();mountContentInspector({modal,onApply:tables=>{
+ const before=JSON.parse(JSON.stringify(s)),prior=s.contentOverrides;try{s.contentOverrides=tables;refreshItemCatalog();initializeInventory(s,itemCatalog);bindInventoryResources(s,itemCatalog,canUseWarehouse);const result=unifiedCore.save();if(!result.ok)throw result.error;}catch(error){restoreContent(prior||{});refreshItemCatalog();for(const key of Object.keys(s))delete s[key];Object.assign(s,before);bindInventoryResources(s,itemCatalog,canUseWarehouse);throw error;}render();
+}});}
+
 const bondUI=MOD_romance.screen(s,{onOverview:()=>showStatus(),getScene:npc=>{const context=resolveBondScene(s,npc,{scene:scenePage,presentIds:residentActors().map(n=>n.id)}),map=mapInfo(context.mapId)||mapInfo('outpost'),background=map.id==='house'&&ownCamperPresentation==='composed'&&officialVisuals.composedRoom?visualSystem.composedImageURL:equippedWorldSkin(worldConfig,s,map.id)?.background||map.background||artwork.scenes[map.id]||(map.id==='house'?officialVisuals.room.image:visualSystem.sceneImage(map.id,map.base));return {...context,background,label:context.label||map.title};},state:s,characters:npcConfig.characters,portrait,modal,close,render,toast,shareDinner,openPage:(page,id)=>{if(id)visitingNpcId=id;openPage(page);},openEditor:()=>openFurnitureEditor(),witnesses:()=>residentActors().map(n=>n.id),isPlaying:()=>playing});
 await enterGame();
 function refreshCoreDebug(){stopMinigame();cancelSceneAction();document.querySelector('.rebirth-screen [data-rebirth=close]')?.click();document.querySelector('.travel-map [data-close]')?.click();document.querySelector('.overlay')?.remove();render();}

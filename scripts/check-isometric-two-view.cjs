@@ -8,11 +8,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-  await context.addInitScript(seed=>{Date.now=()=>1800000000000;if(!localStorage.getItem('two-view-seeded')){localStorage.setItem('afterlight-v1',JSON.stringify(seed));localStorage.setItem('two-view-seeded','1');}},seed);
+  await context.addInitScript(seed=>{Date.now=()=>1800000000000;if(!localStorage.getItem('two-view-seeded')){localStorage.setItem('afterlight-saves-v1',JSON.stringify(seed));localStorage.setItem('two-view-seeded','1');}},seed);
   const page=await context.newPage(),errors=[],requests=[],steps=[];page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push(e.stack));page.on('response',r=>{if(r.status()>=400)requests.push(r.url()+':'+r.status());});
-  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('afterlight-v1'))),bed=()=>page.locator('[data-iso-room=editor] [data-plan-item=prototype-bed]');
+  const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('afterlight-saves-v1'))),bed=()=>page.locator('[data-iso-room=editor] [data-plan-item=prototype-bed]');
   const readBed=async()=>({id:await bed().getAttribute('data-plan-item'),x:Number(await bed().getAttribute('data-grid-x')),y:Number(await bed().getAttribute('data-grid-y')),rotation:Number(await bed().getAttribute('data-rotation'))});
-  const login=async()=>{for(const q of ['.entry-submit','[data-login-provider=google]','.entry-submit','[data-traveler-id=legacy]'])await page.click(q);await page.locator('[data-iso-room=home]').waitFor();await page.waitForTimeout(250);};
+  const login=async()=>{for(const q of ['[data-title=continue]'])await page.click(q);await page.locator('[data-iso-room=home]').waitFor();await page.waitForTimeout(250);};
   const enter=async()=>{const el=page.locator('.camper-dock [data-action=decorate]');await el.evaluate(e=>e.closest('details').open=true);await el.tap();await page.locator('[data-iso-room=editor]').waitFor();};
   const camera=async(view,editor=true)=>{const host=editor?'[data-decor-planner]':'.iso-plane';await page.locator(host+' [data-iso-view="'+view+'"]').tap();await page.waitForFunction(({view,editor})=>document.querySelector('[data-iso-room='+(editor?'editor':'home')+']')?.dataset.cameraView===String(view),{view,editor});};
   const screen=async(x,y,z=0,editor=true)=>{const el=page.locator('[data-iso-room='+(editor?'editor':'home')+']'),view=Number(await el.getAttribute('data-camera-view')),world=isoProject(x,y,z,view);return el.evaluate((svg,world)=>{const p=new DOMPoint(world.x,world.y).matrixTransform(svg.getScreenCTM());return{x:p.x,y:p.y};},world);};

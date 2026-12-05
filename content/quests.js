@@ -1,7 +1,7 @@
 // Stage 2: existing content moved without changing values or wording.
-export const QUEST_CATEGORIES=Object.freeze({main:{label:'主線',color:'#97744a'},tutorial:{label:'入門',color:'#788e68'},side:{label:'支線',color:'#66848e'},daily:{label:'每日',color:'#aa8654'},loop:{label:'循環',color:'#7c7897'},personal:{label:'個人',color:'#ad7e78'},bond:{label:'羈絆',color:'#a26e85'}});
-export const QUEST_METRICS=Object.freeze({kills:'擊敗感染者',scavenges:'完成搜刮',harvests:'收成次數',totalTalks:'與居民交談',meals:'一起用餐',cooked:'完成料理'});
-export const TUTORIAL_REWARD=50;
+export const QUEST_CATEGORIES=({main:{label:'主線',color:'#97744a'},tutorial:{label:'入門',color:'#788e68'},side:{label:'支線',color:'#66848e'},daily:{label:'每日',color:'#aa8654'},loop:{label:'循環',color:'#7c7897'},personal:{label:'個人',color:'#ad7e78'},bond:{label:'羈絆',color:'#a26e85'}});
+export const QUEST_METRICS=({kills:'擊敗感染者',scavenges:'完成搜刮',harvests:'收成次數',totalTalks:'與居民交談',meals:'一起用餐',cooked:'完成料理'});
+export let TUTORIAL_REWARD=50;
 export const TUTORIAL_TASKS=[
   {
     "id": "street",
@@ -212,3 +212,5 @@ export const QUEST_DEFINITIONS=[
     ]
   }
 ];
+
+export const setTutorialReward=value=>{TUTORIAL_REWARD=value;};

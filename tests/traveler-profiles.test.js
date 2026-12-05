@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {createTravelerProfiles} from '../src/traveler-profiles.js';
+import {createTravelerProfiles} from '../legacy/title/traveler-profiles.js';
 const storage=()=>{const data=new Map();return {getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value),data};};
 test('old traveler progress is retained and new travelers use independent persistent save keys',()=>{
  const s=storage(),old=JSON.stringify({day:8,gold:789,avatar:{hair:'long'}});s.setItem('afterlight-v1',old);s.setItem('afterlight-profile-v1',JSON.stringify({name:'原旅人'}));const profiles=createTravelerProfiles(s);assert.equal(profiles.list()[0].name,'原旅人');assert.equal(profiles.list()[0].day,8);const second=profiles.create('另一位');assert.notEqual(second.saveKey,'afterlight-v1');s.setItem(second.saveKey,JSON.stringify({day:2,gold:42}));assert.equal(s.getItem('afterlight-v1'),old);assert.equal(createTravelerProfiles(s).active().name,'另一位');profiles.select('legacy');assert.equal(createTravelerProfiles(s).active().day,8);assert.equal(profiles.list().length,2);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ENTRY_PROVIDERS,previewEntryLogin} from '../src/entry-screen.js';
+import {ENTRY_PROVIDERS,previewEntryLogin} from '../legacy/title/entry-screen.js';
 import {DEFAULT_ART,validateArt} from '../src/art-config.js';
 import {encodeEmbeddedContent,embeddedContentDecoder} from '../scripts/embedded-content.mjs';
 import {initializeEntryArt,initializeStudioVisuals} from '../scripts/studio-content.mjs';

@@ -1,6 +1,6 @@
 // Stage 2: existing content moved without changing values or wording.
-export const REBIRTH_ENEMIES=Object.freeze({walk:{name:'普通',color:'#a5bc8c',hp:1,speed:1,damage:2},run:{name:'疾跑',color:'#d4ca79',hp:.8,speed:1.55,damage:2},jump:{name:'跳躍',color:'#b59ec8',hp:1.1,speed:1.05,damage:2},gas:{name:'沼氣',color:'#83b9ab',hp:1.2,speed:.85,damage:3},fire:{name:'噴火',color:'#df9d77',hp:1.3,speed:.85,damage:4}});
-export const REBIRTH_DEFENSE_RULES=Object.freeze({
+export const REBIRTH_ENEMIES=({walk:{name:'普通',color:'#a5bc8c',hp:1,speed:1,damage:2},run:{name:'疾跑',color:'#d4ca79',hp:.8,speed:1.55,damage:2},jump:{name:'跳躍',color:'#b59ec8',hp:1.1,speed:1.05,damage:2},gas:{name:'沼氣',color:'#83b9ab',hp:1.2,speed:.85,damage:3},fire:{name:'噴火',color:'#df9d77',hp:1.3,speed:.85,damage:4}});
+export const REBIRTH_DEFENSE_RULES=({
   "lanes": 3,
   "base": 12,
   "wallPerLevel": 3,
@@ -58,7 +58,7 @@ export const REBIRTH_DEFENSE_RULES=Object.freeze({
   ],
   "defaultKind": "walk"
 });
-export const ROAD_ENCOUNTER=Object.freeze({
+export const ROAD_ENCOUNTER=({
   "hp": 45,
   "requiredHp": 35,
   "legacyEnergy": 15,

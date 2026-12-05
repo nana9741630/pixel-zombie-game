@@ -1,0 +1,20 @@
+{
+  "author.html": "75984284fd0974f9e439346b8e58b916bba665473be819254246cc83b9318d91",
+  "art.html": "1d2a07bb2fd682988a0147245f03f75e27c48a478262b266db2a1e1e7b84d48f",
+  "characters.html": "f99a528f97bcc43d7b4bcb1122aca4ffbca6cbadc4a70043b94e5a8f7a3e9394",
+  "maps.html": "d380d784941ffb1bcaed09824c0e5a4db346ade93c04b2a6027444a6e39c30e3",
+  "src/author.js": "7be6bf55698c4caa410571502c3ec2ac361095c65d42bc54491b14ed1775187e",
+  "src/art-editor.js": "d45928f253f727c5d297195de63d12a8782ccb2aefc54291f102a655fe983996",
+  "src/characters-editor.js": "6d7396c613143d4809dfc0397dd1fb571abc3db9aee9200526d6085796f29da5",
+  "src/maps-editor.js": "9e8e04f0db3dc49815c6fefabeb1c15ce1d9acbe416316a4139ee8dcaff5d79f",
+  "src/studio-nav.js": "78369582b3ce53ac46d9b0d2efe04571b1a39f97f2ffa86376c7ffccb590243f",
+  "src/studio-drafts.js": "3c83753611d655719af53067d77267d63e767dcac10354a1474ca26c1e63babb",
+  "src/camper-art.js": "2bf8ad1f382cc336b6af311c33bd79d8aab7fb6327579803b89ec56555ed3cc6",
+  "scripts/studio-content.mjs": "e0b2d579a6d83bfb23586e62efe4f2c98053fa6572ab568bbfe17d33be831f51",
+  "scripts/share-studio.mjs": "3c15f468e02bf02ffa8fb1cf55b1cbffdb107ec03fe156af9667be78a74140dc",
+  "scripts/hash-admin-password.mjs": "b6878df735aa177f892db74a64208a1e6516bd47cc5442ee4a44763e09502beb",
+  "Dockerfile": "f061fd239afe4058c27e05b689137931443cdb1ecbb0c0a3745c0589b75caeb4",
+  ".env.example": "950910726dbab0ee2cab74522d10603e83742aa3a8bc9ccf5467f0d8df6f7ca0",
+  "start-studio.cmd": "075449a157f682feac98628ab5ae04deadbe2346f6d19e4d53e74e2620fccb4a",
+  "sync-studio.cmd": "5ef587ccb294eda232a0f28e1e3fa3e306f91242c96e6770a774e8cb40b9c166"
+}

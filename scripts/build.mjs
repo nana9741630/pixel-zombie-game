@@ -22,7 +22,7 @@ const stripModule=code=>code.replace(/^import[^\n]+\n/gm,'').replace(/^export \{
 export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRoot=root}={}){
  validateContentTables();
  const revision=resolveBuildRevision(root);
- const read=path=>readFile(new URL(path,path.startsWith('content/')?contentRoot:root),'utf8');
+ const read=path=>readFile(new URL(path,path.startsWith('content/')&&!path.endsWith('.js')?contentRoot:root),'utf8');
  const text=storyText??await read('content/story.txt');parseStory(text);
  const world=validateWorld(JSON.parse(await read('content/world.json')));
  const worldModule=stripModule(await read('src/world-content.js'));
@@ -51,7 +51,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  // Preserve independently authored studio content roots; the project defaults come from JS tables.
  const itemData=new URL(contentRoot).href===root.href?structuredClone(ITEM_CATALOG):Object.fromEntries(Object.entries(legacyItems).filter(([key])=>key!=='art'));
  const items=validateItems({...legacyItems,...itemData});
- const contentCode=Object.fromEntries(Object.entries(CONTENT_TABLES).map(([file,table])=>[file,Object.entries(table).map(([name,value])=>`const ${name}=${Object.isFrozen(value)?'Object.freeze(':''}${dataLiteral(name==='ITEM_CATALOG'?itemData:value)}${Object.isFrozen(value)?')':''};`).join('\n')]));
+ const contentCode=Object.fromEntries(Object.entries(CONTENT_TABLES).map(([file,table])=>[file,Object.entries(table).map(([name,value])=>typeof value==='function'?`const ${name}=${value.toString()};`:`${name==='TUTORIAL_REWARD'?'let':'const'} ${name}=${dataLiteral(name==='ITEM_CATALOG'?itemData:value)};`).join('\n')]));
  const art=validateArt(JSON.parse(await read('content/art.json')));
  const camper=stripModule(await read('src/camper-home.js'));
  const roomGrid=stripModule(await read('src/room-grid.js'));
@@ -78,8 +78,10 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
  const characters=stripModule(await read('src/character-stage.js'));
  const scenes=stripModule(await read('src/world-scenes.js'));
  const reader=stripModule(await read('src/story-reader.js'));
- const profiles=stripModule(await read('src/traveler-profiles.js'));
- const entry=stripModule(await read('src/entry-screen.js'));
+ const profiles=stripModule(await read('core/slots.js'));
+ const runtimeNamespaces=Object.entries(CONTENT_TABLES).map(([name,table])=>`const runtimeTable_${name}={${Object.keys(table).map(key=>key==='TUTORIAL_REWARD'?`get TUTORIAL_REWARD(){return TUTORIAL_REWARD;}`:key).join(',')}};`).join('\n');
+ const contentTools=runtimeNamespaces+'\n'+stripModule(await read('content/validate.js'))+'\n'+stripModule(await read('content/runtime.js')).replace('const RUNTIME_TABLES={items,cards,zombies,furniture,recipes,quests,events,sites};','const RUNTIME_TABLES={'+Object.keys(CONTENT_TABLES).map(name=>name+':runtimeTable_'+name).join(',')+'};')+'\n'+stripModule(await read('src/content-inspector.js'));
+ const entry=stripModule(await read('src/title-screen.js'));
  const buildInfo=stripModule(await read('src/build-info.js'));
  const furniture=stripModule(await read('src/furniture.js'));
  const furnitureEditor=stripModule(await read('src/furniture-editor.js'));
@@ -124,7 +126,7 @@ export async function buildPlayer(storyText=undefined,{contentRoot=root,outputRo
   playerGame=playerGame.replace(new RegExp('^const '+key+'=await fetch[^\\n]+','m'),()=>`const ${key}=${key==='officialVisuals'?'expandVisualAtlases(':''}${literal}${key==='officialVisuals'?')':''};`);
  }
 
- const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${fuelTrialCode}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${decorSceneCode}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${buildInfo}\n${entry}\n${furniture}\n${furnitureEditor}\n${roomSolids}\n${isometricArtCode}\n${isometricRoom}\n${isometricInterior}\n${isometricCamper}\n${rebirthModules}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(compactPlayerCSS(css))};document.head.append(embeddedStyle);\n${playerGame}`;
+ const moduleSource=`${contentCode.items}\n${coreCode}\n${contentCode.recipes}\n${inventoryCode}\n${itemEffects}\n${contentCode.quests}\n${questsCode}\n${questsUI}\n${contentCode.sites}\n${survivalCode}\n${survivalUI}\n${contentCode.cards}\n${contentCode.zombies}\n${contentCode.events}\n${rebirthContent}\n${rebirth}\n${rebirthChapter}\n${rebirthEconomy}\n${rebirthJournal}\n${rebirthUI}\n${testSession}\n${fuelTrialCode}\n${inventoryUI}\n${avatarModule}\n${avatarArtModule}\n${contentCode.furniture}\n${roomGrid}\n${composedObjects}\n${composedRoom}\n${decorSceneCode}\n${camperRoutineCode}\n${gardenGrowthCode}\n${gardenSurfacesCode}\n${quiltCode}\n${roomFurniture}\n${visualModule}\n${travel}\n${cooking}\n${camper}\n${depth}\n${movement}\n${characters}\n${artModule}\n${navigationCode}\n${dossierCode}\n${worldModule}\n${relationships}\n${npcs}\n${tutorial}\n${content}\n${scenes}\n${reader}\n${bondScene}\n${relationshipUI}\n${arrival}\n${profiles}\n${buildInfo}\n${entry}\n${furniture}\n${furnitureEditor}\n${roomSolids}\n${isometricArtCode}\n${isometricRoom}\n${isometricInterior}\n${isometricCamper}\n${rebirthModules}\n${contentTools}\nconst esc=escapeHTML;\n${expandVisualAtlases.toString()}\nconst embeddedStyle=document.createElement('style');embeddedStyle.textContent=${JSON.stringify(compactPlayerCSS(css))};document.head.append(embeddedStyle);\n${playerGame}`;
  // Losslessly pack code too, retaining all artwork and the mobile preview size limit.
  // Native Blob modules need neither eval nor external network requests.
  const packedModule=encodeEmbeddedContent(moduleSource,{raw:true});

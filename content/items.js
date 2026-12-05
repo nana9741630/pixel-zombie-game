@@ -185,16 +185,16 @@ export const ITEM_CATALOG={
     }
   ]
 };
-export const ITEM_CATEGORIES=Object.freeze({material:'材料',ingredient:'食材',food:'食物',medicine:'藥品',weapon:'武器',fuel:'燃油'});
-export const LEGACY_ITEM_IDS=Object.freeze({wood:'wood',food:'vegetable_soup',carrots:'carrot'});
-export const CORE_RULES=Object.freeze({maxStamina:100,staminaInterval:180000,dispatchCost:5,sleepRecovery:30,soupRecovery:20});
-export const SURVIVAL_RULES=Object.freeze({startMinute:480,satietyPerHour:4,hydrationPerHour:6,restRate:.25,cookMinutes:30,cookEnergy:3});
-export const REBIRTH_MARKET=Object.freeze([{id:'canned_food',base:10},{id:'bandage',base:20},{id:'wood',base:8},{id:'battery',base:15}]);
-export const LEGACY_LIFE_RULES=Object.freeze({
+export const ITEM_CATEGORIES=({material:'材料',ingredient:'食材',food:'食物',medicine:'藥品',weapon:'武器',fuel:'燃油'});
+export const LEGACY_ITEM_IDS=({wood:'wood',food:'vegetable_soup',carrots:'carrot'});
+export const CORE_RULES=({maxStamina:100,staminaInterval:180000,dispatchCost:5,sleepRecovery:30,soupRecovery:20});
+export const SURVIVAL_RULES=({startMinute:480,satietyPerHour:4,hydrationPerHour:6,restRate:.25,cookMinutes:30,cookEnergy:3});
+export const REBIRTH_MARKET=([{id:'canned_food',base:10},{id:'bandage',base:20},{id:'wood',base:8},{id:'battery',base:15}]);
+export const LEGACY_LIFE_RULES=({
   "farmIncome": 8,
   "dailySatiety": 1,
   "dailyHydration": 1,
   "ghostWishMax": 7,
   "ghostWishGain": 1
 });
-export const PLAYER_START_RESOURCES=Object.freeze({gold:180,wood:24,hp:100,energy:100,food:2,carrots:0});
+export const PLAYER_START_RESOURCES=({gold:180,wood:24,hp:100,energy:100,food:2,carrots:0});
