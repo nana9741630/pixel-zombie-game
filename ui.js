@@ -490,9 +490,9 @@ const SCENE = {
     if (s.day >= MILL.unlockDay && !(s.lesson & 4)) { upstairs = "dayhub"; go("basement"); return; }
     if (due) camper(`16:00 手帳說的人會被咬：去救${CARDS[due - 1].name}`, ["16:00 救援 ▸", () => { s.target = due; go("rescue2"); }]);
     else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), ["🗺 地圖 ▸", () => go("map")]);
-    else camper("天快黑了，回物資籃旁整備今晚", ["據點管理 ▸", () => go("prep")]);
+    else camper("天黑了：可以開夜路出門，或回物資籃整備今晚", ["據點管理 ▸", () => go("prep")]);
     if (!due && s.minute < 1020) button(.03, .9, .4, .07, s.visited ? "今晚整備 ▸" : "直接整備", () => go("prep"), "main", 220, .9);
-    if (due && s.minute < 1020) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9);
+    if (due || s.minute >= 1020) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9);
     if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   map() { mapScene(); },
   fight1() { fightLesson(); },
@@ -639,7 +639,7 @@ function mapScene() {
   el(0, 0, 1, 1, "background:linear-gradient(#5a3d26,#3a2618);z-index:0");
   el(MX, MAPY, MW, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
   if (s.minute >= 960) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
-  hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天快黑了：回停靠營地" : "點地圖上的地點，再按出發");
+  hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天黑了：開夜路小心，18:00 前回營地守夜" : "點地圖上的地點，再按出發");
   el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}　🧟 撞飛 ${s.kills}`);
   if (!mapTrip && s.fuel < 3 && s.items[12] > 0) button(.38, .127, .24, .04, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
   // 路線：沿公路的虛線
@@ -732,7 +732,7 @@ function mapScene() {
     } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
     el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
-    button(.07, .9, .4, .065, "🚐 自由駕駛", () => { if (s.minute >= 1060) { toast("天黑了，明天再開出去"); return; } if (!s.fuel && !s.items[12]) { toast("沒油了：去公路廢車找燃油罐"); return; } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
+    button(.07, .9, .4, .065, "🚐 自由駕駛", () => {  if (!s.fuel && !s.items[12]) { toast("沒油了：去公路廢車找燃油罐"); return; } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
     if (from !== 0) button(.5, .9, .33, .065, "◂ 回營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
   } else {
     const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
@@ -743,7 +743,7 @@ function mapScene() {
     const site = p.kind === "scav" ? SITES[p.site] : null;
     const cost = here ? "你就在這裡" : `🚐 ${min} 分　⛽ -${fuel}${site ? `\n搜刮 ${site.minutes} 分 ⚡-${site.energy}` : p.kind === "road" ? "\n戰鬥 ⚡-15" : ""}`;
     el(.07, .895, .37, .07, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:201;line-height:1.4;white-space:pre-wrap`, done ? "今天已經去過了" : cost);
-    const late = !here && pickPlace !== 0 && s.minute >= 1020;
+    const late = false; // 晚上也能出門（夜路）
     button(.45, .895, .38, .07, late ? "天黑了，回營地" : here ? (pickPlace === 0 ? "回房車 ▸" : "進入此處 ▸") : "出發 ▸", () => {
       if (mapTrip || late) return;
       if (here) { pickPlace = -1; if (p.kind === "home") go("dayhub"); else go("place"); return; }
