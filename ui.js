@@ -363,6 +363,16 @@ function stationPanel(i) {
       sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast(`牠盯著吊肉，開始繞著${st.n}跑！`); sub = ""; dirty = true;
     }, has ? "hot" : "main", 303, .78);
   } else {
+    { // 放大看牠們在做什麼：每隻一格，逐格動作＋職務名（我的版面）
+      const n = Math.min(s.zSt[i], st.zw.length), cw = .84 / n;
+      el(.06, .075, .88, .215, "background:linear-gradient(#3b5a3a,#2a3f28);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+      for (let j = 0; j < n; j++) {
+        const [key, , , , , act] = st.zw[j], sheet = ART[key.replace("zw", "zs")], sec = { run: .5, push: 1.25, crank: .9, shovel: 1.55, feed: 1.65 }[act] || 1;
+        const ch = .16, cwid = Math.min(cw * .9, ch * (720 / 1024) * H / W), cx = .08 + cw * j + (cw - cwid) / 2;
+        if (sheet) el(cx, .085, cwid, ch, `background:url(${sheet}) 0 0/400% 100% no-repeat;z-index:302;pointer-events:none;${zWorn(s, i) ? "filter:saturate(.4) brightness(.8);" : ""}animation:zsa${i}${j} ${sec}s steps(4) infinite;@keyframes zsa${i}${j}{from{background-position:0% 0}to{background-position:133.333% 0}}`);
+        el(.08 + cw * j, .248, cw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:303;white-space:nowrap`, st.roles[j]);
+      }
+    }
     const made = zMade(s, i), worn = zWorn(s, i), days = Math.max(0, ZWORK.life - (absMin(s) - s.zBorn[i])) / 1440;
     const n = s.zSt[i], has = s.caught || s.machine === 1;
     el(.1, zy - .035, .8, .04, `font:700 ${fs(.58)} sans-serif;color:#f6ead2;z-index:302;white-space:nowrap;overflow:hidden`, worn ? "🧟 牠們跑不動了。" : `🧟×${n} 合作：${st.roles.slice(0, n).join("・")}・存 ${made}/${ZWORK.cap * n}・剩 ${days.toFixed(1)} 天`);
