@@ -48,3 +48,16 @@ ruin8:
   size: [10.4, 6.4, 8.4]
   rotation: [0, 3.1, 0]
   matter: brick
+# the helicopter that came down in the street: its burnt shell, burning still
+wreck:
+  heli: true
+  at: [1, 1, 1.4, -11]
+  size: [14, 4, 14]
+  rotation: [.15, 2.3, .35]
+  color: [.18, .03, 90]
+  matter: metal
+  "fx/emit": { fire: 1, smoke: 2 }
+wreckGlow:
+  at: [1, 1, 2.2, -11]
+  "light/lamp": { intensity: 25, range: 18 }
+  color: [.75, .2, 50]
