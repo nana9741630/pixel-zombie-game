@@ -114,7 +114,7 @@ const DZ = { z: 1.05, cx: .47, cy: .25 }; // 佈置鏡頭：兩指縮放、拖�
 function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 4.4; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
-  const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && q.buttons);
+  const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y));
   if (ts.length < 2) { pinch = null; return; }
   const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   if (!pinch) { pinch = { d, mx, my }; decorSel = -1; return; } // 兩指時放掉剛點到的家具
@@ -124,6 +124,8 @@ function pinchTick() {
   DZ.cy = Math.max(.1 * R, Math.min(.9 * R, DZ.cy - (my - pinch.my) / H / DZ.z));
   pinch = { d, mx, my }; dirty = true;
 }
+// 手指在搖桿上時不算點地板或家具（創作者：沒點床卻去睡、靠近廚房就煮）
+function onStick() { return pointer.touch && Math.hypot(pointer.x - .219 * canvas.width, pointer.y - .863 * canvas.height) < Math.max(95, .26 * canvas.width); }
 function camGoal() { const [x] = F(heroU, heroV); return x; }
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
@@ -169,7 +171,7 @@ function camper(goal, door, night) {
   el(0, 0, 1, 1, "background:#fcf7eb;z-index:0");
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   const floor = el(0, .1, 1, .84, "z-index:1", undefined, true);
-  btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
+  btns.push([floor, () => { if (!decor && onStick()) return; const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
     if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; }]);
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
@@ -190,7 +192,7 @@ function camper(goal, door, night) {
     if (!hasF(s0, i)) return;
     const r = furnRect(s0, i), sel = decor && decorSel === i, call = !decor && (f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)));
     const b = elP(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${f.flat ? 3 : 10 + Math.round(r.fy * 100)};filter:drop-shadow(0 ${f.flat ? 1 : 6}px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}`, undefined, true);
-    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...unP(px, py)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
+    btns.push([b, () => { if (!decor && onStick()) return; if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...unP(px, py)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
     if (f.deco !== undefined && !sel) return;
     const label = f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label;
     const lx = r.fx;
@@ -431,6 +433,7 @@ function act(k, played, sure) {
   const s = own.story, n = STEPS[s.step];
   // 睡覺會過一天：先問（創作者：需要經過確認）
   if (k === "bed" && n === "evening" && !played && !sure) { sub = "sleep"; pending = null; sfx("wooden-floor-creak-soft", .4); dirty = true; return; }
+  if (k === "bed" && n !== "evening" && !played) { sfx("wooden-floor-creak-soft", .4); toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。晚上點床會先問你。" : "才剛醒來，先看看手帳吧。"); pending = null; dirty = true; return; }
   if (!played && ACTS[k] && !outside && !view) {
     actAnim = { k, t: now }; [goU, goV] = [heroU, heroV]; pending = null;
     if (k === "bed") sfx("soft-blanket-rustle-sigh", .6); else if (k === "chair") sfx("soft-paper-page-turn", .6); else { sfx("soup-bubbling-pot-stir", .6); sfx("stove-gas-burner-ignite-click", .5); }
