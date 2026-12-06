@@ -1206,9 +1206,9 @@ function basementScene() {
     lane.style = pos(0, .42, 1, .58) + `background:repeating-linear-gradient(transparent 0 26px,#f6ead2 26px 52px);background-size:3% 52px;background-position:center ${run ? Math.round((now * 120) % 52) : 0}px;background-repeat:repeat-y;clip-path:polygon(49.5% 0,50.5% 0,52% 100%,48% 100%);z-index:3;pointer-events:none;${late ? "filter:brightness(.6);" : ""}`;
     // 肉：吊在桿尾，跟著晃
     const tipX = .5 + Math.sin(14 * Math.PI / 180) * .26 * (H / W) * -1 * .0 + .063, tipY = rodY + .25;
-    move(string, tipX - .002, tipY, .004, .06, "background:#d8c8a0;z-index:14;pointer-events:none;transform-origin:top;transform:rotate(" + Math.round(-sw * 400) + "deg)");
-    const mx = tipX + Math.sin(-sw * 7) * .06, my = tipY + .055;
-    move(meat, mx - .035, my, .07, .07 * W / H, `background:radial-gradient(circle at 40% 35%,#f0a090,#c24a3e 55%,#7a2a22);border:3px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:15;pointer-events:none;box-shadow:0 4px 4px rgba(0,0,0,.3)`);
+    move(string, tipX - .002, tipY, .004, .06, "background:#d8c8a0;z-index:21;pointer-events:none;transform-origin:top;transform:rotate(" + Math.round(-sw * 400) + "deg)");
+    const mx = tipX + Math.sin(-sw * 7) * .06, my = tipY + .015;
+    move(meat, mx - .035, my, .07, .07 * W / H, `background:radial-gradient(circle at 40% 35%,#f0a090,#c24a3e 55%,#7a2a22);border:3px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:22;pointer-events:none;box-shadow:0 4px 4px rgba(0,0,0,.3)`);
     if (has) {
       const h = .34, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * sp)) * .015 : 0, zx = .5 + (mx - .5) * .5 + (run ? Math.sin(now * 2.1) * .015 : 0), zy = .7 - bob;
       zombieAt(z, zx, zy, h, run ? Math.floor(now * sp) % 4 : 0, `z-index:20;${zx < mx ? "" : "transform:scaleX(-1);"}filter:drop-shadow(0 8px 4px rgba(0,0,0,.4))${full ? " brightness(.85)" : ""}`);
