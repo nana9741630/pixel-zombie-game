@@ -1761,7 +1761,7 @@ function startMini(kind, free) {
   if (kind === "jab" && !free) { if (s.items[9] <= 0) { sfx("soft-error-buzz", .5); toast("沒有急救包了：林間補給點可能找得到"); return; } s.items[9] -= 1; }
   if (kind === "zuma" && !free) { if (s.energy < 10) { toast("體力不夠（要 10）"); return; } s.energy -= 10; }
   if (!free) s.played |= MINI_BIT[kind];
-  mini = { kind, t0: now, res: null };
+  mini = { kind, t0: now, res: null, isFree: !!free };
   MINI[kind].init(mini, s);
   sub = ""; dockOpen = ""; dbg = false; sfx("soft-paper-page-turn", .5); dirty = true;
 }
@@ -1874,7 +1874,7 @@ const MINI = {
   // ---- 對對碰：雜貨店後面的櫃子，物資疊好幾層。點最上層的放進下面的格子，三個一樣就消掉；格子塞滿就收工 ----
   // 開局先選難度；今天的天氣給加成或道具（FLIP_DIFF／WEATHER，我的數字）。擺法倒著拆盤面決定花色，一定有解
   flip: {
-    init(m, s) { m.phase = "pick"; m.free = !(s.played & 4) ? false : true; },
+    init(m, s) { m.phase = "pick"; m.free = !!m.isFree; },
     setup(m, s, d) {
       const D = FLIP_DIFF[d], w = weatherOf(s);
       m.phase = "play"; m.diff = d; m.w = w; m.cap = w.id === "rain" ? 8 : 7; m.undo = w.id === "sun" ? 1 : 0; m.mix = w.id === "wind" ? 1 : 0; m.fog = w.id === "fog";
