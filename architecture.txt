@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 219,
-  "updatedAt": "2026-12-06T16:48:47.129Z",
-  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製場景，story.js 提供進度與遊戲資料，art.js 提供素材。拉遠房車視角時，外景與車廂圖疊合並呈現鄰居營地生活；夜間營火會由遠而近逐盞點亮並播放點火音效。",
+  "basedOnSpecVersion": 224,
+  "updatedAt": "2026-12-06T16:52:50.466Z",
+  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製場景，story.js 提供進度與遊戲資料，art.js 提供素材。拉遠房車視角時，外景車旁可見多位進行劈柴、煮飯、晾衣及澆花等動作的動畫鄰居，夜間營火仍逐盞點亮並播放音效。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -19,13 +19,13 @@
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
     "ui.js - 唯一遊戲工具 step；找出自己的 traveler，執行劇情、場景、介面及持久狀態更新。",
     "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
-    "art.js - exports ART，供 ui.js 使用房車底圖、家具、deco 與營地外景素材。",
+    "art.js - exports ART，供 ui.js 使用房車底圖、家具、deco、營地外景及鄰居圖集。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
   ],
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效；營地夜間逐盞點火時也由 ui.js 呼叫 sfx 播放點火聲。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是車廂，outside 是含房車外殼、車頭、輪子、遮陽棚、營火及鄰居營地的黃昏外景，家具與 deco 各有素材。"
+    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是車廂，outside 是含房車外殼、車頭、輪子、遮陽棚與營地的黃昏外景，neighbors 是 4x2 鄰居動作圖集，家具與 deco 各有素材。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -42,7 +42,7 @@
     "ui.js - local FURN 定義家具與商城擺飾素材、尺寸、預設地板座標及點擊行為；furnUV/furnPut 將擺位存入旅人欄位。",
     "ui.js - CAM、F/Finv 與 floorXY 將房車地板座標映射到畫面；CAM 控制特寫／拉遠視角，DZ 為佈置鏡頭。",
     "ui.js - taps/tapFloor/tapTick 判斷房車家具及地板點擊；家具按深度選最前命中，無家具命中才走向地板。",
-    "ui.js - OUT/OUTW/OUTH/OUTV/OUTX/OUTY 對齊 outside 外景與 vanIso；CAMP_LIFE/campLife 繪出不可點擊的鄰居活動，夜間另以 CAMP_FIRES 動畫點亮營火。"
+    "ui.js - OUT/OUTW/OUTH/OUTV/OUTX/OUTY 對齊 outside 外景與 vanIso；NEIGH 以外景座標、ART.neighbors 圖集及動畫標籤繪製不可點擊的營地鄰居，CAMP_LIFE/CAMP_FIRES 繪製營地背景與夜間營火。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -55,8 +55,8 @@
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具及擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
     "ui.js 裝飾鏡頭讀取 pointers → pinchTick 調整 DZ 縮放與鏡頭中心；＋／－按鈕縮放；camSet 在遊玩鏡頭與佈置鏡頭間切換。",
     "ui.js pinchTick 在非子場景的遊玩狀態讀取兩指 pointer → 調整 PZ.z（0.6 至 7）；CAM.z 小於 3.95 時顯示整車外景並呼叫 campLife，較近時限制在房車內。",
-    "ui.js OUT 以 VAN 和外景車廂量測常數換算 outside 的位置尺寸 → outside 外景車殼與 vanIso 車廂疊合；CAMP_LIFE、CAMP_FIRES 的座標再用 OUT 放置鄰居活動與營火動畫，背景不可點擊。",
-    "ui.js campLife(night) 顯示拉遠視角的營地 → 夜間 campFires 依 CAMP_FIRES 逐盞呈現火焰／光暈動畫；每步 firesTick(night) 推進 1.4 秒點火節奏並用 sfx 播放點火聲，白天重設計時。"
+    "ui.js OUT 以 VAN 和外景車廂量測常數換算 outside 的位置尺寸 → outside 外景車殼與 vanIso 車廂疊合；NEIGH 座標以 OUT 放置鄰居動畫，CAMP_LIFE、CAMP_FIRES 的座標亦由 OUT 映射，背景不可點擊。",
+    "ui.js campLife(night) 顯示拉遠視角的營地 → NEIGH 依 ART.neighbors 的 4x2 圖集欄位切換兩格動作並顯示各自活動標籤；夜間 campFires 依 CAMP_FIRES 逐盞呈現火焰／光暈動畫，每步 firesTick(night) 推進 1.4 秒點火節奏並用 sfx 播放點火聲，白天重設計時。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -75,7 +75,7 @@
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "ui.js 房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；外景圖尺寸與 OUT 的車廂框座標需和 vanIso 疊合，家具尺寸、地板高度、背景裁切與相機邊界也需一併校準。",
-    "房車 furn 的 10 個 u8 值是五組 [u,v]×255，GRID=[11,10]；遊玩鏡頭預設 PZ.z=4.4、縮放限 .6–7（3.95 以下為拉遠整車／車外視圖），佈置 DZ.z 限 .6–3.2；tapTick 維持搖桿／多指排除、家具深度命中與地板點擊。營火 CAMP_FIRES 的 8 個位置與 OUT 座標映射、夜間逐盞 1.4 秒節奏及 firesTick 重設也需協調。"
+    "房車 furn 的 10 個 u8 值是五組 [u,v]×255，GRID=[11,10]；遊玩鏡頭預設 PZ.z=4.4、縮放限 .6–7（3.95 以下為拉遠整車／車外視圖），佈置 DZ.z 限 .6–3.2；tapTick 維持搖桿／多指排除、家具深度命中與地板點擊。NEIGH 位置按外景圖座標經 OUT 映射，需與 ART.neighbors 4x2 圖集（欄為人物、列為兩格動作）及 CAMP_FIRES 座標對齊；營火每 1.4 秒逐盞點亮，白天重設 firesTick。"
   ],
-  "basedOnManifest": "cefedebd3b87473170293357aed32643db476fc60de6bce4d433dd860ef2aa10"
+  "basedOnManifest": "1d817653f10201c3d7ceb96c320876894bece23e9e6286aeb9b88c6a0c56e6d9"
 }
