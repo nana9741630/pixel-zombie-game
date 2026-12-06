@@ -188,20 +188,20 @@ function camper(goal, door, night) {
 
 // ---------- 營地：下車看到自己的房車、隊友的房車，隊友在外面晃，點他們互動（數字、位置是我的）----------
 // CAMP：腳下的地面（u 左到右、v 裡到外 → 畫面比例），RVS：可以點的房車（box、走過去的 u v、牌子）
-const CAMP = { x0: .05, xw: .9, y0: .6, yh: .33, k0: .95, kv: .4, fire: [.5, .63] };
+const CAMP = { x0: .05, xw: .9, y0: .4, yh: .52, k0: .72, kv: .55, fire: [.497, .385] };
 const CAMP_RV = [
-  { k: "myrv", box: [.0, .3, .5, .24], go: [.22, .02], lab: [.24, .52], label: "🚐 我的房車" },
-  { k: "rv0", c: 0, box: [.56, .3, .22, .17], go: [.62, .02], lab: [.67, .45], label: "警察的房車" },
-  { k: "rv1", c: 1, box: [.74, .37, .26, .17], go: [.85, .1], lab: [.87, .52], label: "廚師的房車" },
-  { k: "rv2", c: 2, box: [.68, .5, .32, .14], go: [.86, .38], lab: [.84, .62], label: "工程師的房車" },
+  { k: "myrv", box: [0, .15, .41, .2], go: [.2, 0], lab: [.2, .355], label: "🚐 我的房車" },
+  { k: "rv0", c: 0, box: [.47, .19, .21, .12], go: [.6, 0], lab: [.56, .165], label: "警察的房車" },
+  { k: "rv1", c: 1, box: [.69, .2, .17, .13], go: [.78, 0], lab: [.83, .195], label: "廚師的房車" },
+  { k: "rv2", c: 2, box: [.84, .28, .16, .17], go: [.86, .1], lab: [.85, .455], label: "工程師的房車" },
 ];
 const CAMP_DO = [
-  { at: [.4, .3], ic: "🔥" }, { at: [.58, .32], ic: "🍢" }, { at: [.48, .62], ic: "💭" }, { at: [.15, .7], ic: "🌲" },
-  { at: [.66, .1], ic: "🛠" }, { at: [.86, .18], ic: "🍳" }, { at: [.82, .46], ic: "⚙" }, { at: [.3, .5], ic: "🎵" },
+  { at: [.3, .06], ic: "🔥" }, { at: [.7, .06], ic: "🍢" }, { at: [.45, .45], ic: "💭" }, { at: [.15, .35], ic: "🌲" },
+  { at: [.6, .03], ic: "🚓" }, { at: [.78, .03], ic: "🍳" }, { at: [.88, .13], ic: "⚙" }, { at: [.32, .3], ic: "🎵" },
 ];
 const CAMP_FAV = [[4, 3, 0], [5, 1, 0], [6, 7, 1]]; // 各自守在自己房車前，偶爾去營火邊
 let campFx = 0;
-function goOut() { outside = true; sub = ""; pie = -1; dockOpen = ""; heroU = .22; heroV = .05; goU = .24; goV = .2; pending = null; face = 2; sfx("car-door-close-thunk", .6); haptic("soft"); dirty = true; }
+function goOut() { outside = true; sub = ""; pie = -1; dockOpen = ""; heroU = .19; heroV = 0; goU = .24; goV = .15; pending = null; face = 2; sfx("car-door-close-thunk", .6); haptic("soft"); dirty = true; }
 function goIn() { outside = false; sub = ""; pie = -1; heroU = .5; heroV = .55; goU = .5; goV = .55; pending = null; sfx("car-door-close-thunk", .6); dirty = true; }
 function campScene(goal, door, night) {
   const s0 = own.story;
