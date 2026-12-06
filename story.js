@@ -144,3 +144,6 @@ export function hordeAt(h, t) {
 }
 // 自由駕駛：搖桿開房車在地圖上撞感染者（我的數字）。速度是每秒幾個圖寬；夠快才撞得飛
 export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 1.1, boostCd: 2.2, hitSpeed: .09, gold: 2, metalEvery: 5, fuelPer: 1, minPer: 40, hurt: 2 };
+// 火候料理：雛形 content/recipes.js 的 COOKING_STEPS／COOKING_RULES。蘿蔔湯多一碗、喝一碗體力 +25（雛形 mealHint）、煮一次 20 分（我的）
+export const COOK = { steps: [{ name: "下鍋", center: .32, speed: .48 }, { name: "慢燉", center: .67, speed: .57 }, { name: "收火", center: .48, speed: .66 }], tol: .2, perfect: 85, good: 55, eat: 25, minutes: 20,
+  recipes: [{ name: "蔬菜湯", need: [[3, 2]] }, { name: "蘿蔔湯", need: [[3, 2], [7, 1]], bonus: 1 }] };
