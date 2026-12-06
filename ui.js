@@ -211,13 +211,19 @@ function zbTick() {
   }
 }
 let gathB = null;
+function gatherSnd(i) { try { // 每個採集點自己的聲音（檔名要寫完整）
+  if (i === 0) sound("cdn/sfx-axe-chopping-wood-log.mp3", undefined, { gain: .45 });
+  else if (i === 1) sound("cdn/sfx-hand-water-pump-squeak-splash.mp3", undefined, { gain: .45 });
+  else if (i === 2) sound("cdn/sfx-wet-cloth-wringing-drip.mp3", undefined, { gain: .45 });
+  else sound("cdn/sfx-shovel-digging-dirt-compost.mp3", undefined, { gain: .45 });
+} catch (e) {} }
 function gatherTick() {
   if (!gath) { if (gathB && gathB.style !== undefined) move(gathB, 0, 0, 0, 0, "display:none"); return; }
   const st = STATIONS[gath.i], t = now - gath.t0;
   if (gathB && gathB.style !== undefined) {
     const [x, y] = OUT(...st.me), h = HUMAN(), w = h * H / W, f = Math.floor(t / .32) % 2;
     move(gathB, x - w / 2, y - h, w, h, `background:url(${ART.heroGather}) ${gath.i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
-    if (f !== gath.f) { gath.f = f; if (f) { try { sound(st.snd, undefined, { gain: .45 }); } catch (e) {} } }
+    if (f !== gath.f) { gath.f = f; if (f) gatherSnd(gath.i); }
   }
   if (t > 2.6) { const s = own.story, i = gath.i; gath = null;
     s.energy = Math.max(0, s.energy - GATHER.energy); s.minute = Math.min(1070, s.minute + GATHER.minutes); s.campN[i] += 1;
