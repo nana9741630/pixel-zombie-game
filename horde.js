@@ -1,6 +1,7 @@
 // The horde: the waves. A world rule: once anyone has moved or fired (`armed`), wave 1 comes 8 s later from the town's edge, a few at a time.
 // Each wave is 3 + 2 per wave zombies (her pick); survive wave 5 and the town is yours. Everyone gone: it starts over.
 import { height } from "lib/land";
+import { milestones } from "./life.js";
 export const schema = { wave: "u8", left: "u16", next: "time", trickle: "time", armed: "bool", kills: "u32", won: "time", made: "u32", lost: "u32" };
 export const WAVES = 5;
 const SKIN = ["#7d8a6a", "#8c917a", "#6f7a63", "#9a9580", "#77806e"], SHIRT = ["#5b5446", "#3e4a5a", "#6b3b33", "#4d5a3c", "#7a7466"], LEGS = ["#2f3238", "#3d3a30", "#283040"];
@@ -11,6 +12,7 @@ export function zombiePerson(i) {
 export function step(h, dt) {
   const hz = h.horde, players = [...having("walk", "player")];
   if (players.length === 0) { if (hz.armed || hz.wave) { for (const z of having("zombie")) destroy(z); hz.armed = false; hz.wave = 0; hz.left = 0; hz.won = 0; hz.next = 0; } return; }
+  milestones(hz.won > 0);
   if (!hz.armed || hz.won > 0) return;
   let alive = 0; for (const z of having("zombie")) alive++;
   if (hz.left === 0 && alive === 0) {
