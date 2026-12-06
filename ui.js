@@ -2295,6 +2295,7 @@ function basementScene() {
   el(.5 - .01, rodY, .02, .26, "background:linear-gradient(90deg,#7a5232,#5b3a22);border-radius:4px;z-index:13;transform:rotate(-14deg);transform-origin:top center;box-shadow:0 3px 3px rgba(0,0,0,.3)");
   const string = el(0, 0, .1, .1, ""), meat = el(0, 0, .1, .1, "");
   const rope = el(0, 0, .1, .1, ""), z = el(0, 0, .1, .1, ""), sweat = el(0, 0, .1, .1, "");
+  const belt = el(0, 0, .1, .1, ""), wheels = [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")];
   // 下方面板
   el(.04, .7, .92, .28, "background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;z-index:300");
   const left = Math.max(0, s.mstart + MILL.minutes - s.minute);
@@ -2321,17 +2322,20 @@ function basementScene() {
     const tipX = .5 + Math.sin(14 * Math.PI / 180) * .26 * (H / W) * -1 * .0 + .063, tipY = rodY + .25;
     move(string, tipX - .002, tipY, .004, .06, "background:#d8c8a0;z-index:21;pointer-events:none;transform-origin:top;transform:rotate(" + Math.round(-sw * 400) + "deg)");
     const mx = tipX + Math.sin(-sw * 7) * .06, my = tipY + .015;
-    move(meat, mx - .035, my, .07, .07 * W / H, `background:radial-gradient(circle at 40% 35%,#f0a090,#c24a3e 55%,#7a2a22);border:3px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:22;pointer-events:none;box-shadow:0 4px 4px rgba(0,0,0,.3)`);
+    move(meat, mx - .035, my, .07, .07 * 1.5 * W / H, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:22;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(0,0,0,.35))`); // 可愛帶骨肉，跟拉遠同一塊
     if (has) {
-      const h = .34, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * sp)) * .015 : 0, zx = .5 + (mx - .5) * .5 + (run ? Math.sin(now * 2.1) * .015 : 0), zy = .7 - bob;
+      // 牠站在跑步機上：跑步機用拖桿焊在保險桿，停車時固定、開車時整台跟著走（創作者：要輪子、跟車走）
+      const h = .34, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * sp)) * .015 : 0, zx = .5 + (run ? Math.sin(now * 2.1) * .006 : 0), zy = .66 - bob;
+      move(belt, .5 - .17, .615, .34, .075, `z-index:18;pointer-events:none;border-radius:10px;border:5px solid #8a5a32;box-shadow:0 6px 0 #5b3a22,0 10px 6px rgba(0,0,0,.35);background:repeating-linear-gradient(0deg,#3a3a3e 0 9px,#2a2a2e 9px 18px);background-position:0 ${run ? Math.round(now * 90) % 18 : 0}px`);
+      for (const [i, wx] of [[0, .36], [1, .64]]) move(wheels[i], wx - .025, .695, .05, .05 * W / H, `z-index:17;pointer-events:none;border-radius:50%;background:radial-gradient(#c9ccd0 25%,#2a2a2e 30% 70%,#151517 72%);transform:rotate(${run ? Math.round(now * 400) % 360 : 0}deg)`);
       zombieAt(z, zx, zy, h, run ? Math.floor(now * sp) % 4 : 0, `z-index:20;${zx < mx ? "" : "transform:scaleX(-1);"}filter:drop-shadow(0 8px 4px rgba(0,0,0,.4))${full ? " brightness(.85)" : ""}`);
       // 繩子：從保險桿拉到牠腰上
-      const ax = .5 - vw * .1, ay = vy + vh * .8, bx = zx, by = zy - h * .45, len = Math.hypot((bx - ax) * W, (by - ay) * H), ang = Math.atan2((by - ay) * H, (bx - ax) * W);
-      rope.style = `position:absolute;left:${px(L + ax * W)};top:${px(T + ay * H)};width:${px(len)};height:4px;background:repeating-linear-gradient(90deg,#c9a46a 0 6px,#8a6a3a 6px 9px);border-radius:2px;transform-origin:0 50%;transform:rotate(${ang}rad);z-index:19;pointer-events:none`;
+      const ax = .5, ay = vy + vh * .82, bx = .5, by = .62, len = Math.hypot((bx - ax) * W, (by - ay) * H), ang = Math.atan2((by - ay) * H, (bx - ax) * W);
+      rope.style = `position:absolute;left:${px(L + ax * W)};top:${px(T + ay * H)};width:${px(len)};height:10px;background:linear-gradient(#9aa2a8,#4a5056);border:2px solid #23272b;border-radius:3px;transform-origin:0 50%;transform:rotate(${ang}rad);z-index:19;pointer-events:none`;
       move(sweat, zx + .05, zy - h * .95, .06, .04, full ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.2)} sans-serif;z-index:21;pointer-events:none;opacity:${.5 + .5 * Math.sin(now * 3)}` : "display:none");
       sweat.text = "💦";
       if (run) { groan -= dt; if (groan <= 0) { groan = 3 + Math.random() * 3; sfx("zombie-low-raspy-groan", .35); } }
-    } else { z.style = "display:none"; sweat.style = "display:none"; rope.style = pos(.5 - vw * .1, vy + vh * .8, .006, .12) + "background:#c9a46a;border-radius:2px;z-index:19;pointer-events:none;transform:rotate(8deg);transform-origin:top"; }
+    } else { z.style = "display:none"; sweat.style = "display:none"; belt.style = "display:none"; wheels[0].style = "display:none"; wheels[1].style = "display:none"; rope.style = pos(.5 - vw * .1, vy + vh * .8, .006, .12) + "background:#c9a46a;border-radius:2px;z-index:19;pointer-events:none;transform:rotate(8deg);transform-origin:top"; }
     const k = full ? 1 : run ? Math.min(1, 1 - left / MILL.minutes) : 0;
     move(gauge, genX + .005, genY + .012, .045 * k + .001, .045, `background:linear-gradient(90deg,#f2b83a,#ffdf7a);border-radius:3px;z-index:13;pointer-events:none;${full ? `box-shadow:0 0 ${8 + 6 * Math.sin(now * 5)}px #ffcc55` : ""}`);
     move(fan, genX - .045, genY + .008, .03, .03 * W / H, `background:conic-gradient(#9aa2a8 0 25%,#3a4046 0 50%,#9aa2a8 0 75%,#3a4046 0);border-radius:50%;z-index:13;pointer-events:none;transform:rotate(${run ? Math.round(now * 900) % 360 : 0}deg)`);
