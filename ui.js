@@ -2503,7 +2503,7 @@ function debugUI() {
     ["👥 三位隊友都救回", () => { for (let c = 0; c < 3; c++) s.cards[c] = Math.max(1, s.cards[c]); }],
     ["🏠 隊友都搬進房車", () => { for (let c = 0; c < 3; c++) s.cards[c] = Math.max(1, s.cards[c]); s.invited = 7; }],
     ["🧟 開放喪屍勞動（後續劇情）", () => { s.zUnlock = !s.zUnlock; }],
-    ["🪢 給一隻活捉的", () => { if (!s.machine) s.caught = 1; }],
+    ["🧟 給一隻活捉（綁上車尾）", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); toast("牠被綁上車尾，盯著那塊肉開始跑！"); }],
     ["✅ 車尾汽油好了", () => { if (s.machine === 1 || s.caught) { s.caught = 0; s.machine = 2; } }],
     ["🧟 屍群重新出現", () => { s.rammed = 0; }],
     ["🗺 地點今天重置", () => { s.visited = 0; }],
