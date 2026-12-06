@@ -699,6 +699,7 @@ let campFx = 0;
 function goOut() { outside = true; sub = ""; pie = -1; dockOpen = ""; heroU = .19; heroV = 0; goU = .24; goV = .15; pending = null; face = 2; sfx("car-door-close-thunk", .6); haptic("soft"); dirty = true; }
 function goIn() { outside = false; sub = ""; pie = -1; heroU = .5; heroV = .55; goU = .5; goV = .55; pending = null; sfx("car-door-close-thunk", .6); dirty = true; }
 function campScene(goal, door, night) {
+  noStick = true; // 營地也點哪裡走哪裡（創作者：搖桿暫時拿掉）
   const s0 = own.story;
   const tint = night ? "filter:brightness(.5) saturate(.75) hue-rotate(200deg);" : "";
   el(0, 0, 1, 1, `background:url(${ART.camp}) center/cover no-repeat;z-index:0;${tint}`);
