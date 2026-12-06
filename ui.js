@@ -1963,12 +1963,14 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
+const LAYOUT = 2; let seenLayout = 0;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
   now += dt; fit();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
+  if (seenLayout !== LAYOUT) { seenLayout = LAYOUT; dirty = true; } // 存檔後畫面立刻重畫
   if (s.step !== built || canvas.width !== bw || canvas.height !== bh || dirty) {
     const stepChanged = s.step !== built;
     clear(); if (stepChanged) { t0 = now; if (!dirty) sub = sub && STEPS[s.step] === STEPS[built] ? sub : ""; }
