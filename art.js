@@ -25,5 +25,6 @@ export const ART = {
   engineer: "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp",
   girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
   roadside: "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png", // 雛形 roadside 公路圖集 4x3
+  basement: "cdn/value.717e4c848f7c96c71b4fe9540e1563d7a3dba84e34b153c9fd16ec8ba882fb97.png", // 房車地下室：跑步機、吊肉、油泵、油桶（照房車畫風補畫）
   map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
 };
