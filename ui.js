@@ -2030,7 +2030,7 @@ const freeReady = (s) => s.freeE !== s.day || s.freeS !== s.day;
 function shopBtn() { const r = freeReady(own.story); button(.72, .195, .25, .045, `🛒 商城${r ? " 🎁" : ""}`, () => { sub = "shop"; sfx("soft-paper-page-turn", .4); dirty = true; }, r ? "hot" : "ghost", 210, .75); }
 const fmtLeft = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `${d} 天 ${h} 時` : `${h} 時 ${m % 60} 分`; };
 function packText(p) { const a = []; if (p.gold) a.push(`🪙${p.gold}`); if (p.tickets) a.push(`🎟${p.tickets}`); if (p.energy) a.push(`⚡+${p.energy}`); for (const i in p.items || {}) a.push(`${ITEMS[i]}×${p.items[i]}`); if (p.seeds) a.push(`種子 ${p.seeds.join("/")}`); return a.join("　"); }
-function grant(s, p) {
+function shopGrant(s, p) {
   if (p.gold) s.gold = Math.min(65000, s.gold + p.gold); if (p.tickets) s.tickets = Math.min(250, s.tickets + p.tickets);
   if (p.energy) s.energy = Math.min(100, s.energy + p.energy);
   for (const i in p.items || {}) s.items[+i] += p.items[i];
@@ -2076,7 +2076,7 @@ function shopDeliver(s) {
   const owns = Array.isArray(me.owns) ? me.owns : null; if (!owns) return;
   SHOP.forEach((p, i) => {
     const n = Math.min(250, owns.filter((x) => x === p.k).length);
-    if (n > s.paid[i]) { for (let k = s.paid[i]; k < n; k++) grant(s, p); s.paid[i] = n; sfx("magical-card-reveal-sparkle-chime", .9); haptic("heavy"); toast(`🎉 ${p.name} 到貨！${packText(p)}`); shopFx = now; dirty = true; }
+    if (n > s.paid[i]) { for (let k = s.paid[i]; k < n; k++) shopGrant(s, p); s.paid[i] = n; sfx("magical-card-reveal-sparkle-chime", .9); haptic("heavy"); toast(`🎉 ${p.name} 到貨！${packText(p)}`); shopFx = now; dirty = true; }
   });
 }
 
