@@ -1,5 +1,5 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
-export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place"];
+export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement"];
 export const schema = {
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
@@ -7,6 +7,8 @@ export const schema = {
   tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8",
   target: "u8", read: "bool", scav: "bool", wall: "u8", shards: "u8[9]", sentWon: "bool", sentLost: "bool",
   here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
+  // 打怪教學／活捉：lesson 位元 1 打怪教學過了、2 第一桶汽油領過、4 看過地下室介紹；caught 帶在身上的感染者；machine 0 空 1 在跑 2 可領
+  lesson: "u8", caught: "u8", machine: "u8", mstart: "u16", mday: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -118,3 +120,7 @@ export const price = (item, base, day) => base * ((item === 6 && day === 3) || (
 // 好感：雛形 relationships.js（0～100，十顆心，起始 15）。聊天 +5、送喜歡的東西 +10、其他東西 +3，每天各一次（我的數字）
 // 每顆心讓他守的那路弩塔 +4%（我的）
 export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1] }; // 警察愛罐頭、廚師愛蘿蔔、工程師愛金屬廢料
+// 地下室跑步機（雛形 FUEL_TRIAL_RULES）：一台最多一隻，跑 60 遊戲分鐘產燃油罐 ×1，第二章開放
+export const MILL = { minutes: 60, unlockDay: 2 };
+// 打怪（雛形的攻擊／防守反擊）：點一下 1 傷害，看到 ❗ 按防守會反擊 2 傷害（我的數字）
+export const BRAWL = { hit: 1, counter: 2, windup: .95, hurt: 5 };
