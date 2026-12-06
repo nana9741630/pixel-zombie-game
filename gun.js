@@ -1,8 +1,9 @@
 // A player's pistol: FIRE shoots where the camera looks. Each shot: a crack, a muzzle flash that lights the street, sparks where it lands. zombies.js reads `shot` to take the hit.
 import { raycast } from "lib/ray";
 import { sound } from "lib/sound";
-export const schema = { fire: "button", shots: "u32", hitAt: "vec3f", hitThing: "thing", heat: "f32" };
-export const starts = { fire: ["Mouse0", "PadRT"] };
+export const schema = { fire: "button", shots: "u32", hitAt: "vec3f", hitThing: "thing", heat: "f32", ammo: "u16", got: "time", gotKind: "u8" };
+export const startsAmmo = 15;
+export const starts = { fire: ["Mouse0", "PadRT"], ammo: 15 };
 const COOL = .28; // seconds between shots: her pick
 let button = null, wait = 0;
 const from = [0, 0, 0, 0], way = [0, 0, 0];
@@ -14,6 +15,8 @@ export function step(t, dt) {
   const want = t.gun.fire.held || (button && button.press.held);
   if (!want || wait > 0) return;
   wait = COOL;
+  if (t.gun.ammo === 0) { sound("cdn/sfx-empty-pistol-dry-fire-click.mp3", t, { gain: .7 }); return; }
+  t.gun.ammo -= 1;
   const cam = mainCamera; if (!cam) return;
   const ry = cam.rotation.y, rx = cam.rotation.x;
   way[0] = -Math.sin(ry) * Math.cos(rx); way[1] = Math.sin(rx); way[2] = -Math.cos(ry) * Math.cos(rx);

@@ -6,3 +6,45 @@ ruin:
   rotation: [0, .18, 0]
   color: [.5, .05, 40]
   matter: brick
+ruin2:
+  town/ruin: true
+  at: [1, -17, 0, -4]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, 1.62, 0]
+  matter: brick
+ruin3:
+  town/ruin: true
+  at: [1, 17, 0, -7]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, -1.5, 0]
+  matter: brick
+ruin4:
+  town/ruin: true
+  at: [1, -13, 0, 15]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, 3.0, 0]
+  matter: brick
+ruin5:
+  town/ruin: true
+  at: [1, 14, 0, 16]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, 3.3, 0]
+  matter: brick
+ruin6:
+  town/ruin: true
+  at: [1, -22, 0, -24]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, 0.5, 0]
+  matter: brick
+ruin7:
+  town/ruin: true
+  at: [1, 22, 0, -27]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, -0.4, 0]
+  matter: brick
+ruin8:
+  town/ruin: true
+  at: [1, 1, 0, 32]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, 3.1, 0]
+  matter: brick

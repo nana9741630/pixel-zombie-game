@@ -1,6 +1,8 @@
 // The ground, by lib/land: `column` is how high it stands at a place; its fragment function says the field's color. A rock face, a road, a shore: name a picture of the store in `surfaces` and say how much of it lies at a place: `export function lies(x, y, z, up, deep)`. Where none lies the ground is the field, and where a share runs from 0 to 1 the two meet by their pictures' heights.
 import { noise2 } from "lib/noise";
-export const surfaces = {};
+export const surfaces = { road: "cdn/texture-cracked-old-asphalt-road-with-weeds.png.pbr.json" };
+// the town's two streets: a cross through the square, 7 m wide, worn at its edges
+export function lies(x, y, z, up) { const d = Math.min(Math.abs(x - .5), Math.abs(z + 3)); const far = Math.hypot(x, z + 3); return [Math.min(1, Math.max(0, (4 - d) / 1.2)) * Math.min(1, Math.max(0, (70 - far) / 10))]; }
 function ease(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 // meters round where the world begins that the ground is level. A town, a track, a deck or a battle wants more: this one number
 const LEVEL = 70;
