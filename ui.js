@@ -409,7 +409,7 @@ function camper(goal, door, night) {
     winZ = { X, Y, Wd, Hd, meat, zb, rope, dust };
   }
   // 車外近側的牆：拉近（2.6 倍以上）是實牆、看到車屁股；拉遠漸漸變半透明，看得到裡面的佈置（創作者要求）
-  if (!decor && CAM.z < 3.95) { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048, op = Math.max(.3, Math.min(1, .3 + (CAM.z - 1.4) / 1.2 * .7));
+  if (!decor && CAM.z < 3.95) { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048, op = Math.max(.3, Math.min(1, .3 + (CAM.z - 1.2) / 1 * .7));
     elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanShell}) center/100% 100% no-repeat;z-index:140;pointer-events:none;opacity:${op.toFixed(2)};${night ? tint : ""}`); }
   // 家具：每件一張圖，照腳下的 y 排前後；點了走過去用（佈置模式：點了拿起）
   const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
