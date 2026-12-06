@@ -92,14 +92,14 @@ function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近（看不到車廂邊），佈置時拉遠、外面是素色底（創作者要求）
 const CAM = { z: 1.6, cx: .538, cy: .476 };
-function camSet(decor) { CAM.z = decor ? .95 : 1.6; CAM.cx = decor ? .5 : .538; CAM.cy = decor ? .47 : .476; }
+function camSet(decor) { CAM.z = decor ? .95 : 1.4; CAM.cx = decor ? .5 : .53; CAM.cy = decor ? .47 : .44; }
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 const FURN = [
   { k: "bed", img: "furnBed", w: .15, ar: 485 / 312, def: [.16, .58], label: "🛏 床" },
-  { k: "kitchen", img: "furnKitchen", w: .19, ar: 461 / 442, def: [.14, .12], label: "🍲 小廚房" },
+  { k: "kitchen", img: "furnKitchen", w: .19, ar: 461 / 442, def: [.2, .16], label: "🍲 小廚房" },
   { k: "plants", img: "furnPlants", w: .17, ar: 460 / 431, def: [.2, .9], label: "🌱 種植架" },
   { k: "chair", img: "furnChair", w: .15, ar: 469 / 400, def: [.78, .3], label: "📖 藤椅" },
-  { k: "basket", img: "furnBasket", w: .1, ar: 453 / 319, def: [.82, .78], label: "🧺 物資籃" },
+  { k: "basket", img: "furnBasket", w: .1, ar: 453 / 319, def: [.86, .88], label: "🧺 物資籃" },
   // 商城買的擺飾（story.js DECO 的順序）：沒有用途，只能擺
   { k: "rug", img: "deco0", w: .2, ar: 367 / 456, def: [.55, .5], label: "地毯", deco: 0, flat: true },
   { k: "shelf", img: "deco1", w: .13, ar: 468 / 396, def: [.12, .33], label: "書櫃", deco: 1 },
@@ -148,7 +148,7 @@ function camper(goal, door, night) {
     el(lx - .1, r.fy + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:${sel ? "rgba(255,200,90,.95)" : call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${sel ? "#3b2516" : "#fff3d6"};z-index:190;pointer-events:none`, sel ? "✋ 點地板放下" : label);
   });
   // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-  const [rx0, ry0] = P(...F(.55, .74)), rw = .15 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .025 * CAM.z;
+  const [rx0, ry0] = P(...F(.5, .66)), rw = .15 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .025 * CAM.z;
   if (!decor) { const rb = el(rx, ry, rw, .05 * CAM.z, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
     btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
     el(rx, ry + .01 * CAM.z, rw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.58)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
