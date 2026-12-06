@@ -113,13 +113,18 @@ const MATE_RV = [ // 三台各隔開一個車身寬，不再互相壓到（創�
 ];
 // 採集點（前期自己點過去採，慢；喪屍勞動是後續劇情才開）：at 機關中心、ring 喪屍繞圈的圓心、me 主角站的位置。數字是我的
 const STATIONS = [
-  { k: "saw", n: "鋸木輪", ic: "🪵", item: 0, at: [351, 1855], ring: [470, 1990], me: [600, 2010], verb: "劈柴", snd: "cdn/sfx-axe-chopping-wood-log.mp3" },
-  { k: "pump", n: "水泵", ic: "💧", item: 7, at: [1658, 1850], ring: [1658, 1940], me: [1560, 1960], verb: "壓水", snd: "cdn/sfx-hand-water-pump-squeak-splash.mp3" },
-  { k: "line", n: "晾衣架", ic: "🧵", item: 2, at: [1686, 1300], ring: [1640, 1450], me: [1600, 1420], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3" },
-  { k: "compost", n: "堆肥桶", ic: "🌱", item: -1, at: [955, 2420], ring: [990, 2530], me: [1100, 2520], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3" },
+  { k: "saw", n: "砍柴機", ic: "🪵", item: 0, at: [100, 2130], me: [420, 2160], verb: "劈柴", snd: "cdn/sfx-axe-chopping-wood-log.mp3", img: "zsaw", w: 720, max: 3,
+    // 合作：一隻在大轉輪裡追肉（轉輪帶凸輪舉斧頭砸木樁）、一隻踩小跑步機把木頭送上砧板、一隻在木頭架旁追肉推木頭下滑（我的設計）
+    slots: [[450, 640, 0, 330, 380], [660, 760, 0, 560, 560], [1210, 780, 0, 1100, 470]], roles: ["踩轉輪舉斧頭", "踩跑步機送木頭", "推木頭下架"] },
+  { k: "pump", n: "絞盤水泵", ic: "💧", item: 7, at: [1760, 2080], me: [1470, 2120], verb: "壓水", snd: "cdn/sfx-hand-water-pump-squeak-splash.mp3", img: "zpump", w: 600, max: 2,
+    slots: [[250, 690, 0, 160, 470], [1010, 380, 1, 1110, 160]], roles: ["推左邊推桿", "推右邊推桿"] },
+  { k: "line", n: "擰布機", ic: "🧵", item: 2, at: [1840, 1520], me: [1560, 1540], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3", img: "zline", w: 600, max: 3,
+    slots: [[420, 560, 1, 600, 200], [1440, 820, 0, 1330, 560], [880, 900, 1, 990, 640]], roles: ["踩跑步機轉滾筒", "搖曲柄", "把濕布餵進滾筒"] },
+  { k: "compost", n: "堆肥滾桶", ic: "🌱", item: -1, at: [800, 2600], me: [1120, 2620], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3", img: "zcompost", w: 640, max: 2,
+    slots: [[1230, 640, 0, 1250, 240], [330, 820, 1, 470, 560]], roles: ["推桿翻滾桶", "剷料進桶"] },
 ];
 // 採集點吊桿尾端的鉤子位置（外景圖量的，舊座標）：top 鉤子頂、h 到肉底（創作者：吊肉太陽春，要真實）
-const RIGS = [{ i: 0, at: [776, 1824], h: 112 }, { i: 1, at: [1856, 1773], h: 108 }, { i: 3, at: [1137, 2247], h: 132 }];
+const RIGS = []; // 舊圖上的吊肉桿跟著舊機關擦掉了，肉改由每台機器的位子畫
 const GATHER = { energy: 6, minutes: 30, perDay: 2 }; // 自己動手：一次 ⚡6、30 分、每點每天 2 次（我的數字）
 const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產 1、最多存 4、做滿 3 天累垮變堆肥（我的數字）
 // 營地小驚喜：每天亮 3 個，點了撿東西（創作者：外面也有物資可以搜刮）。位置是我的
@@ -127,7 +132,7 @@ const LOOT = [[1180, 2180], [240, 2330], [1540, 2660], [300, 1000], [860, 640], 
 const LOOT_GIFTS = [[0, 2, "木材 ×2"], [1, 1, "金屬廢料 ×1"], [6, 1, "罐頭食品 ×1"], [7, 1, "飲用水 ×1"], [8, 1, "繃帶 ×1"], [-1, 15, "金幣 +15"], [-2, 1, "蘿蔔種子 ×1"]];
 const lootOn = (s, i) => ((i * 5 + s.day * 3) % 8) < 3;
 function campReset(s) { if (s.campDay === s.day) return; s.campDay = s.day; for (let i = 0; i < 4; i++) s.campN[i] = 0; s.lootGot = 0; }
-function zMade(s, i) { return s.zSt[i] ? Math.max(0, Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every))) : 0; }
+function zMade(s, i) { const n = s.zSt[i]; return n ? Math.max(0, Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every))) * n : 0; } // 合作：幾隻就每輪幾份（創作者：一個設施 2-3 隻合作）
 const zWorn = (s, i) => s.zSt[i] && absMin(s) - s.zBorn[i] >= ZWORK.life;
 let gath = null; // 正在自己採：{ i, t0 }
 const PAN = { x: 0, y: 0 }; let dragS = null;
@@ -188,10 +193,12 @@ function campThings(night) {
   STATIONS.forEach((st, i) => {
     const [x, y] = OUT(...st.at); if (!vis(x, y)) return;
     const left = GATHER.perDay - s.campN[i], z = s.zSt[i], made = zMade(s, i), worn = zWorn(s, i);
-    const bw = .24, bh = .03, tag = z ? (worn ? `${st.ic} 累垮了 ♻` : made ? `${st.ic} ${st.n} ×${made} 可領` : `🧟 ${st.n}・工作中`) : `${st.ic} ${st.n}・${st.verb} ${left}/${GATHER.perDay}`;
+    { const mw = st.w * kx, mh = mw * (1024 / 1536) * W / H; // 喪屍動力機器（新圖），腳底對齊 at
+      elP(x - mw / 2, y - mh, mw, mh, `background:url(${ART[st.img]}) center/100% 100% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;filter:${dim}drop-shadow(0 6px 4px rgba(0,0,0,.35))`); }
+    const bw = .24, bh = .03, tag = z ? (worn ? `${st.ic} 累垮了 ♻` : made ? `${st.ic} ${st.n} ×${made} 可領` : `🧟×${z} ${st.n}・工作中`) : `${st.ic} ${st.n}・${st.verb} ${left}/${GATHER.perDay}`;
     elP(x - bw / 2, y - .02, bw, bh, `display:flex;align-items:center;justify-content:center;background:${z && (made || worn) ? "rgba(200,100,60,.94)" : left ? "rgba(40,27,18,.86)" : "rgba(90,80,70,.8)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap`, tag);
     const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
-    if (z) { const zb = el(0, 0, .1, .1, ""); zbs.push([zb, i]); }
+    for (let j = 0; j < Math.min(z, st.slots.length); j++) zbs.push([el(0, 0, .1, .1, ""), i, j, el(0, 0, .1, .1, "")]);
   });
   // 吊桿上的鐵鏈鉤生肉，蓋住圖上的舊肉，慢慢晃
   RIGS.forEach((g, j) => {
@@ -217,15 +224,18 @@ function lootTake(i) {
 }
 let zbs = [];
 function zbTick() {
-  for (const [b, i] of zbs) { if (b.style === undefined) continue;
-    const s = own.story, st = STATIONS[i], worn = zWorn(s, i), a = now * (worn ? .25 : .9) + i * 1.7, R0 = 95;
-    const rig = RIGS.find((g) => g.i === i), gx = rig ? rig.at[0] + 62 + Math.sin(now * .8 + i) * 8 : st.ring[0] + Math.cos(a) * R0, gy = rig ? rig.at[1] + rig.h + 70 : st.ring[1] + Math.sin(a) * R0 * .5;
-    // 有吊肉的點：喪屍站在肉後面，臉朝肉原地狂奔（創作者：方向不對）；晾衣架沒有吊桿，照舊繞圈
-    const [x, y] = OUT(gx, gy), h = HUMAN(), w = h * H / W;
-    const right = rig ? false : -Math.sin(a) > 0, cyc = now * (worn ? .5 : 1.5) + i * .23, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
+  const s = own.story, kx = IMGK();
+  for (const [b, i, j, mb] of zbs) { if (b.style === undefined) continue;
+    const st = STATIONS[i], [fx0, fy0, face, mx0, my0] = st.slots[j], worn = zWorn(s, i);
+    const [ax, ay] = OUT(...st.at), mw = st.w * kx, mh = mw * (1024 / 1536) * W / H, L = ax - mw / 2, T = ay - mh;
+    const x = L + fx0 / 1536 * mw, y = T + fy0 / 1024 * mh, h = HUMAN(), w = h * H / W;
+    const cyc = now * (worn ? .5 : 1.5) + i * .23 + j * .37, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
     const bob = worn ? 0 : -Math.abs(Math.sin(ph)) * 3, lean = worn ? 8 : -4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
-    // 八格跑步＋每步一顛、前傾（創作者：勞動喪屍也要精緻）
-    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(i * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${right ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+    // 每隻臉前吊一塊肉，追著肉原地跑，力氣傳進機器（創作者：喪屍要合作）
+    const zz = 5 + Math.round(ay * 100) + 2;
+    if (mb && mb.style !== undefined) { const mH = h * .42, mW = mH * .667 * H / W, sw = Math.sin(now * 2.3 + j) * 6;
+      move(mb, L + mx0 / 1536 * mw - mW / 2, T + my0 / 1024 * mh, mW, mH, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${zz - 1};pointer-events:none;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); }
+    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(((i + j) % 4) * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${zz};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${face ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
   }
 }
 let gathB = null;
@@ -267,7 +277,7 @@ function stationPanel(i) {
     el(.1, zy, .8, .17, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・後續劇情解鎖\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
   } else if (!s.zSt[i]) {
     const has = s.caught || s.machine === 1;
-    el(.1, zy, .8, .07, `font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, `🧟 綁一隻感染者上去：每 ${ZWORK.every / 60} 小時產 1 份，最多存 ${ZWORK.cap} 份，做滿 3 天會累垮。`);
+    el(.1, zy, .8, .07, `font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, `🧟 綁感染者上去：每 ${ZWORK.every / 60} 小時一輪，幾隻合作就產幾份（最多 ${st.max} 隻：${st.roles.join("、")}）。做滿 3 天會累垮。`);
     button(.1, zy + .08, .8, .065, has ? "🪢 綁一隻感染者上去" : "沒有活捉的感染者：去村外公路抓", () => {
       if (!has) { sfx("soft-error-buzz", .4); return; }
       if (s.caught) s.caught = 0; else s.machine = 0;
@@ -276,11 +286,20 @@ function stationPanel(i) {
     }, has ? "hot" : "main", 303, .78);
   } else {
     const made = zMade(s, i), worn = zWorn(s, i), days = Math.max(0, ZWORK.life - (absMin(s) - s.zBorn[i])) / 1440;
-    el(.1, zy, .8, .05, `font:700 ${fs(.64)} sans-serif;color:#f6ead2;z-index:302`, worn ? "🧟 牠跑不動了。" : `🧟 工作中：存了 ${made}/${ZWORK.cap}・還能做 ${days.toFixed(1)} 天`);
+    const n = s.zSt[i], has = s.caught || s.machine === 1;
+    el(.1, zy - .035, .8, .04, `font:700 ${fs(.58)} sans-serif;color:#f6ead2;z-index:302;white-space:nowrap;overflow:hidden`, worn ? "🧟 牠們跑不動了。" : `🧟×${n} 合作：${st.roles.slice(0, n).join("・")}・存 ${made}/${ZWORK.cap * n}・剩 ${days.toFixed(1)} 天`);
+    if (!worn && n < st.max) button(.1, zy + .005, .8, .045, has ? `🪢 再綁一隻：${st.roles[n]}（每輪多 1 份）` : `再一隻能${st.roles[n]}：去村外公路抓`, () => {
+      if (!has) { sfx("soft-error-buzz", .4); return; }
+      if (s.caught) s.caught = 0; else s.machine = 0;
+      const m = absMin(s), done = Math.floor((m - s.zAt[i]) / ZWORK.every);
+      if (done > 0) { const got = Math.min(ZWORK.cap, done) * s.zSt[i]; if (st.item >= 0) s.items[st.item] += got; else s.seeds[(s.day + i) % 3] += got; }
+      s.zSt[i] += 1; s.zAt[i] = m;
+      sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast(`第 ${s.zSt[i]} 隻上工：${st.roles[s.zSt[i] - 1]}！`); sub = ""; dirty = true;
+    }, has ? "hot" : "main", 303, .72);
     button(.1, zy + .055, .39, .065, `領取 ×${made}`, () => {
       if (!made) { sfx("soft-error-buzz", .4); return toast("還沒做出東西"); }
       if (st.item >= 0) s.items[st.item] += made; else s.seeds[(s.day + i) % 3] += made;
-      s.zAt[i] += made * ZWORK.every; sfx("wooden-block-place-click", .6); toast(`${st.ic} 領了 ${made} 份`); dirty = true;
+      s.zAt[i] += made / s.zSt[i] * ZWORK.every; sfx("wooden-block-place-click", .6); toast(`${st.ic} 領了 ${made} 份`); dirty = true;
     }, made ? "hot" : "main", 303, .8);
     button(.51, zy + .055, .39, .065, worn ? "♻ 丟進堆肥（種子 +2）" : "♻ 提早放下來", () => {
       if (made) { if (st.item >= 0) s.items[st.item] += made; else s.seeds[0] += made; }
