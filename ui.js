@@ -230,7 +230,7 @@ function kitchenScene(goal, night) {
   el(0, 0, 1, 1, "background:#1b1410;z-index:960;pointer-events:none;animation:kin .45s ease-out both;@keyframes kin{from{opacity:1}to{opacity:0}}");
   upd = (dt) => { if (cookTick) cookTick(dt); };
 }
-const KSTOVE = { x: .5, y: .43 }; // 畫裡爐火的位置（火焰、蒸氣跟著它）
+const KSTOVE = { x: .48, y: .435 }; // 畫裡爐火的位置（火焰、蒸氣跟著它）
 function cookPanel() {
   const s = own.story, soup = 5;
   const card = (y, h) => el(.05, y, .9, h, "background:rgba(241,226,194,.95);border:3px solid #6b4423;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:310");
