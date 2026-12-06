@@ -11,6 +11,8 @@ export const schema = {
   lesson: "u8", caught: "u8", machine: "u8", mstart: "u16", mday: "u8",
   // 遊蕩屍群：rammed 今天撞飛過的屍群（位元）、kills 一共撞飛幾隻
   rammed: "u8", kills: "u16",
+  // 隊友：invited 已邀來同住的（位元，0 警察 1 廚師 2 工程師）
+  invited: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -121,7 +123,7 @@ export const MARKET = [[6, 10], [8, 20], [0, 8], [7, 6], [12, 15]];
 export const price = (item, base, day) => base * ((item === 6 && day === 3) || (item === 8 && day === 5) ? 3 : 1);
 // 好感：雛形 relationships.js（0～100，十顆心，起始 15）。聊天 +5、送喜歡的東西 +10、其他東西 +3，每天各一次（我的數字）
 // 每顆心讓他守的那路弩塔 +4%（我的）
-export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1] }; // 警察愛罐頭、廚師愛蘿蔔、工程師愛金屬廢料
+export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1], invite: 5 }; // invite：幾顆心可以邀來同住（我的） // 警察愛罐頭、廚師愛蘿蔔、工程師愛金屬廢料
 // 地下室跑步機（雛形 FUEL_TRIAL_RULES）：一台最多一隻，跑 60 遊戲分鐘產燃油罐 ×1，第二章開放
 export const MILL = { minutes: 60, unlockDay: 2 };
 // 打怪（雛形的攻擊／防守反擊）：點一下 1 傷害，看到 ❗ 按防守會反擊 2 傷害（我的數字）

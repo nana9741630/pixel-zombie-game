@@ -116,7 +116,7 @@ function camper(goal, door, night) {
   if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
   const SPOT = [[.46, .3], [.78, .42], [.3, .9]];
   [0, 1, 2].forEach((c) => {
-    if (!s0.cards[c] || STEPS[s0.step] === "waking") return;
+    if (!s0.cards[c] || STEPS[s0.step] === "waking" || !((s0.invited >> c) & 1)) return;
     const [x, y, k] = floorXY(SPOT[c][0], SPOT[c][1]), h = .19 * k, w = h * .8 * H / W;
     const b = el(x - w / 2, y - h, w, h, `background:url(${ART[PICK[c + 1]]}) center bottom/contain no-repeat;z-index:${10 + Math.round(y * 100)};${night ? "filter:brightness(.65) hue-rotate(200deg) saturate(.7);" : ""}&:active{filter:brightness(1.2)}`, undefined, true);
     btns.push([b, () => { sub = "bond" + c; sfx("soft-paper-page-turn", .4); dirty = true; }]);
@@ -127,6 +127,12 @@ function camper(goal, door, night) {
   button(.76, .078, .21, .045, view ? "⟲ 正面" : "⟲ 對向", () => { view = 1 - view; dirty = true; }, "ghost", 210, .8);
   hud(goal);
   if (door) button(.55, .9, .42, .07, door[0], door[1], "hot", 220, 1);
+  const mates = [0, 1, 2].filter((c) => s0.cards[c]);
+  if (mates.length && STEPS[s0.step] !== "waking") {
+    const ready = mates.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
+    button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
+  }
+  if (sub === "rvs") rvsPanel();
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
@@ -201,6 +207,36 @@ function bondPanel(c) {
   if (lastLine && lastFor === c) say.text = lastLine; else { lastLine = ""; lastFor = c; }
 }
 let lastLine = "", lastFor = -1;
+// 隊友各住自己的房車（停在營地旁），好感夠了才能邀來同住
+const RV_TINT = ["hue-rotate(190deg) saturate(1.2)", "hue-rotate(320deg) saturate(1.3)", "hue-rotate(60deg) saturate(1.1)"];
+const MOVE_IN = {
+  police: "「……真的可以？」他把警帽拿在手上轉了兩圈。「那我睡門邊，有動靜我第一個醒。」",
+  chef: "「那廚房歸我管喔。」她拎著鍋子走進來，第一件事是把你的調味料重新排好。",
+  engineer: "「我順便把你的暖氣修一下。」他抱著工具箱擠進來，一邊碎念一邊笑。",
+};
+function rvsPanel() {
+  const s = own.story;
+  overlay("隊友的房車・停在營地旁");
+  el(.09, .2, .82, .04, `font:600 ${fs(.72)} sans-serif;color:#7a6a55;z-index:320`, `每個人住自己的房車。拜訪聊天、送禮，♥${BOND.invite} 顆心就能邀來同住。`);
+  let k = 0;
+  [0, 1, 2].forEach((c) => {
+    if (!s.cards[c]) return;
+    const id = PICK[c + 1], y = .25 + k * .205, hearts = Math.floor(s.bond[c] / 10), inv = (s.invited >> c) & 1, can = hearts >= BOND.invite;
+    el(.09, y, .82, .19, `background:#fff8e6;border:2px solid ${inv ? "#5b9a5a" : "#c9a46a"};border-radius:12px;z-index:320`);
+    el(.1, y + .03, .26, .26 * W / H * .75, `background:url(${ART.roadside}) ${(8 % 4) * 33.333}% ${Math.floor(8 / 4) * 50}%/400% 300% no-repeat;image-rendering:pixelated;z-index:321;filter:${inv ? "grayscale(.6) opacity(.5)" : RV_TINT[c]}`);
+    el(.22, y + .02, .14, .12, `background:url(${ART[id]}) center bottom/contain no-repeat;z-index:322`);
+    el(.38, y + .015, .5, .035, `font:900 ${fs(.95)} sans-serif;color:#3b2516;z-index:321`, `${CARDS[c].name}的房車`);
+    el(.38, y + .052, .5, .03, `font:900 ${fs(.75)} sans-serif;color:#c0405a;z-index:321`, "♥".repeat(hearts) + "♡".repeat(10 - hearts));
+    el(.38, y + .085, .5, .03, `font:700 ${fs(.65)} sans-serif;color:#7a6a55;z-index:321`, inv ? "已經住進你的房車" : can ? "可以邀請了！" : `再 ${BOND.invite - hearts} 顆心可以邀請`);
+    button(.38, y + .12, .24, .055, "拜訪 ▸", () => { sub = "bond" + c; dirty = true; }, "main", 330, .8);
+    if (!inv) button(.64, y + .12, .25, .055, can ? "🏠 邀請同住" : "🔒 邀請", () => {
+      if (!can) { sfx("soft-error-buzz", .5); toast(`要 ♥${BOND.invite} 顆心（現在 ${hearts}）`); return; }
+      s.invited |= 1 << c; sfx("magical-card-reveal-sparkle-chime", .8); haptic("heavy"); sub = ""; dirty = true;
+      toast(`${CARDS[c].name}搬進來了！`); lastLine = MOVE_IN[id]; lastFor = c; sub = "bond" + c;
+    }, can ? "hot" : "main", 330, .8);
+    k++;
+  });
+}
 // 房車上的小窗：手帳、背包、據點管理
 function overlay(title) {
   el(0, 0, 1, 1, "background:rgba(10,8,6,.55);z-index:300");
@@ -556,7 +592,7 @@ const SCENE = {
     el(.12, .37, .76, .18, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `小狗：${s.dog === 1 ? "活狗店長" : "鬼狗店長"}\n小女孩：${s.helped ? "幫了她" : "沒停下"}\n隊員：${owned}\n體力 ${s.energy}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n第二章・共同生活（第 2～5 日）`);
     button(.2, .56, .6, .06, "開始第 2 日 ▸", () => go("morning"), "hot", 420, 1);
     button(.25, .66, .5, .05, "從序章重新開始", () => {
-      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0, lesson: 0, caught: 0, machine: 0, mstart: 0, mday: 0, rammed: 0, kills: 0 });
+      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0, lesson: 0, caught: 0, machine: 0, mstart: 0, mday: 0, rammed: 0, kills: 0, invited: 0 });
       for (let j = 0; j < 9; j++) s.shards[j] = 0;
       for (let j = 0; j < 3; j++) s.bond[j] = 15; s.talked = 0; s.gifted = 0; s.visited = 0; s.here = 0; s.fuel = 6;
       const st = [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1]; for (let j = 0; j < 13; j++) { s.items[j] = st[j]; s.got[j] = 0; } for (let j = 0; j < 9; j++) s.cards[j] = 0; for (let j = 0; j < 3; j++) s.lanes[j] = 0;
