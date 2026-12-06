@@ -156,12 +156,15 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
+  if (STEPS[s0.step] !== "waking" && !sub) questTag();
+  if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub === "status") statusPanel();
   cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     if (cookTick) cookTick(dt);
+    if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
     for (const m of mates) mateTick(m, dt);
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
@@ -307,7 +310,7 @@ function water(i, quiet) {
 function harvest(i, quiet) {
   const s = own.story; if (plotState(s, i) !== 3) return;
   const k = s.plots[i] - 1, c = FARM.crops[k], n = c.yield[0] + Math.floor(Math.random() * (c.yield[1] - c.yield[0] + 1)), seed = 1 + (Math.random() < .5 ? 1 : 0);
-  s.items[c.item] += n; s.seeds[k] = Math.min(250, s.seeds[k] + seed); s.plots[i] = 0; s.wet &= ~(1 << i); s.minute = Math.min(1430, s.minute + FARM.act);
+  qInc(s, 1); s.items[c.item] += n; s.seeds[k] = Math.min(250, s.seeds[k] + seed); s.plots[i] = 0; s.wet &= ~(1 << i); s.minute = Math.min(1430, s.minute + FARM.act);
   farmFx.push({ i, kind: "crop", item: c.item, n, t: now });
   sfx("pulling-vegetable-from-soil-pop", .8); haptic("heavy");
   if (!quiet) toast(`收成 ${ITEMS[c.item]} ×${n}，還有 ${c.name}種子 ×${seed}`);
@@ -382,7 +385,7 @@ function cookPanel() {
       if (c.scores.length === 3) {
         const avg = Math.round(c.scores.reduce((a, b) => a + b, 0) / 3), r = COOK.recipes[c.recipe];
         let bowls = (avg >= COOK.perfect ? 2 : 1) + (r.bonus || 0);
-        if (!c.practice) { if (!r.need.every(([it, n]) => s.items[it] >= n)) { toast("材料不見了，這鍋沒煮成"); cook = null; dirty = true; return; } for (const [it, n] of r.need) s.items[it] -= n; s.items[soup] += bowls; s.minute = Math.min(1430, s.minute + COOK.minutes); }
+        if (!c.practice) { if (!r.need.every(([it, n]) => s.items[it] >= n)) { toast("材料不見了，這鍋沒煮成"); cook = null; dirty = true; return; } for (const [it, n] of r.need) s.items[it] -= n; s.items[soup] += bowls; qInc(s, 2); s.minute = Math.min(1430, s.minute + COOK.minutes); }
         cook = { phase: "done", avg, bowls, practice: c.practice, scores: c.scores, name: r.name };
         sfx("magical-card-reveal-sparkle-chime", .7);
       }
@@ -888,7 +891,7 @@ const SCENE = {
         if (s.day === 3 && i === 0) s.got[6] = 0; // 超市被洗劫：今天沒有罐頭
         if (s.day === 5 && i === 0) s.got[8] = 0; // 雨後藥局缺貨：今天沒有繃帶
         for (let j = 0; j < 13; j++) s.items[j] += s.got[j];
-        s.site = i; s.scav = true; s.minute = Math.min(1060, Math.max(s.minute, 600) + site.minutes); s.energy -= site.energy;
+        qInc(s, 0); s.site = i; s.scav = true; s.minute = Math.min(1060, Math.max(s.minute, 600) + site.minutes); s.energy -= site.energy;
         sfx("rummaging-through-wooden-crate", .8); go("loot");
       }]);
       el(.07, y + .012, .3, .196, `background:url(${ART[site.art]}) center/cover;border-radius:10px;z-index:11;pointer-events:none`);
@@ -995,7 +998,7 @@ function scav(s, i) { // 搜刮：照雛形 sites 的保底與機率
   if (s.day === 3 && i === 0) s.got[6] = 0; // 超市被洗劫：今天沒有罐頭
   if (s.day === 5 && i === 0) s.got[8] = 0; // 雨後藥局缺貨：今天沒有繃帶
   for (let j = 0; j < 13; j++) s.items[j] += s.got[j];
-  s.site = i; s.scav = true; s.minute = Math.min(1070, s.minute + site.minutes); s.energy -= site.energy;
+  qInc(s, 0); s.site = i; s.scav = true; s.minute = Math.min(1070, s.minute + site.minutes); s.energy -= site.energy;
 }
 // 路線上經過的地點（雛形 roadItinerary：路邊 0.075 圖寬內的都算）
 function itinerary(path, a, b) {
@@ -1920,6 +1923,94 @@ function startMini(kind, free) {
   MINI[kind].init(mini, s);
   sub = ""; dockOpen = ""; dbg = false; sfx("soft-paper-page-turn", .5); dirty = true;
 }
+// ---------- 懸賞板（創作者雛形 QUESTS.md：左上「任務」小標＋旅途懸賞板；每日任務跟遊戲天數刷新）----------
+// 數字是我的選擇：每日六張、長期五張，獎勵小而實用
+const QCOL = { 主線: "#b8432c", 入門: "#4f7fae", 支線: "#5b7a4a", 每日: "#c08a1e", 羈絆: "#c0405a" };
+const bits = (n) => { let c = 0; while (n) { c += n & 1; n >>= 1; } return c; };
+const QDAY = [
+  { cat: "每日", t: "出門搜刮兩次", what: "搜刮", need: 2, get: (s) => s.qn[0], give: (s) => grant(s, [], 15) },
+  { cat: "每日", t: "打倒五隻感染者", what: "打倒", need: 5, get: (s) => Math.max(0, s.kills - s.qk), give: (s) => grant(s, [[1, 2]]) },
+  { cat: "每日", t: "種植架收成一次", what: "收成", need: 1, get: (s) => s.qn[1], give: (s) => grant(s, [[4, 1]]) },
+  { cat: "每日", t: "在小廚房煮一鍋", what: "料理", need: 1, get: (s) => s.qn[2], give: (s) => grant(s, [], 0, 10) },
+  { cat: "每日", t: "和隊友互動兩次", what: "互動", need: 2, get: (s) => s.social[0] + s.social[1] + s.social[2], give: (s) => grant(s, [[2, 1]]) },
+  { cat: "每日", t: "玩一個小遊戲", what: "小遊戲", need: 1, get: (s) => bits(s.played), give: (s) => grant(s, [], 10) },
+];
+const QGOAL = [
+  { cat: "入門", t: "第一次撞飛感染者", what: "打倒", need: 1, get: (s) => s.kills, give: (s) => grant(s, [], 20) },
+  { cat: "支線", t: "清理十隻感染者", what: "打倒", need: 10, get: (s) => s.kills, give: (s) => grant(s, [[12, 1]]) },
+  { cat: "支線", t: "存下五根蘿蔔", what: "蘿蔔", need: 5, get: (s) => s.items[3], give: (s) => grant(s, [], 30) },
+  { cat: "羈絆", t: "邀一位隊友搬進房車", what: "同住", need: 1, get: (s) => bits(s.invited), give: (s) => { s.tickets += 1; return "🎟 +1"; } },
+  { cat: "主線", t: "撐過第三夜", what: "天數", need: 4, get: (s) => s.day, give: (s) => { s.tickets += 1; return grant(s, [], 20) + "　🎟 +1"; } },
+];
+let qTab = 0, rip = "", ripUntil = 0;
+function qSync(s) { if (s.qDay !== s.day) { s.qDay = s.day; s.qk = s.kills; for (let i = 0; i < 3; i++) s.qn[i] = 0; s.qd = 0; } }
+function qInc(s, k) { qSync(s); s.qn[k] = Math.min(250, s.qn[k] + 1); }
+// 全部任務的目前狀態：{ id, q, n, ok 可領, got 領過 }
+function qList(s) {
+  qSync(s);
+  const a = QDAY.map((q, i) => ({ id: "d" + i, q, n: Math.min(q.need, q.get(s)), got: !!((s.qd >> i) & 1) }));
+  const b = QGOAL.map((q, i) => ({ id: "g" + i, q, n: Math.min(q.need, q.get(s)), got: !!((s.qo >> i) & 1) }));
+  for (const x of [...a, ...b]) x.ok = !x.got && x.n >= x.q.need;
+  return [a, b];
+}
+function qClaim(s, x) {
+  const [d, g] = qList(s), y = [...d, ...g].find((z) => z.id === x.id);
+  if (!y || !y.ok) return; // 再檢查一次：不能重領
+  const i = +x.id.slice(1);
+  if (x.id[0] === "d") s.qd |= 1 << i; else s.qo |= 1 << i;
+  const t = x.q.give(s);
+  rip = x.id; ripUntil = now + .6;
+  sfx("paper-tearing-quick-rip", .7); sfx("coins-jingle-reward", .5); haptic("heavy");
+  toast(`✓ ${x.q.t}　${t}`); dirty = true;
+}
+// 左上角半透明「任務」小標
+function questTag() {
+  const s = own.story, [d, g] = qList(s), all = [...d, ...g], ready = all.filter((x) => x.ok).length, dd = d.filter((x) => x.got).length;
+  button(.03, .245, .34, .045, `📋 任務 ${dd}/${d.length}${ready ? " ❗" : ""} ${s.qOpen ? "▴" : "▾"}`, () => { s.qOpen = !s.qOpen; sfx("soft-paper-page-turn", .35); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
+  if (!s.qOpen) return;
+  const show = all.filter((x) => !x.got).sort((a, b) => b.ok - a.ok).slice(0, 3);
+  el(.03, .295, .5, .035 + show.length * .058 + .055, "z-index:205;background:rgba(40,27,18,.78);border:2px solid #c9a46a;border-radius:10px");
+  show.forEach((x, k) => {
+    const y = .305 + k * .058;
+    el(.05, y, .11, .022, `z-index:206;pointer-events:none;background:${QCOL[x.q.cat]};color:#fff;border-radius:4px;font:800 ${fs(.55)} sans-serif;display:flex;align-items:center;justify-content:center`, x.q.cat);
+    el(.17, y - .002, .35, .026, `z-index:206;pointer-events:none;font:800 ${fs(.66)} sans-serif;color:${x.ok ? "#9ff08a" : "#f6ead2"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, x.q.t);
+    el(.05, y + .029, .32, .012, "z-index:206;pointer-events:none;background:rgba(255,255,255,.15);border-radius:6px");
+    el(.05, y + .029, .32 * x.n / x.q.need, .012, `z-index:207;pointer-events:none;background:${x.ok ? "#7bd06a" : "#e0b46a"};border-radius:6px`);
+    el(.38, y + .021, .14, .026, `z-index:206;pointer-events:none;font:700 ${fs(.6)} sans-serif;color:#e9d6ae;text-align:right`, x.ok ? "可領 ✓" : `${x.n}/${x.q.need}`);
+  });
+  button(.05, .305 + show.length * .058 + .005, .46, .042, "旅途懸賞板 ▸", () => { sub = "quests"; sfx("soft-paper-page-turn", .5); dirty = true; }, "main", 210, .72);
+}
+// 旅途懸賞板：軟木板上釘著懸賞單
+function questBoard() {
+  const s = own.story, [d, g] = qList(s);
+  el(0, 0, 1, 1, "background:rgba(10,8,6,.6);z-index:300");
+  el(.03, .11, .82, .8, "z-index:305;border-radius:14px;background:radial-gradient(circle at 20% 30%,#c4935e 0 2px,transparent 3px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,#8e6236 0 1.5px,transparent 2.5px) 0 0/11px 11px,linear-gradient(#b58350,#9a6a3c);border:7px solid #5b3a22;box-shadow:0 14px 30px rgba(0,0,0,.65),inset 0 0 18px rgba(0,0,0,.35)");
+  el(.13, .095, .62, .055, `z-index:312;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.15)} "Noto Serif TC",serif;color:#fff3d6;background:linear-gradient(#7a4e2a,#5b3a22);border:2px solid #3b2516;border-radius:8px;box-shadow:0 4px 0 #2e190c;text-shadow:0 2px 0 #2e190c`, "旅途懸賞板");
+  button(.72, .125, .11, .05, "✕", () => { sub = ""; dirty = true; }, "main", 340, 1);
+  const tabs = ["每日", "目標", "已完成"];
+  tabs.forEach((t, i) => button(.07 + i * .25, .165, .23, .045, t + (i === 0 ? ` ${d.filter((x) => x.got).length}/${d.length}` : ""), () => { qTab = i; sfx("wooden-block-place-click", .35); dirty = true; }, qTab === i ? "hot" : "main", 330, .72));
+  const list = qTab === 0 ? d.filter((x) => !x.got || x.id === rip) : qTab === 1 ? g.filter((x) => !x.got || x.id === rip) : [...d, ...g].filter((x) => x.got && x.id !== rip);
+  if (qTab === 0) el(.07, .218, .74, .025, `z-index:312;font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 2px #000`, `第 ${s.day} 日的懸賞・睡一覺換新的`);
+  if (!list.length) el(.07, .45, .74, .06, `z-index:312;text-align:center;font:800 ${fs(.85)} "Noto Serif TC",serif;color:#fff3d6;text-shadow:0 2px 3px #000`, qTab === 2 ? "還沒撕下任何懸賞單" : "全部撕下了！明天再來看看");
+  list.slice(0, 6).forEach((x, k) => {
+    const y = .25 + k * .108, rot = ((k * 37) % 5 - 2) * .5, c = QCOL[x.q.cat], done = qTab === 2;
+    const anim = x.id === rip ? "animation:qrip .6s ease-in both;@keyframes qrip{0%{transform:rotate(0)}25%{transform:rotate(-4deg) translateY(-6px)}100%{transform:rotate(-24deg) translate(-40px,-120px);opacity:0}}" : `transform:rotate(${rot}deg);`;
+    el(.07, y, .74, .096, `z-index:310;pointer-events:none;background:${done ? "#e8dcc0" : "#fbf1da"};border-radius:3px 3px 6px 6px;box-shadow:0 4px 6px rgba(0,0,0,.35);${anim}`);
+    if (x.id !== rip) {
+      el(.43, y - .008, .025, .025 * W / H, "z-index:316;pointer-events:none;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#b8302a 60%,#6a1a14);box-shadow:0 2px 2px rgba(0,0,0,.45)");
+      el(.09, y + .012, .12, .026, `z-index:312;pointer-events:none;background:${c};color:#fff;border-radius:4px;font:800 ${fs(.58)} sans-serif;display:flex;align-items:center;justify-content:center`, x.q.cat);
+      el(.225, y + .009, .43, .032, `z-index:312;pointer-events:none;font:900 ${fs(.82)} "Noto Serif TC",serif;color:${done ? "#8a7a64" : "#3b2516"};white-space:nowrap;overflow:hidden;text-overflow:ellipsis${done ? ";text-decoration:line-through" : ""}`, x.q.t);
+      el(.09, y + .05, .4, .014, "z-index:312;pointer-events:none;background:rgba(120,80,40,.18);border-radius:6px");
+      el(.09, y + .05, .4 * x.n / x.q.need, .014, `z-index:313;pointer-events:none;background:${x.ok || done ? "#6fbf5e" : c};border-radius:6px`);
+      el(.09, y + .068, .45, .024, `z-index:312;pointer-events:none;font:700 ${fs(.6)} sans-serif;color:#7a6a55`, `${x.q.what} ${x.n}/${x.q.need}`);
+      if (done) el(.62, y + .02, .17, .055, `z-index:314;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(.8)} serif;color:#5b9a5a;border:3px double #5b9a5a;border-radius:6px;transform:rotate(-10deg);opacity:.85`, "已完成");
+      else if (x.ok) button(.62, y + .02, .17, .058, "✓ 撕下", () => qClaim(s, x), "hot", 330, .75);
+      else el(.6, y + .028, .2, .04, `z-index:312;pointer-events:none;text-align:center;font:800 ${fs(.62)} sans-serif;color:#a88a66`, "進行中");
+    }
+  });
+  el(.07, .87, .74, .03, `z-index:312;text-align:center;font:600 ${fs(.58)} sans-serif;color:#fff3d6;text-shadow:0 1px 2px #000`, "完成要求後按 ✓ 撕下領獎・每張只能領一次");
+}
+
 function grant(s, items, gold = 0, energy = 0, mins = 0) {
   const out = [];
   for (const [it, n] of items) if (n > 0) { s.items[it] += n; out.push(`${ITEMS[it]} +${n}`); }

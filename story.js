@@ -19,6 +19,8 @@ export const schema = {
   played: "u8",
   // 隊友互動：今天和每人互動加過好感的次數（睡覺重置）
   social: "u8[3]",
+  // 懸賞板：qDay 每日任務屬於哪一天、qk 當天開始時的 kills、qn 今天的 [搜刮, 收成, 料理] 次數、qd 今天領過的每日任務（位元）、qo 領過的長期目標（位元）、qOpen 左上任務小標展開
+  qDay: "u8", qk: "u16", qn: "u8[3]", qd: "u8", qo: "u16", qOpen: "bool",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
