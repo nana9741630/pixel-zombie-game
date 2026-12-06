@@ -17,9 +17,10 @@ export function step(c, dt) {
   const s = c.supply; if (time.now < s.ready) return;
   for (const p of having("walk", "player", "gun", "life")) {
     if (p.player !== me || Math.hypot(p.at.x - c.at.x, p.at.z - c.at.z) > 1.6) continue;
-    if (s.kind === 0) p.gun.ammo += 15; else p.life.hp = Math.min(100, p.life.hp + 40);
-    s.ready = time.now + 40; p.gun.got = time.now; p.gun.gotKind = s.kind;
-    sound(s.kind === 0 ? "cdn/sfx-picking-up-box-of-bullets-metal-rattle.mp3" : "cdn/sfx-tearing-open-medical-bandage-pack.mp3", c, { gain: .9 });
+    const ammo = s.kind === "ammo" || s.kind === 0;
+    if (ammo) p.gun.ammo += 15; else p.life.hp = Math.min(100, p.life.hp + 40);
+    s.ready = time.now + 40; p.gun.got = time.now; p.gun.gotKind = ammo ? 0 : 1;
+    sound(ammo ? "cdn/sfx-picking-up-box-of-bullets-metal-rattle.mp3" : "cdn/sfx-tearing-open-medical-bandage-pack.mp3", c, { gain: .9 });
     haptic("soft");
   }
 }

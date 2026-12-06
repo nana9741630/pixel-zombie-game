@@ -29,11 +29,20 @@ export function step(t, dt) {
   t.rotation.y = Math.atan2(-dx, -dz);
   const hit = raycast(from, [dx, dy, dz], 80, (o) => o === t || o.player !== undefined);
   const hx = hit ? from[1] + dx * hit.distance : tx, hy = hit ? from[2] + dy * hit.distance : ty, hz = hit ? from[3] + dz * hit.distance : tz;
-  if (hit?.thing?.zombie !== undefined) hit.thing.zombie.hp -= 34;
-  t.gun.hitAt = [hx, hy, hz]; t.gun.hitThing = hit?.thing ?? null; t.gun.shots += 1;
+  // a zombie the shot passes within half a meter of, chest-high, before what it struck: the nearest takes it
+  let struck = null, best = hit ? hit.distance : 80;
+  for (const z of having("zombie")) {
+    const ox = z.at.x - from[1], oy = z.at.y + .3 - from[2], oz = z.at.z - from[3], along = ox * dx + oy * dy + oz * dz;
+    if (along < 0 || along > best + .5) continue;
+    const off = Math.hypot(ox - dx * along, (oy - dy * along) * .5, oz - dz * along);
+    if (off < .55) { struck = z; best = along; }
+  }
+  if (struck) struck.zombie.hp -= 34;
+  const hx2 = from[1] + dx * best, hy2 = from[2] + dy * best, hz2 = from[3] + dz * best;
+  t.gun.hitAt = [hx2, hy2, hz2]; t.gun.hitThing = struck; t.gun.shots += 1;
   sound("cdn/sfx-pistol-gunshot-crack-outdoors-echo.mp3", t, { gain: .8, rate: .95 + Math.random() * .1 });
   haptic(18, .6, .8);
   // the flash at the muzzle, the tracer's spark where it lands
   spawn({ at: [from[0], from[1] + dx * .6, from[2] + dy * .6, from[3] + dz * .6], "light/lamp": { intensity: 30, range: 9 }, color: [.8, .2, 60], ends: time.now + .06, passable: true });
-  spawn({ at: [from[0], hx - dx * .1, hy - dy * .1, hz - dz * .1], "shape/box": true, size: [.08, .08, .08], color: [.95, .2, 70], "light/lamp": { intensity: 6, range: 3 }, ends: time.now + .12, passable: true });
+  spawn({ at: [from[0], hx2 - dx * .1, hy2 - dy * .1, hz2 - dz * .1], "shape/box": true, size: [.08, .08, .08], color: [.95, .2, 70], "light/lamp": { intensity: 6, range: 3 }, ends: time.now + .12, passable: true });
 }
