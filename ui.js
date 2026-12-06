@@ -411,7 +411,7 @@ function camAt(cx) {
     let x = .5 + (gx - .5) * t + PAN.x, y = .25 + (hy - .06 - .25) * t + PAN.y; // 拖拉看外面（創作者：外面也要能到處看）
     const k = VAN.s / OUTV, x0 = VAN.x + (MAP.x - OUTX) * k, x1 = VAN.x + (MAP.x + MAP.w - OUTX) * k, y0 = VAN.y + (MAP.y - OUTY) * k * R, y1 = VAN.y + (MAP.y + MAP.h - OUTY) * k * R, hw = .5 / CAM.z, hh = .5 / CAM.z;
     const cl = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
-    const nx = cl(x, x0 + hw, x1 - hw), ny = cl(y, y0 + hh, y1 - hh); PAN.x += nx - x; PAN.y += ny - y;
+    const nx = cl(x, x0 + hw, x1 - hw), ny = cl(y, y0 + hh - .3 / CAM.z, y1 - hh + .14 / CAM.z); // 上緣多拉一段，隊友房車能拖到畫面中間（創作者：地圖再往上拉）；下緣讓出背包列 PAN.x += nx - x; PAN.y += ny - y;
     return [nx, ny];
   }
   const hw = .5 / CAM.z, hh = .5 / CAM.z, [, hy] = F(heroU, heroV);
@@ -510,7 +510,7 @@ function camper(goal, door, night) {
   const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
-  el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
+  el(0, 0, 1, 1, `background:radial-gradient(circle at 20% 30%,#3c5a2c 0 6%,transparent 7%),radial-gradient(circle at 70% 20%,#34502a 0 7%,transparent 8%),radial-gradient(circle at 45% 60%,#3c5a2c 0 6%,transparent 7%),linear-gradient(#24361c,#3a4e28);background-size:120px 120px,140px 140px,100px 100px,100% 100%;z-index:0;${night ? tint : ""}`); // 地圖外是松林色，往上拉不露空白
   { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside4[0]}) 0 0/50.05% 50.05% no-repeat,url(${ART.outside4[1]}) 100% 0/50.05% 50.05% no-repeat,url(${ART.outside4[2]}) 0 100%/50.05% 50.05% no-repeat,url(${ART.outside4[3]}) 100% 100%/50.05% 50.05% no-repeat,url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 四塊兩倍解析度的外景，舊圖墊底 // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
   zbs = []; mps = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
