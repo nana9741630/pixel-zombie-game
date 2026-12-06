@@ -13,6 +13,8 @@ export const schema = {
   rammed: "u8", kills: "u16",
   // 隊友：invited 已邀來同住的（位元，0 警察 1 廚師 2 工程師）
   invited: "u8",
+  // 種田：plots 四個土盆種了什麼（0 空，1 起是 FARM.crops 的序號＋1）、sown 澆水開始長的時間（絕對分鐘）、wet 澆過水的盆（位元）、seeds 三種種子
+  plots: "u8[4]", sown: "u32[4]", wet: "u8", seeds: "u8[3]", farmInit: "bool", seedDay: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -147,3 +149,12 @@ export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 
 // 火候料理：雛形 content/recipes.js 的 COOKING_STEPS／COOKING_RULES。蘿蔔湯多一碗、喝一碗體力 +25（雛形 mealHint）、煮一次 20 分（我的）
 export const COOK = { steps: [{ name: "下鍋", center: .32, speed: .48 }, { name: "慢燉", center: .67, speed: .57 }, { name: "收火", center: .48, speed: .66 }], tol: .2, perfect: 85, good: 55, eat: 25, minutes: 20,
   recipes: [{ name: "蔬菜湯", need: [[3, 2]] }, { name: "蘿蔔湯", need: [[3, 2], [7, 1]], bonus: 1 }] };
+// 種田（我的設計與數字）：播種 → 澆水才開始長 → 時間到收成。時間用遊戲分鐘，睡一覺約 600 分。收成會還 1～2 顆種子
+export const FARM = { init: [3, 2, 1], act: 5, crops: [
+  { name: "蘿蔔", item: 3, grow: 360, yield: [2, 3] },
+  { name: "藥草", item: 4, grow: 600, yield: [2, 2] },
+  { name: "棉花", item: 2, grow: 900, yield: [2, 3] },
+] };
+export const absMin = (s) => (s.day - 1) * 1440 + s.minute;
+// 一盆的狀態：0 空、1 等澆水、2 長大中、3 可以收
+export function plotState(s, i) { if (!s.plots[i]) return 0; if (!((s.wet >> i) & 1)) return 1; return absMin(s) - s.sown[i] >= FARM.crops[s.plots[i] - 1].grow ? 3 : 2; }

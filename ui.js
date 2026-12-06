@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -104,6 +104,7 @@ function clampUV(u, v) {
 }
 function camper(goal, door, night) {
   if (sub === "cook") return kitchenScene(goal, night);
+  if (sub === "farm") return farmScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
   el(0, 0, 1, 1, `background:url(${view ? ART.room180 : ART.roomFurn}) center ${view ? "64%" : "center"}/cover no-repeat;z-index:0;${tint}`);
   const floor = el(0, .45, 1, .55, "z-index:1", undefined, true);
@@ -116,7 +117,8 @@ function camper(goal, door, night) {
     el(lab[0] - .1, lab[1], .2, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${locked ? "#bfae90" : "#fff3d6"};z-index:190;pointer-events:none`, label);
   };
   if (!view) {
-    for (const f of FURN) spot(f.box, f.lab, f.label, f.k, f.k === "kitchen", false);
+    const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
+    for (const f of FURN) spot(f.box, f.lab, f.k === "plants" ? (ripe ? "🌱 種植架・可收成 ❗" : thirsty ? "🌱 種植架・要澆水" : f.label) : f.label, f.k, f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)), false);
     if (STEPS[s0.step] !== "waking") { const open = s0.day >= MILL.unlockDay, call = open && (s0.caught || s0.machine === 2); spot(HATCH.box, HATCH.lab, open ? (call ? "🚐 車尾 ❗" : "🚐 車尾") : "車尾・🔒", "hatch", call, !open); }
   } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
@@ -213,7 +215,87 @@ function act(k) {
     if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.rammed = 0; s.talked = 0; s.gifted = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
     else toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。" : "才剛醒來，先看看手帳吧。");
   }
-  else if (k === "plants") toast("種植架：四個空土盆。明天再播種吧。");
+  else if (k === "plants") { sub = "farm"; farmSel = -1; sfx("digging-soil-small-trowel", .5); dirty = true; }
+}
+// ---------- 種植架：窗邊四個土盆（播種 → 澆水 → 睡一覺 → 收成）----------
+const POTS = [.17, .39, .615, .837], POT_Y = .47; // 畫裡土盆的中心 x 和土面 y
+let farmSel = -1, farmFx = [];
+function farmScene(goal, night) {
+  const s = own.story;
+  if (!s.farmInit) { s.farmInit = true; for (let i = 0; i < 3; i++) s.seeds[i] = Math.max(s.seeds[i], FARM.init[i]); }
+  const tint = night ? "filter:brightness(.6) saturate(.75) hue-rotate(200deg);" : "";
+  el(0, 0, 1, 1, `background:url(${ART.farmScene}) center/cover no-repeat;z-index:0;${tint}`);
+  el(0, .54, 1, .46, "background:linear-gradient(rgba(30,20,12,0),rgba(30,20,12,.55) 15%,rgba(30,20,12,.7));z-index:1;pointer-events:none");
+  hud(goal);
+  button(.03, .13, .3, .05, "◂ 回房間", () => { sub = ""; farmSel = -1; sfx("wooden-floor-creak-soft", .4); dirty = true; }, "ghost", 210, .85);
+  const T = absMin(s);
+  POTS.forEach((x, i) => {
+    const st = plotState(s, i), c = s.plots[i] - 1;
+    if (st > 0) {
+      const g = st === 1 ? 0 : st === 3 ? 2 : (T - s.sown[i]) / FARM.crops[c].grow >= .4 ? 1 : 0;
+      const w = g === 0 ? .1 : g === 1 ? .17 : .21, h = w * W / H;
+      el(x - w / 2, POT_Y + .006 - h, w, h, `background:url(${ART.crops}) ${g * 50}% ${c * 50}%/300% 300% no-repeat;z-index:20;pointer-events:none;transform-origin:50% 100%;${tint}${st === 3 ? "animation:sway 1.6s ease-in-out infinite alternate;@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}" : st === 1 ? "filter:saturate(.5) brightness(.9);" : "animation:sw2 2.4s ease-in-out infinite alternate;@keyframes sw2{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}"}`);
+    }
+    if (st === 2) el(x - .035, POT_Y + .012, .07, .012, "background:rgba(40,70,120,.35);border-radius:50%;z-index:19;pointer-events:none"); // 濕土
+    const sel = farmSel === i;
+    const hit = el(x - .1, POT_Y - .13, .2, .19, `z-index:25;border-radius:16px;${sel ? "box-shadow:0 0 0 3px #ffd27a,0 0 18px #ffb340;background:rgba(255,220,140,.12);" : st === 3 ? "animation:rp 1.1s ease-in-out infinite;@keyframes rp{50%{box-shadow:0 0 0 3px #ffd27a,0 0 20px #ffb340}}" : ""}&:active{background:rgba(255,225,160,.2)}`, undefined, true);
+    btns.push([hit, () => { farmSel = i; sfx("wooden-block-place-click", .35); if (st === 3) harvest(i); else if (st === 1) water(i); dirty = true; }]);
+    const lab = st === 0 ? "空盆" : st === 1 ? "💧 要澆水" : st === 3 ? "🧺 可以收！" : `${FARM.crops[c].name}・還要 ${Math.ceil((FARM.crops[c].grow - (T - s.sown[i])) / 60)} 時`;
+    el(x - .1, POT_Y + .062, .2, .026, `display:flex;align-items:center;justify-content:center;background:${st === 3 ? "rgba(200,100,60,.95)" : st === 1 ? "rgba(60,110,180,.92)" : "rgba(40,27,18,.82)"};border-radius:8px;font:800 ${fs(.58)} sans-serif;color:#fff3d6;z-index:26;pointer-events:none;white-space:nowrap`, lab);
+  });
+  // 下方卡片：選中的盆能做什麼
+  el(.05, .58, .9, .39, "background:rgba(241,226,194,.95);border:3px solid #6b4423;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:310");
+  el(.09, .593, .82, .035, `font:900 ${fs(1)} sans-serif;color:#4a2f1c;z-index:320`, farmSel < 0 ? "🌱 種植架" : `🌱 第 ${farmSel + 1} 盆`);
+  el(.09, .632, .82, .03, `font:800 ${fs(.72)} sans-serif;color:#6b4423;z-index:320`, `種子：蘿蔔 ×${s.seeds[0]}　藥草 ×${s.seeds[1]}　棉花 ×${s.seeds[2]}`);
+  const st = farmSel < 0 ? -1 : plotState(s, farmSel);
+  if (st === 0) {
+    FARM.crops.forEach((c, k) => button(.09, .672 + k * .066, .82, .056, `播種：${c.name}（${Math.round(c.grow / 60)} 小時・收${ITEMS[c.item]}）${s.seeds[k] ? "" : " 🔒"}`, () => {
+      if (!s.seeds[k]) { sfx("soft-error-buzz", .5); return toast(`沒有${c.name}種子了。收成時會還種子`); }
+      s.seeds[k] -= 1; s.plots[farmSel] = k + 1; s.wet &= ~(1 << farmSel); s.minute = Math.min(1430, s.minute + FARM.act);
+      sfx("digging-soil-small-trowel", .7); haptic("soft"); toast(`種下${c.name}，記得澆水`); dirty = true;
+    }, s.seeds[k] ? "hot" : "main", 330, .78));
+  } else if (st === 1) {
+    el(.09, .675, .82, .04, `font:700 ${fs(.8)} sans-serif;color:#3b5a8a;z-index:320`, `${FARM.crops[s.plots[farmSel] - 1].name}的種子在土裡，澆了水才會長。`);
+    button(.15, .725, .7, .07, "💧 澆水", () => water(farmSel), "hot", 330, 1.1);
+  } else if (st === 2) {
+    const c = FARM.crops[s.plots[farmSel] - 1], left = c.grow - (T - s.sown[farmSel]);
+    el(.09, .675, .82, .08, `font:700 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320;line-height:1.5;white-space:pre-wrap`, `${c.name}正在長，還要約 ${Math.ceil(left / 60)} 小時。\n出門走走、或上床睡一覺，回來就長大了。`);
+    const k = Math.min(1, (T - s.sown[farmSel]) / c.grow);
+    el(.09, .765, .82, .025, "background:#d8c49a;border-radius:8px;z-index:320");
+    el(.09, .765, .82 * k, .025, "background:linear-gradient(90deg,#7bbf5a,#b6e07a);border-radius:8px;z-index:321");
+  } else if (st === 3) {
+    button(.15, .675, .7, .07, `🧺 收成${FARM.crops[s.plots[farmSel] - 1].name}`, () => harvest(farmSel), "hot", 330, 1.1);
+  } else el(.09, .675, .82, .08, `font:600 ${fs(.78)} sans-serif;color:#5b4330;z-index:320;line-height:1.5;white-space:pre-wrap`, "點一個土盆：空盆播種、澆水，睡一覺長大就能收。\n蘿蔔拿去小廚房煮湯，棉花變布料。");
+  const anyWet = [0, 1, 2, 3].some((i) => plotState(s, i) === 1), anyRipe = [0, 1, 2, 3].some((i) => plotState(s, i) === 3);
+  button(.09, .885, .4, .058, "💧 全部澆水", () => { let n = 0; for (let i = 0; i < 4; i++) if (plotState(s, i) === 1) { water(i, true); n++; } if (!n) toast("沒有要澆水的盆"); dirty = true; }, anyWet ? "hot" : "main", 330, .8);
+  button(.51, .885, .4, .058, "🧺 全部收成", () => { let n = 0; for (let i = 0; i < 4; i++) if (plotState(s, i) === 3) { harvest(i, true); n++; } if (!n) toast("還沒有能收的"); dirty = true; }, anyRipe ? "hot" : "main", 330, .8);
+  // 澆水水滴、收成飛起來的作物（一陣子就消失）
+  farmFx = farmFx.filter((f) => now - f.t < 1.2);
+  for (const f of farmFx) {
+    const x = POTS[f.i];
+    if (f.kind === "water") for (let d = 0; d < 6; d++) el(x - .06 + d * .024, POT_Y - .1, .012, .02, `z-index:30;pointer-events:none;background:#7fd0ff;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0;animation:dr .55s ${d * .07}s ease-in 2 both;@keyframes dr{0%{transform:translateY(-20px);opacity:0}20%{opacity:1}100%{transform:translateY(40px);opacity:0}}`);
+    else {
+      el(x - .07, POT_Y - .14, .14, .14 * W / H, `z-index:30;pointer-events:none;background:url(${ART.items}) ${(f.item % 4) * 33.333}% ${Math.floor(f.item / 4) * 33.333}%/400% 400% no-repeat;animation:up 1.1s ease-out both;@keyframes up{0%{transform:translateY(20px) scale(.5);opacity:0}25%{transform:translateY(-10px) scale(1.2);opacity:1}100%{transform:translateY(-70px) scale(1);opacity:0}}`);
+      el(x - .08, POT_Y - .2, .16, .03, `z-index:31;pointer-events:none;text-align:center;font:900 ${fs(1)} sans-serif;color:#fff3d6;text-shadow:0 2px 4px #000;animation:up 1.1s ease-out both;@keyframes up{0%{opacity:0}25%{opacity:1}100%{transform:translateY(-50px);opacity:0}}`, `+${f.n}`);
+    }
+  }
+  if (farmFx.length) upd = () => { if (farmFx.some((f) => now - f.t >= 1.2)) dirty = true; };
+}
+function water(i, quiet) {
+  const s = own.story; if (plotState(s, i) !== 1) return;
+  s.wet |= 1 << i; s.sown[i] = absMin(s); s.minute = Math.min(1430, s.minute + FARM.act);
+  farmFx.push({ i, kind: "water", t: now }); if (!quiet) { sfx("watering-can-pouring-water-on-soil", .7); haptic("soft"); }
+  else sfx("watering-can-pouring-water-on-soil", .4);
+  dirty = true;
+}
+function harvest(i, quiet) {
+  const s = own.story; if (plotState(s, i) !== 3) return;
+  const k = s.plots[i] - 1, c = FARM.crops[k], n = c.yield[0] + Math.floor(Math.random() * (c.yield[1] - c.yield[0] + 1)), seed = 1 + (Math.random() < .5 ? 1 : 0);
+  s.items[c.item] += n; s.got[c.item] += n; s.seeds[k] = Math.min(250, s.seeds[k] + seed); s.plots[i] = 0; s.wet &= ~(1 << i); s.minute = Math.min(1430, s.minute + FARM.act);
+  farmFx.push({ i, kind: "crop", item: c.item, n, t: now });
+  sfx("pulling-vegetable-from-soil-pop", .8); haptic("heavy");
+  if (!quiet) toast(`收成 ${ITEMS[c.item]} ×${n}，還有 ${c.name}種子 ×${seed}`);
+  dirty = true;
 }
 // ---------- 小廚房：火候料理（照雛形 cook.js：下鍋／慢燉／收火三段，指針進亮色區時按）----------
 let cook = null, cookTick = null;

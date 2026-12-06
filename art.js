@@ -3,6 +3,8 @@ export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
   roomFurn: "cdn/value.c98d3b40de0007fb803bed26eeb087e971727a67fe5e14828e55b874dbd399fa.png", // 正面房車＋家具，照透視一張畫好
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
+  farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
+  crops: "cdn/value.0ef6539915745e7d9669f7fb5d333317e12f6a6a8d9a7f192df0b5eb76ee6437.png", // 3x3 作物：列＝蘿蔔／藥草／棉花，欄＝發芽／長大／成熟
   room180: "cdn/value.36a5d71e1872ebbd0a9fe646b012af2bf629073c3d9154ffb04fef28d0ac4f16.webp", // 房車 對向 (room-180)
   bed: "cdn/value.49b94c934bc314e1800a137b1c028198bdb7255097cbfc7afd6a7dec9cf685dd.webp",
   basket: "cdn/value.3ec4e67c2f932f4945b33497bb9cc45405139f54c13b1b048e1566f42755f436.webp",
