@@ -492,6 +492,7 @@ const SCENE = {
     else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), ["🗺 地圖 ▸", () => go("map")]);
     else camper("天快黑了，回物資籃旁整備今晚", ["據點管理 ▸", () => go("prep")]);
     if (!due && s.minute < 1020) button(.03, .9, .4, .07, s.visited ? "今晚整備 ▸" : "直接整備", () => go("prep"), "main", 220, .9);
+    if (due && s.minute < 1020) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9);
     if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   map() { mapScene(); },
   fight1() { fightLesson(); },
@@ -540,7 +541,7 @@ const SCENE = {
   },
   prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
-  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：走到藤椅，翻開今天的手帳`, null); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   rescue2() {
     const s = own.story, tgt = s.target, who = PICK[tgt];
     bg(ART.alley, "filter:brightness(1.15) sepia(.25)");
