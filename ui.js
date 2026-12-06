@@ -155,11 +155,11 @@ function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.cy + (ny0 - CAM.cy) *
 const GRID = [11, 10];
 const snap = (u, v) => [Math.min(GRID[0] - 1, Math.floor(u * GRID[0])) / GRID[0] + .5 / GRID[0], Math.min(GRID[1] - 1, Math.floor(v * GRID[1])) / GRID[1] + .5 / GRID[1]];
 const FURN = [
-  { k: "bed", img: "furnBed", w: .13, ar: 602 / 615, def: [.25, .8], label: "🛏 床" },
-  { k: "kitchen", img: "furnKitchen", w: .1, ar: 525 / 514, def: [.16, .22], label: "🍲 小廚房" },
-  { k: "plants", img: "furnPlants", w: .095, ar: 608 / 502, def: [.14, .5], label: "🌱 種植架" },
-  { k: "chair", img: "furnChair", w: .065, ar: 551 / 476, def: [.72, .14], label: "📖 藤椅" },
-  { k: "basket", img: "furnBasket", w: .05, ar: 443 / 422, def: [.85, .86], label: "🧺 物資籃" },
+  { k: "bed", img: "furnBed", w: .2246, ar: 384 / 511, def: [.12, .88], label: "🛏 床" }, // 大小、位置量自同一張帶家具的房車圖
+  { k: "kitchen", img: "furnKitchen", w: .1494, ar: 421 / 340, def: [.23, .12], label: "🍲 小廚房" },
+  { k: "plants", img: "furnPlants", w: .1063, ar: 349 / 242, def: [.07, .38], label: "🌱 種植架" },
+  { k: "chair", img: "furnChair", w: .1244, ar: 335 / 283, def: [.9, .11], label: "📖 藤椅" },
+  { k: "basket", img: "furnBasket", w: .1024, ar: 207 / 233, def: [.93, .47], label: "🧺 物資籃" },
   // 商城買的擺飾（story.js DECO 的順序）：沒有用途，只能擺
   { k: "rug", img: "deco0", w: .13, ar: 364 / 606, def: [.55, .5], label: "地毯", deco: 0, flat: true },
   { k: "shelf", img: "deco1", w: .06, ar: 593 / 449, def: [.12, .64], label: "書櫃", deco: 1 },
