@@ -592,19 +592,48 @@ function overlay(title) {
   el(.09, .145, .7, .05, `font:900 ${fs(1.15)} sans-serif;color:#4a2f1c;z-index:320`, title);
   button(.8, .145, .11, .05, "✕", () => { sub = ""; dirty = true; }, "main", 330, 1);
 }
+// 旅行手帳：一本皮面線圈本，一頁一則情報。點右半頁往後翻、左半頁往回翻（翻頁動畫每次重畫時播放）
+let dPage = 0, dDir = 0, dDay = -1;
 function diary() {
   const s = own.story;
-  overlay(`旅行手帳 · 今日情報 第 ${s.day} 日`);
-  const cards = DIARY[Math.min(5, s.day)](s);
-  cards.forEach(([c, col, t, d], i) => {
-    const y = .22 + i * .15;
-    el(.09, y, .82, .13, `background:#fff8e6;border:2px solid #c9a46a;border-left:10px solid ${col};border-radius:10px;z-index:320;transform:rotate(${(i - 1) * .6}deg)`);
-    el(.13, y + .015, .14, .035, `background:${col};color:#fff;font:800 ${fs(.75)} sans-serif;border-radius:6px;display:flex;align-items:center;justify-content:center;z-index:321`, `可信 ${c}`);
-    el(.29, y + .012, .6, .04, `font:900 ${fs(1)} sans-serif;color:#3b2516;z-index:321`, t);
-    el(.13, y + .058, .76, .07, `font:500 ${fs(.82)} sans-serif;color:#5b4330;line-height:1.45;z-index:321`, d);
-  });
-  if (STEPS[s.step] === "camper") button(.2, .8, .6, .075, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 330, 1.05);
-  if (STEPS[s.step] === "morning") button(.2, .8, .6, .075, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 330, 1.05);
+  if (dDay !== s.day) { dDay = s.day; dPage = 0; dDir = 0; }
+  const cards = DIARY[Math.min(5, s.day)](s), n = cards.length;
+  dPage = Math.max(0, Math.min(n - 1, dPage));
+  const turn = (d) => { const p = dPage + d; if (p < 0 || p >= n) { sfx("soft-error-buzz", .25); return; } dPage = p; dDir = d; sfx("soft-paper-page-turn", .7); haptic("soft"); dirty = true; };
+  const SER = `"Noto Serif TC","Songti TC","PMingLiU",serif`;
+  el(0, 0, 1, 1, "background:rgba(10,8,6,.6);z-index:300");
+  // 皮面封面
+  el(.03, .11, .82, .8, "z-index:305;border-radius:14px 18px 18px 14px;background:radial-gradient(ellipse at 30% 20%,#7a4a2a,#4a2a16 75%);box-shadow:0 14px 30px rgba(0,0,0,.65),inset 0 0 0 3px #2e190c,inset 0 0 0 7px #6b4423,inset 0 0 0 8px rgba(255,220,160,.25)");
+  // 底下兩張紙（書的厚度）
+  el(.085, .135, .735, .745, "z-index:306;background:#e6d3ab;border-radius:4px 10px 10px 4px;transform:translate(6px,5px)");
+  el(.085, .135, .735, .745, "z-index:307;background:#efdfbc;border-radius:4px 10px 10px 4px;transform:translate(3px,2.5px)");
+  // 這一頁
+  const pg = el(.085, .135, .735, .745, `z-index:310;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,rgba(120,80,40,.22),transparent 7%),repeating-linear-gradient(transparent 0 ${px(H * .034 - 1)},rgba(110,140,170,.28) ${px(H * .034 - 1)} ${px(H * .034)}),#fbf1da;box-shadow:inset -10px 0 18px rgba(120,80,40,.12);transform-origin:0 50%;${dDir ? `animation:pgin .5s ease-out both;@keyframes pgin{from{transform:perspective(${px(W * 2)}) rotateY(${dDir > 0 ? -70 : 70}deg);filter:brightness(.8)}to{transform:perspective(${px(W * 2)}) rotateY(0);filter:brightness(1)}}` : ""}`);
+  // 翻走的那張紙
+  if (dDir > 0) el(.085, .135, .735, .745, `z-index:330;pointer-events:none;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#fbf1da,#e8d5ac);transform-origin:0 50%;animation:pgout .5s ease-in both;@keyframes pgout{from{transform:perspective(${px(W * 2)}) rotateY(0)}to{transform:perspective(${px(W * 2)}) rotateY(-100deg);opacity:0}}`);
+  // 線圈
+  for (let k = 0; k < 9; k++) el(.062, .175 + k * .078, .055, .024, "z-index:332;pointer-events:none;border-radius:12px;border:3px solid #b9b2a4;border-left-color:#7d776c;border-bottom-color:#8d877b;background:transparent;box-shadow:1px 2px 2px rgba(0,0,0,.35)");
+  // 紅色邊線
+  el(.165, .135, .004, .745, "z-index:311;pointer-events:none;background:rgba(200,80,80,.45)");
+  const [c, col, t, d] = cards[dPage];
+  el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
+  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, `今日情報 ${dPage + 1}／${n}`);
+  // 印章
+  el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, `可信 ${c}`);
+  el(.19, .34, .6, .12, `z-index:312;pointer-events:none;font:900 ${fs(1.45)} ${SER};color:#3b2516;line-height:1.35`, t);
+  el(.19, .47, .6, .25, `z-index:312;pointer-events:none;font:500 ${fs(.98)} ${SER};color:#5b4330;line-height:${px(H * .034)}`, d);
+  // 頁角捲起
+  el(.74, .8, .08, .08 * W / H * 1.0, `z-index:314;pointer-events:none;background:linear-gradient(135deg,transparent 50%,#e2cc9e 50%,#c9ad7a);border-radius:0 0 10px 0;box-shadow:-2px -2px 4px rgba(0,0,0,.15);${dPage < n - 1 ? "animation:curl 1.4s ease-in-out infinite;@keyframes curl{50%{transform:scale(1.25);transform-origin:100% 100%}}" : "opacity:.5"}`);
+  // 翻頁點擊區
+  const lh = el(.085, .23, .37, .6, "z-index:320;&:active{background:linear-gradient(90deg,rgba(160,110,60,.12),transparent)}", undefined, true); btns.push([lh, () => turn(-1)]);
+  const rh = el(.455, .23, .365, .6, "z-index:320;&:active{background:linear-gradient(270deg,rgba(160,110,60,.12),transparent)}", undefined, true); btns.push([rh, () => turn(1)]);
+  // 頁碼點
+  for (let k = 0; k < n; k++) el(.4525 - (n - 1) * .025 + k * .05 - .009, .842, .018, .018 * W / H, `z-index:321;pointer-events:none;border-radius:50%;background:${k === dPage ? "#8a5a32" : "rgba(138,90,50,.3)"}`);
+  if (dPage < n - 1) el(.19, .805, .5, .03, `z-index:321;pointer-events:none;font:600 ${fs(.62)} ${SER};color:#a88a66`, "點右半頁翻下一頁 ▸");
+  button(.72, .125, .11, .05, "✕", () => { sub = ""; dirty = true; }, "main", 340, 1);
+  if (STEPS[s.step] === "camper") button(.12, .925, .66, .06, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 340, 1);
+  if (STEPS[s.step] === "morning") button(.12, .925, .66, .06, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 340, 1);
+  dDir = 0;
 }
 function bag() {
   const s = own.story; overlay("背包");
