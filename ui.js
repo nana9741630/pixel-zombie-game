@@ -426,6 +426,9 @@ const SOCIAL = [
   { k: "five", ic: "✋", n: "擊掌", gain: 2 },
   { k: "hug", ic: "🤗", n: "擁抱", gain: 6, need: 3 },
   { k: "meal", ic: "🍲", n: "一起喝湯", gain: 8 },
+  { k: "praise", ic: "🌟", n: "讚美", gain: 3 },
+  { k: "dance", ic: "💃", n: "跳支舞", gain: 5, need: 2 },
+  { k: "ghost", ic: "👻", n: "講鬼故事", gain: 4 },
   { k: "more", ic: "🎁", n: "送禮・心事", gain: 0 },
 ];
 const SOC_LINE = {
@@ -434,9 +437,13 @@ const SOC_LINE = {
   five: { police: "啪！「好手勁，今晚守夜靠你了。」", chef: "啪！「耶～今天也一起加油！」", engineer: "啪！「這力道，能拿來發動發電機了。」" },
   hug: { police: "他愣了一下，輕輕拍你的背。「……謝謝，我需要這個。」", chef: "她抱得很緊。「你身上有營火的味道。」", engineer: "「欸、欸！……好啦，一下下就好。」他耳朵紅了。" },
   nohug: { police: "他往後退半步。「呃……先握手就好？」", chef: "「哈哈，太突然了吧！」她輕輕推開你。", engineer: "「等、等一下，我手上都是機油！」" },
+  praise: { police: "「我？……謝了。很久沒人這樣說了。」他把警帽壓低，藏住笑。", chef: "「嘿嘿，我知道～但你再說一次。」", engineer: "「是、是嗎？那我把這顆螺絲鎖得更漂亮一點。」" },
+  dance: { police: "他僵硬地踏了兩步，然後放棄矜持，轉了一圈。「別告訴任何人。」", chef: "她拉著你的手在小地板上轉圈，鍋鏟當麥克風。「啦～啦～」", engineer: "「我只會機器人舞。」……他跳得意外地好。" },
+  nodance: { police: "「……現在？在這裡？」他退到門邊。", chef: "「再熟一點我就陪你跳～」她眨眨眼。", engineer: "「我的關節還沒上油。下次。」" },
+  ghost: { police: "「……好，我承認，剛才窗外那個聲音我也聽到了。」他把燈調亮。", chef: "「哇啊——！」她跳起來，又笑著打你。「再講一個！」", engineer: "「理論上鬼不存在。」他說完，悄悄坐得離你近一點。" },
   meal: { police: "你們分著喝湯。「以前值班都吃便當，熱湯真好。」", chef: "「嗯，火候不錯嘛。下次讓我調味。」", engineer: "他捧著碗暖手。「吃飽了，腦袋才轉得動。」" },
 };
-const SOC_SFX = { chat: "friendly-chatter-two-people-short", joke: "warm-group-laugh-short", flop: "awkward-silence-crickets-chirp", five: "high-five-hand-clap", hug: "warm-hug-cloth-rustle-sigh", nohug: "awkward-silence-crickets-chirp", meal: "slurping-hot-soup-from-spoon" };
+const SOC_SFX = { praise: "magical-card-reveal-sparkle-chime", dance: "cheerful-ukulele-strum-short", nodance: "awkward-silence-crickets-chirp", ghost: "spooky-wind-howl-short", chat: "friendly-chatter-two-people-short", joke: "warm-group-laugh-short", flop: "awkward-silence-crickets-chirp", five: "high-five-hand-clap", hug: "warm-hug-cloth-rustle-sigh", nohug: "awkward-silence-crickets-chirp", meal: "slurping-hot-soup-from-spoon" };
 let mateSt = [null, null, null], pie = -1, socialQ = null;
 function pickDo(st, c) {
   const fav = MATE_FAV[c], others = mateSt.filter((o, i) => o && i !== c).map((o) => o.d);
@@ -477,12 +484,12 @@ function mateTick(m, dt) {
 }
 function piePanel(m) {
   const s = own.story, c = m.c, st = m.st, [x, y, k] = floorXY(st.u, st.v), h = .19 * k;
-  const cx = Math.max(.3, Math.min(.66, x)), cy = Math.max(.3, Math.min(.66, y - h * .55)), r = .19, hearts = Math.floor(s.bond[c] / 10);
+  const cx = Math.max(.4, Math.min(.5, x)), cy = Math.max(.32, Math.min(.64, y - h * .55)), r = .245, hearts = Math.floor(s.bond[c] / 10);
   const close = el(0, 0, 1, 1, "background:rgba(10,8,6,.35);z-index:240", undefined, true);
   btns.push([close, () => { pie = -1; dirty = true; }]);
   el(cx - .13, cy - .03, .26, .06, `display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(40,27,18,.92);border:2px solid #c9a46a;border-radius:12px;font:900 ${fs(.8)} sans-serif;color:#fff3d6;z-index:250;pointer-events:none;line-height:1.25;white-space:pre-line`, `${CARDS[c].name}\n♥${hearts}・今天 ${Math.min(s.social[c], SOCIAL_CAP)}/${SOCIAL_CAP}`);
   SOCIAL.forEach((o, i) => {
-    const a = -Math.PI / 2 + i * Math.PI * 2 / SOCIAL.length, bw2 = .17, bh2 = bw2 * W / H;
+    const a = -Math.PI / 2 + i * Math.PI * 2 / SOCIAL.length, bw2 = .148, bh2 = bw2 * W / H;
     const bx = cx + Math.cos(a) * r - bw2 / 2, by = cy + Math.sin(a) * r * W / H - bh2 / 2;
     const locked = (o.need && hearts < o.need) || (o.k === "meal" && s.items[5] <= 0);
     const b = el(bx, by, bw2, bh2, `display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:${locked ? "#d8ccb4" : "#fff8e6"};border:3px solid ${locked ? "#9a8a70" : "#6b4423"};box-shadow:0 4px 0 #6b4423,0 6px 14px rgba(0,0,0,.4);z-index:251;font:800 ${fs(.6)} sans-serif;color:#4a2f1c;white-space:pre-line;line-height:1.15;text-align:center;animation:pi .28s ${i * .035}s both;@keyframes pi{from{transform:scale(.2);opacity:0}to{transform:none;opacity:1}}&:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4423}`, `${o.ic}\n${o.n}${o.k === "meal" ? `(${s.items[5]})` : ""}`, true);
@@ -510,6 +517,9 @@ function doSocial(c, k) {
   else if (k === "hug") { if (hearts < o.need) { ok = false; n = 0; snd = "nohug"; line = SOC_LINE.nohug[id] + `（要 ♥${o.need}）`; } else line = SOC_LINE.hug[id]; }
   else if (k === "meal") { if (s.items[5] <= 0) return toast("沒有熱湯了"); s.items[5] -= 1; s.energy = Math.min(100, s.energy + 15); line = SOC_LINE.meal[id] + "　⚡+15"; }
   else if (k === "five") line = SOC_LINE.five[id];
+  else if (k === "praise") line = SOC_LINE.praise[id];
+  else if (k === "dance") { if (hearts < o.need) { ok = false; n = 0; snd = "nodance"; line = SOC_LINE.nodance[id] + `（要 ♥${o.need}）`; } else line = SOC_LINE.dance[id]; }
+  else if (k === "ghost") { line = SOC_LINE.ghost[id]; if (id === "police") n = 2; }
   if (n > 0) { if (s.social[c] >= SOCIAL_CAP) { n = 0; line += "\n（今天聊很多了，好感不再加）"; } else s.social[c] += 1; }
   if (n) bondGain(c, n);
   s.minute = Math.min(1430, s.minute + 10);
