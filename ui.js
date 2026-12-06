@@ -110,7 +110,9 @@ function camper(goal, door, night) {
   hud(goal);
   if (door) button(.55, .9, .42, .07, door[0], door[1], "hot", 220, 1);
   upd = (dt) => {
-    const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .42 * dt;
+    const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
+    if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; goU = Math.max(0, Math.min(1, heroU + sr * k * .12)); goV = Math.max(.25, Math.min(1, heroV - sf * k * .12)); pending = null; }
+    const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
     let walking = false;
     if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx; if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
     else if (pending) { const p = pending; pending = null; act(p); }
