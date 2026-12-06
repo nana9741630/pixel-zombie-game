@@ -1,5 +1,5 @@
 // A player's life: 100. A zombie's swipe takes 12. At 0 they go down: the world holds a beat, then they stand again at the start, the wave still going.
-export const schema = { hp: "f32", hurt: "f32", from: "vec3f", down: "f32", deaths: "u32" };
+export const schema = { hp: "f32", hurt: "time", from: "vec3f", down: "time", deaths: "u32" };
 export const starts = { hp: 100 };
 export function step(t, dt) {
   if (!me || t.player !== me) return;

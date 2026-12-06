@@ -1,7 +1,7 @@
 // One zombie: it walks after the nearest living player (way/walks), rears back and swipes when it is within reach: 12 off them, every 1.6 s (her picks).
 // A shot takes 34 (gun.js): three to drop one. Its groan comes now and then.
 import { sound } from "lib/sound";
-export const schema = { hp: "f32", swing: "f32", groan: "f32" };
+export const schema = { hp: "f32", swing: "time", groan: "time" };
 const REACH = 1.5, BLOW = 12, EVERY = 1.6;
 export function step(z, dt) {
   const s = z.zombie;
