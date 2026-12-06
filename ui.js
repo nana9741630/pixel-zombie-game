@@ -326,7 +326,9 @@ let taps = [], tapFloor = null, tapS = null;
 function tapTick() {
   const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
   if (pointer.down) {
-    if (!tapS) tapS = { x: pointer.x, y: pointer.y, t: now, bad: onStick() || ps > 1 };
+    const onBtn = btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
+    if (!tapS) tapS = { x: pointer.x, y: pointer.y, t: now, bad: onStick() || ps > 1 || onBtn };
+    else if (onBtn) tapS.bad = true;
     else if (ps > 1 || Math.hypot(pointer.x - tapS.x, pointer.y - tapS.y) > 14) tapS.bad = true;
     return;
   }
