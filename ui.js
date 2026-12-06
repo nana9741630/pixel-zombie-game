@@ -1742,9 +1742,9 @@ let mini = null;
 const CAB_STEPS = 12; // 整理櫃子的步數上限（我的數字：最多要 9 步，留 3 步犯錯）
 // 對對碰的難度與天氣（我的數字）。天氣每天一種，由天數決定，大家同一天看到的一樣
 const FLIP_DIFF = [
-  { name: "簡單", kinds: 6, mult: .5, clear: 10, desc: "每兩組 1 個物資・清空 +10 金幣" },
-  { name: "普通", kinds: 9, mult: 1, clear: 25, desc: "每組 1 個物資・清空 +25 金幣" },
-  { name: "困難", kinds: 12, mult: 1.5, clear: 50, desc: "每組 1.5 個物資・清空 +50 金幣" },
+  { name: "簡單", kinds: 6, mult: .5, clear: 10, layers: [[6, 4, 0], [5, 3, 1], [4, 2, 2], [1, 1, 5]], desc: "48 張・四層\n每兩組 1 個物資・清空 +10 金幣" },
+  { name: "普通", kinds: 9, mult: 1, clear: 30, layers: [[6, 4, 0], [5, 3, 1], [5, 3, 1], [4, 2, 2], [1, 1, 5]], desc: "63 張・五層\n每組 1 個物資・清空 +30 金幣" },
+  { name: "困難", kinds: 12, mult: 1, clear: 80, layers: [[6, 4, 0], [5, 3, 1], [6, 4, 0], [5, 3, 1], [4, 2, 2], [3, 1, 3], [1, 1, 5]], desc: "90 張・七層疊得又深又密\n每組 1 個物資・清空 +80 金幣" },
 ];
 const WEATHER = [
   { id: "sun", name: "晴天", icon: "☀️", tip: "看得清楚：送你 1 次「↩ 撤回」，放錯可以拿回來。" },
@@ -1879,15 +1879,12 @@ const MINI = {
       const D = FLIP_DIFF[d], w = weatherOf(s);
       m.phase = "play"; m.diff = d; m.w = w; m.cap = w.id === "rain" ? 8 : 7; m.undo = w.id === "sun" ? 1 : 0; m.mix = w.id === "wind" ? 1 : 0; m.fog = w.id === "fog";
       const k = [7, 3, 6, 2, 8, 4, 0, 12]; if (s.day === 3) k[2] = 1; if (s.day === 5) k[4] = 10;
-      const T = [];
-      for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) T.push({ gx: x * 2, gy: y * 2, z: 0 });
-      for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) T.push({ gx: x * 2 + 1, gy: y * 2 + 1, z: 1 });
-      for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) T.push({ gx: x * 2 + 2, gy: y * 2 + 2, z: 2 });
-      T.push({ gx: 5, gy: 3, z: 3 });
+      const T = []; // 每層 [欄, 列, 錯位]：錯位 1 的那層壓在下面四格的縫上
+      for (const [c, r, o] of D.layers) { const z = T.length ? Math.max(...T.map((t) => t.z)) + 1 : 0; for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) T.push({ gx: x * 2 + o, gy: y * 2 + o, z }); }
       T.forEach((t) => { t.alive = true; });
       m.tiles = T;
       const pool = [...k, 1, 9, 10, 11].filter((v, i, a) => a.indexOf(v) === i), nk = Math.min(pool.length, D.kinds);
-      const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: 16 }, (_, i) => kinds[i % nk])), left = T.map((t, i) => i);
+      const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: T.length / 3 }, (_, i) => kinds[i % nk])), left = T.map((t, i) => i);
       for (const ty of types) for (let n = 0; n < 3; n++) {
         const free = left.filter((i) => !left.some((j) => T[j].z > T[i].z && Math.abs(T[j].gx - T[i].gx) < 2 && Math.abs(T[j].gy - T[i].gy) < 2));
         const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; left.splice(left.indexOf(pick), 1);
@@ -1905,7 +1902,7 @@ const MINI = {
       el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       m.tiles.forEach((t, i) => {
         if (!t.alive) return;
-        const cov = MINI.flip.covered(m, i), hid = cov && m.fog && (Math.floor((t.gx + t.gy) / 2) + t.z) % 2 === 0, x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .006, z = 20 + t.z * 10;
+        const cov = MINI.flip.covered(m, i), hid = cov && m.fog && (Math.floor((t.gx + t.gy) / 2) + t.z) % 2 === 0, x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .004, z = 20 + t.z * 10;
         const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? (hid ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
         if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
         const iw = (tw - .006) * .78;
@@ -1938,7 +1935,7 @@ const MINI = {
         const b = el(.06, y, .8, .13, `z-index:210;border-radius:14px;background:${["#e3f2cf", "#fff0cc", "#ffd9cc"][i]};border:3px solid ${["#5b9a5a", "#c9a46a", "#b8432c"][i]};box-shadow:0 5px 0 ${["#3f6e3e", "#8a6a3e", "#7a3218"][i]};&:active{transform:translateY(4px);box-shadow:0 1px 0 #6b4423}`, undefined, true);
         btns.push([b, () => { MINI.flip.setup(m, s, i); dirty = true; }]);
         el(.1, y + .015, .7, .045, `font:900 ${fs(1.2)} sans-serif;color:#3b2516;z-index:211;pointer-events:none`, `${["🟢", "🟡", "🔴"][i]} ${d.name}`);
-        el(.1, y + .065, .72, .05, `font:700 ${fs(.72)} sans-serif;color:#5b4330;z-index:211;pointer-events:none;line-height:1.4;white-space:pre-wrap`, `${d.kinds} 種物資混在一起\n獎勵：${d.desc}`);
+        el(.1, y + .065, .72, .05, `font:700 ${fs(.72)} sans-serif;color:#5b4330;z-index:211;pointer-events:none;line-height:1.4;white-space:pre-wrap`, `${d.kinds} 種物資・${d.desc}`);
       });
     },
     tap(m, s, i) {
