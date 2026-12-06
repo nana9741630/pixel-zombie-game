@@ -511,6 +511,8 @@ function harvest(i, quiet) {
 // ---------- 小廚房：火候料理（照雛形 cook.js：下鍋／慢燉／收火三段，指針進亮色區時按）----------
 let cook = null, cookTick = null, kFade = true;
 const cookPos = (t, sp) => { const p = ((t * sp) % 2 + 2) % 2; return p <= 1 ? p : 2 - p; };
+const PREP_MAX = 5; // 一鍋最多幾份（我的數字）
+const cookMin = (q) => COOK.minutes + 5 * (q - 1); // 多一份多 5 分鐘（我的數字）
 const cookQuality = (sc) => sc < 30 ? "燒焦了" : sc >= COOK.perfect ? "完美火候" : sc >= COOK.good ? "香氣十足" : "家常滋味";
 // 小廚房場景：點廚房整個畫面換成廚具區近景，在爐子前直接煮（不跳視窗）
 function kitchenScene(goal, night) {
@@ -550,7 +552,7 @@ function cookPanel() {
       const ok = r.need.every(([it, n]) => s.items[it] >= n);
       button(.09, .62 + i * .062, .82, .054, `${r.name}（${r.need.map(([it, n]) => ITEMS[it] + "×" + n).join("＋")}）${ok ? "" : " 🔒"}`, () => {
         if (!ok) { sfx("soft-error-buzz", .5); toast("材料不夠：去村東菜園收蘿蔔，或用「練習」試試"); return; }
-        cook = { phase: "play", recipe: i, practice: false, t: 0, scores: [], fb: "指針進到亮色區中間，按「🔥 掌握火候」" }; sfx("stove-gas-burner-ignite-click", .7); dirty = true;
+        cook = { phase: "prep", recipe: i, qty: 1 }; sfx("soft-paper-page-turn", .5); dirty = true;
       }, ok ? "hot" : "main", 330, .78);
     });
     const known = DISHES.filter((d, i) => (s.rcp >> i) & 1).length, y1 = .62 + COOK.recipes.length * .062;
@@ -561,6 +563,32 @@ function cookPanel() {
       if (s.items[soup] <= 0) return; s.items[soup] -= 1; s.energy = Math.min(100, s.energy + COOK.eat); s.minute = Math.min(1430, s.minute + 10);
       sfx("slurping-hot-soup-from-spoon", .7); toast(`熱湯下肚，暖到指尖 · ⚡ +${COOK.eat}`); dirty = true;
     }, "main", 330, .78);
+    cookTick = null;
+  } else if (cook.phase === "prep") { // 備料：菜譜帶過來的材料、選要煮幾份
+    const c = cook, dsh = c.dish !== undefined, r = dsh ? DISHES[c.dish] : COOK.recipes[c.recipe];
+    const most = Math.max(0, Math.min(PREP_MAX, ...r.need.map(([it, n]) => Math.floor(s.items[it] / n))));
+    c.qty = Math.max(1, Math.min(c.qty, most || 1));
+    card(.45, .52);
+    el(.09, .465, .82, .045, `font:900 ${fs(1.1)} sans-serif;color:#4a2f1c;z-index:320`, `${dsh ? r.ic + " " : "🍲 "}${r.name}`);
+    el(.09, .51, .82, .03, `font:700 ${fs(.68)} sans-serif;color:#7a5a3a;z-index:320`, dsh ? `一份 ⚡+${r.eat}・材料已經從菜譜放上檯面` : `一份 ${1 + (r.bonus || 0)} 碗熱湯起・材料已經放上檯面`);
+    r.need.forEach(([it, n], j) => {
+      const x = .09 + j * .275, need = n * c.qty, ok = s.items[it] >= need;
+      el(x, .55, .255, .1, `background:${ok ? "#fff8e6" : "#ffe0d8"};border:2px solid ${ok ? "#c9a46a" : "#b8432c"};border-radius:12px;z-index:320`);
+      el(x + .01, .555, .09, .09 * W / H, `background:url(${ART.items}) ${(it % 4) * 33.333}% ${Math.floor(it / 4) * 33.333}%/400% 400% no-repeat;z-index:321;pointer-events:none`);
+      el(x + .1, .56, .15, .08, `font:800 ${fs(.66)} sans-serif;color:${ok ? "#3b2516" : "#b8432c"};z-index:321;line-height:1.35;white-space:pre-wrap;pointer-events:none`, `${ITEMS[it]}\n${need} / 有 ${s.items[it]}`);
+    });
+    // 份數
+    el(.09, .668, .3, .06, `display:flex;align-items:center;font:900 ${fs(.9)} sans-serif;color:#4a2f1c;z-index:320`, "要煮幾份？");
+    button(.4, .668, .13, .06, "－", () => { if (c.qty > 1) { c.qty--; sfx("wooden-block-place-click", .35); } else sfx("soft-error-buzz", .3); dirty = true; }, "main", 330, 1.4);
+    el(.54, .668, .14, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.5)} sans-serif;color:#b8432c;z-index:320`, `${c.qty}`);
+    button(.69, .668, .13, .06, "＋", () => { if (c.qty < most) { c.qty++; sfx("wooden-block-place-click", .35); } else { sfx("soft-error-buzz", .3); toast(most >= PREP_MAX ? `一鍋最多 ${PREP_MAX} 份` : "材料只夠這些"); } dirty = true; }, "main", 330, 1.4);
+    el(.09, .735, .82, .03, `font:700 ${fs(.64)} sans-serif;color:#7a6a55;z-index:320`, `火候抓一次，${c.qty} 份一起出鍋・${cookMin(c.qty)} 分鐘`);
+    button(.09, .775, .82, .075, most ? `🔥 開始煮 ×${c.qty}` : "材料不夠 🔒", () => {
+      if (!most) { sfx("soft-error-buzz", .5); return toast("材料不夠：去菜園收、或去市集買"); }
+      cook = { phase: "play", recipe: c.recipe || 0, dish: c.dish, qty: c.qty, practice: false, t: 0, scores: [], fb: `${r.name} ×${c.qty}：指針進到亮色區中間，按「🔥 掌握火候」` }; sfx("stove-gas-burner-ignite-click", .7); dirty = true;
+    }, most ? "hot" : "main", 330, 1.05);
+    button(.09, .86, .4, .055, "📖 菜譜", () => { cook = { phase: "book" }; dirty = true; }, "main", 330, .8);
+    button(.51, .86, .4, .055, "◂ 換別的", () => { cook = null; dirty = true; }, "main", 330, .8);
     cookTick = null;
   } else if (cook.phase === "book") { bookPanel(); cookTick = null;
   } else if (cook.phase === "lab") { labPanel(); cookTick = null;
@@ -580,14 +608,15 @@ function cookPanel() {
       c.fb = `${st.name} ${sc} 分 · ${sc >= 85 ? "剛剛好！" : sc >= 55 ? "香氣出來了。" : "沒關係，下一次抓準一點。"}`;
       if (c.scores.length === 3) {
         const avg = Math.round(c.scores.reduce((a, b) => a + b, 0) / 3), dsh = c.dish !== undefined, r = dsh ? DISHES[c.dish] : COOK.recipes[c.recipe];
-        let bowls = avg < 30 ? 0 : (avg >= COOK.perfect ? 2 : 1) + (r.bonus || 0); // 平均不到 30 分燒焦，材料用掉、沒有湯（我的數字）
-        if (!c.practice) { if (!r.need.every(([it, n]) => s.items[it] >= n)) { toast("材料不見了，這鍋沒煮成"); cook = null; dirty = true; return; } for (const [it, n] of r.need) s.items[it] -= n; if (dsh) s.dish[c.dish] = Math.min(250, s.dish[c.dish] + bowls); else s.items[soup] += bowls; qInc(s, 2); s.minute = Math.min(1430, s.minute + COOK.minutes); }
+        const q = c.qty || 1;
+        let bowls = avg < 30 ? 0 : ((avg >= COOK.perfect ? 2 : 1) + (r.bonus || 0)) * q; // 平均不到 30 分燒焦，材料用掉、沒有湯（我的數字）
+        if (!c.practice) { if (!r.need.every(([it, n]) => s.items[it] >= n * q)) { toast("材料不見了，這鍋沒煮成"); cook = null; dirty = true; return; } for (const [it, n] of r.need) s.items[it] -= n * q; if (dsh) s.dish[c.dish] = Math.min(250, s.dish[c.dish] + bowls); else s.items[soup] += bowls; qInc(s, 2); s.minute = Math.min(1430, s.minute + cookMin(q)); }
         cook = { phase: "done", avg, bowls, practice: c.practice, scores: c.scores, name: r.name, dish: c.dish };
         sfx("magical-card-reveal-sparkle-chime", .7);
       }
       dirty = true;
     }, "hot", 330, 1.3);
-    button(.3, .88, .4, .05, "取消，保留材料", () => { cook = null; dirty = true; }, "main", 330, .78);
+    button(.3, .88, .4, .05, "取消，保留材料", () => { cook = c.practice ? null : { phase: "prep", recipe: c.recipe, dish: c.dish, qty: c.qty || 1 }; dirty = true; }, "main", 330, .78);
     cookTick = (dt) => {
       if (label.style === undefined || cook !== c) return;
       c.t += dt; const st = stp(), p = cookPos(c.t, st.speed);
@@ -630,7 +659,10 @@ function bookPanel() {
     el(.2, y + .043, .44, .036, `font:700 ${fs(.62)} sans-serif;color:#7a5a3a;z-index:320;line-height:1.3`, has ? d.need.map(([it, k]) => ITEMS[it] + "×" + k).join("＋") : lv ? `線索：${hintText(i, lv)}` : "去研發試做，或問廚師");
     if (has) {
       const ok = d.need.every(([it, k]) => s.items[it] >= k);
-      button(.65, y + .012, .13, .062, ok ? "🔥 煮" : "🔒", () => { if (!ok) { sfx("soft-error-buzz", .5); return toast("材料不夠"); } cook = { phase: "play", recipe: 0, dish: i, practice: false, t: 0, scores: [], fb: `${d.name}：抓三次火候` }; sfx("stove-gas-burner-ignite-click", .7); dirty = true; }, ok ? "hot" : "main", 330, .7);
+      const row = el(.08, y, .56, .086, "z-index:325;border-radius:12px;&:active{background:rgba(255,215,120,.3)}", undefined, true);
+      const toStove = () => { cook = { phase: "prep", dish: i, qty: 1 }; sfx("soft-paper-page-turn", .5); haptic("soft"); dirty = true; };
+      btns.push([row, toStove]);
+      button(.65, y + .012, .13, .062, ok ? "🔥 煮" : "備料", toStove, ok ? "hot" : "main", 330, .7);
       button(.79, y + .012, .12, .062, `🍽${s.dish[i]}`, () => {
         if (!s.dish[i]) { sfx("soft-error-buzz", .5); return toast("還沒有做好的，先煮一鍋"); }
         s.dish[i] -= 1; s.energy = Math.min(100, s.energy + d.eat); s.minute = Math.min(1430, s.minute + 10);
