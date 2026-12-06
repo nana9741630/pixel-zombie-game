@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 249,
-  "updatedAt": "2026-12-06T17:33:16.379Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠可在大型像素營地圖上拖看，房車外觀、可見內裝的側牆與車尾追肉畫面由 art.js 素材及 ui.js 疊繪共同構成。",
+  "basedOnSpecVersion": 256,
+  "updatedAt": "2026-12-06T17:42:03.909Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠可在大型像素營地圖上拖看，房車外觀、營地採集點的吊肉與喪屍動畫由 art.js 素材及 ui.js 疊繪共同構成。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效；營地夜間逐盞點火及自己採集時也由 ui.js 播放音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形大營地圖，vanExt/vanShell/vanIso 分別補出房車外觀、近側牆與可佈置車廂，另有角色、家具、採集及喪屍圖集。"
+    "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形大營地圖，vanExt/vanShell/vanIso 補出房車外觀；meathook、zwork8、zrun8 分別供吊骨肉、營地勞工八格跑步及車尾喪屍八格跑步動畫使用。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -42,7 +42,7 @@
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及房車家具擺位，並繪製介面與場景。",
     "ui.js - local STATIONS/GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車；campThings、stationPanel、lootTake 繪製互動並寫回 own.story。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定大型外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拉遠時的拖看位置。",
-    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；FAR 隱藏 z-index 205–229 的功能板，車尾窗和營地角色動畫由 step 更新。"
+    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；RIGS 定義外景三處掛肉鉤位置，車尾及營地喪屍跑步動畫由 step 更新。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -54,10 +54,10 @@
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；購得後 me.owns 供 LOOKS 判斷，選用時寫 story.look。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具及擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
     "ui.js 拉遠營地時讀取一指 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
-    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時 winZ/outZ 動畫讀圖集更新追肉場景。",
+    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時 winZ/outZ 動畫使用 ART.meathook、zrun8 或 zwork8 呈現吊肉與跑步。",
+    "ui.js RIGS 將外景掛肉點對應到 ART.meathook；zbs 依採集點放置勞工並以 ART.zwork8 八格圖集動畫，zMade 由 zAt 計時且下限為零。",
     "ui.js campThings 讀 story.cards/invited → 有救回的隊友才顯示對應 ART 房車，未同住者顯示在車旁；點房車開 rvs，點隊友開 bond。",
-    "ui.js campReset 讀 story.day 並重設每日 campN、lootGot；LOOT/lootOn 決定當日亮起的拾取點，點亮物寫 story.lootGot 並增加 story.items、gold 或 seeds。",
-    "ui.js stationPanel/gatherTick 寫 story.energy、minute、campN 與採集所得；story.zUnlock 開啟綁屍操作後，zSt/zAt/zBorn 按 story.js absMin 計算產量／累垮，領取回寫 items/seeds。"
+    "ui.js campReset 讀 story.day 並重設每日 campN、lootGot；LOOT/lootOn 決定當日亮起的拾取點，點亮物寫 story.lootGot 並增加 story.items、gold 或 seeds。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -76,7 +76,7 @@
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；MAP 的 -960/-480/3840 範圍須與 2880 方形 outside 圖及 OUTV/OUTX/OUTY 縮放一致，vanExt/vanShell 疊圖也依 VAN 原點定位。",
-    "營地採集點 STATIONS 順序必須對應 campN/zSt/zAt/zBorn 的四格及 heroGather/zwork 圖集欄；OUT 的像素座標需和外景對齊，HUMAN() 共用主角、隊友、喪屍身高尺，story.zAt/zBorn 以 absMin 分鐘計時。"
+    "營地採集點 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 的索引與外景座標需對應吊肉鉤及勞工位置，zwork8/zrun8 為 8 欄跑步圖集，HUMAN() 共用身高尺，story.zAt/zBorn 以 absMin 分鐘計時。"
   ],
-  "basedOnManifest": "edae9017fbcee36ddb5f500ec745777e5d79f656a648e9dde8d63afecf5711fa"
+  "basedOnManifest": "b8d434bb565cd5db0d51979230d60f1d74c4fe109ab894b2cbd61dc100756b31"
 }
