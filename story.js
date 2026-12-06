@@ -199,7 +199,7 @@ export const weekNo = () => Math.floor((Date.now() / 86400000 + 3) / 7); // 以 
 export const weekEnds = () => (weekNo() + 1) * 7 * 86400000 - 3 * 86400000;
 
 // 商城分類（創作者：家具、種籽、升級道具、好感道具、外觀）。價格是我的。金幣買，外觀用 spoins（world.config.yaml sell）
-export const SHOP_TABS = ["🎁 精選", "🛋 家具", "🌱 種籽", "⚙ 升級", "💗 好感", "🎨 外觀"];
+export const SHOP_TABS = ["精選", "家具", "種籽", "升級", "好感", "外觀"];
 export const DECO = [
   { k: "rug", name: "編織圓地毯", gold: 120, w: .3, ar: 1, def: [.5, .55], flat: true },
   { k: "shelf", name: "小書櫃", gold: 180, w: .2, ar: 1.1, def: [.1, .95] },

@@ -2226,7 +2226,7 @@ let shopFx = 0, shopMsg = "";
 let shopTab = 0;
 function shopPanel() {
   overlay("🛒 營火商店");
-  SHOP_TABS.forEach((t, i) => button(.075 + i * .1425, .2, .135, .042, t, () => { shopTab = i; sfx("soft-paper-page-turn", .35); dirty = true; }, shopTab === i ? "hot" : "ghost", 330, .62));
+  SHOP_TABS.forEach((t, i) => button(.07 + i * .133, .2, .126, .042, t, () => { shopTab = i; sfx("soft-paper-page-turn", .35); dirty = true; }, shopTab === i ? "hot" : "ghost", 330, .56));
   if (shopTab === 0) return shopFeatured();
   const s = own.story, buy = (cost, fn, msg) => { if (s.gold < cost) { sfx("soft-pop-bubble-ui", .3); return toast(`金幣不夠（要 🪙${cost}）`); } s.gold -= cost; fn(); shopFx = now; sfx("coins-clinking-purchase", .7); haptic("heavy"); toast(msg); dirty = true; };
   el(.09, .255, .82, .03, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:320`, shopTab === 5 ? `💎 Spawn spoins 買一次永久擁有・🪙${s.gold}` : `🪙 用金幣買・你有 🪙${s.gold}`);
