@@ -2366,6 +2366,7 @@ function driveScene() {
   const zb = S.zs.map(() => el(0, 0, .1, .1, "display:none"));
   const skid = Array.from({ length: 14 }, () => el(0, 0, .02, .02, "display:none")); let skidI = 0, skidT = 0;
   const rv = el(0, 0, .1, .1, "");
+  const dBelt = el(0, 0, .1, .1, "display:none"), dZ = el(0, 0, .1, .1, "display:none"), dMeat = el(0, 0, .1, .1, "display:none"), dRod = el(0, 0, .1, .1, "display:none"); // 車尾的跑步機跟著車走（創作者：發動跟著走）
   const dust = el(0, 0, .1, .1, "display:none");
   const flash = el(0, VY, 1, VH, "display:none");
   const comboB = el(.1, VY + .04, .8, .07, "display:none");
@@ -2441,6 +2442,12 @@ function driveScene() {
     // 房車
     const [rx, ry] = toScr(S.u, S.v, cu, cv), rw = .13, rh = rw * W / H, bob = sp > .02 ? Math.abs(Math.sin(now * 16)) * .004 : 0;
     move(rv, rx - rw / 2, ry - rh * .8 - bob, rw, rh, spr(8) + `z-index:${40 + Math.round(ry * 30)};pointer-events:none;transform:scaleX(${S.face < 0 ? -1 : 1}) rotate(${Math.round(Math.max(-12, Math.min(12, S.vv * 60)) * S.face)}deg);filter:drop-shadow(0 4px 2px rgba(0,0,0,.5))${S.boost > 0 ? " drop-shadow(0 0 10px rgba(255,190,80,.95))" : sp >= D.hitSpeed ? " drop-shadow(0 0 5px rgba(255,230,150,.7))" : ""}`);
+    if (s.machine === 1) { const bk = -(S.face < 0 ? -1 : 1), bx = rx + bk * rw * .78, mv = sp > .05 || S.boost > 0, zh = rh * 1.05;
+      move(dRod, Math.min(rx + bk * rw * .45, bx), ry - rh * .55 - bob, Math.abs(bk * rw * .33), .004, `z-index:${41 + Math.round(ry * 30)};pointer-events:none;background:#5b3a22;border-radius:2px`);
+      move(dMeat, rx + bk * rw * .62 - .007, ry - rh * .55 - bob, .014, .014 * W / H, `z-index:${42 + Math.round(ry * 30)};pointer-events:none;border-radius:50%;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border:1px solid #f3e3c3`);
+      move(dBelt, bx - rw * .32, ry - rh * .12 - bob, rw * .64, rh * .16, `z-index:${40 + Math.round(ry * 30)};pointer-events:none;border-radius:4px;border:1px solid #8a5a2b;background:repeating-linear-gradient(90deg,#2b2f33 0 3px,#454b51 3px 5px);background-position:${(mv ? -now * 40 * bk : 0).toFixed(1)}px 0;box-shadow:0 2px 0 #6b4423`);
+      zombieAt(dZ, bx, ry - rh * .08 - bob - (mv ? Math.abs(Math.sin(now * 12)) * .003 : 0), zh, Math.floor(now * (mv ? 12 : 3)) % 4, `z-index:${41 + Math.round(ry * 30)};transform:scaleX(${bk > 0 ? -1 : 1})`);
+    } else for (const b of [dBelt, dZ, dMeat, dRod]) b.style = "display:none";
     move(dust, rx - rw / 2 - S.face * rw * .45, ry - rh * .35, rw * .7, rh * .5, S.boost > 0 || sp > .1 ? `background:radial-gradient(circle,rgba(230,210,170,${S.boost > 0 ? .8 : .45}),transparent 70%);z-index:39;pointer-events:none;transform:scale(${1 + .2 * Math.sin(now * 30)})` : "display:none");
     flashT = Math.max(0, flashT - dt);
     flash.style = flashT > 0 ? pos(0, VY, 1, VH) + `background:${flashCol};opacity:${Math.min(1, flashT * 4)};z-index:90;pointer-events:none` : "display:none";
