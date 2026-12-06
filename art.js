@@ -8,7 +8,7 @@ export const ART = {
   furnChair: "cdn/value.4123a4423cbf2f00ad0ad87572710877ac68f7ba795d7cdf2675d73f3bcbeef1.png",
   furnBasket: "cdn/value.14d5608991747792bacf0dd8f12b36f6f895b08a564c4b6807a9a96f0d5ff78e.png",
   furnPlants: "cdn/value.e1b72cf7659e394e4e859b58f7d30b1eaafc3f4566c9062f305c84ad06fe3fb8.png",
-  vanIso: "cdn/value.f1f2b44661c35f7629656aa2930efd53f18d2c3987044f27d0e8b640acd9c974.png", // 等角（2:1）空車廂，照創作者原本畫風重畫（橄欖綠牆、深木地板、拱形木頂）。上一版扁平卡通 53cbf4…；，照創作者給的倉鼠遊戲截圖的視角：只留裡牆和駕駛座隔間，近側切到膝高，車頭右上、車尾雙門左下，正方形素色底。上一版透視 be3bf8…
+  vanIso: "cdn/value.6e16c23d31d0a16b51f42da59946ec71670ed4095ec0f544ddf8530f1d0fe75b.png", // 挑高版：牆高一倍、窗戶抬到家具上方，地板扳成 2:1 跟家具同斜角。上一版矮牆 f1f2b4…； 等角（2:1）空車廂，照創作者原本畫風重畫（橄欖綠牆、深木地板、拱形木頂）。上一版扁平卡通 53cbf4…；，照創作者給的倉鼠遊戲截圖的視角：只留裡牆和駕駛座隔間，近側切到膝高，車頭右上、車尾雙門左下，正方形素色底。上一版透視 be3bf8…
   deco0: "cdn/value.c03f197dee29f8171006cbb02922476b1f69d7225b0b1613a0545691a5391da7.png", // 編織圓地毯
   deco1: "cdn/value.f76ee94f3d8c6e80079e1566d20c24aeee8e60780ea590cad4083968c5efe99a.png", // 小書櫃
   deco2: "cdn/value.6035687b29ef266d6d9323cd9cd77aa39c9b047e771bb95cb7b309123f26ef1f.png", // 龜背芋盆栽
