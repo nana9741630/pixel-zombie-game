@@ -5,13 +5,13 @@ for (let i = 0, h = 7; i < grain.length; i++) { h = (Math.imul(h, 1664525) + 101
 export const textures = { grain: { source: grain, size: [128, 128], format: "rgba8unorm" } };
 export const shader = `
 // The colors, each as light (1: the picture's white). The sky: overhead, a quarter of the way up, low, at its foot; round a low sun and near it; its wisps; and under the horizon, where the ground sends its color up
-const skyHigh = vec3f(.0212, .1746, .7605); const skyUp = vec3f(.0887, .3515, .8963); const skyLow = vec3f(.2961, .6038, .9647);
-const skyFoot = vec3f(.552, .7157, .855); const skyWarm = vec3f(.956, .6445, .4564); const skyGlow = vec3f(1.0, .7605, .2874);
-const skyWisp = vec3f(1.0, .807, .7305); const skyUnder = vec3f(.117, .2623, .0452); const skyBand = vec2f(.1, .38);
+const skyHigh = vec3f(.018, .022, .07); const skyUp = vec3f(.07, .065, .14); const skyLow = vec3f(.32, .17, .12);
+const skyFoot = vec3f(.42, .24, .14); const skyWarm = vec3f(.9, .32, .1); const skyGlow = vec3f(1.0, .45, .12);
+const skyWisp = vec3f(.55, .22, .16); const skyUnder = vec3f(.05, .055, .03); const skyBand = vec2f(.1, .38);
 // the sun's disc, over white: an HDR screen shows it so
 const sunDisc = vec3f(6.0, 6.0, 5.13);
 // the air far off, and far off toward the sun; the share of light a meter of it stops
-const airFar = vec3f(.162, .4125, .807); const airWarm = vec3f(1.0, .6724, .305); const airThick = .00042;
+const airFar = vec3f(.16, .12, .12); const airWarm = vec3f(.7, .3, .12); const airThick = .006;
 fn grained(uv: vec2f) -> vec2f { return textureSampleLevel(grain, repeatSampler, uv, 0.0).rg - .5; }
 // how far a unit direction is from the sun's, 0 at it, heights doubled: warm round a low sun, widest at the horizon
 fn sunOff(direction: vec3f) -> f32 { let sun = sunDirection(); return 1.0 - (dot(direction, sun) + 3.0 * direction.y * sun.y) * inverseSqrt((1.0 + 3.0 * direction.y * direction.y) * (1.0 + 3.0 * sun.y * sun.y)); }

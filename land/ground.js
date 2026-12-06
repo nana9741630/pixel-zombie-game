@@ -18,10 +18,10 @@ export function column(east, south) {
 }
 export function land(x, y, z, column) { return column - y; }
 // the field's color, as light: the land stands in it, dithered, until this file's program is made on a device. What stands on it gives the ground its own: geometry/scatter.js
-const FIELD = [.2188, .4362, .0221];
+const FIELD = [.075, .085, .03];
 export const dye = FIELD;
 export const shader = `
-const field = vec3f(${FIELD[0]}, ${FIELD[1]}, ${FIELD[2]}); const rockFar = vec3f(.13, .15, .13);
+const field = vec3f(${FIELD[0]}, ${FIELD[1]}, ${FIELD[2]}); const rockFar = vec3f(.06, .055, .05);
 fn fragment(c: VertexOutput) -> Lit {
   // the field is this land's own paint: a surface this file names lies over it, its picture 3 m across, the higher of the two showing where they meet. .5: how high the field stands against a picture's own heights
   let s = groundOver(Surface(mix(field, rockFar, smoothstep(70.0, 190.0, c.at.y)), normalize(c.normal), 1.0, 0.0, .5), c, 3.0);

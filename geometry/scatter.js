@@ -1,8 +1,8 @@
 // The meadow (lib/geometry): what stands on the land, to the horizon, and where. A layer's `mesh` is in meters from the ground up; `spacing` is meters from one to the next; `where` says what share of the places there hold one. A floor, a crate or a house put down hides what stands under it. Without this file the ground is bare.
 import { noise2 } from "lib/noise";
 // The colors, each lightness, chroma and hue: the grass, and a daisy's petals and heart
-const GRASS = [.589, .146, 127.3];
-const PETAL = [.984, .013, 97.5];
+const GRASS = [.42, .07, 105];
+const PETAL = [.55, .05, 80];
 const HEART = [.854, .157, 87.9];
 const dice = () => Math.random();
 // a tuft of grass: blades that lean out, some of them long
