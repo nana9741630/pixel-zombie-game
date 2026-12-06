@@ -107,10 +107,10 @@ const MATE_RV = [
 ];
 // 採集點（前期自己點過去採，慢；喪屍勞動是後續劇情才開）：at 機關中心、ring 喪屍繞圈的圓心、me 主角站的位置。數字是我的
 const STATIONS = [
-  { k: "saw", n: "鋸木輪", ic: "🪵", item: 0, at: [351, 1855], ring: [470, 1990], me: [600, 2010], verb: "劈柴", sfx: "axe-chopping-wood-log" },
-  { k: "pump", n: "水泵", ic: "💧", item: 7, at: [1658, 1850], ring: [1658, 1940], me: [1560, 1960], verb: "壓水", sfx: "hand-water-pump-squeak-splash" },
-  { k: "line", n: "晾衣架", ic: "🧵", item: 2, at: [1686, 1300], ring: [1640, 1450], me: [1600, 1420], verb: "擰布", sfx: "wet-cloth-wringing-drip" },
-  { k: "compost", n: "堆肥桶", ic: "🌱", item: -1, at: [955, 2420], ring: [990, 2530], me: [1100, 2520], verb: "翻堆肥", sfx: "shovel-digging-dirt-compost" },
+  { k: "saw", n: "鋸木輪", ic: "🪵", item: 0, at: [351, 1855], ring: [470, 1990], me: [600, 2010], verb: "劈柴", snd: "cdn/sfx-axe-chopping-wood-log.mp3" },
+  { k: "pump", n: "水泵", ic: "💧", item: 7, at: [1658, 1850], ring: [1658, 1940], me: [1560, 1960], verb: "壓水", snd: "cdn/sfx-hand-water-pump-squeak-splash.mp3" },
+  { k: "line", n: "晾衣架", ic: "🧵", item: 2, at: [1686, 1300], ring: [1640, 1450], me: [1600, 1420], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3" },
+  { k: "compost", n: "堆肥桶", ic: "🌱", item: -1, at: [955, 2420], ring: [990, 2530], me: [1100, 2520], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3" },
 ];
 const GATHER = { energy: 6, minutes: 30, perDay: 2 }; // 自己動手：一次 ⚡6、30 分、每點每天 2 次（我的數字）
 const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產 1、最多存 4、做滿 3 天累垮變堆肥（我的數字）
@@ -217,7 +217,7 @@ function gatherTick() {
   if (gathB && gathB.style !== undefined) {
     const [x, y] = OUT(...st.me), h = HUMAN(), w = h * H / W, f = Math.floor(t / .32) % 2;
     move(gathB, x - w / 2, y - h, w, h, `background:url(${ART.heroGather}) ${gath.i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
-    if (f !== gath.f) { gath.f = f; if (f) sfx(st.sfx, .45); }
+    if (f !== gath.f) { gath.f = f; if (f) { try { sound(st.snd, undefined, { gain: .45 }); } catch (e) {} } }
   }
   if (t > 2.6) { const s = own.story, i = gath.i; gath = null;
     s.energy = Math.max(0, s.energy - GATHER.energy); s.minute = Math.min(1070, s.minute + GATHER.minutes); s.campN[i] += 1;
