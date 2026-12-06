@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 65,
-  "updatedAt": "2026-12-06T04:29:41.742Z",
+  "basedOnSpecVersion": 72,
+  "updatedAt": "2026-12-06T04:40:30.191Z",
   "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js renders and runs gameplay, using story.js for progression and simulation data and art.js for artwork.",
   "scriptPaths": [],
   "places": [],
   "roots": [
     "world.yml - tool order is lib/sound, ui, rewards; ui.js writes traveler outcomes before rewards.js checks them.",
     "traveler.yml - makes one traveler per player with story: {}; progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, travel, encounters, basement and night defense.",
-    "art.js - exports ART, imported by ui.js for locally drawn story, camper, map, road, zombie and basement artwork; now includes vanRear for the route-driving view."
+    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, travel, encounters, vehicle-tail/mill and night defense.",
+    "art.js - exports ART, imported by ui.js for locally drawn story, camper, map, road, zombie and basement artwork; ART.vanRear is used for the rear-view driving scene, with sprite 8 fallback."
   ],
   "shared": [
     "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
-    "story.js - owns traveler schema/starts and progression, inventory, cards, sites, night, place/route, market, bond, brawl, treadmill, wandering-horde and drive data; ui.js imports these.",
-    "art.js - exports ART, imported by ui.js for backgrounds, characters, camper/furniture, cards, zombies, map/road and basement images, including the van-rear image."
+    "story.js - owns traveler schema/starts and progression, inventory, cards, sites, night, place/route, market, bond, brawl, mill, horde and drive data; ui.js imports these.",
+    "art.js - exports ART, imported by ui.js for backgrounds, characters, camper/furniture, cards, zombies, map/road and basement images, including vanRear."
   ],
   "notableExports": [
     "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, ROADS, pathLen, route, project, along, tripMinutes, tripFuel, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE",
@@ -24,9 +24,9 @@
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema owns each player's persistent progression/resources, including rammed, cumulative kills and invited; DRIVE configures free-driving encounters and costs.",
-    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat lesson, caught-zombie/machine and road-horde state; route chase also writes kills, gold, items[1], energy, here, minute and rammed.",
-    "ui.js - chaseScene locally simulates route progress, steering, speed, boost, roadside trees, zombies, collision effects and combo display; these temporary run objects are not traveler.story fields.",
+    "story.js - traveler.story schema owns each player's persistent progression/resources, including rammed, cumulative kills and invited; MILL configures the captured-zombie/machine cycle and DRIVE configures free-driving encounters and costs.",
+    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat lesson, caught-zombie/machine and road-horde state.",
+    "ui.js - chaseScene keeps temporary route-driving state in TR.run (lane, gas, speed, boost, objects); renders night lighting and rear-view vehicle, and resolves collisions into traveler outcomes.",
     "rewards.js - writes story.sentWon and story.sentLost once per traveler and spawns the matching milestone thing.",
     "milestone.js - milestone property fields name, done, error; server-side achievement job."
   ],
@@ -34,15 +34,15 @@
     "traveler.yml makes per-player traveler.story → story.js supplies its schema/starts → ui.js selects the traveler whose player === me and works on its persistent state.",
     "ui.js reads/writes story.step → indexes story.js STEPS to choose scenes; scene actions advance progression, including the drive scene.",
     "ui.js morning scene sets story.read = true and enters dayhub from its start-today action → dayhub begins that day's activities.",
-    "ui.js imports ART from art.js → draws narrative, camper, map, road, combat, basement and driving artwork locally; chaseScene uses ART.vanRear, falling back to roadside sprite 8.",
+    "ui.js imports ART from art.js → draws narrative, camper, map, road, combat, basement and driving artwork locally; the driving scene uses ART.vanRear, falling back to roadside sprite 8.",
     "ui.js imports story.js items, cards, sites, night/kind, places, route, market, bond, MILL, BRAWL, HORDES, RAM and DRIVE → runs game systems.",
     "story.js PLACES and ROADS → route/trip helpers calculate road paths, travel time/fuel and itinerary positions in ui.js.",
     "ui.js reads story.here and story.visited → mapScene shows place/visit status; placeScene dispatches by place kind/site.",
     "ui.js reads/writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
-    "ui.js mapScene selects a destination and creates mapTrip with route and HORDES encounters → mapScene hands the trip to chaseScene, which renders the rear-view road, passing sites and enemies.",
-    "ui.js chaseScene reads story.move and pointer steering/presses plus DRIVE and RAM → controls local van speed/lane and boosts; a boosted collision writes kills and gold, while an unboosted collision reduces story.energy.",
-    "ui.js chaseScene resolves mapTrip encounter groups → writes story.rammed; clearing a whole group adds RAM.metal to story.items[1] and RAM.gold to story.gold; completion writes story.here/minute and updates treadmill timing before entering destination.",
-    "ui.js brawl/roadFight uses BRAWL → taps damage enemies and timely defense counters; road fights resolve to loot or story.caught for capture."
+    "ui.js mapScene selects a destination and creates mapTrip with route and HORDES encounters → chaseScene renders the rear-view road and resolves groups; completion writes story.here/minute and updates mill timing.",
+    "ui.js chaseScene reads pointer swipes, s.move and ◀/▶ presses → changes its local three-lane TR.run.lane; held 💨 衝撞 spends/refills local TR.run.gas and boosts collision outcomes.",
+    "ui.js chaseScene uses dusk time to draw darkness, headlight beam and enemy red eyes → detects matching-lane collisions; boosted hits add kills/gold and clearing a pack adds RAM.metal to story.items[1] and RAM.gold, while missed boosts reduce story.energy.",
+    "ui.js brawl/roadFight uses BRAWL → taps damage enemies and timely defense counters; road fights resolve to loot or story.caught for capture; capture/machine state feeds the vehicle-tail fuel cycle."
   ],
   "behaviorFamilies": [
     "story.js CARDS - recruited/lane members share card management; roles differ in power, skill, rarity and weight.",
@@ -50,8 +50,8 @@
     "story.js KINDS - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds later enemy types.",
     "story.js BOND and ui.js bondPanel/rvsPanel - police, chef and engineer share heart/talk/gift/invite behavior but differ in preferred gifts and dialogue; hearts boost their lane tower.",
     "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows the warning and waives energy loss, while road fights allow multiple enemies and capture-or-loot.",
-    "story.js HORDES and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene makes pack zombies and loose zombies approach the van, with boost collisions smashing and missed boosts costing energy.",
-    "story.js MILL and ui.js basementScene - one captured zombie runs on the treadmill; machine state distinguishes empty, producing and ready, yielding one fuel can per run.",
+    "story.js HORDES and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across three lanes, some hop into the player's lane, and boost collisions smash them while missed boosts cost energy.",
+    "story.js MILL and ui.js basementScene/vehicle-tail display - one captured zombie runs after bait while machine state distinguishes empty, producing and ready, yielding one fuel can per run; running state is also shown tied behind the van.",
     "story.js DRIVE and ui.js driveScene - free-driving zombies wander and approach the van; speed determines whether collision knocks them away for rewards or they damage energy."
   ],
   "probableOrphans": [],
@@ -61,7 +61,7 @@
     "story.js ITEMS order indexes items/got arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes here, visited bits, ROADS endpoints and ROADSIDE frames; keep indices aligned.",
     "Morning's start-today action sets story.read and enters dayhub; keep this transition distinct from opening the diary. On due-rescue days, the camper's map button is available before minute 1020.",
-    "Keep lesson bits (1 combat lesson, 2 first fuel claim, 4 basement intro), invited bits (0 police, 1 chef, 2 engineer), and machine states (0 empty, 1 running, 2 ready) aligned with ui.js. Route chase uses local mapTrip.run state; preserve its completion updates to here, minute and running-machine timing."
+    "Keep lesson bits (1 combat lesson, 2 first fuel claim, 4 basement intro), invited bits (0 police, 1 chef, 2 engineer), and machine states (0 empty, 1 running, 2 ready) aligned with ui.js. TR.run's lane/gas/lighting are local driving state; preserve three lanes, held-to-boost gas depletion/refill and night thresholds (16:00 dim, 16:30 headlights)."
   ],
-  "basedOnManifest": "993959d744712d0227684ba44e0866d55c4c4dc74aa5d1f5e33694006d4eee50"
+  "basedOnManifest": "402ce5fb53099ec08ade4870899990603f469017f5576c9b1e3df98dd5fd6e73"
 }
