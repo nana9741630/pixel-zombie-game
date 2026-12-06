@@ -140,7 +140,7 @@ function camper(goal, door, night) {
   const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
-  el(0, 0, 1, 1, "background:#f6ead6;z-index:0");
+  el(0, 0, 1, 1, "background:#fcf7eb;z-index:0");
   { const [bx, by] = P(0, 0); elP(bx, by, CAM.z, CAM.z * R, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   const floor = el(0, .1, 1, .84, "z-index:1", undefined, true);
   btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
