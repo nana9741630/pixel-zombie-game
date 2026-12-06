@@ -601,17 +601,19 @@ function camper(goal, door, night) {
   const crew = [0, 1, 2].filter((c) => s0.cards[c]);
   if (crew.length && STEPS[s0.step] !== "waking") {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
-    button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
+    void ready; // 隊友房車收進「夥伴」選單（創作者：類似功能放一起）
   }
-  if (!decor && !sub) { const zy = .3, zx = .03; /* 拉遠也放左邊，不壓下排選單 */ button(zx, zy, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); button(zx, zy + .055, .11, .05, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); if (FAR) button(.16, zy, .3, .05, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .8); }
-  if (STEPS[s0.step] !== "waking") button(.39, .13, .19, .05, "🚪 下車", () => goOut(), "hot", 210, .75);
-  if (STEPS[s0.step] !== "waking" && !sub) questTag();
+  if (!decor && !sub) { // 縮放：木頭圓鈕，左上一直在（創作者：選單要符合畫風）
+    const KN = `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.25)} serif;color:#fff3d6;text-shadow:0 2px 0 #3a2414;background:radial-gradient(circle at 35% 30%,#c8925a,#8a5a2e 60%,#5e3a1c);border:3px solid #3a2414;border-radius:50%;box-shadow:inset 0 2px 0 rgba(255,230,190,.45),0 3px 0 #3a2414;&:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,230,190,.45),0 1px 0 #3a2414}`;
+    const kb = (y, t, fn) => { const b = el(.03, y, .1, .1 * W / H, KN + ";z-index:232", t, true); b._r = [.03, y, .1, .1 * W / H]; btns.push([b, fn]); };
+    kb(.135, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
+    kb(.135 + .1 * W / H + .01, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
+    if (FAR) button(.15, .14, .3, .045, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .78); }
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
-  if (!sub) shopBtn();
   if (sub === "status") statusPanel();
   cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
@@ -732,15 +734,13 @@ function campScene(goal, door, night) {
   if (pie >= 0 && !sub) { const m = mates.find((q) => q.c === pie); if (m) piePanel(m); else pie = -1; }
   if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 60%, rgba(255,170,90,.2), rgba(10,14,40,.5));z-index:150;pointer-events:none");
   hud(goal);
-  button(.03, .13, .34, .045, "🚐 回房車", () => goIn(), "ghost", 210, .75);
   if (door) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
-  if (!sub) questTag();
+  if (!sub) dock();
   if (sub === "quests") questBoard();
   if (sub === "status") statusPanel();
   if (sub === "rvs") rvsPanel();
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
-  if (!sub) shopBtn();
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   const hero = el(0, 0, .1, .1, "");
   upd = (dt) => {
@@ -761,34 +761,65 @@ function campScene(goal, door, night) {
     move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
-// 下排選單（照雛形 player-navigation：人物、佈置、劇情、生活）
+// 背包列（創作者：選單太醜、要收納、同類放一起、符合畫風）：皮革背帶上五個手繪圖示，點了往上展開一張羊皮紙選單
+// 出門（地圖、下車／回房車、車尾）・夥伴（角色、隊友房車、夜話）・手帳（任務、手帳、手札）・房車（佈置、據點、背包、急救針）・商城（直接開）
 let dockOpen = "";
 const DOCK = [
-  ["people", "👤", "人物", () => [["📋 角色狀態", () => { sub = "status"; }], ["🚐 隊友房車", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。先去救人吧。"); sub = "rvs"; }]]],
-  ["decor", "🛋", "佈置", () => [["🪴 房車佈置", () => { outside = false; sub = "decor"; decorSel = -1; }], ["↺ 還原擺法", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]]],
-  ["story", "📖", "劇情", () => [["📖 旅行手帳", () => { sub = "diary"; }], ["🔥 營火夜話", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。救回來的人，會在營火邊說起自己的事。"); sub = "tales"; talesSel = null; }], ["✉ 無署名手札", () => toast(own.story.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]]],
-  ["life", "🏠", "生活", () => {
-    const s = own.story, n = STEPS[s.step], out = n === "dayhub" || n === "prep" || n === "morning";
-    return [["🧺 據點管理", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
-      ["🎒 背包", () => { sub = "bag"; }],
-      ["🛒 營火商店", () => { sub = "shop"; }],
-      [`💉 急救針（${s.items[9]}）`, () => startMini("jab")],
-      ["🗺 出門走走", () => { if (!out) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
-      ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { view = 0; act("hatch"); }]] : [])];
-  }],
+  ["out", 0, "出門", () => {
+    const s = own.story, n = STEPS[s.step], ok = n === "dayhub" || n === "prep" || n === "morning";
+    return [["🗺", "打開地圖", ok ? "選地點出發、自由駕駛" : n === "evening" ? "夜深了，明天再出門" : "先看看手帳吧", () => { if (!ok) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
+      outside ? ["🚐", "回房車", "回車廂裡", () => goIn()] : ["🏕", "下車到營地", "看隊友、採集、撿東西", () => goOut()],
+      ...(s.day >= MILL.unlockDay ? [["🧟", "車尾", "吊肉跑步機", () => { outside = false; view = 0; act("hatch"); }]] : [])];
+  }, () => false],
+  ["mates", 1, "夥伴", () => {
+    const s = own.story, any = [0, 1, 2].some((c) => s.cards[c]), ready = [0, 1, 2].some((c) => s.cards[c] && !((s.invited >> c) & 1) && Math.floor(s.bond[c] / 10) >= BOND.invite);
+    return [["📋", "角色狀態", "體力、金幣、隊員", () => { sub = "status"; }],
+      ["🚐", `隊友房車${ready ? " ❗" : ""}`, ready ? "有人可以邀請同住了" : "拜訪、送禮、聊天", () => { if (!any) return toast("還沒有隊友。先去救人吧。"); sub = "rvs"; }],
+      ["🔥", "營火夜話", "聽隊友說自己的事", () => { if (!any) return toast("還沒有隊友。救回來的人，會在營火邊說起自己的事。"); sub = "tales"; talesSel = null; }]];
+  }, () => { const s = own.story; return [0, 1, 2].some((c) => s.cards[c] && !((s.invited >> c) & 1) && Math.floor(s.bond[c] / 10) >= BOND.invite); }],
+  ["book", 2, "手帳", () => {
+    const s = own.story, [d, g] = qList(s), ready = [...d, ...g].filter((x) => x.ok).length, dd = d.filter((x) => x.got).length;
+    return [["📋", `任務懸賞板 ${dd}/${d.length}${ready ? " ❗" : ""}`, ready ? `${ready} 個可以領獎` : "每日任務、長期目標", () => { sub = "quests"; }],
+      ["📖", "旅行手帳", "今天的情報", () => { sub = "diary"; }],
+      ["✉", "無署名手札", "夾在舊地圖裡的散頁", () => toast(s.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]];
+  }, () => { const [d, g] = qList(own.story); return [...d, ...g].some((x) => x.ok); }],
+  ["home", 3, "房車", () => {
+    const s = own.story, n = STEPS[s.step];
+    return [["🪴", "房車佈置", "搬家具、擺飾", () => { outside = false; sub = "decor"; decorSel = -1; }],
+      ["🧺", "據點管理", "招募與編隊", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
+      ["🎒", "背包", "看帶了什麼", () => { sub = "bag"; }],
+      ["💉", `急救針（${s.items[9]}）`, "打針小遊戲", () => startMini("jab")],
+      ["↺", "還原擺法", "家具搬回原位", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]];
+  }, () => false],
+  ["shop", 4, "商城", null, () => freeReady(own.story)],
 ];
+const DK = { x: .37, y: .868, w: .6, h: .122 };
 function dock() {
-  el(.39, .875, .475, .115, "background:rgba(30,20,14,.88);border:2px solid rgba(201,164,106,.7);border-radius:16px;z-index:215");
-  DOCK.forEach(([k, ic, name, list], i) => {
-    const x = .395 + i * .117, on = dockOpen === k;
-    const b = el(x, .882, .113, .1, `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;z-index:216;background:${on ? "rgba(243,227,195,.95)" : "transparent"};color:${on ? "#4a2f1c" : "#f6ead2"};font:800 ${fs(.78)} sans-serif;&:active{background:rgba(243,227,195,.35)}`, undefined, true);
-    el(x, .887, .113, .05, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.6)};z-index:217;pointer-events:none`, ic);
-    el(x, .94, .113, .035, `text-align:center;font:800 ${fs(.72)} sans-serif;color:${on ? "#4a2f1c" : "#f6ead2"};z-index:217;pointer-events:none`, name);
-    btns.push([b, () => { dockOpen = on ? "" : k; sfx("soft-paper-page-turn", .35); dirty = true; }]);
-    if (on) {
-      const items = list(), h = .062, top = .875 - items.length * (h + .008) - .012, px0 = Math.min(.45, Math.max(.39, x - .14));
-      el(px0, top, .42, items.length * (h + .008) + .012, "background:rgba(40,27,18,.95);border:2px solid #c9a46a;border-radius:14px;z-index:225;box-shadow:0 6px 16px rgba(0,0,0,.5)");
-      items.forEach(([label, fn], j) => button(px0 + .015, top + .008 + j * (h + .008), .39, h, label, () => { dockOpen = ""; fn(); dirty = true; }, "main", 226, .8));
+  const n = DOCK.length, cw = DK.w / n;
+  // 皮革背帶：深褐皮、車縫線、兩頭銅扣
+  el(DK.x, DK.y, DK.w, DK.h, "z-index:215;pointer-events:none;border-radius:18px;background:linear-gradient(#7a4c28,#5a3519 55%,#4a2b14);border:3px solid #2a170b;box-shadow:inset 0 2px 0 rgba(255,210,150,.35),inset 0 -3px 0 rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.5);outline:2px dashed rgba(240,205,150,.55);outline-offset:-8px");
+  for (const bx of [DK.x - .012, DK.x + DK.w - .02]) el(bx, DK.y + DK.h / 2 - .018, .032, .036, "z-index:216;pointer-events:none;border-radius:6px;background:linear-gradient(135deg,#f6d98a,#b8862e 55%,#7a5418);border:2px solid #4a3010;box-shadow:0 2px 2px rgba(0,0,0,.5)");
+  DOCK.forEach(([k, ic, name, list, badge], i) => {
+    const x = DK.x + i * cw, on = dockOpen === k, iw = cw * .82, ih = iw * W / H;
+    const b = el(x, DK.y, cw, DK.h, `z-index:217;border-radius:14px;${on ? "background:radial-gradient(ellipse at 50% 45%,rgba(255,214,140,.5),transparent 70%);" : ""}&:active{background:radial-gradient(ellipse at 50% 45%,rgba(255,214,140,.35),transparent 70%)}`, undefined, true);
+    el(x + (cw - iw) / 2, DK.y + .006, iw, ih, `z-index:218;pointer-events:none;background:url(${ART.menuIcons}) ${ic * 25}% 0/500% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55));transform-origin:50% 90%;${on ? "transform:translateY(-6px) scale(1.12);" : ""}`);
+    el(x, DK.y + DK.h - .036, cw, .03, `z-index:218;pointer-events:none;text-align:center;font:900 ${fs(.7)} sans-serif;color:${on ? "#ffd98a" : "#f6e6c8"};text-shadow:0 2px 0 #2a170b,0 0 4px #2a170b`, name);
+    if (badge && badge()) el(x + cw * .66, DK.y - .004, .042, .042 * W / H, `z-index:219;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8584a,#a8251c 70%);border:2px solid #fff0d0;font:900 ${fs(.62)} sans-serif;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.5);animation:bdg 1s ease-in-out infinite alternate;@keyframes bdg{to{transform:scale(1.15)}}`, k === "shop" ? "🎁" : "!");
+    btns.push([b, () => { if (!list) { dockOpen = ""; sub = "shop"; sfx("soft-paper-page-turn", .4); dirty = true; return; } dockOpen = on ? "" : k; sfx("soft-paper-page-turn", .35); dirty = true; }]);
+    if (on && list) {
+      const items = list(), rh = .062, pw = .56, ph = .05 + items.length * (rh + .008) + .012, py = DK.y - ph - .016, px0 = Math.max(.03, Math.min(.97 - pw - .03, x + cw / 2 - pw / 2));
+      // 羊皮紙卡：木框、車縫線，頂上一條標題緞帶，下方小三角指向圖示
+      el(px0, py, pw, ph, "z-index:225;border-radius:14px;background:linear-gradient(#f6ead0,#ead6ac);border:4px solid #6b4423;box-shadow:inset 0 0 0 2px #c9a46a,0 8px 18px rgba(0,0,0,.55);outline:2px dashed rgba(107,68,35,.35);outline-offset:-10px;animation:dko .18s ease-out both;transform-origin:50% 100%;@keyframes dko{from{transform:scale(.85) translateY(12px);opacity:0}to{transform:none;opacity:1}}");
+      el(x + cw / 2 - .02, py + ph - .012, .04, .04 * W / H, "z-index:224;pointer-events:none;background:#ead6ac;border-right:4px solid #6b4423;border-bottom:4px solid #6b4423;transform:rotate(45deg)");
+      el(px0 + pw / 2 - .16, py - .018, .32, .042, `z-index:226;pointer-events:none;display:flex;align-items:center;justify-content:center;background:linear-gradient(#c8643c,#9a4424);border:2px solid #5a2410;border-radius:6px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);font:900 ${fs(.8)} sans-serif;color:#fff3d6;text-shadow:0 1px 0 #5a2410`, name);
+      items.forEach(([emo, label, hint, fn], j) => {
+        const y = py + .04 + j * (rh + .008), rb = el(px0 + .02, y, pw - .04, rh, `z-index:227;display:flex;align-items:center;gap:8px;padding:0 10px;border-radius:10px;background:linear-gradient(#fffaf0,#f3e3c3);border:2px solid #b08850;box-shadow:0 3px 0 #8a6236;&:active{transform:translateY(2px);box-shadow:0 1px 0 #8a6236;background:#ffe9b8}`, undefined, true);
+        rb._r = [px0 + .02, y, pw - .04, rh];
+        el(px0 + .03, y + .006, .07, rh - .012, `z-index:228;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:${fs(1.3)}`, emo);
+        el(px0 + .11, y + .008, pw - .15, .028, `z-index:228;pointer-events:none;font:900 ${fs(.8)} sans-serif;color:#3b2516;white-space:nowrap;overflow:hidden`, label);
+        el(px0 + .11, y + .036, pw - .15, .022, `z-index:228;pointer-events:none;font:700 ${fs(.58)} sans-serif;color:#8a6a48;white-space:nowrap;overflow:hidden`, hint);
+        btns.push([rb, () => { dockOpen = ""; fn(); dirty = true; }]);
+      });
     }
   });
 }
@@ -1691,7 +1722,6 @@ const SCENE = {
     if (due) camper(`16:00 手帳說的人會被咬：去救${CARDS[due - 1].name}`, ["16:00 救援 ▸", () => { s.target = due; go("rescue2"); }]);
     else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), [s.visited ? "今晚整備 ▸" : "直接整備 ▸", () => go("prep")]);
     else camper("天黑了：可以開夜路出門，或回物資籃整備今晚", ["據點管理 ▸", () => go("prep")]);
-    topMap();
     if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   map() { mapScene(); },
   fight1() { fightLesson(); },
@@ -1739,9 +1769,9 @@ const SCENE = {
     if (s.site === 0 && !(s.played & 4)) dialog(CARDS[s.pick - 1].name, who, "「櫃台後面還有一排上鎖的小櫃子……要不要翻翻看？」", [["🃏 翻後面的櫃子", () => startMini("flip")], ["下一步 ▸", next]]);
     else { dialog(CARDS[s.pick - 1].name, who, s.minute < 1020 ? "「收穫不錯。還有時間，可以再去別處看看。」" : "「這些夠撐今晚了。天快黑了，回去整備吧。」"); btns[btns.length - 1][1] = next; }
   },
-  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (!sub) topMap(); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
+  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
-  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (!sub) topMap(() => { s.read = true; }); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   rescue2() {
     const s = own.story, tgt = s.target, who = PICK[tgt];
     bg(ART.alley, "filter:brightness(1.15) sepia(.25)");
