@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 284,
-  "updatedAt": "2026-12-06T18:18:48.098Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地外景以四塊高解析度圖覆蓋舊底圖，房車外觀與車尾活捉裝置則由 ui.js 疊繪。",
+  "basedOnSpecVersion": 291,
+  "updatedAt": "2026-12-06T18:24:04.641Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地外景以四塊高解析度圖覆蓋舊底圖，房車外觀與車尾活捉裝置則由素材和 ui.js 動態圖層共同呈現。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -26,6 +26,7 @@
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
     "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形營地底圖，outside4 四張依左上、右上、左下、右下覆蓋的高解析度分塊。",
+    "art.js - vanExt 是房車外觀圖，左後輪已移至車尾另一側並與右後輪同軸同向；vanShell、vanIso 由 ui.js 配合呈現車廂外觀。",
     "art.js - rearRig 是吊桿、吊環與掛肉、輸送帶整組插圖；zrunBack 是 8 格斜背影跑步動畫，rearWin 是黃昏公路窗景，皆由 ui.js 疊繪。"
   ],
   "notableExports": [
@@ -43,7 +44,7 @@
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及家具擺位，並繪製介面與場景。",
     "ui.js - local STATIONS/GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車；campThings、stationPanel、lootTake 呈現互動並寫回 own.story。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拖看位置；winHide 是裝置本地的車尾窗收合狀態。",
-    "ui.js - furnHit 以 furnRect 的家具矩形判定行走阻擋；房車外觀與車尾跑步機／掛肉圖層由場景繪製流程定位及排序。"
+    "ui.js - furnHit 以 furnRect 的家具矩形判定行走阻擋；房車外觀及車尾跑步機、吊桿、肉與喪屍圖層由場景繪製流程定位及排序；自由駕駛時車尾裝置圖層跟隨車輛。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -56,7 +57,7 @@
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
     "ui.js 拉遠營地時讀 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
     "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 呈現房車外觀；活捉喪屍時車尾以 ART.rearRig、ART.zrunBack、ART.meathook 組成裝置畫面，近景窗景取 ART.rearWin。",
-    "ui.js furnHit 以 furnRect 的家具範圍測試主角腳點 → 行走不能穿過家具底座，也不能繞到家具後面；地毯不阻擋。",
+    "ui.js 自由駕駛及路線行程讀取車輛位置與 story.machine → belt、hitch、rod、meat、tail 等圖層在車尾繪出並隨車移動；跑步時輸送帶與喪屍動畫同步。",
     "ui.js 車尾窗收合／展開按鈕 → 寫本裝置 winHide 並重畫；車尾裝置依 story.machine 和產油進度呈現固定／運轉的輸送帶、輪子與其上的喪屍。"
   ],
   "behaviorFamilies": [
@@ -76,7 +77,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 範圍須與 2880 方形 outside 底圖及 OUTV/OUTX/OUTY 縮放一致，outside4 四張依 2×2、50.05% 背景定位覆蓋；vanExt/vanShell 依 VAN 原點定位。",
-    "營地 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 座標須對應吊肉鉤與勞工位置，zwork8/zrun8 為 8 欄動畫，HUMAN() 共用身高尺，zAt/zBorn 以 absMin 分鐘計時；rearRig 吊環錨點仍為 (612,262)，車尾 meatHook 320*s 且 z-index 149 在 zrunBack 的 148 前景；跑步機／車尾窗收合由 ui.js 維持。"
+    "營地 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 座標須對應吊肉鉤與勞工位置，zwork8/zrun8 為 8 欄動畫，HUMAN() 共用身高尺，zAt/zBorn 以 absMin 分鐘計時；車尾固定裝置 meatHook 320*s、z-index 149 在 zrunBack 的 148 前景；自由駕駛的 belt/hitch/rod/meat/tail 另依車輛座標定位，須保持輸送帶、吊肉與喪屍相對位置。"
   ],
-  "basedOnManifest": "fdf25059138b19928242fb52196b3ae6dbffa5792bccc1ebe6af126ecf956dae"
+  "basedOnManifest": "3a81ad96478dc6e7c9090217eece380512f1fcf9ece67aba6e0c22c5bb7e2fb2"
 }
