@@ -2187,7 +2187,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = 10; let seenLayout = 0;
+const LAYOUT = 11; let seenLayout = 0;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
