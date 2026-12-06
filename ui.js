@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -496,6 +496,7 @@ const SCENE = {
   map() { mapScene(); },
   fight1() { fightLesson(); },
   basement() { basementScene(); },
+  drive() { driveScene(); },
   place() { placeScene(); },
   expedition() {
     const s = own.story; bg(ART.road, "filter:brightness(.6)");
@@ -728,8 +729,9 @@ function mapScene() {
       button(.5, .9, .33, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
     } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
-    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地圖上的地點，看看那裡有什麼。\n🔴 紅色小群是遊蕩感染者：開車經過時撞飛牠們。`);
-    if (from !== 0) button(.4, .9, .43, .065, "◂ 回停靠營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
+    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
+    button(.07, .9, .4, .065, "🚐 自由駕駛", () => { if (s.minute >= 1060) { toast("天黑了，明天再開出去"); return; } if (!s.fuel && !s.items[12]) { toast("沒油了：去公路廢車找燃油罐"); return; } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
+    if (from !== 0) button(.5, .9, .33, .065, "◂ 回營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
   } else {
     const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
     const done = p.kind !== "home" && (s.visited >> pickPlace) & 1;
@@ -1039,6 +1041,119 @@ function basementScene() {
       if (run) { groan -= dt; if (groan <= 0) { groan = 3 + Math.random() * 3; sfx("zombie-low-raspy-groan", .35); } }
     } else { z.style = "display:none"; if (s.machine !== 1) drip.style = "display:none"; else { const k = (now * 1.6) % 1; move(drip, .935, .36 + k * .1, .02, .02 * W / H * 1.4, `background:#f2b83a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:6;pointer-events:none;opacity:${1 - k * .6};box-shadow:0 0 6px #ffcc55`); } }
   };
+}
+
+// ---------- 自由駕駛：搖桿開房車，在松林地圖上到處撞感染者 ----------
+let drv = null;
+function driveScene() {
+  const s = own.story, D = DRIVE;
+  const VY = .17, VH = .63, ZW = .34, ZH = ZW * VH * H / W; // 鏡頭看見的地圖範圍（圖寬的比例）
+  if (!drv) {
+    const p = PLACES[s.here] || PLACES[0];
+    drv = { u: p.u, v: p.v, vu: 0, vv: 0, face: 1, boost: 0, cd: 0, dist: 0, combo: 0, comboT: 0, run: 0, zs: [] };
+    for (let i = 0; i < D.zombies; i++) drv.zs.push(newZ(drv, true));
+  }
+  const S = drv;
+  hud("搖桿開車・按加速衝進感染者");
+  const view = el(0, VY, 1, VH, "z-index:1;overflow:hidden;border-top:3px solid #6b4423;border-bottom:3px solid #6b4423");
+  const dusk = s.minute >= 960 ? el(0, VY, 1, VH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:60;pointer-events:none`) : null;
+  const stats = el(.03, .128, .6, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "");
+  button(.66, .124, .31, .042, "🅿 停車", () => park(), "main", 210, .75);
+  const marks = PLACES.map((p) => el(0, 0, .2, .026, `display:none`, p.name));
+  const zb = S.zs.map(() => el(0, 0, .1, .1, "display:none"));
+  const skid = Array.from({ length: 14 }, () => el(0, 0, .02, .02, "display:none")); let skidI = 0, skidT = 0;
+  const rv = el(0, 0, .1, .1, "");
+  const dust = el(0, 0, .1, .1, "display:none");
+  const flash = el(0, VY, 1, VH, "display:none");
+  const comboB = el(.1, VY + .04, .8, .07, "display:none");
+  const fly = [];
+  let flashT = 0, flashCol = "";
+  const ring = el(.53, .835, .44, .12, "display:none");
+  const boostB = button(.55, .845, .4, .1, "💨 加速", () => { if (S.cd > 0 || S.out) return; S.boost = D.boost; S.cd = D.boostCd; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 220, 1.2);
+  const hint = el(.03, .8, .5, .03, `font:700 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "左下搖桿轉向・夠快才撞得飛");
+  let refuel = null;
+  const toScr = (u, v, cu, cv) => [.5 + (u - cu) / ZW, VY + VH / 2 + (v - cv) / ZW * W / H];
+  function park() {
+    let best = 0, bd = 9; PLACES.forEach((p, i) => { const d = Math.hypot(p.u - S.u, p.v - S.v); if (d < bd) { bd = d; best = i; } });
+    s.here = best; pickPlace = -1; drv = null; sfx("car-door-close-thunk", .6); toast(`停在${PLACES[best].name}附近・這趟撞飛 ${S.run} 隻`); go("map");
+  }
+  function hit(z, sp) {
+    z.dead = 1.2; z.t = 0; z.fu = (z.u - S.u) || .001; z.fv = (z.v - S.v); const n = Math.hypot(z.fu, z.fv) || 1; z.fu /= n; z.fv /= n; z.rot = (Math.random() < .5 ? -1 : 1) * (500 + Math.random() * 500);
+    s.kills += 1; S.run += 1; s.gold += D.gold; if (s.kills % D.metalEvery === 0) s.items[1] += 1;
+    S.combo = S.comboT > 0 ? S.combo + 1 : 1; S.comboT = 2;
+    S.vu *= .82; S.vv *= .82;
+    sfx("car-crash-heavy-thump-body-hit", .8); if (S.combo > 1) sfx("zombie-snarl-lunge", .4); haptic("heavy");
+    flashT = .18; flashCol = "rgba(255,250,230,.6)";
+  }
+  upd = (dt) => {
+    const st = s.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
+    S.boost = Math.max(0, S.boost - dt); S.cd = Math.max(0, S.cd - dt); S.comboT = Math.max(0, S.comboT - dt);
+    // 方向：搖桿（或手指按在畫面上）
+    let du = sr, dv = -sf;
+    if (pointer.down && pointer.y > T + VY * H && pointer.y < T + (VY + VH) * H) { const [cx, cy] = [(pointer.x - L) / W, (pointer.y - T) / H], [vx, vy] = toScr(S.u, S.v, S.cu ?? S.u, S.cv ?? S.v); du = cx - vx; dv = (cy - vy) * H / W; const n = Math.hypot(du, dv); if (n > .02) { du /= n; dv /= n; } else { du = 0; dv = 0; } }
+    const mag = Math.min(1, Math.hypot(du, dv));
+    S.out = s.fuel <= 0;
+    const max = S.out ? 0 : S.boost > 0 ? D.boostMax : D.max * mag;
+    if (S.boost > 0 && mag < .2) { const n = Math.hypot(S.vu, S.vv) || 1; du = S.vu / n || S.face; dv = S.vv / n; }
+    const n0 = Math.hypot(du, dv) || 1, tu = du / n0 * max, tv = dv / n0 * max, a = (S.boost > 0 ? 2.2 : 1) * D.accel * dt;
+    const ddu = tu - S.vu, ddv = tv - S.vv, dl = Math.hypot(ddu, ddv);
+    if (dl > a) { S.vu += ddu / dl * a; S.vv += ddv / dl * a; } else { S.vu = tu; S.vv = tv; }
+    S.u = Math.max(.03, Math.min(.97, S.u + S.vu * dt)); S.v = Math.max(.03, Math.min(.97, S.v + S.vv * dt));
+    const sp = Math.hypot(S.vu, S.vv);
+    if (Math.abs(S.vu) > .01) S.face = S.vu < 0 ? -1 : 1;
+    S.dist += sp * dt;
+    if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); toast("沒油了！"); dirty = true; } }
+    S.minAcc = (S.minAcc || 0) + sp * dt * D.minPer; if (S.minAcc >= 5) { const m = Math.floor(S.minAcc / 5) * 5; S.minAcc -= m; s.minute = Math.min(1070, s.minute + m); if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - m); ripen(s); } if (s.minute >= 1060) { toast("天快黑了，回營地"); s.here = 0; drv = null; go("map"); return; } }
+    // 鏡頭跟著車
+    const cu = Math.max(ZW / 2, Math.min(1 - ZW / 2, S.u)), cv = Math.max(ZH / 2, Math.min(1 - ZH / 2, S.v)); S.cu = cu; S.cv = cv;
+    const shake = flashT > 0 ? Math.sin(now * 60) * 4 : 0;
+    view.style = pos(0, VY, 1, VH) + `background:url(${ART.map}) ${px((.5 - cu / ZW) * W + shake)} ${px(VH * H / 2 - cv / ZW * W)}/${px(W / ZW)} ${px(W / ZW)} no-repeat #3a5a2a;image-rendering:pixelated;z-index:1;border-top:3px solid #6b4423;border-bottom:3px solid #6b4423`;
+    PLACES.forEach((p, i) => { const [x, y] = toScr(p.u, p.v, cu, cv); move(marks[i], x - .1, y + .02, .2, .026, y < VY || y > VY + VH - .03 || x < -.1 || x > 1.1 ? "display:none" : `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.8);color:#fff3d6;border-radius:8px;font:800 ${fs(.58)} sans-serif;z-index:30;pointer-events:none`); });
+    // 胎痕
+    skidT -= dt; if (sp > .05 && skidT <= 0) { skidT = .07; const b = skid[skidI++ % skid.length]; b.mu = S.u; b.mv = S.v + .006; b.age = 0; }
+    for (const b of skid) { if (b.mu === undefined) continue; b.age += dt; const [x, y] = toScr(b.mu, b.mv, cu, cv); move(b, x - .01, y, .02, .02 * W / H * .5, b.age > 1 || y < VY || y > VY + VH ? "display:none" : `background:rgba(50,35,20,${.35 * (1 - b.age)});border-radius:50%;z-index:20;pointer-events:none`); }
+    // 感染者
+    S.zs.forEach((z, i) => {
+      const b = zb[i];
+      if (z.dead) {
+        z.t += dt; const q = Math.min(1, z.t / z.dead), arc = Math.sin(Math.PI * q);
+        const [x, y] = toScr(z.u + z.fu * .12 * q, z.v + z.fv * .12 * q, cu, cv), h = .07 + .07 * arc;
+        zombieAt(b, x, y - arc * .12, h, i % 4, `z-index:80;transform:rotate(${Math.round(z.rot * q)}deg);opacity:${q > .8 ? (1 - q) * 5 : 1};filter:drop-shadow(0 8px 4px rgba(0,0,0,.4))`);
+        if (q >= 1) Object.assign(z, newZ(S, false));
+        return;
+      }
+      // 晃來晃去，車靠近時慢慢靠過來
+      z.wt -= dt; if (z.wt <= 0) { z.wt = 1.5 + Math.random() * 2.5; const ang = Math.random() * 6.283; z.wu = Math.cos(ang); z.wv = Math.sin(ang); }
+      const ddx = S.u - z.u, ddy = S.v - z.v, d = Math.hypot(ddx, ddy);
+      const chase = d < .12 ? 1 : 0, zs = .012 + chase * .01;
+      z.u = Math.max(.02, Math.min(.98, z.u + (chase ? ddx / d : z.wu) * zs * dt)); z.v = Math.max(.02, Math.min(.98, z.v + (chase ? ddy / d : z.wv) * zs * dt));
+      z.cd = Math.max(0, z.cd - dt); z.f += dt * 5;
+      if (d < .022) {
+        if (sp >= D.hitSpeed) hit(z, sp);
+        else if (z.cd <= 0) { z.cd = 1.5; z.u -= ddx / d * .02; z.v -= ddy / d * .02; s.energy = Math.max(0, s.energy - D.hurt); sfx("zombie-hands-slapping-on-metal-van", .8); haptic("heavy"); flashT = .35; flashCol = "rgba(200,20,20,.45)"; toast(`太慢了，被扒住車身・⚡-${D.hurt}　加速再撞！`); }
+      }
+      const [x, y] = toScr(z.u, z.v, cu, cv);
+      zombieAt(b, x, y, .07, Math.floor(z.f) % 4, y < VY + .05 || y > VY + VH + .02 || x < -.05 || x > 1.05 ? "display:none" : `z-index:${40 + Math.round(y * 30)};${z.u > S.u ? "transform:scaleX(-1);" : ""}filter:drop-shadow(0 2px 1px rgba(0,0,0,.5))${chase ? " drop-shadow(0 0 4px #ff3a20)" : ""}`);
+    });
+    // 房車
+    const [rx, ry] = toScr(S.u, S.v, cu, cv), rw = .13, rh = rw * W / H, bob = sp > .02 ? Math.abs(Math.sin(now * 16)) * .004 : 0;
+    move(rv, rx - rw / 2, ry - rh * .8 - bob, rw, rh, spr(8) + `z-index:${40 + Math.round(ry * 30)};pointer-events:none;transform:scaleX(${S.face < 0 ? -1 : 1}) rotate(${Math.round(Math.max(-12, Math.min(12, S.vv * 60)) * S.face)}deg);filter:drop-shadow(0 4px 2px rgba(0,0,0,.5))${S.boost > 0 ? " drop-shadow(0 0 10px rgba(255,190,80,.95))" : sp >= D.hitSpeed ? " drop-shadow(0 0 5px rgba(255,230,150,.7))" : ""}`);
+    move(dust, rx - rw / 2 - S.face * rw * .45, ry - rh * .35, rw * .7, rh * .5, S.boost > 0 || sp > .1 ? `background:radial-gradient(circle,rgba(230,210,170,${S.boost > 0 ? .8 : .45}),transparent 70%);z-index:39;pointer-events:none;transform:scale(${1 + .2 * Math.sin(now * 30)})` : "display:none");
+    flashT = Math.max(0, flashT - dt);
+    flash.style = flashT > 0 ? pos(0, VY, 1, VH) + `background:${flashCol};opacity:${Math.min(1, flashT * 4)};z-index:90;pointer-events:none` : "display:none";
+    move(comboB, .1, VY + .03, .8, .07, S.comboT > 0 && S.combo > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(S.combo > 2 ? 2.2 : 1.7)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:95;pointer-events:none;opacity:${Math.min(1, S.comboT * 2)};transform:scale(${1 + .15 * Math.max(0, S.comboT - 1.7) * 6})` : "display:none");
+    comboB.text = S.combo > 1 ? `💥 連撞 ×${S.combo}！` : "💥 撞飛！";
+    stats.text = `⛽ ${s.fuel}　🧟 這趟 ${S.run}・總共 ${s.kills}　🪙${s.gold}　${hhmm(s.minute)}`;
+    boostB.text = S.out ? "沒油了" : S.boost > 0 ? "💨 衝啊！" : S.cd > 0 ? `💨 ${S.cd.toFixed(1)}` : "💨 加速";
+    const near = S.zs.some((z) => !z.dead && Math.hypot(z.u - S.u, z.v - S.v) < .07);
+    ring.style = near && S.cd <= 0 && !S.out ? pos(.53, .835, .44, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
+    if (S.out && !refuel && s.items[12] > 0) refuel = button(.55, .74, .4, .07, "🧺 加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); refuel = null; dirty = true; }, "main", 220, .9);
+  };
+}
+function newZ(S, first) {
+  let u, v, k = 0;
+  do { u = .05 + Math.random() * .9; v = .05 + Math.random() * .9; k++; } while (k < 20 && Math.hypot(u - S.u, v - S.v) < (first ? .12 : .2));
+  return { u, v, wu: 0, wv: 0, wt: 0, f: Math.random() * 4, cd: 0, dead: 0, t: 0 };
 }
 
 // ---------- 第一夜：三路守備 ----------

@@ -1,5 +1,5 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
-export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement"];
+export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement", "drive"];
 export const schema = {
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
@@ -142,3 +142,5 @@ export function hordeAt(h, t) {
   const k = h.a + (h.b - h.a) * (.5 + .5 * Math.sin(t * h.sp + h.ph));
   return along(seg, k);
 }
+// 自由駕駛：搖桿開房車在地圖上撞感染者（我的數字）。速度是每秒幾個圖寬；夠快才撞得飛
+export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 1.1, boostCd: 2.2, hitSpeed: .09, gold: 2, metalEvery: 5, fuelPer: .35, minPer: 120, hurt: 2 };
