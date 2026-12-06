@@ -2223,17 +2223,17 @@ const MINI = {
       el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.78)} sans-serif;color:${left <= 3 ? "#ffb08a" : "#fff3d6"};z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `點任何一個拿起來，再點一格放下・剩 ${left} 步`);
       el(.02, .2, .84, .52, "background:linear-gradient(#a0703e,#7a4e2a);border:4px solid #4a2f1c;border-radius:14px;z-index:10;box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 0 0 4px #b8854a");
       m.sh.forEach((q, i) => {
-        const x = .04 + (i % 3) * .27, y = .23 + Math.floor(i / 3) * .245, w = .25, h = .21, full = q.length === 3 && q.every((v) => v === q[0]), here = m.sel && m.sel[0] === i, room = m.sel && !here && q.length < 3;
+        const x = .04 + (i % 2) * .41, y = .215 + Math.floor(i / 2) * .168, w = .39, h = .155, full = q.length === 3 && q.every((v) => v === q[0]), here = m.sel && m.sel[0] === i, room = m.sel && !here && q.length < 3;
         const b = el(x, y, w, h, `z-index:12;border-radius:10px;background:linear-gradient(#3b2516,#5b3a22 70%,#8a5a32 70% 76%,#5b3a22 76%);border:3px solid ${full ? "#7bd06a" : here ? "#ffd27a" : room ? "#c9a46a" : "#2a1a10"};${here ? "box-shadow:0 0 16px #ffb340;" : full ? "box-shadow:0 0 12px #7bd06a;" : room ? "box-shadow:0 0 8px rgba(255,210,122,.5);" : ""}&:active{filter:brightness(1.15)}`, undefined, true);
         btns.push([b, () => MINI.cab.tap(m, s, i, -1)]);
         q.forEach((it, j) => {
-          const iw = .08, lift = here && m.sel[1] === j, ix = x + .01 + j * .079, iy = y + h * .7 - iw * W / H;
+          const iw = .115, lift = here && m.sel[1] === j, ix = x + .015 + j * .123, iy = y + h * .74 - iw * W / H;
           const c = el(ix, iy - .02, iw, iw * W / H + .03, "z-index:15;border-radius:8px;&:active{background:rgba(255,225,160,.2)}", undefined, true);
           btns.push([c, () => MINI.cab.tap(m, s, i, j)]);
           el(ix, iy, iw, iw * W / H, icoStyle(it) + `z-index:13;pointer-events:none;${lift ? "transform:translateY(-16px) scale(1.12);filter:drop-shadow(0 0 6px #ffd27a);" : "filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));"}`);
         });
         if (full) el(x, y + .005, w, .035, `text-align:center;font:900 ${fs(.8)} sans-serif;color:#9ff08a;z-index:14;pointer-events:none;animation:tmg .3s both`, `✓ ${ITEMS[q[0]]}`);
-        else if (!q.length) el(x, y + .07, w, .03, `text-align:center;font:700 ${fs(.62)} sans-serif;color:#c9a46a;z-index:14;pointer-events:none`, "空格");
+        else if (!q.length) el(x, y + h * .35, w, .03, `text-align:center;font:700 ${fs(.62)} sans-serif;color:#c9a46a;z-index:14;pointer-events:none`, "空格");
       });
       el(.06, .74, .88, .04, `font:600 ${fs(.7)} sans-serif;color:#e9d6ae;text-align:center;z-index:205`, `罐頭、飲用水、繃帶、木材各三個・一格放三個・${CAB_STEPS} 步內整理好`);
       button(.3, .79, .4, .055, "🔀 重新打亂", () => { MINI.cab.init(m); sfx("rummaging-through-wooden-crate", .5); dirty = true; }, "main", 220, .8);
