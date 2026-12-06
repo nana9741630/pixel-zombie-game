@@ -217,8 +217,10 @@ let zbs = [];
 function zbTick() {
   for (const [b, i] of zbs) { if (b.style === undefined) continue;
     const s = own.story, st = STATIONS[i], worn = zWorn(s, i), a = now * (worn ? .25 : .9) + i * 1.7, R0 = 95;
-    const [x, y] = OUT(st.ring[0] + Math.cos(a) * R0, st.ring[1] + Math.sin(a) * R0 * .5), h = HUMAN(), w = h * H / W;
-    const right = -Math.sin(a) > 0, cyc = now * (worn ? .5 : 1.5) + i * .23, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
+    const rig = RIGS.find((g) => g.i === i), gx = rig ? rig.at[0] + 62 + Math.sin(now * .8 + i) * 8 : st.ring[0] + Math.cos(a) * R0, gy = rig ? rig.at[1] + rig.h + 70 : st.ring[1] + Math.sin(a) * R0 * .5;
+    // 有吊肉的點：喪屍站在肉後面，臉朝肉原地狂奔（創作者：方向不對）；晾衣架沒有吊桿，照舊繞圈
+    const [x, y] = OUT(gx, gy), h = HUMAN(), w = h * H / W;
+    const right = rig ? false : -Math.sin(a) > 0, cyc = now * (worn ? .5 : 1.5) + i * .23, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
     const bob = worn ? 0 : -Math.abs(Math.sin(ph)) * 3, lean = worn ? 8 : -4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
     // 八格跑步＋每步一顛、前傾（創作者：勞動喪屍也要精緻）
     move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(i * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${right ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
@@ -514,7 +516,7 @@ function camper(goal, door, night) {
       zrun8At(winZ.zb, zx, zy, Hd * .74, 0, f, ph, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { // 拉遠：鐵吊桿從車尾伸出去，鉤子掛帶骨生肉；喪屍在肉後面，背影朝車子原地狂奔
       const hh = HUMAN(), cyc = now * 1.5, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2,
-        [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .03, 2.3)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
+        [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .02, 2.28)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W, ang = Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3;
       move(outZ.pole, x0, y0, len, .007 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#a9b2b8,#5a6168 55%,#2c3034);border-radius:3px;box-shadow:0 3px 3px rgba(0,0,0,.4);transform-origin:0 50%;transform:rotate(${ang}deg)`);
       const mh = hh * .62, mw = mh * .66 * H / W;
@@ -523,7 +525,7 @@ function camper(goal, door, night) {
       const sx0 = ax, sy0 = ay - hh * .35, sx1 = x0 + (x1 - x0) * .5, sy1 = y0 + (y1 - y0) * .5, sl = Math.hypot((sx1 - sx0) * W, (sy1 - sy0) * H) / W;
       move(outZ.rope, sx0, sy0, sl, .005 * CAM.z, `z-index:145;pointer-events:none;background:linear-gradient(180deg,#8d969c,#3f454a);border-radius:2px;transform-origin:0 50%;transform:rotate(${Math.atan2((sy1 - sy0) * H, (sx1 - sx0) * W) * 57.3}deg)`);
       move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:144;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(30,20,10,.45),rgba(220,190,140,.35) 45%,transparent 72%)`);
-      zrun8At(outZ.zb, zx, zy, hh / .92, 1, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
+      zworkAt(outZ.zb, zx, zy, hh, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
@@ -1410,6 +1412,9 @@ const LINES = {
 };
 const PICK = ["", "police", "chef", "engineer"];
 // 車尾喪屍 8 格跑步（art.js zrun8）：格子之外再加身體前傾、每步一顛、肩膀左右晃，跑起來不會一格一格跳（創作者：動畫要精緻）
+// 拉遠的車尾喪屍：側面（勞工圖第一列，同一個格子衫喪屍）翻成面朝右上的車子，肉就在牠臉前（創作者：跑的方向不對）
+function zworkAt(b, x, y, h, f, ph, extra = "") { const w = h * H / W, bob = -Math.abs(Math.sin(ph)) * 3, lean = 4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
+  move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 400% no-repeat;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:scaleX(-1) translateY(${bob.toFixed(1)}px) rotate(${(-lean).toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});${extra}`); }
 function zrun8At(b, x, y, h, row, f, ph, extra = "") { const w = h * .5 * H / W, bob = -Math.abs(Math.sin(ph)) * 3, lean = Math.sin(ph * 2) * 1.5 + (row ? 0 : 3), sq = 1 + Math.abs(Math.cos(ph)) * .025;
   move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun8}) ${(f * 100 / 7).toFixed(3)}% ${row * 100}%/800% 200% no-repeat;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});${extra}`); }
 function zrun2At(b, x, y, h, row, f, extra = "") { const w = h * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun2}) ${f * 33.333}% ${row * 100}%/400% 200% no-repeat;pointer-events:none;${extra}`); } // 格子 512 方形，腳在格底
