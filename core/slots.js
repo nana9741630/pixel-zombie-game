@@ -27,6 +27,6 @@ export function createSaveSlots({storage,namespace='afterlight-saves-v1',legacyB
 }
 // Import progress/resources only. Appearance and romance/cohabitation start fresh.
 export function legacyProgressOnly(raw){
- const fields='day gold hp energy stamina staminaAt core wood food carrots vehicleFuel inventory survival quests rebirth legacyLife night map plots story storyDay kills harvests cooked cookingBest visitedScenes tutorialRewardClaimed worldSkins equippedWorldSkins returning arrivalComplete travelMapLocation travelHistory scavengeHistory totalExplorations'.split(' ');
+ const fields='day gold hp energy stamina staminaAt core wood food carrots vehicleFuel inventory survival quests rebirth legacyLife night map fuelTrial chapterCardBattle plots story storyDay kills harvests cooked cookingBest visitedScenes tutorialRewardClaimed worldSkins equippedWorldSkins returning arrivalComplete travelMapLocation travelHistory scavengeHistory totalExplorations'.split(' ');
  return Object.fromEntries(fields.filter(key=>Object.hasOwn(raw,key)).map(key=>[key,slotClone(raw[key])]));
 }

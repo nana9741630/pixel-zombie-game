@@ -6,13 +6,15 @@ import {GAMEPLAY_TEST_SAVE,GAMEPLAY_TEST_PROFILE} from './test-session.js';
 
 // Opt-in disposable prototype. No production save is read or migrated.
 export const FUEL_TRIAL_RULES=Object.freeze({initialFuel:14,waitMinutes:60,item:'fuel_canister',reward:'scrap_metal',encounterSite:'explore',nextSite:'search:store'});
+// Add a locked hatch only when missing; never reset existing unlock or production data.
+export function initializeFuelBasement(G){return G.fuelTrial??={version:3,id:'infected:1',stage:'fresh',choice:null,knockedDown:false,infectedAlive:true,machine:'empty',captive:false,lootClaimed:false,waited:false,fuelClaimed:false,refueled:false,returnedFuel:null,waitReceipt:null,floor:'living',tutorial:{chapter:1,step:'locked'}};}
 export function createFuelTrialState(catalog,{startAtFuelTutorial=false}={}){
  const G={day:1,gold:20,hp:80,energy:65,wood:0,food:0,carrots:0,vehicleFuel:FUEL_TRIAL_RULES.initialFuel,arrivalComplete:true,visitedScenes:{home:true,house:true},kills:0,harvests:0,cooked:0,totalTalks:0,meals:0,travelMapLocation:'home',survival:{version:1,minute:480,satiety:80,hydration:80,seed:42}};
  initializeSurvival(G);initializeInventory(G,catalog);const bag=createInventoryService(G,catalog);
  bag.receive('drinking_water',2);bag.receive('canned_food',1);
  // The regular starter parcel contains petrol, so this test begins with it already accounted for.
  G.inventory.receipts.push(catalog.starterKit.id);initializeQuests(G);
- G.fuelTrial={version:3,id:'infected:1',stage:'fresh',choice:null,knockedDown:false,infectedAlive:true,machine:'empty',captive:false,lootClaimed:false,waited:false,fuelClaimed:false,refueled:false,returnedFuel:null,waitReceipt:null,floor:'living',tutorial:{chapter:1,step:'locked'}};
+ initializeFuelBasement(G);
  if(startAtFuelTutorial)reachFuelTutorialStep(G,{chapter:2,step:'fuel-production'});
  return JSON.parse(JSON.stringify(G));
 }
