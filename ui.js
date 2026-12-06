@@ -89,16 +89,25 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 // 地板是圖上的平行四邊形：u 從裡牆（左上）到外側（右下）、v 從車頭（右上）到車尾（左下）。數字是量圖得來的
 // 圖是正方形：圖上的比例 (ix, iy) → 舞台 (ix, iy*R)。地板角量自 vanIso：裡牆靠駕駛座 (.695,.376)、外側靠駕駛座 (.928,.483)、裡牆靠車尾 (.146,.635)
 const R = 9 / 16;
-const FL = [.7011, .3315 * R], FA = [.244, .1157 * R], FB = [-.596, .3004 * R]; // 量自挑高 vanIso（地板扳成跟家具一樣 2:1 斜角）
-const VAN = { x: -.2193, y: -.3403 * R, s: 1.411 }; // 底圖在舞台上的左上角與大小（挑高後牆往上多出來）
+const FL = [.4813, .2910 * R], FA = [.5352, .2684 * R], FB = [-.4978, .2493 * R]; // 量自接近正方形的挑高 vanIso（地板 2:1 跟家具同斜角，創作者：長寬不要差太多）
+const VAN = { x: -.2238, y: -.349 * R, s: 1.45 }; // 底圖在舞台上的左上角與大小
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近、跟著主角左右移（看不到車廂外緣太多），佈置時拉遠看整台、外面是素色底（創作者要求）
 // 遊玩：拉近 3.8 倍，鏡頭只沿車廂斜線滑（量圖算出的範圍：畫面四角永遠在車廂裡，看不到背景）；佈置：拉遠看整台，外面素色底
 const CAM = { z: 3.8, cx: .5, cy: .46 * R, follow: true };
 const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
-function camAt(cx) { cx = Math.max(CAMLINE.x0, Math.min(CAMLINE.x1, cx)); return [cx, (CAMLINE.y0 + CAMLINE.k * (cx - CAMLINE.x0)) * R - .0375 / CAM.z]; }
-const DZ = { z: .95, cx: .53, cy: .45 * R }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
+// 特寫鏡頭跟著主角上下左右走，但畫面四邊不出車廂（牆頂線、近牆底線量自 vanIso）
+function camAt(cx) {
+  const hw = .5 / CAM.z, hh = .5 / CAM.z, [, hy] = F(heroU, heroV);
+  cx = Math.max(.02 + hw, Math.min(.94 - hw, cx));
+  const top = (x) => x < .48 ? .082 - .252 * (x + .15) : -.077 + .51 * (x - .48);
+  const bot = (x) => x < .364 ? .32 + .396 * (x + .161) : .528 - .29 * (x - .364);
+  const lo = Math.max(top(cx - hw), top(cx + hw)) + hh + .01, hi = Math.min(bot(cx - hw), bot(cx + hw)) - hh - .01;
+  const cy = Math.max(lo, Math.min(Math.max(lo, hi), hy - .06));
+  return [cx, cy];
+}
+const DZ = { z: .85, cx: .46, cy: .27 }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
 function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 3.8; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
@@ -117,9 +126,9 @@ function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
 let pan = [], panCx = 0, panCy = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（位置是 panCx/panCy 時的）
 function elP(x, y, w, h, style, text, press) { const b = el(x, y, w, h, style, text, press); pan.push([b, x, y, w, h, style]); return b; }
-function panTo(cx) { const [nx, ny] = camAt(cx); if (Math.abs(nx - CAM.cx) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
+function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.cy + (ny0 - CAM.cy) * .2; if (Math.abs(nx - CAM.cx) < .0008 && Math.abs(ny - CAM.cy) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
 // 佈置格子：地板切成 GRID 格，放下時對齊格子中心
-const GRID = [8, 18];
+const GRID = [16, 15];
 const snap = (u, v) => [Math.min(GRID[0] - 1, Math.floor(u * GRID[0])) / GRID[0] + .5 / GRID[0], Math.min(GRID[1] - 1, Math.floor(v * GRID[1])) / GRID[1] + .5 / GRID[1]];
 const FURN = [
   { k: "bed", img: "furnBed", w: .13, ar: 602 / 615, def: [.25, .8], label: "🛏 床" },
