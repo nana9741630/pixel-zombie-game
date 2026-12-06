@@ -498,7 +498,7 @@ function camper(goal, door, night) {
         sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2, zx = cx + Math.sin(now * .9) * .025, zy = Y + Hd * .99 - Math.abs(Math.sin(ph)) * .006;
       // 鐵吊桿＋鉤子掛帶骨生肉，跟著車子顛簸晃（創作者：掛肉太陽春，要真實）
       move(winZ.rope, cx - .006, Y, .012, Hd * .1, "z-index:209;pointer-events:none;background:linear-gradient(90deg,#2c3034,#a9b2b8 45%,#5a6168);border-radius:2px;box-shadow:0 2px 3px rgba(0,0,0,.5)");
-      const mw = Hd * .2 * H / W, mh = Hd * .38;
+      const mw = Hd * .32 * H / W, mh = Hd * .5;
       move(winZ.meat, cx - mw / 2, Y + Hd * .08, mw, mh, `z-index:210;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,.5))`);
       move(winZ.dust, zx - .06, zy - .014, .12, .024, `z-index:207;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(30,20,10,.45),rgba(220,190,140,.35) 45%,transparent 72%);transform:scaleX(${(1 - Math.abs(Math.sin(ph)) * .25).toFixed(2)})`);
       zrun8At(winZ.zb, zx, zy, Hd * .74, 0, f, ph, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
