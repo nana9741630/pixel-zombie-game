@@ -160,7 +160,7 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
-  if (STEPS[s0.step] !== "waking") button(.03, .185, .34, .045, "🚪 下車・營地", () => goOut(), "hot", 210, .75);
+  if (STEPS[s0.step] !== "waking") button(.39, .13, .19, .05, "🚪 下車", () => goOut(), "hot", 210, .75);
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
