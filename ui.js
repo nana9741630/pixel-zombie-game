@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -104,7 +104,9 @@ function camper(goal, door, night) {
     btns.push([b, () => { goU = f.u; goV = Math.min(1, f.v + (f.v < .5 ? .2 : -.12)); if (view) {} pending = f.k; }]);
   }
   const hero = el(0, 0, .1, .1, "", undefined);
-  hero.isHero = true;
+  const s0 = own.story;
+  let pet = null;
+  if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
   if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.18), rgba(10,14,40,.45));z-index:150;pointer-events:none");
   button(.76, .078, .21, .045, view ? "⟲ 正面" : "⟲ 對向", () => { view = 1 - view; dirty = true; }, "ghost", 210, .8);
   hud(goal);
@@ -119,6 +121,7 @@ function camper(goal, door, night) {
     walkT += dt;
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
+    if (pet) { const gh = s0.dog === 2, pu = gh ? .45 + .25 * Math.sin(now * .4) : Math.max(0, Math.min(1, heroU - .12)), pv = gh ? .4 : Math.min(1, heroV + .06), [px2, py2, pk] = floorXY(pu, pv), ph = .09 * pk, pw = ph * H / W; move(pet, px2 - pw / 2, py2 - ph - (gh ? .03 + .01 * Math.sin(now * 2) : 0), pw, ph, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:${10 + Math.round(py2 * 100)};${gh ? "opacity:.55;filter:saturate(.3) brightness(1.4) hue-rotate(160deg);" : ""}`); }
     move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero}) ${col * 20}% 0%/600% 500% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${night ? "filter:brightness(.7) hue-rotate(200deg) saturate(.8);" : ""}filter:drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
@@ -132,7 +135,7 @@ function act(k) {
     else toast("蘿蔔湯：蘿蔔 ×2 ＋ 飲水 ×1，材料不夠。");
   }
   else if (k === "bed") {
-    if (n === "evening") { s.day = 2; s.minute = 480; s.energy = Math.min(100, s.energy + 30); sfx("soft-blanket-rustle-sigh", .7); go("day2"); }
+    if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
     else toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。" : "才剛醒來，先看看手帳吧。");
   }
   else if (k === "plants") toast("種植架：四個空土盆。明天再播種吧。");
@@ -147,11 +150,7 @@ function overlay(title) {
 function diary() {
   const s = own.story;
   overlay(`旅行手帳 · 今日情報 第 ${s.day} 日`);
-  const cards = [
-    ["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"],
-    ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"],
-    ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"],
-  ];
+  const cards = DIARY[Math.min(5, s.day)](s);
   cards.forEach(([c, col, t, d], i) => {
     const y = .22 + i * .15;
     el(.09, y, .82, .13, `background:#fff8e6;border:2px solid #c9a46a;border-left:10px solid ${col};border-radius:10px;z-index:320;transform:rotate(${(i - 1) * .6}deg)`);
@@ -160,6 +159,7 @@ function diary() {
     el(.13, y + .058, .76, .07, `font:500 ${fs(.82)} sans-serif;color:#5b4330;line-height:1.45;z-index:321`, d);
   });
   if (STEPS[s.step] === "camper") button(.2, .8, .6, .075, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 330, 1.05);
+  if (STEPS[s.step] === "morning") button(.2, .8, .6, .075, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 330, 1.05);
 }
 function bag() {
   const s = own.story; overlay("背包");
@@ -178,7 +178,7 @@ function cardFace(i, x, y, w, h, sel, fn) {
   if (fn) btns.push([b, fn]);
   if (ART[c.id]) el(x + .01, y + .005, w - .02, h * .62, `background:url(${ART[c.id]}) center top/contain no-repeat;z-index:321;pointer-events:none`);
   else el(x, y + .01, w, h * .55, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:${rare};z-index:321;pointer-events:none`, c.symbol);
-  el(x, y + h * .64, w, h * .18, `font:900 ${fs(.82)} sans-serif;color:#3b2516;text-align:center;z-index:321;pointer-events:none`, `${c.name}`);
+  el(x, y + h * .64, w, h * .18, `font:900 ${fs(.82)} sans-serif;color:#3b2516;text-align:center;z-index:321;pointer-events:none`, `${c.name}${own.story.cards[i] > 1 ? " Lv" + own.story.cards[i] : ""}`);
   el(x, y + h * .8, w, h * .18, `font:700 ${fs(.62)} sans-serif;color:${rare};text-align:center;z-index:321;pointer-events:none`, `${c.rarity}・${c.role}`);
 }
 function supplies() {
@@ -188,7 +188,7 @@ function supplies() {
     if (s.tickets === 0) return;
     let total = 0; for (const c of CARDS) if (c.weight) total += c.weight;
     let r = Math.random() * total, got = 3; for (let i = 0; i < CARDS.length; i++) { if (!CARDS[i].weight) continue; r -= CARDS[i].weight; if (r <= 0) { got = i; break; } }
-    s.tickets -= 1; if (s.cards[got] > 0) toast(`${CARDS[got].name} 重複，轉為碎片`); else s.cards[got] = 1;
+    s.tickets -= 1; if (s.cards[got] > 0) { s.shards[got] += 1; toast(`${CARDS[got].name} 重複，轉為碎片（${s.shards[got]}）`); } else s.cards[got] = 1;
     reveal = got; sfx("magical-card-reveal-sparkle-chime", .8); haptic("soft"); dirty = true;
   }, s.tickets > 0 ? "hot" : "main", 330, .9);
   el(.52, .25, .4, .05, `font:500 ${fs(.65)} sans-serif;color:#7a6a55;z-index:320;line-height:1.3`, "普通 70%・稀有 25%・特別 5%\n免費測試券，沒有付費");
@@ -204,6 +204,17 @@ function supplies() {
     el(x + .06, .605, .14, .07, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:321;pointer-events:none`);
     el(x, .68, .26, .05, `font:800 ${fs(.72)} sans-serif;color:${c >= 0 ? "#b8432c" : "#8a7a60"};text-align:center;z-index:321;pointer-events:none;line-height:1.2`, c >= 0 ? `${CARDS[c].symbol} ${CARDS[c].name}\n${CARDS[c].skill || CARDS[c].role}` : "空位");
   });
+  if (selCard >= 0 && s.cards[selCard] > 0) {
+    const lv = s.cards[selCard], useShards = s.shards[selCard] >= 2, cost = lv * 25;
+    button(.09, .745, .4, .045, lv >= 5 ? `${CARDS[selCard].name} 已滿級` : `⬆ ${CARDS[selCard].name} Lv${lv + 1}（${useShards ? "2 碎片" : cost + " 金幣"}）`, () => {
+      if (lv >= 5) return; if (useShards) s.shards[selCard] -= 2; else if (s.gold >= cost) s.gold -= cost; else { toast("金幣不夠"); return; }
+      s.cards[selCard] = lv + 1; sfx("magical-card-reveal-sparkle-chime", .6); toast(`${CARDS[selCard].name} 升到 Lv${lv + 1}`); dirty = true;
+    }, "main", 330, .72);
+  }
+  button(.51, .745, .4, .045, s.wall >= 3 ? "防線已加固到頂" : `🪵 加固防線 Lv${s.wall}（木材 6）`, () => {
+    if (s.wall >= 3) return; if (s.items[0] < 6) { toast(`木材不夠（${s.items[0]}/6）`); return; }
+    s.items[0] -= 6; s.wall += 1; sfx("hammering-wooden-planks", .7); toast(`防線 +3，現在 ${NIGHT.base + 3 * s.wall}`); dirty = true;
+  }, "main", 330, .72);
   button(.15, .8, .7, .075, "開始守夜（18:00）▸", () => { sub = ""; s.minute = 1080; go("night"); }, "hot", 330, 1.05);
   if (reveal >= 0) {
     el(0, 0, 1, 1, "background:rgba(20,10,0,.75);z-index:600");
@@ -242,6 +253,21 @@ const LINES = {
 const PICK = ["", "police", "chef", "engineer"];
 function zombieAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zombie}) ${f * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;pointer-events:none;${extra}`); }
 
+function rescueDue(s) { if (s.day !== 3 && s.day !== 5) return 0; const missing = [1, 2, 3].filter((c) => !s.cards[c - 1]); if (missing.length === 0 || missing.length < (s.day === 3 ? 2 : 1)) return 0; return missing[0]; }
+const mainName = (s) => CARDS[s.pick - 1].name;
+const DIARY = {
+  1: () => [["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"], ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"]],
+  2: () => [["高", "#b8432c", "今晚仍需留意防線", "數量比昨晚多。木材可以加固防線。"], ["中", "#b8862c", "林間仍有可收集材料", "木材和藥草，出征前看好體力。"], ["低", "#5b7a4a", "第 3 日・超市被洗劫", "明天雜貨店的罐頭會被搬空。另一個人也會出事。"]],
+  3: () => [["高", "#b8432c", "今晚出現疾跑者", "黃色的感染者，跑得比別人快。"], ["中", "#b8862c", "第 3 日・超市被洗劫", "罐頭價格 ×3，雜貨店今天找不到罐頭。"], ["低", "#5b7a4a", "16:00 又有人會被咬", "狗店長替你留了血清。這次別遲到。"]],
+  4: () => [["高", "#b8432c", "今晚出現跳躍者", "紫色的感染者會一口氣跳過一段路。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "明天下雨，今天能囤就囤。"], ["低", "#5b7a4a", "「別去那間藥局。」", "這行字又出現了，筆跡比上次更深。"]],
+  5: () => [["高", "#b8432c", "今晚出現沼氣者", "綠色的感染者，打在防線上特別痛。"], ["中", "#b8862c", "雨後藥局缺貨", "繃帶價格 ×3，雜貨店今天找不到繃帶。"], ["低", "#5b7a4a", "16:00 最後一個人", "三個人都救回來，房車就滿了。"]],
+};
+const EVENINGS = {
+  2: (s) => [[mainName(s), PICK[s.pick], ({ police: "「今天巡了一圈，鄰居家的狗屋還在。……你家這隻也不錯。」", chef: "「我煮了蘿蔔湯。妹妹以前最討厭蘿蔔。」", engineer: "「我把弩塔的扳機修好了。弟弟以前總愛搶我的扳手。」" })[PICK[s.pick]]], [s.dog === 2 ? "鬼狗店長" : "小狗店長", s.dog === 2 ? "ghostdog" : "dog", s.dog === 2 ? "鬼狗飄在窗邊發呆，月光穿過牠的身體。「……明天，超市會被搬空。我只是隨便說說。」" : "小狗店長把一根骨頭推到你腳邊，趴在門口守著。牠望向超市的方向，低低吠了一聲。"], ["手帳", null, "手帳又多了一行字：「第三天，有人在等你。」"]],
+  3: (s) => [["隊員", null, "新來的隊員坐在角落，盯著房車的燈看了很久。「……這裡，好像以前也來過。」"], [mainName(s), PICK[s.pick], "「多一個人，多一雙手。不過湯要煮兩鍋了。」"], ["手帳", null, "手帳的字跡寫著：「雨會下到第五天。」"]],
+  4: (s) => [["小女孩", "girl", s.cards[1] ? (s.helped ? "小女孩幫廚師洗碗，一邊哼歌。「姐姐說，下雨天要早點睡。」" : "小女孩一直在擦地板。你叫她休息，她愣了很久，小聲說：「我……我想休息。」") : "你又夢到那個抱著背包的小女孩。她還在找姐姐。"], [mainName(s), PICK[s.pick], "「外面有東西在跳。……今晚大家輪流睡吧。」"], ["手帳", null, "「別去那間藥局。」的字跡，又深了一點。"]],
+  5: (s) => [["旁白", null, "三個人第一次坐在同一張桌子吃飯。警察搶最後一塊餅乾，廚師敲了他的手，工程師笑出聲。"], [s.dog === 2 ? "鬼狗店長" : "小狗店長", s.dog === 2 ? "ghostdog" : "dog", s.dog === 2 ? "「……熱鬧死了。」牠嘴上這麼說，卻沒有飄走。" : "小狗店長在三個人腳邊轉圈，最後趴在你的鞋子上睡著了。"], ["手帳", null, "你想翻到下一頁。最後一頁被撕掉了，只剩半行：「這次，記得……」"]],
+};
 const SCENE = {
   alley() { // 抵達的那一刻：喪屍從巷底晃過來，小狗在紙箱裡發抖
     const back = bg(ART.alley);
@@ -307,7 +333,7 @@ const SCENE = {
     el(.09, .13, .82, .1, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.45;z-index:11`, LINES.dossier);
     [0, 1, 2].forEach((i) => {
       const c = CARDS[i], x = .08 + i * .285;
-      cardFace(i, x, .25, .265, .32, false, () => { s.pick = i + 1; if (s.minute < 960) s.minute = 960; sfx("soft-paper-page-turn", .6); go(i === 1 ? "girl" : "jab"); });
+      cardFace(i, x, .25, .265, .32, false, () => { s.pick = i + 1; s.target = i + 1; if (s.minute < 960) s.minute = 960; sfx("soft-paper-page-turn", .6); go(i === 1 ? "girl" : "jab"); });
       el(x, .575, .265, .09, `font:600 ${fs(.62)} sans-serif;color:#6b4423;text-align:center;line-height:1.3;z-index:321`, c.skill);
     });
     el(.05, .7, .9, .06, `font:700 ${fs(.85)} sans-serif;color:#f6ead2;text-align:center;z-index:11;text-shadow:0 2px 4px #000`, "點一張卡 → 16:00 前往教學救援");
@@ -324,17 +350,17 @@ const SCENE = {
     btns[btns.length - 1][1] = () => go(s.pick === 2 ? "jab" : "dayhub");
   },
   jab() { // 注射：指針左右跑，停在亮色區域按下
-    const s = own.story, who = PICK[s.pick], win = s.pick === 2 && !s.helped ? 7 : 10;
+    const s = own.story, tgt = s.target || s.pick, who = PICK[tgt], win = tgt === 2 && !s.helped && s.day === 1 ? 7 : 10;
     bg(ART.alley, "filter:brightness(.8)");
     el(.22, .26, .56, .4, `background:url(${ART[who]}) center bottom/contain no-repeat;z-index:3;filter:saturate(.35) brightness(.85) hue-rotate(60deg);transform:rotate(-8deg)`);
-    el(.05, .06, .9, .08, `display:flex;align-items:center;justify-content:center;text-align:center;font:900 ${fs(1.1)} sans-serif;color:#fff;background:rgba(40,27,18,.85);border:2px solid #c9a46a;border-radius:12px;z-index:10`, `救援 · ${CARDS[s.pick - 1].name}：看準亮色區域，按下注射`);
+    el(.05, .06, .9, .08, `display:flex;align-items:center;justify-content:center;text-align:center;font:900 ${fs(1.1)} sans-serif;color:#fff;background:rgba(40,27,18,.85);border:2px solid #c9a46a;border-radius:12px;z-index:10`, `救援 · ${CARDS[tgt - 1].name}：看準亮色區域，按下注射`);
     const clock = el(.05, .15, .9, .05, `font:800 ${fs(1)} sans-serif;color:#ffd99a;text-align:center;z-index:10;text-shadow:0 2px 4px #000`, "");
     el(.08, .7, .84, .06, "background:#2b1d14;border:3px solid #c9a46a;border-radius:10px;z-index:10");
     el(.08 + .84 * .38, .705, .84 * .24, .05, "background:linear-gradient(#9ff0c8,#3fbf86);border-radius:6px;z-index:11;box-shadow:0 0 14px #5fe0a0");
     const needle = el(.1, .69, .02, .08, "z-index:12");
     let p = 0, dir = 1, left = win;
     button(.25, .8, .5, .09, "💉 注射", () => {
-      if (p >= .38 && p <= .62) { s.cards[s.pick - 1] = Math.max(1, s.cards[s.pick - 1]); if (s.lanes[0] + s.lanes[1] + s.lanes[2] === 0) s.lanes[1] = s.pick; s.serum = 0; sfx("syringe-injection-hiss-click", .9); haptic("heavy"); go("rescued"); }
+      if (p >= .38 && p <= .62) { s.cards[tgt - 1] = Math.max(1, s.cards[tgt - 1]); if (s.lanes[1] === 0) s.lanes[1] = tgt; else if (s.lanes[0] === 0) s.lanes[0] = tgt; else if (s.lanes[2] === 0) s.lanes[2] = tgt; s.serum = 0; sfx("syringe-injection-hiss-click", .9); haptic("heavy"); go("rescued"); }
       else { sfx("soft-error-buzz", .5); toast("再靠近亮色區域一些；教學不會消耗額外血清。"); }
     }, "hot", 420, 1.4);
     upd = (dt) => {
@@ -345,12 +371,12 @@ const SCENE = {
     };
   },
   rescued() {
-    const s = own.story, who = PICK[s.pick];
+    const s = own.story, tgt = s.target || s.pick, who = PICK[tgt];
     bg(ART.alley, "filter:brightness(1.05)");
     el(.22, .24, .56, .44, `background:url(${ART[who]}) center bottom/contain no-repeat;z-index:3;animation:up .6s ease-out;@keyframes up{0%{transform:translateY(40px) scale(.9);opacity:.3}100%{transform:none;opacity:1}}`);
-    el(.05, .08, .9, .07, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.2)} sans-serif;color:#ffd27a;background:rgba(40,27,18,.85);border:2px solid #e0b46a;border-radius:12px;z-index:10`, `取得戰鬥卡：${CARDS[s.pick - 1].symbol} ${CARDS[s.pick - 1].name}`);
-    dialog(CARDS[s.pick - 1].name, who, LINES["rescued_" + who]);
-    btns[btns.length - 1][1] = () => go(s.pick === 2 ? "reunion" : "girl");
+    el(.05, .08, .9, .07, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.2)} sans-serif;color:#ffd27a;background:rgba(40,27,18,.85);border:2px solid #e0b46a;border-radius:12px;z-index:10`, `取得戰鬥卡：${CARDS[tgt - 1].symbol} ${CARDS[tgt - 1].name}`);
+    dialog(CARDS[tgt - 1].name, who, LINES["rescued_" + who]);
+    btns[btns.length - 1][1] = () => go(s.day === 1 ? (tgt === 2 ? "reunion" : "girl") : tgt === 2 ? "reunion" : "dayhub");
   },
   reunion() {
     const s = own.story;
@@ -360,7 +386,11 @@ const SCENE = {
     dialog("廚師", "chef", s.helped ? LINES.reunion_true : LINES.reunion_false);
     btns[btns.length - 1][1] = () => go("dayhub");
   },
-  dayhub() { camper("出門搜刮一次，傍晚前回來", ["出門搜刮 ▸", () => go("expedition")]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  dayhub() {
+    const s = own.story, due = rescueDue(s);
+    if (due) camper(`16:00 手帳說的人會被咬：去救${CARDS[due - 1].name}`, ["16:00 救援 ▸", () => { s.target = due; go("rescue2"); }]);
+    else if (!s.scav) camper("出門搜刮一次，傍晚前回來", ["出門搜刮 ▸", () => go("expedition")]);
+    else camper("回物資籃旁整備今晚", ["據點管理 ▸", () => go("prep")]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   expedition() {
     const s = own.story; bg(ART.road, "filter:brightness(.6)");
     hud("選一個地點搜刮（只去一次）");
@@ -372,8 +402,10 @@ const SCENE = {
         for (let j = 0; j < 13; j++) s.got[j] = 0;
         for (const [it, a, z] of site.sure) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
         for (const [it, pr, a, z] of site.drops) if (Math.random() < pr) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
+        if (s.day === 3 && i === 0) s.got[6] = 0; // 超市被洗劫：今天沒有罐頭
+        if (s.day === 5 && i === 0) s.got[8] = 0; // 雨後藥局缺貨：今天沒有繃帶
         for (let j = 0; j < 13; j++) s.items[j] += s.got[j];
-        s.site = i; s.minute = Math.min(1060, s.minute + site.minutes); s.energy -= site.energy;
+        s.site = i; s.scav = true; s.minute = Math.min(1060, Math.max(s.minute, 600) + site.minutes); s.energy -= site.energy;
         sfx("rummaging-through-wooden-crate", .8); go("loot");
       }]);
       el(.07, y + .012, .3, .196, `background:url(${ART[site.art]}) center/cover;border-radius:10px;z-index:11;pointer-events:none`);
@@ -381,6 +413,7 @@ const SCENE = {
       el(.4, y + .07, .53, .07, `font:500 ${fs(.78)} sans-serif;color:#5b4330;line-height:1.4;z-index:11;pointer-events:none`, site.text);
       el(.4, y + .15, .53, .04, `font:800 ${fs(.8)} sans-serif;color:#b8432c;z-index:11;pointer-events:none`, `⏱ ${site.minutes} 分   ⚡ -${site.energy}`);
     });
+    if (s.day === 3 || s.day === 5) el(.05, .845, .9, .035, `font:700 ${fs(.75)} sans-serif;color:#ffd99a;text-align:center;text-shadow:0 2px 3px #000;z-index:220`, s.day === 3 ? "第 3 日・超市被洗劫：雜貨店今天沒有罐頭" : "第 5 日・雨後藥局缺貨：雜貨店今天沒有繃帶");
     button(.3, .88, .4, .06, "◂ 回房車", () => go("dayhub"), "ghost", 220, .9);
   },
   loot() {
@@ -400,11 +433,29 @@ const SCENE = {
   },
   prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
+  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：走到藤椅，翻開今天的手帳`, null); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  rescue2() {
+    const s = own.story, tgt = s.target, who = PICK[tgt];
+    bg(ART.alley, "filter:brightness(1.15) sepia(.25)");
+    el(.25, .3, .5, .38, `background:url(${ART[who]}) center bottom/contain no-repeat;z-index:3;filter:saturate(.5) brightness(.9)`);
+    s.minute = Math.max(s.minute, 960);
+    dialog("手帳", null, `第 ${s.day} 日 16:00。手帳寫的時間到了，${CARDS[tgt - 1].name}倒在巷口。狗店長替你留了一支血清（主線保底）。`, [["拿出血清 ▸", () => go("jab")]]);
+  },
+  chapter2end() {
+    const s = own.story;
+    el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0;filter:brightness(.5) hue-rotate(200deg) saturate(.7)`);
+    [1, 2, 3].forEach((c, i) => { if (s.cards[c - 1]) el(.05 + i * .3, .58, .3, .2, `background:url(${ART[PICK[c]]}) center bottom/contain no-repeat;z-index:3`); });
+    el(.08, .1, .84, .44, "background:rgba(241,226,194,.96);border:4px solid #6b4423;border-radius:16px;z-index:10");
+    el(.1, .13, .8, .06, `font:900 ${fs(1.3)} sans-serif;color:#4a2f1c;text-align:center;z-index:11`, "第二章・共同生活　完");
+    const owned = CARDS.filter((c, i) => s.cards[i] > 0).map((c, i) => c.name).join("、");
+    el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `守住了五個夜晚。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n第三章（第 6～10 日）待續……`);
+    button(.25, .47, .5, .055, "從序章重新開始", () => { s.step = I("day2"); dirty = true; }, "ghost", 420, .85);
+  },
   report() {
     const s = own.story; bg(ART.night, "filter:brightness(.7)");
     el(.08, .14, .84, .5, "background:rgba(241,226,194,.97);border:4px solid #6b4423;border-radius:16px;z-index:10;animation:pop .5s both;@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}");
     el(.1, .17, .8, .07, `font:900 ${fs(1.6)} sans-serif;color:#b8432c;text-align:center;z-index:11`, "守住了！");
-    el(.1, .25, .8, .04, `font:700 ${fs(.85)} sans-serif;color:#5b4330;text-align:center;z-index:11`, "第一夜 · 戰報");
+    el(.1, .25, .8, .04, `font:700 ${fs(.85)} sans-serif;color:#5b4330;text-align:center;z-index:11`, s.day === 1 ? "第一夜 · 戰報" : `第 ${s.day} 夜 · 戰報`);
     [[0, `木材 +${NIGHT.rewardWood}`], [-1, `招募券 +${NIGHT.rewardTickets}`], [-2, `金幣 +${NIGHT.rewardGold}`]].forEach(([it, t], i) => {
       const y = .31 + i * .085;
       if (it >= 0) el(.22, y, .1, .1 * W / H, `background:url(${ART.items}) 0% 0%/400% 400% no-repeat;z-index:11`);
@@ -418,9 +469,9 @@ const SCENE = {
     el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0;filter:brightness(.5) hue-rotate(200deg) saturate(.7)`);
     el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 40%, rgba(255,190,110,.25), rgba(10,14,40,.5));z-index:1");
     el(.3, .36, .4, .34, `background:url(${ART[who]}) center bottom/contain no-repeat;z-index:3;filter:brightness(.85)`);
-    const seq = [[CARDS[s.pick - 1].name, who, LINES["night_" + who]], ["手帳", null, "手帳上「入夜有感染者接近」那一行，墨跡慢慢變深了。預告應驗了。"], ["手帳", null, LINES.outcome]];
+    const seq = s.day === 1 ? [[CARDS[s.pick - 1].name, who, LINES["night_" + who]], ["手帳", null, "手帳上「入夜有感染者接近」那一行，墨跡慢慢變深了。預告應驗了。"], ["手帳", null, LINES.outcome]] : EVENINGS[Math.min(5, s.day)](s);
     let i = 0;
-    const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "別去那間藥局。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
+    const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "別去那間藥局。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
     show();
   },
   evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
@@ -432,12 +483,14 @@ const SCENE = {
     el(.1, .23, .8, .06, `font:900 ${fs(1.4)} sans-serif;color:#4a2f1c;text-align:center;z-index:11`, "第 2 日 08:00");
     el(.1, .3, .8, .05, `font:800 ${fs(1)} sans-serif;color:#b8432c;text-align:center;z-index:11`, "第一章 · 重生與救援　完");
     const owned = CARDS.filter((c, i) => s.cards[i] > 0).map((c) => c.name).join("、");
-    el(.12, .37, .76, .18, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `小狗：${s.dog === 1 ? "活狗店長" : "鬼狗店長"}\n小女孩：${s.helped ? "幫了她" : "沒停下"}\n隊員：${owned}\n體力 ${s.energy}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n第二章（第 2～5 日）待續……`);
-    button(.2, .56, .6, .06, "從序章重新開始", () => {
-      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0 });
+    el(.12, .37, .76, .18, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `小狗：${s.dog === 1 ? "活狗店長" : "鬼狗店長"}\n小女孩：${s.helped ? "幫了她" : "沒停下"}\n隊員：${owned}\n體力 ${s.energy}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n第二章・共同生活（第 2～5 日）`);
+    button(.2, .56, .6, .06, "開始第 2 日 ▸", () => go("morning"), "hot", 420, 1);
+    button(.25, .66, .5, .05, "從序章重新開始", () => {
+      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0 });
+      for (let j = 0; j < 9; j++) s.shards[j] = 0;
       const st = [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1]; for (let j = 0; j < 13; j++) { s.items[j] = st[j]; s.got[j] = 0; } for (let j = 0; j < 9; j++) s.cards[j] = 0; for (let j = 0; j < 3; j++) s.lanes[j] = 0;
       t0 = now; dirty = true;
-    }, "main", 420, .95);
+    }, "ghost", 420, .8);
     upd = () => { fade.style = pos(0, 0, 1, 1) + `z-index:2;pointer-events:none;background:rgba(0,0,0,${Math.max(0, 1 - (now - t0) / 2)})`; };
   },
 };
@@ -448,7 +501,8 @@ function nightScene() {
   bg(ART.night);
   const laneX = (l, y) => [.2, .51, .82][l] + ([-.07, .01, .04][l]) * (y - .14) / .56;
   const BASEY = .68;
-  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); el(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 0) { if (ART[CARDS[c].id]) el(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); el(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null }; });
+  const day = s.day, maxBase = NIGHT.base + 3 * s.wall, zhp = nightHp(day), count = nightCount(day), per = count / 3;
+  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); el(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 0) { if (ART[CARDS[c].id]) el(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); el(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null, lv: c >= 0 ? s.cards[c] : 1 }; });
   const laneTap = [0, 1, 2].map((l) => { const b = el(laneX(l, .4) - .14, .12, .28, .58, "z-index:60", undefined, true); return b; });
   el(.03, .015, .94, .06, "background:rgba(20,18,40,.8);border:2px solid #8a8ac0;border-radius:12px;z-index:200");
   const waveTxt = el(.06, .022, .4, .045, `font:900 ${fs(1)} sans-serif;color:#e8e4ff;z-index:201;display:flex;align-items:center`, "");
@@ -461,12 +515,13 @@ function nightScene() {
   const sup = button(.25, .9, .5, .065, "", () => {}, "hot", 220, .95);
   const hint = el(.05, .085, .9, .04, `font:700 ${fs(.8)} sans-serif;color:#e8e4ff;text-align:center;text-shadow:0 2px 3px #000;z-index:200`, "弩塔自動射擊・冷卻好了點一條路支援補刀");
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
-  let base = NIGHT.base, clock = 0, supCd = 0, healT = 0, ended = 0, bannerUntil = 1.8, lost = false;
+  let base = maxBase, clock = 0, supCd = 0, healT = 0, ended = 0, bannerUntil = 1.8, lost = false;
   const plan = [];
   const order = [[0, 1, 2], [0, 0, 2], [2, 2, 1]]; // 第二、三波有一路連來兩隻：弩塔來不及，要補刀
-  for (let w = 0; w < NIGHT.waves; w++) for (let i = 0; i < NIGHT.perWave; i++) plan.push({ t: 2.5 + w * 15 + i * 3.2, lane: order[w][i], wave: w + 1 });
+  let k = 0, start = 2.5;
+  for (let w = 0; w < NIGHT.waves; w++) { for (let i = 0; i < per; i++) plan.push({ t: start + i * (day === 1 ? 3.2 : 2.6), lane: day === 1 ? order[w][i] : (i * 2 + w) % 3, wave: w + 1, kind: kindOf(day, k++) }); start += per * (day === 1 ? 3.2 : 2.6) + 6; }
   let wave = 0, next = 0; const zs = [], fx = [];
-  banner.text = "第一夜 · 18:00"; sfx("distant-zombie-horde-moans", .7);
+  banner.text = day === 1 ? "第一夜 · 18:00" : `第 ${day} 夜 · 18:00`; sfx("distant-zombie-horde-moans", .7);
   const strike = (l) => {
     if (supCd > 0 || ended) return;
     let best = null; for (const z of zs) if (z.lane === l && z.hp > 0 && (!best || z.y > best.y)) best = z;
@@ -482,7 +537,8 @@ function nightScene() {
     while (next < plan.length && clock >= plan[next].t) {
       const p = plan[next++];
       if (p.wave !== wave) { wave = p.wave; banner.text = `第 ${wave} 波`; bannerUntil = 1.6; sfx("zombie-low-raspy-groan", .7); }
-      zs.push({ lane: p.lane, y: .14, hp: NIGHT.hp, b: el(0, 0, .1, .1, ""), atk: 0, flash: 0, f: Math.random() * 4 });
+      const kd = KINDS[p.kind];
+      zs.push({ lane: p.lane, y: .14, hp: zhp * kd.hp, kind: p.kind, kd, b: el(0, 0, .1, .1, ""), atk: 0, flash: 0, f: Math.random() * 4 });
     }
     // 弩塔：每秒一箭打本路最前面的；隊員加成
     for (const tw of towers) {
@@ -490,23 +546,23 @@ function nightScene() {
       let best = null; for (const z of zs) if (z.lane === tw.l && z.hp > 0 && z.y > .18 && (!best || z.y > best.y)) best = z;
       if (!best) continue;
       tw.cd = 1;
-      const dmg = NIGHT.baseDps + (tw.card ? tw.card.power * .6 : 0);
+      const dmg = NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0);
       best.hp -= dmg; best.flash = .12;
       if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0) z.hp -= dmg * NIGHT.splash;
       fx.push({ b: el(0, 0, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none"), t: 0, bolt: true, x0: laneX(tw.l, .72), y0: .72, x1: laneX(tw.l, best.y), y1: best.y - .05 });
       sfx("crossbow-bolt-twang", .35);
     }
-    if (towers.some((tw) => tw.card && ["chef", "medic"].includes(tw.card.id))) { healT += dt; if (healT >= NIGHT.healEvery) { healT = 0; if (base < NIGHT.base) { base += 1; puff(.5, .72, "♨"); } } }
+    if (towers.some((tw) => tw.card && ["chef", "medic"].includes(tw.card.id))) { healT += dt; if (healT >= NIGHT.healEvery) { healT = 0; if (base < maxBase) { base += 1; puff(.5, .72, "♨"); } } }
     supCd = Math.max(0, supCd - dt);
     for (let i = zs.length - 1; i >= 0; i--) {
       const z = zs[i];
       if (z.hp <= 0) { puff(laneX(z.lane, z.y), z.y - .06, "✦"); sfx("cartoon-poof-small", .6); destroy(z.b); zs.splice(i, 1); continue; }
       const slow = towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
-      if (z.y < BASEY) { z.y = Math.min(BASEY, z.y + dt * (BASEY - .14) / NIGHT.travel * slow); z.f += dt * 5 * slow; }
-      else { z.atk -= dt; if (z.atk <= 0) { z.atk = 1.5; base -= NIGHT.damage; sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
+      if (z.y < BASEY) { z.y = Math.min(BASEY, z.y + dt * (BASEY - .14) / NIGHT.travel * slow * z.kd.speed); z.f += dt * 5 * slow * z.kd.speed; if (z.kind === "jump" && !z.jumped && z.y > .4) { z.jumped = true; z.y = Math.min(BASEY, z.y + .09); puff(laneX(z.lane, z.y), z.y - .1, "↷"); sfx("cartoon-jump-boing", .4); } }
+      else { z.atk -= dt; if (z.atk <= 0) { z.atk = 1.5; base -= z.kd.damage; sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
       z.flash = Math.max(0, z.flash - rdt);
       const k = .55 + .45 * (z.y - .14) / .56;
-      zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : "filter:brightness(.9);"}`);
+      zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint};`}`);
     }
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += rdt;
@@ -515,8 +571,8 @@ function nightScene() {
     }
     base = Math.max(0, base);
     waveTxt.text = `第 ${Math.max(1, wave)}/${NIGHT.waves} 波`;
-    hpBar.style = pos(.46, .03, .3 * base / NIGHT.base, .03) + `background:${base < 5 ? "#ff4a3a" : "#e0703c"};border-radius:6px;z-index:202`;
-    hpTxt.text = `防線 ${base}/${NIGHT.base}`;
+    hpBar.style = pos(.46, .03, .3 * base / maxBase, .03) + `background:${base < 5 ? "#ff4a3a" : "#e0703c"};border-radius:6px;z-index:202`;
+    hpTxt.text = `防線 ${base}/${maxBase}`;
     sup.text = supCd > 0 ? `支援補刀 ${supCd.toFixed(1)}s` : "支援補刀：點一條路！";
     if (!ended && base <= 0) { ended = clock; lost = true; paused = false; banner.text = "防線被突破"; bannerUntil = 99; sfx("sad-low-horn-defeat", .7); s.lost += 1;
       button(.2, .45, .6, .075, "調整隊伍，重試", () => { sub = "supplies"; s.minute = 1050; go("prep"); }, "hot", 420, 1);
