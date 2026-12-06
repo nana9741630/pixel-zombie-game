@@ -597,7 +597,7 @@ export function step(dt) {
     SCENE[STEPS[s.step]]();
     frame();
   }
-  for (const [b, fn] of btns) if (b.press && b.press.pressed) { fn(); break; }
+  for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { fn(); break; } } // 最上面（最後畫的）先接
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
