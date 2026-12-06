@@ -176,7 +176,7 @@ function furnPut(s, i, u, v) { const f = FURN[i], a = Math.max(1, Math.round(u *
 function furnRect(s, i) { const f = FURN[i], [u, v] = furnUV(s, i), w = f.w * CAM.z, h = w * f.ar * W / H, [bx, by] = F(u, v), [fx, fy0] = P(bx, by), fy = fy0 + (f.flat ? h / 2 : h * .14); return { x: fx - w / 2, y: fy - h, w, h, fx, fy, u, v }; }
 function furnGo(s, i) { const [u, v] = furnUV(s, i); return [Math.max(0, Math.min(1, u + (u > .5 ? -.28 : .28))), Math.max(0, Math.min(1, v))]; }
 let decorSel = -1;
-function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .265 * CAM.z]; }
+function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .42 * CAM.z]; } // 人物跟家具、車窗同比例：窗台約在胸口（創作者：不要像小人國）。上一版 .265
 function clampUV(u, v) { return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]; }
 function camper(goal, door, night) {
   if (outside && !sub.startsWith("cook") && sub !== "farm") return campScene(goal, door, night);
@@ -435,9 +435,9 @@ function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { b
 // ---------- 家具互動動畫：爬上床蓋被子、坐進藤椅翻書、在爐前攪鍋（演完才進下一步）----------
 // 位置是新車廂圖上的畫面比例；ART.heroActs 是 4x3：列＝睡覺／看書／煮飯，欄＝四格。秒數是我的
 const ACTS = {
-  bed: { row: 0, x: .2, y: .5, w: .1, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
-  chair: { row: 1, x: .83, y: .6, w: .09, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
-  kitchen: { row: 2, x: .72, y: .49, w: .08, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
+  bed: { row: 0, x: .2, y: .5, w: .158, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
+  chair: { row: 1, x: .83, y: .6, w: .142, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
+  kitchen: { row: 2, x: .72, y: .49, w: .126, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
 };
 let actAnim = null;
 function animTick(hero, ab, az, adim, night) {
