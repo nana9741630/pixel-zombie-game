@@ -527,14 +527,15 @@ function camper(goal, door, night) {
       const hh = HUMAN(), cyc = now * 1.4, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, s = hh / 490, kx = s * H / W, dk = night ? "brightness(.75) " : "";
       let [ax, ay] = P(...F(.5, 1.45)); ay -= hh * .7;
       const rl = ax - 840 * kx, rt = ay - 80 * s;
-      move(outZ.pole, rl, rt, 1120 * kx, 1280 * s, `z-index:146;pointer-events:none;background:url(${ART.rearRig}) center/100% 100% no-repeat;filter:${dk}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
+      move(outZ.pole, rl + 16 * kx, rt - 277 * s, 1024 * kx, 1536 * s, `z-index:146;pointer-events:none;background:url(${ART.rearRig}) center/100% 100% no-repeat;filter:${dk}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
       // 喪屍跟人一樣高（創作者：比例錯了）：圖格 520 高裡身體佔 70～475，照身體高度放大；腳踩在帶子中線
-      const fx = rl + 535 * kx, fy = rt + 925 * s, /* 往帶子後段退一點，肉跟喪屍分開看得到（創作者：喪屍後退一點）。上一版 575／835 */ hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
+      const fx = rl + 427 * kx, fy = rt + 765 * s, /* 站在帶子後段、朝車頭跑 */ /* 往帶子後段退一點，肉跟喪屍分開看得到（創作者：喪屍後退一點）。上一版 575／835 */ hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
       move(outZ.zb, fx - wz / 2, fy - hz * 475 / 520, wz, hz, `z-index:148;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
       // 肉吊在桿尾、帶子正上方，就在喪屍臉前面（創作者：肉在哪裡）
       const mh = 320 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6; // 放大，拉遠也看得出是肉（創作者：肉被擋住，看不出牠在做什麼）
-      move(outZ.meat, rl + 695 * kx - mw / 2, rt + 217 * s, mw, mh, `z-index:149;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
-      for (const k of ["rope", "dust"]) if (outZ[k].style !== undefined && outZ[k]._off !== 1) { move(outZ[k], 0, 0, 0, 0, "display:none"); outZ[k]._off = 1; } }
+      move(outZ.meat, rl + 494 * kx - mw / 2, rt + 40 * s, mw, mh, `z-index:149;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+      move(outZ.rope, rl + 494 * kx - 1.5 * s, rt + 5 * s, 3 * s, 40 * s, "z-index:149;pointer-events:none;background:repeating-linear-gradient(#5a6066 0 4px,#9aa2a8 4px 7px);border-radius:2px"); outZ.rope._off = 0; // 吊環到肉的短鏈子
+      for (const k of ["dust"]) if (outZ[k].style !== undefined && outZ[k]._off !== 1) { move(outZ[k], 0, 0, 0, 0, "display:none"); outZ[k]._off = 1; } }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
