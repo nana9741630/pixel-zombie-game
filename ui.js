@@ -489,7 +489,7 @@ function harvest(i, quiet) {
 // ---------- 小廚房：火候料理（照雛形 cook.js：下鍋／慢燉／收火三段，指針進亮色區時按）----------
 let cook = null, cookTick = null, kFade = true;
 const cookPos = (t, sp) => { const p = ((t * sp) % 2 + 2) % 2; return p <= 1 ? p : 2 - p; };
-const cookQuality = (sc) => sc >= COOK.perfect ? "完美火候" : sc >= COOK.good ? "香氣十足" : "家常滋味";
+const cookQuality = (sc) => sc < 30 ? "燒焦了" : sc >= COOK.perfect ? "完美火候" : sc >= COOK.good ? "香氣十足" : "家常滋味";
 // 小廚房場景：點廚房整個畫面換成廚具區近景，在爐子前直接煮（不跳視窗）
 function kitchenScene(goal, night) {
   const tint = night ? "filter:brightness(.6) saturate(.75) hue-rotate(200deg);" : "";
@@ -558,7 +558,7 @@ function cookPanel() {
       c.fb = `${st.name} ${sc} 分 · ${sc >= 85 ? "剛剛好！" : sc >= 55 ? "香氣出來了。" : "沒關係，下一次抓準一點。"}`;
       if (c.scores.length === 3) {
         const avg = Math.round(c.scores.reduce((a, b) => a + b, 0) / 3), dsh = c.dish !== undefined, r = dsh ? DISHES[c.dish] : COOK.recipes[c.recipe];
-        let bowls = (avg >= COOK.perfect ? 2 : 1) + (r.bonus || 0);
+        let bowls = avg < 30 ? 0 : (avg >= COOK.perfect ? 2 : 1) + (r.bonus || 0); // 平均不到 30 分燒焦，材料用掉、沒有湯（我的數字）
         if (!c.practice) { if (!r.need.every(([it, n]) => s.items[it] >= n)) { toast("材料不見了，這鍋沒煮成"); cook = null; dirty = true; return; } for (const [it, n] of r.need) s.items[it] -= n; if (dsh) s.dish[c.dish] = Math.min(250, s.dish[c.dish] + bowls); else s.items[soup] += bowls; qInc(s, 2); s.minute = Math.min(1430, s.minute + COOK.minutes); }
         cook = { phase: "done", avg, bowls, practice: c.practice, scores: c.scores, name: r.name, dish: c.dish };
         sfx("magical-card-reveal-sparkle-chime", .7);
@@ -581,8 +581,8 @@ function cookPanel() {
     el(.09, .625, .82, .04, `font:800 ${fs(.9)} sans-serif;color:#4a2f1c;text-align:center;z-index:320`, `${c.scores.join("・")} → 平均 ${c.avg} 分`);
     if (!c.practice && c.dish !== undefined) el(.36, .672, .12, .06, `display:flex;align-items:center;justify-content:center;font-size:${fs(2.2)};z-index:321;animation:pop .5s .2s both`, DISHES[c.dish].ic);
     else if (!c.practice) el(.38, .675, .1, .1 * W / H, `background:url(${ART.items}) ${(soup % 4) * 33.333}% ${Math.floor(soup / 4) * 33.333}%/400% 400% no-repeat;z-index:321;animation:pop .5s .2s both`);
-    el(.5, .69, .4, .05, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, c.practice ? "（練習，不出湯）" : c.dish !== undefined ? `${c.name} +${c.bowls}` : `熱湯 +${c.bowls}`);
-    el(.09, .77, .82, .05, `font:500 ${fs(.78)} sans-serif;color:#7a6a55;text-align:center;z-index:320`, c.practice ? "抓到手感了，就用真材料煮一鍋吧。" : `${c.name}煮好了，香味飄滿整台房車。`);
+    el(.5, .69, .4, .05, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, c.practice ? "（練習，不出湯）" : !c.bowls ? "鍋底焦黑 0 碗" : c.dish !== undefined ? `${c.name} +${c.bowls}` : `熱湯 +${c.bowls}`);
+    el(.09, .77, .82, .05, `font:500 ${fs(.78)} sans-serif;color:#7a6a55;text-align:center;z-index:320`, c.practice ? "抓到手感了，就用真材料煮一鍋吧。" : !c.bowls ? "指針停在亮綠色區裡再按，平均 30 分以上才煮得成。" : `${c.name}煮好了，香味飄滿整台房車。`);
     button(.25, .84, .5, .07, "收下 ▸", () => { cook = c.dish !== undefined ? { phase: "book" } : null; dirty = true; }, "hot", 330, 1);
     cookTick = null;
   }
@@ -1358,7 +1358,7 @@ function mapScene() {
   }
   PLACES.forEach((p, i) => {
     const [x, y] = mapXY(p.u, p.v), here = i === from, done = p.kind !== "home" && (s.visited >> i) & 1, sel = i === pickPlace;
-    const r = .055, b = el(x - r, y - .045, r * 2, .07, `border-radius:50%;z-index:${sel ? 40 : 30};${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, undefined, true);
+    const b = el(x - .105, y - .05, .21, .1, `border-radius:14px;z-index:${sel ? 40 : 30};${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, undefined, true);
     btns.push([b, () => { if (mapTrip) return; pickPlace = i; sfx("soft-paper-page-turn", .4); dirty = true; }]);
     const lx = Math.max(.01, Math.min(MX + MW - .2, x - .1));
     el(lx, y + .02, .2, .026, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
@@ -1422,7 +1422,7 @@ function mapScene() {
       zombieAt(b, x, SY + SH * .95 + (j % 2) * .006, zh, Math.floor(now * 6 + j) % 4, `z-index:156;transform:scaleX(-1);${x > 1.1 ? "display:none;" : ""}`);
     }));
     move(warn, .45, SY + SH * .08, .5, .03, warnOn ? `display:flex;align-items:center;justify-content:center;background:#b8282a;color:#fff;border-radius:8px;font:900 ${fs(.68)} sans-serif;z-index:161;pointer-events:none;opacity:${.7 + .3 * Math.sin(now * 12)}` : "display:none", );
-    warn.text = "❗ 前方屍群：按「加速撞」";
+    warn.text = "❗ 前方屍群：按左下「🚐 加速撞」";
     const passing = evs.filter((e) => e.prog > k && e.prog < 1)[0];
     roadLabel.text = running ? `🚐 ${PLACES[from].name} → ${PLACES[dest].name}${passing ? `　途經 ${PLACES[passing.i].name}` : ""}` : `停靠：${PLACES[from].name}`;
   };
@@ -1552,7 +1552,7 @@ function chaseScene() {
   const info = el(.05, .162, .62, .032, `font:800 ${fs(.7)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "");
   button(.7, .162, .25, .04, "跳過 ▸", () => { R.skip = true; }, "ghost", 210, .75);
   const combo = el(.1, .23, .8, .08, "display:none");
-  const warn = el(.2, .3, .6, .04, "display:none", "❗ 前方屍群：換到牠那道按「💨 衝撞」");
+  const warn = el(.2, .3, .6, .04, "display:none", "❗ 前方感染者：按住下面「💨 按住衝」撞飛");
   const ring = el(.53, .835, .44, .12, "display:none");
   const shift = (d) => { const nl = Math.max(-1, Math.min(1, R.lane + d)); if (nl === R.lane) { haptic("soft"); return; } R.lane = nl; sfx("quick-whoosh-swing", .45); haptic("soft"); };
   const lB = button(.165, .875, .175, .085, "◀", () => shift(-1), "main", 220, 1.6);
@@ -1576,9 +1576,9 @@ function chaseScene() {
     if (o.pack >= 0) packDone(o.pack);
   }
   function grab(o) {
-    o.done = 2; R.slow = 1.2; s.energy = Math.max(0, s.energy - D.hurt);
+    o.done = 2; R.slow = 1.2; const pk = o.pack >= 0; if (pk) s.energy = Math.max(0, s.energy - D.hurt);
     sfx("zombie-hands-slapping-on-metal-van", .9); sfx("zombie-low-raspy-groan", .5); haptic("heavy");
-    flashT = .45; flashCol = "rgba(200,20,20,.45)"; toast(`沒加速，被扒住車身・⚡-${D.hurt}`);
+    flashT = .45; flashCol = "rgba(200,20,20,.45)"; toast(pk ? `沒衝撞，被屍群扒住車身・⚡-${D.hurt}　按住下面「💨」` : "被一隻扒了一下，車慢下來了・按住「💨」撞飛牠");
     if (o.pack >= 0) packDone(o.pack);
   }
   upd = (dt) => {
@@ -2041,7 +2041,7 @@ function driveScene() {
       z.cd = Math.max(0, z.cd - dt); z.f += dt * 5;
       if (d < .022) {
         if (sp >= D.hitSpeed) hit(z, sp);
-        else if (z.cd <= 0) { z.cd = 1.5; z.u -= ddx / d * .02; z.v -= ddy / d * .02; s.energy = Math.max(0, s.energy - D.hurt); sfx("zombie-hands-slapping-on-metal-van", .8); haptic("heavy"); flashT = .35; flashCol = "rgba(200,20,20,.45)"; toast(`太慢了，被扒住車身・⚡-${D.hurt}　加速再撞！`); }
+        else if (z.cd <= 0) { z.cd = 1.5; z.u -= ddx / d * .02; z.v -= ddy / d * .02; s.energy = Math.max(0, s.energy - D.hurt); sfx("zombie-hands-slapping-on-metal-van", .8); haptic("heavy"); flashT = .35; flashCol = "rgba(200,20,20,.45)"; toast(`太慢了，被扒住車身・⚡-${D.hurt}　開快一點再撞！`); }
       }
       const [x, y] = toScr(z.u, z.v, cu, cv);
       zombieAt(b, x, y, .07, Math.floor(z.f) % 4, y < VY + .05 || y > VY + VH + .02 || x < -.05 || x > 1.05 ? "display:none" : `z-index:${40 + Math.round(y * 30)};${z.u > S.u ? "transform:scaleX(-1);" : ""}filter:drop-shadow(0 2px 1px rgba(0,0,0,.5))${chase ? " drop-shadow(0 0 4px #ff3a20)" : ""}`);
@@ -2607,7 +2607,7 @@ const MINI = {
       const by = ty + sw * W / H + .03;
       if (m.w.id === "sun") button(.06, by, .38, .058, `↩ 撤回（${m.undo}）`, () => MINI.flip.doUndo(m), m.undo && m.lastTile >= 0 ? "hot" : "main", 220, .8);
       if (m.w.id === "wind") button(.06, by, .38, .058, `🌪 洗牌（${m.mix}）`, () => MINI.flip.doMix(m), m.mix ? "hot" : "main", 220, .8);
-      el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `${m.w.icon} ${m.w.tip}\n灰色的被壓住，先拿上面的。`);
+      el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `三個一樣就消掉・格子滿了就收工\n${m.w.icon} ${m.w.tip}・灰色的被壓住`);
       if (m.pop && now - m.pop < .9) upd = () => { if (now - m.pop >= .9) dirty = true; };
     },
     drawPick(m, s) {
