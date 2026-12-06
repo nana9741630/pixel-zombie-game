@@ -115,13 +115,18 @@ const MATE_RV = [ // 三台各隔開一個車身寬，不再互相壓到（創�
 const STATIONS = [
   { k: "saw", n: "砍柴機", ic: "🪵", item: 0, at: [100, 2130], me: [420, 2160], verb: "劈柴", snd: "cdn/sfx-axe-chopping-wood-log.mp3", img: "zsaw", w: 720, max: 3,
     // 合作：一隻在大轉輪裡追肉（轉輪帶凸輪舉斧頭砸木樁）、一隻踩小跑步機把木頭送上砧板、一隻在木頭架旁追肉推木頭下滑（我的設計）
-    slots: [[450, 640, 0, 330, 380], [1210, 780, 0, 1100, 470], [660, 760, 0, 560, 560]], roles: ["踩轉輪舉斧頭", "推木頭下架", "踩跑步機送木頭"], acts: ["run", "push", "run"] }, // 第一隻跑、第二隻推，綁兩隻就看得出不同（創作者：動作不應該一樣）
+    slots: [[450, 640, 0, 330, 380], [1210, 780, 0, 1100, 470], [660, 760, 0, 560, 560]], roles: ["踩轉輪舉斧頭", "推木頭下架", "踩跑步機送木頭"], acts: ["run", "push", "run"],
+    // 插圖挖出來的喪屍（創作者：先畫工作插圖再挖出來做動畫）：[圖, 原圖框 x,y,w,h, 動作, 面向(-1左/1右), 肉的鉤子 x,y]
+    zw: [["zwSaw0", 296, 240, 240, 400, "run", -1, 110, 250], ["zwSaw2", 1184, 384, 320, 352, "push", -1, 1096, 450], ["zwSaw1", 500, 432, 300, 352, "run", -1, -1, 0]] }, // 第一隻跑、第二隻推，綁兩隻就看得出不同（創作者：動作不應該一樣）
   { k: "pump", n: "絞盤水泵", ic: "💧", item: 7, at: [1760, 2080], me: [1470, 2120], verb: "壓水", snd: "cdn/sfx-hand-water-pump-squeak-splash.mp3", img: "zpump", w: 600, max: 2,
-    slots: [[250, 690, 0, 160, 470], [1010, 380, 1, 1110, 160]], roles: ["推左邊推桿", "推右邊推桿"], acts: ["push", "push"] },
+    slots: [[250, 690, 0, 160, 470], [1010, 380, 1, 1110, 160]], roles: ["推左邊推桿", "推右邊推桿"], acts: ["push", "push"],
+    zw: [["zwPump0", 0, 0, 416, 448, "push", -1, -1, 0], ["zwPump0", 0, 0, 416, 448, "push", -1, -1, 0]] },
   { k: "line", n: "擰布機", ic: "🧵", item: 2, at: [1840, 1520], me: [1560, 1540], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3", img: "zline", w: 600, max: 3,
-    slots: [[1440, 820, 0, 1330, 560], [880, 900, 1, 990, 640], [420, 560, 1, 600, 200]], roles: ["搖曲柄", "把濕布餵進滾筒", "踩跑步機轉滾筒"], acts: ["crank", "feed", "run"] }, // 第一隻就搖曲柄
+    slots: [[1440, 820, 0, 1330, 560], [880, 900, 1, 990, 640], [420, 560, 1, 600, 200]], roles: ["搖曲柄", "把濕布餵進滾筒", "踩跑步機轉滾筒"], acts: ["crank", "feed", "run"],
+    zw: [["zwLine2", 1232, 480, 304, 448, "crank", -1, -1, 0], ["zwLine1", 592, 464, 320, 448, "feed", 1, -1, 0], ["zwLine0", 296, 176, 320, 416, "run", -1, 600, 196]] }, // 第一隻就搖曲柄
   { k: "compost", n: "堆肥滾桶", ic: "🌱", item: -1, at: [800, 2600], me: [1120, 2620], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3", img: "zcompost", w: 640, max: 2,
-    slots: [[330, 820, 1, 470, 560], [1230, 640, 0, 1250, 240]], roles: ["剷料進桶", "推桿翻滾桶"], acts: ["shovel", "push"] }, // 第一隻就剷料
+    slots: [[330, 820, 1, 470, 560], [1230, 640, 0, 1250, 240]], roles: ["剷料進桶", "推桿翻滾桶"], acts: ["shovel", "push"],
+    zw: [["zwComp0", 32, 208, 304, 400, "shovel", 1, -1, 0], ["zwComp1", 960, 208, 336, 416, "push", 1, 1270, 256]] }, // 第一隻就剷料
 ];
 // 採集點吊桿尾端的鉤子位置（外景圖量的，舊座標）：top 鉤子頂、h 到肉底（創作者：吊肉太陽春，要真實）
 const RIGS = []; // 舊圖上的吊肉桿跟著舊機關擦掉了，肉改由每台機器的位子畫
@@ -199,7 +204,7 @@ function campThings(night) {
     const bw = .24, bh = .03, tag = z ? (worn ? `${st.ic} 累垮了 ♻` : made ? `${st.ic} ${st.n} ×${made} 可領` : `🧟×${z} ${st.n}・工作中`) : `${st.ic} ${st.n}・${st.verb} ${left}/${GATHER.perDay}`;
     elP(x - bw / 2, y - .02, bw, bh, `display:flex;align-items:center;justify-content:center;background:${z && (made || worn) ? "rgba(200,100,60,.94)" : left ? "rgba(40,27,18,.86)" : "rgba(90,80,70,.8)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap`, tag);
     const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
-    for (let j = 0; j < Math.min(z, st.slots.length); j++) zbs.push([el(0, 0, .1, .1, ""), i, j, el(0, 0, .1, .1, "")]);
+    for (let j = 0; j < Math.min(z, st.slots.length); j++) zbs.push([el(0, 0, .1, .1, ""), i, j, el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")]);
   });
   // 吊桿上的鐵鏈鉤生肉，蓋住圖上的舊肉，慢慢晃
   RIGS.forEach((g, j) => {
@@ -226,36 +231,40 @@ function lootTake(i) {
 let zbs = [];
 function zbTick() {
   const s = own.story, kx = IMGK();
-  for (const [b, i, j, mb] of zbs) { if (b.style === undefined) continue;
-    const st = STATIONS[i]; if (!st || !st.slots[j]) continue;
-    let [fx0, fy0, face, mx0, my0] = st.slots[j]; const worn = zWorn(s, i);
+  for (const [b, i, j, mb, lb] of zbs) { if (b.style === undefined) continue;
+    const st = STATIONS[i]; if (!st || !st.zw || !st.zw[j]) continue;
+    let [key, bx, by, bw, bh, act, dir, hx, hy] = st.zw[j]; const worn = zWorn(s, i);
     const [ax, ay] = OUT(...st.at), mw = st.w * kx, mh = mw * (1024 / 1536) * W / H, L = ax - mw / 2, T = ay - mh;
-    let zBack = false;
-    if (i === 1) { // 絞盤水泵：兩隻各推一根推桿繞圈走，肉吊在前面一點（創作者：喪屍合作、機台要動）
-      const th = pumpAng(s) + j * Math.PI, R0 = PUMP.r * .78;
-      fx0 = PUMP.cx + Math.cos(th) * R0; fy0 = PUMP.cy + Math.sin(th) * R0 * PUMP.k + PUMP.foot;
-      const ta = th + .45; mx0 = PUMP.cx + Math.cos(ta) * R0; my0 = PUMP.cy + Math.sin(ta) * R0 * PUMP.k + PUMP.foot - 330;
-      face = -Math.sin(th) > 0 ? 1 : 0; zBack = Math.sin(th) < 0;
+    const X = (px) => L + px / 1536 * mw, Y = (py) => T + py / 1024 * mh;
+    let zBack = false, flip = false;
+    if (i === 1) { // 絞盤水泵：兩隻各推一根推桿繞圈走（推桿由程式畫，一起轉）
+      const th = pumpAng(s) + j * Math.PI, R0 = PUMP.r * .82;
+      const fx = PUMP.cx + Math.cos(th) * R0, fy = PUMP.cy + Math.sin(th) * R0 * PUMP.k + PUMP.foot;
+      bx = fx - bw / 2; by = fy - bh; flip = -Math.sin(th) > 0; zBack = Math.sin(th) < 0;
     }
-    const x = L + fx0 / 1536 * mw, y = T + fy0 / 1024 * mh, h = HUMAN(), w = h * H / W;
-    const cyc = now * (worn ? .5 : 1.5) + i * .23 + j * .37, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
-    const bob = worn ? 0 : -Math.abs(Math.sin(ph)) * 3, lean = worn ? 8 : -4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
-    // 每隻臉前吊一塊肉，追著肉原地跑，力氣傳進機器（創作者：喪屍要合作）
+    const x = X(bx), y = Y(by), w = bw / 1536 * mw, h = bh / 1024 * mh, px = w * W; // px：這隻在畫面上幾個 px 寬
     const zz = 5 + Math.round(ay * 100) + (zBack ? -2 : 3);
-    if (mb && mb.style !== undefined) { const mH = h * .42, mW = mH * .667 * H / W, sw = Math.sin(now * 2.3 + j) * 6;
-      move(mb, L + mx0 / 1536 * mw - mW / 2, T + my0 / 1024 * mh, mW, mH, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${zz - 1};pointer-events:none;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); }
-    // 每個位置照自己的工作動（創作者：其他工作臺上的喪屍動作不應該一樣）：跑帶子／轉輪的跑，推桿的推，曲柄的搖，剷料的剷，餵布的餵
-    const act = (st.acts && st.acts[j]) || "run", AROW = { push: 0, crank: 1, shovel: 2, feed: 3 };
-    const bg = act === "run" ? `url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(((i + j) % 4) * 100 / 3).toFixed(3)}%/800% 400%` : `url(${ART.zacts}) ${(f * 100 / 7).toFixed(3)}% ${(AROW[act] * 100 / 3).toFixed(3)}%/800% 400%`;
-    // 身體也照工作動（圖格之外）：推＝前傾踏步頂出去、搖＝跟著曲柄上下起伏、剷＝彎腰鏟起再挺身、餵＝往前送再收回
-    const ac = now * (worn ? .4 : 1.1) + j * .5, aph = ac * Math.PI * 2;
-    let lean2 = lean, dx = 0, dy = bob, sx = 2 - sq, sy = sq, af = f;
-    if (act === "push") { lean2 = worn ? 8 : -13 + Math.sin(aph) * 3; dx = worn ? 0 : -Math.max(0, Math.sin(aph)) * 7; dy = worn ? 0 : -Math.abs(Math.sin(aph * 2)) * 4; af = Math.floor(ac * 4) % 8; }
-    else if (act === "crank") { lean2 = worn ? 6 : Math.sin(aph) * 5; dy = worn ? 0 : Math.sin(aph) * 5; sy = 1 + Math.cos(aph) * .04; sx = 2 - sy; af = Math.floor(((ac % 1) + 1) % 1 * 8); }
-    else if (act === "shovel") { const c = ac % 1; lean2 = worn ? 6 : (c < .5 ? -16 * Math.sin(c * 2 * Math.PI / 2) : -16 * (1 - (c - .5) * 2)); dy = worn ? 0 : (c < .5 ? 0 : -Math.sin((c - .5) * 2 * Math.PI) * 6); af = Math.floor(c * 8); }
-    else if (act === "feed") { lean2 = worn ? 6 : -6 + Math.sin(aph) * 6; dx = worn ? 0 : Math.sin(aph) * -8; af = Math.floor(((ac % 1) + 1) % 1 * 8); }
-    const bg2 = act === "run" ? bg : `url(${ART.zacts}) ${(af * 100 / 7).toFixed(3)}% ${(AROW[act] * 100 / 3).toFixed(3)}%/800% 400%`;
-    move(b, x - w / 2, y - h, w, h, `background:${bg2} no-repeat;z-index:${zz};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${face ? "scaleX(-1) " : ""}translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${lean2.toFixed(2)}deg) scale(${sx.toFixed(3)},${sy.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+    // 吊肉：鉤子上掛一塊，追肉的那隻臉前面
+    if (mb && mb.style !== undefined) {
+      if (hx < 0) { if (mb._off !== 1) { move(mb, 0, 0, 0, 0, "display:none"); mb._off = 1; } }
+      else { mb._off = 0; const mH = 150 / 1024 * mh, mW = mH * .667 * H / W, sw = Math.sin(now * 2.3 + j) * 6;
+        move(mb, X(hx) - mW / 2, Y(hy), mW, mH, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${zz - 1};pointer-events:none;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); }
+    }
+    // 挖出來的喪屍拆成上半身＋下半身兩塊，照工作各自動（我的動法）：
+    // 跑＝腿前後交叉＋身體上下顛；推＝整隻前傾往前頂再退半步；搖＝上半身跟著曲柄畫圈；剷＝彎腰鏟下去再挺身拋；餵＝雙手往滾筒送再收回
+    const sp = worn ? .35 : 1, d = dir * (flip ? -1 : 1);
+    let tx = 0, ty = 0, rot = 0, lx = 0, lsk = 0, lsy = 1;
+    if (act === "run") { const p = now * 3.2 * sp * Math.PI + j; ty = -Math.abs(Math.sin(p)) * .035 * px; rot = d * (4 + Math.sin(p * 2) * 2); lsk = Math.sin(p) * 16; lsy = 1 - Math.abs(Math.cos(p)) * .06; }
+    else if (act === "push") { const c = (now * .7 * sp + j * .4) % 1, e = c < .55 ? Math.sin(c / .55 * Math.PI / 2) : Math.cos((c - .55) / .45 * Math.PI / 2); tx = d * e * .08 * px; lx = d * e * .05 * px; rot = d * (5 + e * 7); lsk = -d * (e * 10) + Math.sin(c * Math.PI * 4) * 4; ty = -Math.abs(Math.sin(c * Math.PI * 4)) * .015 * px; }
+    else if (act === "crank") { const a = (now * 160 * sp) * Math.PI / 180; tx = Math.cos(a) * .05 * px; ty = Math.sin(a) * .05 * px; rot = d * Math.sin(a) * 6; lsy = 1 + Math.sin(a) * .03; }
+    else if (act === "shovel") { const c = (now * .55 * sp + j * .3) % 1; const e = c < .4 ? Math.sin(c / .4 * Math.PI / 2) : c < .55 ? 1 : Math.cos((c - .55) / .45 * Math.PI / 2); rot = d * e * 18; ty = e * .05 * px; tx = d * e * .04 * px; lsy = 1 - e * .06; }
+    else if (act === "feed") { const c = (now * .75 * sp + j * .3) % 1, e = (1 - Math.cos(c * Math.PI * 2)) / 2; tx = d * e * .09 * px; rot = d * e * 8; lx = d * e * .02 * px; }
+    if (worn) rot += d * -6;
+    const img = `background:url(${ART[key]}) center/100% 100% no-repeat;pointer-events:none;`, fl = flip ? "scaleX(-1) " : "", fil = `filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`;
+    // 上半身（頭、手、軀幹）：以腰為軸
+    move(b, x, y, w, h, `${img}z-index:${zz + 1};clip-path:inset(0 0 40% 0);transform-origin:50% 60%;transform:${fl}translate(${(flip ? -tx : tx).toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(flip ? -rot : rot).toFixed(2)}deg);${fil}`);
+    // 下半身（腿、腳）：以腰為軸前後擺
+    if (lb && lb.style !== undefined) move(lb, x, y, w, h, `${img}z-index:${zz};clip-path:inset(56% 0 0 0);transform-origin:50% 58%;transform:${fl}translate(${(flip ? -lx : lx).toFixed(1)}px,0) skewX(${(flip ? -lsk : lsk).toFixed(2)}deg) scaleY(${lsy.toFixed(3)});${fil}`);
   }
 }
 // 機台會動的零件（我的設計）：砍柴機斧頭槓桿被凸輪抬起再砸下、水泵兩根推桿繞圈、擰布機曲柄轉、堆肥滾桶輪輻轉，各帶木屑／水花／土屑
