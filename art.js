@@ -1,6 +1,7 @@
 // 美術：大多是創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的原圖，其餘照它的畫風補畫。
 export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
+  roomFurn: "cdn/value.c98d3b40de0007fb803bed26eeb087e971727a67fe5e14828e55b874dbd399fa.png", // 正面房車＋家具，照透視一張畫好
   room180: "cdn/value.36a5d71e1872ebbd0a9fe646b012af2bf629073c3d9154ffb04fef28d0ac4f16.webp", // 房車 對向 (room-180)
   bed: "cdn/value.49b94c934bc314e1800a137b1c028198bdb7255097cbfc7afd6a7dec9cf685dd.webp",
   basket: "cdn/value.3ec4e67c2f932f4945b33497bb9cc45405139f54c13b1b048e1566f42755f436.webp",

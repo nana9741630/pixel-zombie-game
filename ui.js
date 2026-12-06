@@ -85,38 +85,43 @@ function hud(goal) {
 function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:330`); }
 
 // ---------- 房車（雙視角）----------
+// 正面房車是一張照透視畫好家具的圖（art.js roomFurn）；家具點擊框是畫面比例 [x, y, w, h]，go 是走過去站的位置（u, v），lab 是牌子位置
 const FURN = [
-  { k: "bed", u: .22, v: .08, w: .44, ar: 370 / 325, label: "🛏 床" },
-  { k: "kitchen", u: .82, v: .12, w: .32, ar: 343 / 269, label: "🍲 小廚房" },
-  { k: "plants", u: .08, v: .6, w: .3, ar: 363 / 332, label: "🌱 種植架" },
-  { k: "chair", u: .86, v: .62, w: .28, ar: 366 / 295, label: "📖 藤椅" },
-  { k: "basket", u: .5, v: .8, w: .2, ar: 252 / 225, label: "🧺 物資籃" },
+  { k: "bed", box: [.17, .29, .45, .2], go: [.41, .05], lab: [.4, .47], label: "🛏 床" },
+  { k: "kitchen", box: [.62, .28, .35, .16], go: [.63, 0], lab: [.79, .262], label: "🍲 小廚房" },
+  { k: "plants", box: [0, .4, .29, .18], go: [.17, .31], lab: [.14, .56], label: "🌱 種植架" },
+  { k: "chair", box: [.7, .41, .3, .15], go: [.68, .31], lab: [.86, .425], label: "📖 藤椅" },
+  { k: "basket", box: [.78, .56, .22, .11], go: [.83, .52], lab: [.89, .67], label: "🧺 物資籃" },
 ];
-const HATCH = { u: .42, v: .5 };
-function floorXY(u, v) { if (view) { u = 1 - u; v = 1 - v; } return [.1 + .8 * u, .56 + .34 * v, .8 + .2 * v]; }
+const HATCH = { box: [.3, .52, .3, .1], go: [.44, .24], lab: [.45, .625] };
+// 地板：u 左到右、v 裡到外；腳下 y 從 .5（床前）到 .92
+function floorXY(u, v) { if (view) { u = 1 - u; v = 1 - v; } return [.05 + .9 * u, .5 + .42 * v, .85 + .3 * v]; }
+// 正面時別走進家具裡：左邊種植架前、右邊藤椅和物資籃前
+function clampUV(u, v) {
+  u = Math.max(0, Math.min(1, u)); v = Math.max(0, Math.min(1, v));
+  if (!view) { const x = .05 + .9 * u; if (x < .3) v = Math.max(v, .27); if (x > .68) v = Math.max(v, .45); }
+  return [u, v];
+}
 function camper(goal, door, night) {
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
-  el(0, 0, 1, 1, `background:url(${view ? ART.room180 : ART.room0}) center 64%/cover no-repeat;z-index:0;${tint}`);
+  el(0, 0, 1, 1, `background:url(${view ? ART.room180 : ART.roomFurn}) center ${view ? "64%" : "center"}/cover no-repeat;z-index:0;${tint}`);
   const floor = el(0, .45, 1, .55, "z-index:1", undefined, true);
-  btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; let u = (fx - .1) / .8, v = (fy - .56) / .34; if (view) { u = 1 - u; v = 1 - v; } goU = Math.max(0, Math.min(1, u)); goV = Math.max(.25, Math.min(1, v)); pending = null; }]);
-  for (const f of FURN) {
-    const [x, y, k] = floorXY(f.u, f.v), w = f.w * k, h = w * f.ar * W / H;
-    const b = el(x - w / 2, y - h, w, h, `background:url(${ART[f.k]}) center bottom/contain no-repeat;z-index:${10 + Math.round(y * 100)};image-rendering:pixelated;${night ? "filter:brightness(.6) hue-rotate(200deg) saturate(.7);" : ""}&:active{filter:brightness(1.25)}`, undefined, true);
-    btns.push([b, () => { goU = f.u; goV = Math.min(1, f.v + (f.v < .5 ? .2 : -.12)); if (view) {} pending = f.k; }]);
-    const call = f.k === "kitchen";
-    el(x - .09, y + .002, .18, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:#fff3d6;z-index:190;pointer-events:none`, f.label);
-  }
+  btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; let u = (fx - .05) / .9, v = (fy - .5) / .42; if (view) { u = 1 - u; v = 1 - v; } [goU, goV] = clampUV(u, v); pending = null; }]);
   const s0 = own.story;
-  if (STEPS[s0.step] !== "waking") { // 地板艙門：地下室（第二章開放）
-    const [x, y, k] = floorXY(HATCH.u, HATCH.v), w = .2 * k, h = w * .45 * W / H, open = s0.day >= MILL.unlockDay, call = open && (s0.caught || s0.machine === 2);
-    const b = el(x - w / 2, y - h / 2, w, h, `background:repeating-linear-gradient(90deg,#7a5232 0 18%,#5e3d24 18% 20%);border:3px solid #3b2516;border-radius:6px;box-shadow:inset 0 0 0 2px #a07a4a,0 3px 0 rgba(0,0,0,.35);z-index:${9 + Math.round(y * 100)};${night ? "filter:brightness(.6) hue-rotate(200deg) saturate(.7);" : ""}${call ? "animation:hcall 1s ease-in-out infinite;@keyframes hcall{50%{box-shadow:0 0 0 4px #ffd27a,0 0 18px #ffb340}}" : ""}&:active{filter:brightness(1.25)}`, undefined, true);
-    btns.push([b, () => { goU = HATCH.u; goV = Math.min(1, HATCH.v + .12); pending = "hatch"; }]);
-    el(x - .1, y + h / 2 + .002, .2, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.85);border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${call ? "#ffd27a" : "#fff3d6"};z-index:${10 + Math.round(y * 100)};pointer-events:none`, open ? (call ? "🚐 車尾 ❗" : "🚐 車尾") : "車尾・🔒");
-  }
+  const spot = (box, lab, label, k, call, locked) => {
+    const [x, y, w, h] = box;
+    const b = el(x, y, w, h, `z-index:5;border-radius:18px;${call ? "animation:hcall 1.2s ease-in-out infinite;@keyframes hcall{50%{box-shadow:0 0 0 3px #ffd27a,0 0 22px #ffb340;background:rgba(255,210,120,.12)}}" : ""}&:active{background:rgba(255,225,160,.22)}`, undefined, true);
+    btns.push([b, () => { const f = k === "hatch" ? HATCH : FURN.find((q) => q.k === k); [goU, goV] = f.go; pending = k; }]);
+    el(lab[0] - .1, lab[1], .2, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${locked ? "#bfae90" : "#fff3d6"};z-index:190;pointer-events:none`, label);
+  };
+  if (!view) {
+    for (const f of FURN) spot(f.box, f.lab, f.label, f.k, f.k === "kitchen", false);
+    if (STEPS[s0.step] !== "waking") { const open = s0.day >= MILL.unlockDay, call = open && (s0.caught || s0.machine === 2); spot(HATCH.box, HATCH.lab, open ? (call ? "🚐 車尾 ❗" : "🚐 車尾") : "車尾・🔒", "hatch", call, !open); }
+  } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
   let pet = null;
   if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
-  const SPOT = [[.46, .3], [.78, .42], [.3, .9]];
+  const SPOT = [[.46, .3], [.6, .15], [.3, .9]];
   [0, 1, 2].forEach((c) => {
     if (!s0.cards[c] || STEPS[s0.step] === "waking" || !((s0.invited >> c) & 1)) return;
     const [x, y, k] = floorXY(SPOT[c][0], SPOT[c][1]), h = .19 * k, w = h * .8 * H / W;
@@ -142,7 +147,7 @@ function camper(goal, door, night) {
   upd = (dt) => {
     if (cookTick) cookTick(dt);
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
-    if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; goU = Math.max(0, Math.min(1, heroU + sr * k * .12)); goV = Math.max(.25, Math.min(1, heroV - sf * k * .12)); pending = null; }
+    if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
     let walking = false;
     if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx; if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
