@@ -1742,9 +1742,9 @@ let mini = null;
 const CAB_STEPS = 12; // 整理櫃子的步數上限（我的數字：最多要 9 步，留 3 步犯錯）
 // 對對碰的難度與天氣（我的數字）。天氣每天一種，由天數決定，大家同一天看到的一樣
 const FLIP_DIFF = [
-  { name: "簡單", kinds: 6, mult: .5, clear: 10, layers: [[6, 4, 0], [5, 3, 1], [4, 2, 2], [1, 1, 5]], desc: "48 張・四層\n每兩組 1 個物資・清空 +10 金幣" },
-  { name: "普通", kinds: 9, mult: 1, clear: 30, layers: [[6, 4, 0], [5, 3, 1], [5, 3, 1], [4, 2, 2], [1, 1, 5]], desc: "63 張・五層\n每組 1 個物資・清空 +30 金幣" },
-  { name: "困難", kinds: 12, mult: 1, clear: 80, layers: [[6, 4, 0], [5, 3, 1], [6, 4, 0], [5, 3, 1], [4, 2, 2], [3, 1, 3], [1, 1, 5]], desc: "90 張・七層疊得又深又密\n每組 1 個物資・清空 +80 金幣" },
+  { name: "簡單", kinds: 6, mult: .5, clear: 10, total: 48, pile: 2, desc: "48 張・四個牌堆各 2\n每兩組 1 個物資・清空 +10 金幣" },
+  { name: "普通", kinds: 9, mult: 1, clear: 30, total: 63, pile: 4, desc: "63 張・四個牌堆各 4\n每組 1 個物資・清空 +30 金幣" },
+  { name: "困難", kinds: 12, mult: 1, clear: 80, total: 90, pile: 6, desc: "90 張亂疊・四個牌堆各 6\n每組 1 個物資・清空 +80 金幣" },
 ];
 const WEATHER = [
   { id: "sun", name: "晴天", icon: "☀️", tip: "看得清楚：送你 1 次「↩ 撤回」，放錯可以拿回來。" },
@@ -1752,6 +1752,12 @@ const WEATHER = [
   { id: "fog", name: "起霧", icon: "🌫", tip: "霧一陣一陣：被壓住的隔一個看不見。湊齊 4 組以上 +10 金幣。" },
   { id: "wind", name: "大風", icon: "🌬", tip: "風把櫃子吹得亂七八糟：送你 1 次「🌪 洗牌」。" },
 ];
+// 對對碰的「被壓住」：牌堆裡上面還有牌；中間版面上面有一張疊到它
+function flipCov(T, i, alive) {
+  const t = T[i];
+  if (t.pile !== undefined) return T.some((o, j) => o.pile === t.pile && o.z > t.z && alive(j));
+  return T.some((o, j) => o.pile === undefined && o.z > t.z && Math.abs(o.gx - t.gx) < 2 && Math.abs(o.gy - t.gy) < 2 && alive(j));
+}
 const weatherOf = (s) => WEATHER[(s.day * 7 + 2) % 4];
 const MINI_BIT = { jab: 1, m2048: 2, flip: 4, zuma: 8, cab: 16 };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -1879,38 +1885,65 @@ const MINI = {
       const D = FLIP_DIFF[d], w = weatherOf(s);
       m.phase = "play"; m.diff = d; m.w = w; m.cap = w.id === "rain" ? 8 : 7; m.undo = w.id === "sun" ? 1 : 0; m.mix = w.id === "wind" ? 1 : 0; m.fog = w.id === "fog";
       const k = [7, 3, 6, 2, 8, 4, 0, 12]; if (s.day === 3) k[2] = 1; if (s.day === 5) k[4] = 10;
-      const T = []; // 每層 [欄, 列, 錯位]：錯位 1 的那層壓在下面四格的縫上
-      for (const [c, r, o] of D.layers) { const z = T.length ? Math.max(...T.map((t) => t.z)) + 1 : 0; for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) T.push({ gx: x * 2 + o, gy: y * 2 + o, z }); }
+      // 中間亂疊：每層隨機擺，上層一定壓在下面的東西上，有的單張底下還藏好幾張
+      const T = [], nBoard = D.total - 4 * D.pile, CAPS = [20, 15, 12, 10, 8, 7, 6, 5, 4, 3, 3, 2, 2, 1, 1, 1];
+      const ov = (a, b) => Math.abs(a.gx - b.gx) < 2 && Math.abs(a.gy - b.gy) < 2;
+      for (let z = 0; T.length < nBoard && z < 30; z++) {
+        const cands = []; for (let gy = 0; gy <= 6; gy++) for (let gx = 0; gx <= 10; gx++) cands.push({ gx, gy });
+        const layer = [], cap = Math.min(CAPS[Math.min(z, CAPS.length - 1)], nBoard - T.length);
+        for (const c of shuffle(cands)) {
+          if (layer.length >= cap) break;
+          if (layer.some((o) => ov(o, c))) continue;
+          if (z > 0 && !T.some((o) => o.z === z - 1 && ov(o, c))) continue;
+          layer.push({ gx: c.gx, gy: c.gy, z });
+        }
+        T.push(...layer);
+      }
+      // 四個牌堆：上排左右、下排左右，蓋著，只翻得到最上面那張
+      for (let p = 0; p < 4; p++) for (let z = 0; z < D.pile; z++) T.push({ pile: p, z });
       T.forEach((t) => { t.alive = true; });
       m.tiles = T;
       const pool = [...k, 1, 9, 10, 11].filter((v, i, a) => a.indexOf(v) === i), nk = Math.min(pool.length, D.kinds);
-      const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: T.length / 3 }, (_, i) => kinds[i % nk])), left = T.map((t, i) => i);
-      for (const ty of types) for (let n = 0; n < 3; n++) {
-        const free = left.filter((i) => !left.some((j) => T[j].z > T[i].z && Math.abs(T[j].gx - T[i].gx) < 2 && Math.abs(T[j].gy - T[i].gy) < 2));
-        const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; left.splice(left.indexOf(pick), 1);
+      const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: T.length / 3 }, (_, i) => kinds[i % nk])), live = T.map(() => true);
+      for (const ty of types) for (let n = 0; n < 3; n++) { // 倒著拆：每次挑一個沒被壓住的放花色，所以一定解得開
+        const free = T.map((t, i) => i).filter((i) => live[i] && !flipCov(T, i, (j) => live[j]));
+        const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; live[pick] = false;
       }
       m.tray = []; m.found = []; m.pop = 0; m.combo = 0; m.lastTile = -1;
       sfx("wooden-drawer-slide-open", .6);
     },
-    covered(m, i) { const t = m.tiles[i]; return m.tiles.some((o) => o.alive && o.z > t.z && Math.abs(o.gx - t.gx) < 2 && Math.abs(o.gy - t.gy) < 2); },
+    covered(m, i) { return flipCov(m.tiles, i, (j) => m.tiles[j].alive); },
     draw(m, s) {
       if (m.phase === "pick") return MINI.flip.drawPick(m, s);
       miniFrame(`對對碰・${FLIP_DIFF[m.diff].name}・${m.w.icon}${m.w.name}`, ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
       el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組`);
-      const X0 = .03, Y0 = .21, tw = .14, th = tw * W / H * 1.18;
-      el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
+      const X0 = .03, Y0 = .315, tw = .14, th = tw * W / H * 1.18, cw = tw - .006, ch = th - .006;
+      el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
+      const face = (i, x, y, z, cov, hid, t) => {
+        const b = el(x, y, cw, ch, `z-index:${z};border-radius:10px;background:${cov ? (hid ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
+        if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
+        const iw = cw * .78;
+        if (hid) el(x, y, cw, ch, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:#c8ced4;z-index:${z + 1};pointer-events:none`, "?");
+        else el(x + (cw - iw) / 2, y + (ch - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
+      };
+      const PILES = [[.03, .195, 1], [.87 - cw, .195, -1], [.03, Y0 + th * 4 + .03, 1], [.87 - cw, Y0 + th * 4 + .03, -1]];
       m.tiles.forEach((t, i) => {
         if (!t.alive) return;
-        const cov = MINI.flip.covered(m, i), hid = cov && m.fog && (Math.floor((t.gx + t.gy) / 2) + t.z) % 2 === 0, x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .004, z = 20 + t.z * 10;
-        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? (hid ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
-        if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
-        const iw = (tw - .006) * .78;
-        if (hid) el(x, y, tw - .006, th - .006, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:#c8ced4;z-index:${z + 1};pointer-events:none`, "?");
-        else el(x + (tw - .006 - iw) / 2, y + (th - .006 - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
+        const cov = MINI.flip.covered(m, i);
+        if (t.pile !== undefined) {
+          const [px0, py0, dir] = PILES[t.pile], x = px0 + dir * t.z * .02, z = 120 + t.z * 2;
+          if (cov) { el(x, py0, cw, ch, `z-index:${z};pointer-events:none;border-radius:10px;background:repeating-linear-gradient(45deg,#7a5232 0 6px,#6b4423 6px 12px);border:2px solid #2a1a10;box-shadow:0 3px 0 #2a1a10,0 4px 6px rgba(0,0,0,.4)`); return; }
+          face(i, x, py0, z, false, false, t);
+          const n = m.tiles.filter((o) => o.alive && o.pile === t.pile).length;
+          if (n > 1) el(x + cw - .06, py0 - .012, .065, .026, `display:flex;align-items:center;justify-content:center;background:#b8432c;border:2px solid #fff3d6;border-radius:10px;font:900 ${fs(.6)} sans-serif;color:#fff;z-index:${z + 2};pointer-events:none`, `×${n}`);
+          return;
+        }
+        const hid = cov && m.fog && (Math.floor((t.gx + t.gy) / 2) + t.z) % 2 === 0, x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .004;
+        face(i, x, y, 20 + t.z * 10, cov, hid, t);
       });
-      if (m.fog) el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(200,210,220,.35));z-index:58;pointer-events:none;border-radius:14px");
-      const ty = Y0 + th * 4 + .04, sw = .84 / m.cap;
+      if (m.fog) el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(200,210,220,.35));z-index:58;pointer-events:none;border-radius:14px");
+      const ty = Y0 + th * 4 + ch + .055, sw = .84 / m.cap;
       el(.03, ty - .008, .84, sw * W / H + .016, "background:rgba(40,27,18,.88);border:3px solid #c9a46a;border-radius:12px;z-index:60");
       for (let k = 0; k < m.cap; k++) {
         const x = .035 + k * sw, it = m.tray[k], warn = m.tray.length >= m.cap - 2;
