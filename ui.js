@@ -97,7 +97,7 @@ function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] 
 const CAM = { z: 3.8, cx: .5, cy: .46 * R, follow: true };
 const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
 function camAt(cx) { cx = Math.max(CAMLINE.x0, Math.min(CAMLINE.x1, cx)); return [cx, (CAMLINE.y0 + CAMLINE.k * (cx - CAMLINE.x0)) * R - .0375 / CAM.z]; }
-function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? 1 : 3.8; if (decor) { CAM.cx = .5; CAM.cy = .47 * R; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
+function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? .85 : 3.8; if (decor) { CAM.cx = .57; CAM.cy = .47 * R; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 function camGoal() { const [x] = F(heroU, heroV); return x; }
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
