@@ -246,7 +246,7 @@ function stationPanel(i) {
   // 喪屍勞動：後續劇情才開放
   const zy = .515;
   if (!s.zUnlock) {
-    el(.1, zy, .8, .17, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・後續劇情解鎖\\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
+    el(.1, zy, .8, .17, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・後續劇情解鎖\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
   } else if (!s.zSt[i]) {
     const has = s.caught || s.machine === 1;
     el(.1, zy, .8, .07, `font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, `🧟 綁一隻感染者上去：每 ${ZWORK.every / 60} 小時產 1 份，最多存 ${ZWORK.cap} 份，做滿 3 天會累垮。`);
