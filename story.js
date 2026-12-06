@@ -4,7 +4,7 @@ export const schema = {
   step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
   items: "u16[13]", got: "u16[13]", site: "u8",
-  tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", sentWon: "bool", sentLost: "bool",
+  tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8", sentWon: "bool", sentLost: "bool",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };

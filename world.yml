@@ -1,1 +1,1 @@
-tools: [lib/sound, ui]
+tools: [lib/sound, ui, rewards]

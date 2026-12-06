@@ -407,7 +407,7 @@ const SCENE = {
       else el(.22, y, .1, .055, `font:900 ${fs(1.6)} sans-serif;text-align:center;z-index:11`, it === -1 ? "🎟" : "🪙");
       el(.36, y + .012, .5, .05, `font:800 ${fs(1.05)} sans-serif;color:#3b2516;z-index:11`, t);
     });
-    button(.25, .55, .5, .07, "領取，回房車", () => { s.items[0] += NIGHT.rewardWood; s.tickets += NIGHT.rewardTickets; s.gold += NIGHT.rewardGold; if (!s.sentWon) { s.sentWon = true; spawn({ milestone: { name: "won" }, player: me }); } sfx("coins-and-wood-reward-jingle", .8); go("outcome"); }, "hot", 420, 1.05);
+    button(.25, .55, .5, .07, "領取，回房車", () => { s.items[0] += NIGHT.rewardWood; s.tickets += NIGHT.rewardTickets; s.gold += NIGHT.rewardGold; s.won += 1; sfx("coins-and-wood-reward-jingle", .8); go("outcome"); }, "hot", 420, 1.05);
   },
   outcome() {
     const s = own.story, who = PICK[s.pick];
@@ -514,7 +514,7 @@ function nightScene() {
     hpBar.style = pos(.46, .03, .3 * base / NIGHT.base, .03) + `background:${base < 5 ? "#ff4a3a" : "#e0703c"};border-radius:6px;z-index:202`;
     hpTxt.text = `防線 ${base}/${NIGHT.base}`;
     sup.text = supCd > 0 ? `支援補刀 ${supCd.toFixed(1)}s` : "支援補刀：點一條路！";
-    if (!ended && base <= 0) { ended = clock; lost = true; paused = false; banner.text = "防線被突破"; bannerUntil = 99; sfx("sad-low-horn-defeat", .7); if (!s.sentLost) { s.sentLost = true; spawn({ milestone: { name: "lost" }, player: me }); } s.lost += 1;
+    if (!ended && base <= 0) { ended = clock; lost = true; paused = false; banner.text = "防線被突破"; bannerUntil = 99; sfx("sad-low-horn-defeat", .7); s.lost += 1;
       button(.2, .45, .6, .075, "調整隊伍，重試", () => { sub = "supplies"; s.minute = 1050; go("prep"); }, "hot", 420, 1);
       button(.2, .54, .6, .075, "直接重試", () => { dirty = true; }, "main", 420, 1); }
     if (!ended && next >= plan.length && zs.length === 0) { ended = clock; banner.text = "守住了！"; bannerUntil = 99; sfx("victory-fanfare-short-brass", .8); haptic("heavy"); }
