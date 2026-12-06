@@ -107,7 +107,7 @@ function camper(goal, door, night) {
   const s0 = own.story;
   let pet = null;
   if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
-  const SPOT = [[.46, .3], [.95, .5], [.3, .9]];
+  const SPOT = [[.46, .3], [.78, .42], [.3, .9]];
   [0, 1, 2].forEach((c) => {
     if (!s0.cards[c] || STEPS[s0.step] === "waking") return;
     const [x, y, k] = floorXY(SPOT[c][0], SPOT[c][1]), h = .19 * k, w = h * .8 * H / W;
