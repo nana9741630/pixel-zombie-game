@@ -280,6 +280,7 @@ function camper(goal, door, night) {
     if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
       move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
       zombieAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
+    if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
