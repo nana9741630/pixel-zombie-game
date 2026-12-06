@@ -130,6 +130,7 @@ function camper(goal, door, night) {
       el(.56, .735, .3, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
   } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
+  const ab = el(0, 0, .1, .1, "z-index:-1"), az = el(0, 0, .1, .1, "z-index:-1", ""), adim = el(0, 0, 1, 1, "z-index:-1;pointer-events:none");
   let pet = null;
   if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
   // 同住的隊友：自己在房車裡走動、做事、待機呼吸；點他們跳出圓形互動選單（模擬市民式）
@@ -179,6 +180,7 @@ function camper(goal, door, night) {
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
     if (winZ) { const zx = .4 + Math.sin(now * .9) * .025, zy = .272 + Math.abs(Math.sin(now * 12)) * .003; zombieAt(winZ[0], zx, zy, .062, Math.floor(now * 12) % 4, `z-index:1;filter:brightness(.75) sepia(.3)${night ? " brightness(.6)" : ""}`); move(winZ[1], zx + .025 + Math.sin(now * 12) * .003, zy - .05, .014, .014 * W / H, "z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border-radius:45% 55% 50% 50%"); }
     for (const m of mates) mateTick(m, dt);
+    if (actAnim) { animTick(hero, ab, az, adim, night); return; }
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
@@ -315,8 +317,32 @@ function statusPanel() {
 }
 // 地圖鈕常駐上排右側（避開左下搖桿）
 function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { before && before(); go("map"); }, "hot", 210, .85); }
-function act(k) {
+// ---------- 家具互動動畫：爬上床蓋被子、坐進藤椅翻書、在爐前攪鍋（演完才進下一步）----------
+// 位置是新車廂圖上的畫面比例；ART.heroActs 是 4x3：列＝睡覺／看書／煮飯，欄＝四格。秒數是我的
+const ACTS = {
+  bed: { row: 0, x: .4, y: .44, w: .36, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
+  chair: { row: 1, x: .835, y: .575, w: .26, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
+  kitchen: { row: 2, x: .74, y: .5, w: .24, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
+};
+let actAnim = null;
+function animTick(hero, ab, az, adim, night) {
+  const a = actAnim, A = ACTS[a.k], e = now - a.t;
+  if (hero.style !== undefined) hero.style = "display:none";
+  const h = A.w * W / H, f = A.row === 1 ? Math.min(3, Math.floor(e * A.fps)) : Math.floor(e * A.fps) % 4;
+  const pop = Math.min(1, e / .25);
+  move(ab, A.x - A.w / 2, A.y - h, A.w, h, `background:url(${ART.heroActs}) ${f * 33.333}% ${A.row * 50}%/400% 300% no-repeat;z-index:${10 + Math.round(A.y * 100) + 1};pointer-events:none;opacity:${pop};transform:scale(${.9 + .1 * pop});transform-origin:50% 100%;filter:${night ? "brightness(.75) hue-rotate(200deg) saturate(.85) " : ""}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
+  const zy = A.y - h * .9 - (e * .03) % .05;
+  move(az, A.x + A.w * .15, zy, .12, .05, `z-index:185;pointer-events:none;font-size:${fs(1.5)};opacity:${.5 + .5 * Math.sin(e * 5)};text-shadow:0 2px 4px rgba(0,0,0,.5)`);
+  if (az.text !== A.z) az.text = A.z;
+  if (a.k === "bed") move(adim, 0, 0, 1, 1, `z-index:160;pointer-events:none;background:rgba(8,10,30,${Math.min(.7, Math.max(0, (e - 1) / A.dur) * 1.2)})`);
+  if (e >= A.dur) { actAnim = null; act(a.k, true); }
+}
+function act(k, played) {
   const s = own.story, n = STEPS[s.step];
+  if (!played && ACTS[k] && !outside && !view) {
+    actAnim = { k, t: now }; [goU, goV] = [heroU, heroV]; pending = null;
+    sfx(ACTS[k].sfx, .6); if (k === "kitchen") sfx("stove-gas-burner-ignite-click", .5); haptic("soft"); return;
+  }
   sfx("wooden-floor-creak-soft", .4);
   if (k === "hatch") {
     if (s.day < MILL.unlockDay) toast("車尾的吊肉桿還沒裝好。手帳說：第二章才開放。");
@@ -330,7 +356,7 @@ function act(k) {
   else if (k === "kitchen") { sub = "cook"; cook = null; kFade = true; sfx("stove-gas-burner-ignite-click", .6); dirty = true; }
   else if (k === "bed") {
     if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.rammed = 0; s.talked = 0; for (let q = 0; q < 3; q++) s.social[q] = 0; s.gifted = 0; s.here = 0; s.played = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
-    else toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。" : "才剛醒來，先看看手帳吧。");
+    else { toast(n === "prep" || n === "dayhub" ? "躺了一下……還不能睡，今晚得守夜。" : "賴了一下床。才剛醒來，先看看手帳吧。"); dirty = true; }
   }
   else if (k === "plants") { sub = "farm"; farmSel = -1; sfx("digging-soil-small-trowel", .5); dirty = true; }
 }
