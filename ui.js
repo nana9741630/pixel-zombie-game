@@ -733,6 +733,7 @@ function placeScene() {
 function brawl(o) {
   const s = own.story;
   let over = false, wait = 0, hits = 0, stage = 0, sCd = 0, hurtT = 0, hurtX = .5;
+  const pops = [];
   const hurt = el(0, 0, 1, 1, "z-index:190;pointer-events:none");
   const info = el(.05, .135, .9, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.9)} sans-serif;color:#fff3d6;text-align:center;text-shadow:0 2px 3px #000;background:rgba(40,27,18,.6);border-radius:10px;z-index:200;pointer-events:none`, "");
   const zs = [];
@@ -745,7 +746,7 @@ function brawl(o) {
   }
   const ring = el(.54, .825, .44, .11, "display:none");
   const shield = button(.56, .835, .4, .09, "🛡 防守", () => block(), "hot", 220, 1.25);
-  const pop = (x, y, t, c = "#fff") => { const f = el(x - .15, y, .3, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:${c};text-shadow:0 2px 0 #3b2516,0 0 10px #000;z-index:180;pointer-events:none;animation:pp .7s ease-out forwards;@keyframes pp{0%{transform:scale(.4);opacity:1}30%{transform:scale(1.2)}100%{transform:translateY(-40px);opacity:0}}`, t); setTimeout(() => { if (f.style !== undefined) destroy(f); }, 800); };
+  const pop = (x, y, t, c = "#fff") => { const f = el(x - .15, y, .3, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:${c};text-shadow:0 2px 0 #3b2516,0 0 10px #000;z-index:180;pointer-events:none;animation:pp .7s ease-out forwards;@keyframes pp{0%{transform:scale(.4);opacity:1}30%{transform:scale(1.2)}100%{transform:translateY(-40px);opacity:0}}`, t); pops.push([f, now + .8]); };
   const zxy = (z) => { const e = z.y, h = .14 + .26 * e; return [.5 + (z.x - .5) * (.4 + .6 * e), .42 + .4 * e, h]; };
   const fell = (z) => {
     const alive = zs.filter((q) => q.hp > 0).length;
@@ -780,6 +781,7 @@ function brawl(o) {
     if (!o.lesson) { s.energy = Math.max(0, s.energy - BRAWL.hurt); toast(`被抓傷了・體力 -${BRAWL.hurt}`); }
   }
   upd = (rdt) => {
+    for (let i = pops.length - 1; i >= 0; i--) if (now > pops[i][1]) { if (pops[i][0].style !== undefined) destroy(pops[i][0]); pops.splice(i, 1); }
     hurtT = Math.max(0, hurtT - rdt);
     hurt.style = pos(0, 0, 1, 1) + `z-index:190;pointer-events:none;${hurtT > 0 ? `background:radial-gradient(ellipse at ${Math.round(hurtX * 100)}% 60%, transparent 35%, rgba(200,20,20,${hurtT * .7}) 100%)` : ""}`;
     if (over) { wait += rdt; if (wait > .9 && wait < 9) { wait = 99; o.onEnd(zs.find((z) => z.down)); } }
