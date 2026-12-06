@@ -1,10 +1,11 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
-export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2"];
+export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end"];
 export const schema = {
   step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
   items: "u16[13]", got: "u16[13]", site: "u8",
-  tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8", sentWon: "bool", sentLost: "bool",
+  tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8",
+  target: "u8", read: "bool", scav: "bool", wall: "u8", shards: "u8[9]", sentWon: "bool", sentLost: "bool",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -31,3 +32,14 @@ export const SITES = [
 // 守夜：content/zombies.js REBIRTH_DEFENSE_RULES 的第一夜
 export const NIGHT = { base: 12, hp: 16, waves: 3, perWave: 3, travel: 22, baseDps: 1.6, // 雛形 1.2；教學夜改 1.6（我的調整），三種首卡都守得住
   damage: 2, support: 6, supportEvery: 8, slow: .7, splash: .35, healEvery: 6, rewardWood: 6, rewardTickets: 1, rewardGold: 20 };
+// 夜晚的感染者種類：content/zombies.js REBIRTH_ENEMIES；出現規則照 spawnRules（第 3 日疾跑、第 4 日跳躍、第 5 日沼氣）
+export const KINDS = {
+  walk: { name: "普通", hp: 1, speed: 1, damage: 2, tint: "" },
+  run: { name: "疾跑", hp: .8, speed: 1.55, damage: 2, tint: "sepia(.7) saturate(2.2) brightness(1.1)" },
+  jump: { name: "跳躍", hp: 1.1, speed: 1.05, damage: 2, tint: "hue-rotate(230deg) saturate(1.4)" },
+  gas: { name: "沼氣", hp: 1.2, speed: .85, damage: 3, tint: "hue-rotate(100deg) saturate(1.6) drop-shadow(0 0 6px #7fe0b0)" },
+};
+export function kindOf(day, i) { if (day >= 5 && i % 5 === 0) return "gas"; if (day >= 4 && i % 4 === 1) return "jump"; if (day >= 3 && i % 3 === 2) return "run"; return "walk"; }
+// 第 d 夜：生命 16 + 每日 1.5（最多 +8）；數量 9 + 每兩日 3（最多 +9）
+export const nightHp = (d) => NIGHT.hp + Math.min(8, 1.5 * Math.max(0, d - 1));
+export const nightCount = (d) => 9 + Math.min(9, Math.floor(d / 2) * 3);
