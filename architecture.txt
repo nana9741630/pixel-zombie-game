@@ -1,49 +1,49 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 96,
-  "updatedAt": "2026-12-06T07:53:44.111Z",
-  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js owns gameplay and the player-local interface, using story.js for progression and game data and art.js for artwork. Camper cooking now switches into an illustrated kitchen close-up, where the timing game is played in front of the stove rather than in a separate overlay.",
+  "basedOnSpecVersion": 101,
+  "updatedAt": "2026-12-06T08:33:51.525Z",
+  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel, farming and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js owns gameplay and the player-local interface, using story.js for progression and game data and art.js for artwork.",
   "scriptPaths": [],
   "places": [],
   "roots": [
     "world.yml - tool order is [lib/sound, ui, rewards]; ui.js writes traveler outcomes before rewards.js checks them.",
     "traveler.yml - data file makes one traveler per player with story: {}; progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler, runs scenes and draws camper, kitchen close-up, map, travel, encounters, vehicle-tail/mill, night defense and screen interface.",
-    "art.js - exports ART, imported by ui.js for locally drawn story and game artwork, including the furnished camper front and kitchen close-up.",
+    "ui.js - sole gameplay tool (step); selects the player's traveler, runs scenes and draws camper, kitchen/farm close-ups, map, travel, encounters, vehicle-tail/mill, night defense and interface.",
+    "art.js - exports ART, imported by ui.js for locally drawn story and game artwork, including camper, kitchen and farm/crops imagery.",
     "world.config.yaml - game name, description and won/lost achievement definitions."
   ],
   "shared": [
     "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
-    "story.js - traveler.story schema/starts and progression, inventory, cards, sites, night, place/route, encounter and COOK recipe/timing data; ui.js imports it.",
-    "art.js - exports ART image paths, imported by ui.js for backgrounds, characters, camper views, cards, zombies, map/road and basement art; roomFurn is the furnished front-room image and kitchenScene is the cooking close-up."
+    "story.js - traveler.story schema/starts and progression, inventory, cards, sites, night, place/route, encounter, cooking and farming data; ui.js imports it.",
+    "art.js - exports ART image paths, imported by ui.js for backgrounds, characters, camper views, cards, zombies, map/road, basement, kitchen, farmScene and crops."
   ],
   "notableExports": [
-    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
+    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, COOK, FARM, absMin, plotState",
     "ui.js - step",
     "rewards.js - step",
     "art.js - ART",
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema owns each player's persistent progression and resources, including travel, combat and companion state.",
-    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat/machine and cooking state; draws the player's screens, camper scenes and navigation panels.",
-    "ui.js - cook/cookTick are local interaction state; successful cooking consumes story.items ingredients, adds hot soup to story.items and advances story.minute; drinking soup reduces inventory and restores story.energy.",
-    "ui.js - FURN and HATCH define camper furniture/hatch hitboxes, approach positions and labels; clampUV constrains floor clicks and joystick walking around furniture in the front view.",
-    "art.js - ART owns the artwork asset paths, including roomFurn for the furnished front, room180 for the opposite view and kitchenScene for the cooking close-up.",
+    "story.js - traveler.story schema owns each player's persistent progression and resources, including travel, combat, companion and farm state; farming fields are plots[4], sown[4], wet, seeds[3], farmInit and seedDay.",
+    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat/machine, cooking and farm state; draws the player's screens, camper scenes and navigation panels.",
+    "ui.js - farmScene initializes starting seeds once, renders four pots and controls; water and harvest update story.wet/sown/minute, plots, seeds and items.",
+    "ui.js - cook/cookTick are local interaction state; cooking consumes story.items ingredients, adds soup and advances story.minute; FURN/HATCH and clampUV govern camper hotspots and walking.",
+    "art.js - ART owns artwork paths, including roomFurn, room180, kitchenScene, farmScene and crops (crop sprite sheet).",
     "rewards.js - writes story.sentWon and story.sentLost once per traveler and spawns the matching milestone thing; milestone.js defines fields name, done, error and the server-side achievement job."
   ],
   "flows": [
     "traveler.yml makes per-player traveler.story → story.js supplies its schema/starts → ui.js selects the traveler whose player === me and works on its persistent state.",
     "ui.js reads/writes story.step → indexes story.js STEPS to choose scenes; scene actions advance progression.",
     "ui.js morning scene sets story.read = true and enters dayhub from its start-today action → dayhub begins that day's activities.",
-    "ui.js imports ART from art.js → draws narrative, camper, kitchen, map, travel, combat, basement and driving artwork locally; camper() uses roomFurn in front view and room180 in reverse, while kitchenScene() uses ART.kitchenScene.",
-    "ui.js imports story.js STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES and helpers → runs story and game systems.",
+    "ui.js imports ART from art.js → draws narrative, camper, kitchen, farm, map, travel, combat, basement and driving artwork locally; camper() switches to ART.kitchenScene or ART.farmScene for those interactions.",
+    "ui.js imports story.js STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES and helpers → runs story and game systems, including COOK and FARM.",
     "story.js PLACES and route data → ui.js uses place and travel data to render the map and run trips.",
     "ui.js reads story.here and story.visited → mapScene shows place/visit status; placeScene dispatches by place kind/site.",
     "ui.js reads/writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
     "ui.js mapScene selects a destination and creates mapTrip with route and horde encounters → chaseScene renders the rear-view road and resolves groups; completion writes story.here/minute and updates mill timing.",
-    "camper kitchen selection sets sub to cook → camper() switches to kitchenScene() and renders cookPanel() over ART.kitchenScene; recipe/timing data from story.js COOK drives cooking, which consumes/adds story.items and advances story.minute, while drinking soup writes story.items/story.energy.",
-    "ui.js camper() draws ART.roomFurn in the front view and overlays FURN/HATCH hotspots → taps set pending interaction and goU/goV; floor taps and joystick movement use clampUV, then the traveler walks to the target.",
+    "camper kitchen selection sets sub to cook → kitchenScene/cookPanel use story.js COOK timing and recipe data; cooking consumes/adds story.items and advances story.minute.",
+    "camper plants selection sets sub to farm → farmScene reads FARM/plotState and ART.farmScene/crops; sowing writes plots/seeds/minute, watering writes wet/sown/minute, and ripe harvest writes items/seeds and clears the pot.",
     "ui.js dock menu → opens statusPanel, rvs, diary, bag, supplies or map; life actions gate management and outings by story step/day, while topMap provides a persistent map entry on dayhub, prep and morning."
   ],
   "behaviorFamilies": [
@@ -54,7 +54,7 @@
     "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows the warning and waives energy loss, while road fights allow multiple enemies and capture-or-loot.",
     "story.js horde data and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across lanes and resolves boosted collisions.",
     "story.js mill data and ui.js basementScene/vehicle-tail - one captured zombie runs after bait while machine state distinguishes empty, producing and ready, yielding one fuel can per run.",
-    "story.js cooking data and ui.js kitchenScene/cookPanel - recipes share three timed heat stages and score-based soup yield; ingredients and soup effects vary by recipe, with practice producing no soup, all played in a stove-aligned kitchen close-up."
+    "story.js FARM.crops and ui.js farmScene - four pots share sow/water/grow/harvest behavior; radish, herb and cotton differ in grow time, item and yield."
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -62,8 +62,8 @@
     "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose player === me, not share story between players.",
     "story.js ITEMS order indexes items/got arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes here, visited bits, road endpoints and roadside frames; keep indices aligned.",
-    "Camper front-view artwork roomFurn already includes furniture: keep FURN and HATCH hitboxes, label coordinates, approach points and clampUV floor/walk constraints aligned to that image; reverse view directs players back to the front furniture.",
-    "story.js cooking recipe indices, ingredient item indices, timing steps, score thresholds, yields and cooking minutes drive ui.js cookPanel; keep recipe indices and ITEMS order aligned, and keep KSTOVE aligned with the stove depicted in art.js kitchenScene."
+    "FARM.crops indices are stored one-based in plots; wet is a per-pot bitmask, sown is absolute game minutes, and FARM item indices address ITEMS. Keep these aligned with the three crop seed slots and art.js crops sheet.",
+    "Camper images and their interaction coordinates must stay aligned: roomFurn/FURN/HATCH/clampUV, kitchenScene/KSTOVE, and farmScene/POTS; keep story.js COOK recipe/ingredient indices and FARM crop/item indices aligned with ITEMS."
   ],
-  "basedOnManifest": "d9b91e76145b92d6a51276b9a3c4f2d1c85aafe95cacaf4d22178c5f2019f84e"
+  "basedOnManifest": "c99d173a72be4a40e68fb2a3a5ae86b140d574f805efd53296786895c74d6ad7"
 }
