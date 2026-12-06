@@ -1739,6 +1739,7 @@ export function step(dt) {
 // 打針＝背包裡的急救包　2048＝車尾修發電機　翻牌＝廢棄雜貨店翻櫃子　祖瑪＝居民據點守院子　整理櫃子＝物資籃
 // 一天各一次（played 位元，睡覺重置）；急救針每次用掉一個急救包。獎勵數字是我的。
 let mini = null;
+const CAB_STEPS = 12; // 整理櫃子的步數上限（我的數字：最多要 9 步，留 3 步犯錯）
 const MINI_BIT = { jab: 1, m2048: 2, flip: 4, zuma: 8, cab: 16 };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startMini(kind, free) {
@@ -1970,43 +1971,51 @@ const MINI = {
       const t = grant(s, [[7, 1]], 0, 0, 40); return { title: "屍群擠到圍籬了", text: `大家合力把牠們推了回去。\n鄰居還是塞了一瓶水給你。\n${t}` };
     },
   },
-  // ---- 整理櫃子：物資籃旁的櫃子，同一種放同一格 ----
+  // ---- 整理櫃子：物資籃旁的櫃子，同一種放同一格。哪一個都能拿，但只有 CAB_STEPS 步（我的數字）----
   cab: {
-    init(m) { const all = []; [6, 7, 8, 0].forEach((k) => { for (let j = 0; j < 3; j++) all.push(k); }); let ok = false; while (!ok) { shuffle(all); ok = ![0, 3, 6, 9].some((i) => all[i] === all[i + 1] && all[i] === all[i + 2]); } m.sh = [all.slice(0, 3), all.slice(3, 6), all.slice(6, 9), all.slice(9, 12), [], []]; m.sel = -1; m.moves = 0; },
+    init(m) { const all = []; [6, 7, 8, 0].forEach((k) => { for (let j = 0; j < 3; j++) all.push(k); }); let ok = false; while (!ok) { shuffle(all); ok = ![0, 3, 6, 9].some((i) => all[i] === all[i + 1] && all[i] === all[i + 2]); } m.sh = [all.slice(0, 3), all.slice(3, 6), all.slice(6, 9), all.slice(9, 12), [], []]; m.sel = null; m.moves = 0; },
     draw(m, s) {
       miniFrame("整理物資櫃：同一種放同一格", ART.roomFurn);
-      el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.78)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `點一格拿起最上面的，再點另一格放下・${m.moves} 步`);
+      const left = CAB_STEPS - m.moves;
+      el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.78)} sans-serif;color:${left <= 3 ? "#ffb08a" : "#fff3d6"};z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `點任何一個拿起來，再點一格放下・剩 ${left} 步`);
       el(.02, .2, .84, .52, "background:linear-gradient(#a0703e,#7a4e2a);border:4px solid #4a2f1c;border-radius:14px;z-index:10;box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 0 0 4px #b8854a");
       m.sh.forEach((q, i) => {
-        const x = .04 + (i % 3) * .27, y = .23 + Math.floor(i / 3) * .245, w = .25, h = .21, full = q.length === 3 && q.every((v) => v === q[0]), sel = m.sel === i;
-        const b = el(x, y, w, h, `z-index:12;border-radius:10px;background:linear-gradient(#3b2516,#5b3a22 70%,#8a5a32 70% 76%,#5b3a22 76%);border:3px solid ${full ? "#7bd06a" : sel ? "#ffd27a" : "#2a1a10"};${sel ? "box-shadow:0 0 16px #ffb340;" : full ? "box-shadow:0 0 12px #7bd06a;" : ""}&:active{filter:brightness(1.15)}`, undefined, true);
-        btns.push([b, () => MINI.cab.tap(m, s, i)]);
-        q.forEach((it, j) => { const iw = .08, lift = sel && j === q.length - 1; el(x + .01 + j * .079, y + h * .7 - iw * W / H, iw, iw * W / H, icoStyle(it) + `z-index:13;pointer-events:none;${lift ? "transform:translateY(-16px);filter:drop-shadow(0 0 6px #ffd27a);" : "filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));"}`); });
+        const x = .04 + (i % 3) * .27, y = .23 + Math.floor(i / 3) * .245, w = .25, h = .21, full = q.length === 3 && q.every((v) => v === q[0]), here = m.sel && m.sel[0] === i, room = m.sel && !here && q.length < 3;
+        const b = el(x, y, w, h, `z-index:12;border-radius:10px;background:linear-gradient(#3b2516,#5b3a22 70%,#8a5a32 70% 76%,#5b3a22 76%);border:3px solid ${full ? "#7bd06a" : here ? "#ffd27a" : room ? "#c9a46a" : "#2a1a10"};${here ? "box-shadow:0 0 16px #ffb340;" : full ? "box-shadow:0 0 12px #7bd06a;" : room ? "box-shadow:0 0 8px rgba(255,210,122,.5);" : ""}&:active{filter:brightness(1.15)}`, undefined, true);
+        btns.push([b, () => MINI.cab.tap(m, s, i, -1)]);
+        q.forEach((it, j) => {
+          const iw = .08, lift = here && m.sel[1] === j, ix = x + .01 + j * .079, iy = y + h * .7 - iw * W / H;
+          const c = el(ix, iy - .02, iw, iw * W / H + .03, "z-index:15;border-radius:8px;&:active{background:rgba(255,225,160,.2)}", undefined, true);
+          btns.push([c, () => MINI.cab.tap(m, s, i, j)]);
+          el(ix, iy, iw, iw * W / H, icoStyle(it) + `z-index:13;pointer-events:none;${lift ? "transform:translateY(-16px) scale(1.12);filter:drop-shadow(0 0 6px #ffd27a);" : "filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));"}`);
+        });
         if (full) el(x, y + .005, w, .035, `text-align:center;font:900 ${fs(.8)} sans-serif;color:#9ff08a;z-index:14;pointer-events:none;animation:tmg .3s both`, `✓ ${ITEMS[q[0]]}`);
         else if (!q.length) el(x, y + .07, w, .03, `text-align:center;font:700 ${fs(.62)} sans-serif;color:#c9a46a;z-index:14;pointer-events:none`, "空格");
       });
-      el(.06, .74, .88, .04, `font:600 ${fs(.7)} sans-serif;color:#e9d6ae;text-align:center;z-index:205`, "罐頭、飲用水、繃帶、木材各三個・只能疊在同一種上面");
+      el(.06, .74, .88, .04, `font:600 ${fs(.7)} sans-serif;color:#e9d6ae;text-align:center;z-index:205`, `罐頭、飲用水、繃帶、木材各三個・一格放三個・${CAB_STEPS} 步內整理好`);
       button(.3, .79, .4, .055, "🔀 重新打亂", () => { MINI.cab.init(m); sfx("rummaging-through-wooden-crate", .5); dirty = true; }, "main", 220, .8);
     },
-    tap(m, s, i) {
+    tap(m, s, i, j) {
       if (m.res) return;
-      if (m.sel < 0) { if (m.sh[i].length) { m.sel = i; sfx("wooden-block-place-click", .4); } }
-      else if (m.sel === i) m.sel = -1;
-      else {
-        const a = m.sh[m.sel], b = m.sh[i], it = a[a.length - 1];
-        if (b.length < 3 && (!b.length || b[b.length - 1] === it)) {
-          b.push(a.pop()); m.moves++; sfx("cardboard-box-slide-place", .5);
-          if (b.length === 3 && b.every((x) => x === it)) { sfx("magical-card-reveal-sparkle-chime", .5); haptic("soft"); }
-          if (m.sh.every((q) => !q.length || (q.length === 3 && q.every((x) => x === q[0])))) m.res = MINI.cab.finish(m, s, false);
-        } else { sfx("soft-error-buzz", .4); toast("放不上去：要空格，或最上面是同一種"); }
-        m.sel = -1;
-      }
+      const q = m.sh[i];
+      if (m.sel && m.sel[0] !== i) { // 拿著東西點別格：放進去
+        const a = m.sh[m.sel[0]];
+        if (q.length >= 3) { sfx("soft-error-buzz", .4); toast("這格滿了（一格放三個）"); return; }
+        const it = a.splice(m.sel[1], 1)[0]; q.push(it); m.moves++; m.sel = null; sfx("cardboard-box-slide-place", .5);
+        if (q.length === 3 && q.every((x) => x === it)) { sfx("magical-card-reveal-sparkle-chime", .5); haptic("soft"); }
+        if (m.sh.every((r) => !r.length || (r.length === 3 && r.every((x) => x === r[0])))) m.res = MINI.cab.finish(m, s, false);
+        else if (m.moves >= CAB_STEPS) { m.res = MINI.cab.finish(m, s, false); sfx("sad-low-horn-defeat", .5); }
+      } else if (j >= 0) { m.sel = m.sel && m.sel[1] === j ? null : [i, j]; sfx("wooden-block-place-click", .4); }
+      else if (m.sel) m.sel = null;
       dirty = true;
     },
     finish(m, s, quit) {
       if (quit) return { title: "先整理到這裡", text: "櫃子還有點亂，明天再來。" };
+      const done = m.sh.filter((r) => r.length === 3 && r.every((x) => x === r[0])).length;
+      if (done < 4) { const t = grant(s, done ? [[8, 1]] : [], 0, 0, 20); return { title: "步數用完了", text: `整理好 ${done} / 4 種。\n${done ? "櫃角找到一捲繃帶。" : "明天再挑戰。"}\n${t}` }; }
       const f = [[9, 1], [12, 1], [10, 1], [8, 2]][Math.floor(Math.random() * 4)]; sfx("victory-fanfare-short-brass", .6);
-      const t = grant(s, [f], 0, 5, 20); return { title: "櫃子整齊了！", text: `${m.moves} 步整理完，櫃子底下翻出了${ITEMS[f[0]]}。\n${t}` };
+      const bonus = CAB_STEPS - m.moves >= 4 ? 10 : 0;
+      const t = grant(s, [f], bonus, 5, 20); return { title: "櫃子整齊了！", text: `${m.moves} 步整理完${bonus ? "，又快又省！" : ""}，櫃子底下翻出了${ITEMS[f[0]]}。\n${t}` };
     },
   },
 };
