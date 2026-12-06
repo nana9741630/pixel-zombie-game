@@ -95,14 +95,16 @@ const FURN = [
 ];
 const HATCH = { box: [.3, .52, .3, .1], go: [.44, .24], lab: [.45, .625] };
 // 地板：u 左到右、v 裡到外；腳下 y 從 .5（床前）到 .92
-function floorXY(u, v) { if (view) { u = 1 - u; v = 1 - v; } return [.05 + .9 * u, .5 + .42 * v, .85 + .3 * v]; }
+function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; if (view) { u = 1 - u; v = 1 - v; } return [.05 + .9 * u, .5 + .42 * v, .85 + .3 * v]; }
 // 正面時別走進家具裡：左邊種植架前、右邊藤椅和物資籃前
 function clampUV(u, v) {
   u = Math.max(0, Math.min(1, u)); v = Math.max(0, Math.min(1, v));
+  if (outside) return [u, v];
   if (!view) { const x = .05 + .9 * u; if (x < .3) v = Math.max(v, .27); if (x > .68) v = Math.max(v, .45); }
   return [u, v];
 }
 function camper(goal, door, night) {
+  if (outside && !sub.startsWith("cook") && sub !== "farm") return campScene(goal, door, night);
   if (sub === "cook") return kitchenScene(goal, night);
   if (sub === "farm") return farmScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
@@ -158,6 +160,7 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
+  if (STEPS[s0.step] !== "waking") button(.03, .185, .34, .045, "🚪 下車・營地", () => goOut(), "hot", 210, .75);
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
@@ -180,6 +183,85 @@ function camper(goal, door, night) {
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
     if (pet) { const gh = s0.dog === 2, pu = gh ? .45 + .25 * Math.sin(now * .4) : Math.max(0, Math.min(1, heroU - .12)), pv = gh ? .4 : Math.min(1, heroV + .06), [px2, py2, pk] = floorXY(pu, pv), ph = .09 * pk, pw = ph * H / W; move(pet, px2 - pw / 2, py2 - ph - (gh ? .03 + .01 * Math.sin(now * 2) : 0), pw, ph, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:${10 + Math.round(py2 * 100)};${gh ? "opacity:.55;filter:saturate(.3) brightness(1.4) hue-rotate(160deg);" : ""}`); }
     move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
+  };
+}
+
+// ---------- 營地：下車看到自己的房車、隊友的房車，隊友在外面晃，點他們互動（數字、位置是我的）----------
+// CAMP：腳下的地面（u 左到右、v 裡到外 → 畫面比例），RVS：可以點的房車（box、走過去的 u v、牌子）
+const CAMP = { x0: .05, xw: .9, y0: .6, yh: .33, k0: .95, kv: .4, fire: [.5, .63] };
+const CAMP_RV = [
+  { k: "myrv", box: [.0, .3, .5, .24], go: [.22, .02], lab: [.24, .52], label: "🚐 我的房車" },
+  { k: "rv0", c: 0, box: [.56, .3, .22, .17], go: [.62, .02], lab: [.67, .45], label: "警察的房車" },
+  { k: "rv1", c: 1, box: [.74, .37, .26, .17], go: [.85, .1], lab: [.87, .52], label: "廚師的房車" },
+  { k: "rv2", c: 2, box: [.68, .5, .32, .14], go: [.86, .38], lab: [.84, .62], label: "工程師的房車" },
+];
+const CAMP_DO = [
+  { at: [.4, .3], ic: "🔥" }, { at: [.58, .32], ic: "🍢" }, { at: [.48, .62], ic: "💭" }, { at: [.15, .7], ic: "🌲" },
+  { at: [.66, .1], ic: "🛠" }, { at: [.86, .18], ic: "🍳" }, { at: [.82, .46], ic: "⚙" }, { at: [.3, .5], ic: "🎵" },
+];
+const CAMP_FAV = [[4, 3, 0], [5, 1, 0], [6, 7, 1]]; // 各自守在自己房車前，偶爾去營火邊
+let campFx = 0;
+function goOut() { outside = true; sub = ""; pie = -1; dockOpen = ""; heroU = .22; heroV = .05; goU = .24; goV = .2; pending = null; face = 2; sfx("car-door-close-thunk", .6); haptic("soft"); dirty = true; }
+function goIn() { outside = false; sub = ""; pie = -1; heroU = .5; heroV = .55; goU = .5; goV = .55; pending = null; sfx("car-door-close-thunk", .6); dirty = true; }
+function campScene(goal, door, night) {
+  const s0 = own.story;
+  const tint = night ? "filter:brightness(.5) saturate(.75) hue-rotate(200deg);" : "";
+  el(0, 0, 1, 1, `background:url(${ART.camp}) center/cover no-repeat;z-index:0;${tint}`);
+  const floor = el(0, CAMP.y0 - .02, 1, 1 - CAMP.y0 + .02, "z-index:1", undefined, true);
+  btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; [goU, goV] = clampUV((fx - CAMP.x0) / CAMP.xw, (fy - CAMP.y0) / CAMP.yh); pending = null; }]);
+  // 營火：卡通火舌＋暖光
+  const [fx0, fy0] = CAMP.fire;
+  el(fx0 - .2, fy0 - .1, .4, .16, `z-index:2;pointer-events:none;background:radial-gradient(ellipse at 50% 70%,rgba(255,170,70,${night ? .55 : .35}),transparent 70%);animation:gl 0.6s ease-in-out infinite alternate;@keyframes gl{from{opacity:.7}to{opacity:1}}`);
+  const TONGUE = "clip-path:polygon(50% 0%,60% 22%,76% 42%,88% 64%,84% 84%,68% 97%,50% 100%,32% 97%,16% 84%,12% 64%,24% 42%,40% 22%);";
+  for (let i = 0; i < 5; i++) { const off = Math.abs(i - 2) / 2, h = .045 * (1 - off * .45), w = .028; el(fx0 - .05 + i * .025 - w / 2, fy0 - h, w, h, `z-index:3;pointer-events:none;${TONGUE}background:linear-gradient(0deg,#fff6c8 0 22%,#ffd23f 22% 48%,#ff8a1f 48% 74%,#e8441c 74%);transform-origin:50% 100%;animation:fl ${.26 + (i % 3) * .07}s ${(i * .11) % .4}s ease-in-out infinite alternate;@keyframes fl{0%{transform:scale(.9,.75) skewX(-9deg)}50%{transform:scale(1.05,1.15) skewX(3deg)}100%{transform:scale(.95,.9) skewX(10deg)}}`); }
+  for (let i = 0; i < 4; i++) el(fx0 - .006, fy0 - .06, .012, .012 * W / H, `z-index:3;pointer-events:none;border-radius:50%;background:#ffcf6a;box-shadow:0 0 6px #ff9a30;opacity:0;animation:em 1.8s ${i * .45}s ease-out infinite;@keyframes em{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(${(i - 1.5) * 14}px,-${70 + i * 15}px);opacity:0}}`);
+  // 房車：點了走過去
+  for (const r of CAMP_RV) {
+    if (r.c !== undefined && !s0.cards[r.c]) continue;
+    const [x, y, w, h] = r.box, mine = r.k === "myrv";
+    const b = el(x, y, w, h, "z-index:5;border-radius:18px;&:active{background:rgba(255,225,160,.22)}", undefined, true);
+    btns.push([b, () => { [goU, goV] = r.go; pending = r.k; sfx("soft-pop-bubble-ui", .35); }]);
+    const inv = r.c !== undefined && (s0.invited >> r.c) & 1, hearts = r.c !== undefined ? Math.floor(s0.bond[r.c] / 10) : 0, ready = r.c !== undefined && !inv && hearts >= BOND.invite;
+    el(r.lab[0] - .13, r.lab[1], .26, .028, `display:flex;align-items:center;justify-content:center;background:${mine || ready ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.82)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:#fff3d6;z-index:190;pointer-events:none;white-space:nowrap`, mine ? "🚐 我的房車・回車上" : `${r.label}${inv ? "（搬來同住了）" : ready ? " ❗可邀請" : ` ♥${hearts}`}`);
+  }
+  // 隊友：每個救回來的人都在營地，各自在自己房車前或營火邊
+  const mates = [];
+  [0, 1, 2].forEach((c) => {
+    if (!s0.cards[c]) return;
+    if (!campSt[c]) { const d = CAMP_FAV[c][0], [u, v] = CAMP_DO[d].at; campSt[c] = { u, v, tu: u, tv: v, d, stay: 2 + c * 2, walk: false, react: 0, line: "", ok: true, burst: -9 }; }
+    const st = campSt[c], m = { c, st };
+    m.b = el(0, 0, .1, .1, "", undefined, true);
+    btns.push([m.b, () => { pie = pie === c ? -1 : c; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
+    const hearts = Math.floor(s0.bond[c] / 10), fresh = !((s0.talked >> c) & 1);
+    m.lab = el(0, 0, .1, .1, "", `${fresh ? "💬 " : ""}${CARDS[c].name} ♥${hearts}`);
+    m.pl = el(0, 0, .1, .1, ""); m.bub = el(0, 0, .1, .1, "", ""); m.sp = el(0, 0, .1, .1, "", "");
+    m.col = s0.social[c] > 0 || hearts >= 6 ? "#5fe04a" : hearts >= 3 ? "#c8e04a" : "#f0a040";
+    m.night = night; mates.push(m);
+    if (now - st.burst < 1.6) { const [x, y, k] = floorXY(st.u, st.v), h = .19 * k; for (let i = 0; i < 5; i++) el(x - .05 + i * .025, y - h * .7, .04, .03, `z-index:180;pointer-events:none;font-size:${fs(1.2)};text-align:center;opacity:0;animation:hb 1.4s ${i * .09}s ease-out both;@keyframes hb{0%{transform:translateY(10px) scale(.4);opacity:0}25%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{transform:translateY(-${60 + i * 12}px) translateX(${(i - 2) * 8}px) scale(.9);opacity:0}}`, st.ok ? "💗" : "💢"); }
+  });
+  if (!mates.length) el(.15, .9, .7, .04, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.8);border-radius:10px;font:700 ${fs(.68)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "營地還空空的。救回隊友，他們的房車就會停進來。");
+  if (pie >= 0 && !sub) { const m = mates.find((q) => q.c === pie); if (m) piePanel(m); else pie = -1; }
+  if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 60%, rgba(255,170,90,.2), rgba(10,14,40,.5));z-index:150;pointer-events:none");
+  hud(goal);
+  button(.03, .13, .34, .045, "🚐 回房車", () => goIn(), "ghost", 210, .75);
+  if (door) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
+  if (!sub) questTag();
+  if (sub === "quests") questBoard();
+  if (sub === "status") statusPanel();
+  if (sub === "rvs") rvsPanel();
+  if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
+  const hero = el(0, 0, .1, .1, "");
+  upd = (dt) => {
+    for (const m of mates) mateTick(m, dt);
+    const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
+    if (Math.abs(sr) + Math.abs(sf) > .15) { [goU, goV] = clampUV(heroU + sr * .12, heroV - sf * .12); pending = null; }
+    const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .5 * dt;
+    let walking = false;
+    if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; if (Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > .002) face = dy > 0 ? 2 : 3; else if (Math.abs(dx) > .002) face = dx < 0 ? 0 : 1; }
+    else if (pending) { const p = pending; pending = null; act(p); }
+    walkT += dt;
+    const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
+    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
 // 下排選單（照雛形 player-navigation：人物、佈置、劇情、生活）
@@ -229,6 +311,8 @@ function act(k) {
     if (s.day < MILL.unlockDay) toast("車尾的吊肉桿還沒裝好。手帳說：第二章才開放。");
     else { upstairs = n; sfx("car-door-close-thunk", .6); go("basement"); }
   }
+  else if (k === "myrv") { goIn(); }
+  else if (k.startsWith("rv")) { sub = "bond" + k.slice(2); dirty = true; }
   else if (k === "social") { const q = socialQ; socialQ = null; if (q) doSocial(q.c, q.k); }
   else if (k === "chair") { sub = "diary"; dirty = true; }
   else if (k === "basket") { sub = n === "prep" ? "supplies" : "bag"; dirty = true; }
@@ -447,12 +531,12 @@ const SOC_LINE = {
   meal: { police: "你們分著喝湯。「以前值班都吃便當，熱湯真好。」", chef: "「嗯，火候不錯嘛。下次讓我調味。」", engineer: "他捧著碗暖手。「吃飽了，腦袋才轉得動。」" },
 };
 const SOC_SFX = { praise: "magical-card-reveal-sparkle-chime", dance: "cheerful-ukulele-strum-short", nodance: "awkward-silence-crickets-chirp", ghost: "spooky-wind-howl-short", chat: "friendly-chatter-two-people-short", joke: "warm-group-laugh-short", flop: "awkward-silence-crickets-chirp", five: "high-five-hand-clap", hug: "warm-hug-cloth-rustle-sigh", nohug: "awkward-silence-crickets-chirp", meal: "slurping-hot-soup-from-spoon" };
-let mateSt = [null, null, null], pie = -1, socialQ = null, winZ = null;
+let mateSt = [null, null, null], campSt = [null, null, null], outside = false, pie = -1, socialQ = null, winZ = null;
 function pickDo(st, c) {
-  const fav = MATE_FAV[c], others = mateSt.filter((o, i) => o && i !== c).map((o) => o.d);
+  const DO = outside ? CAMP_DO : MATE_DO, fav = outside ? CAMP_FAV[c] : MATE_FAV[c], others = (outside ? campSt : mateSt).filter((o, i) => o && i !== c).map((o) => o.d);
   let d = st.d;
-  for (let n = 0; n < 6 && (d === st.d || others.includes(d)); n++) d = Math.random() < .6 ? fav[Math.floor(Math.random() * fav.length)] : Math.floor(Math.random() * MATE_DO.length);
-  st.d = d; [st.tu, st.tv] = MATE_DO[d].at; st.tu += (Math.random() - .5) * .06; st.stay = 6 + Math.random() * 7;
+  for (let n = 0; n < 6 && (d === st.d || others.includes(d)); n++) d = Math.random() < .6 ? fav[Math.floor(Math.random() * fav.length)] : Math.floor(Math.random() * DO.length);
+  st.d = d; [st.tu, st.tv] = DO[d].at; st.tu += (Math.random() - .5) * .06; st.stay = 6 + Math.random() * 7;
 }
 function mateTick(m, dt) {
   const st = m.st, c = m.c;
@@ -477,7 +561,7 @@ function mateTick(m, dt) {
   move(m.pl, x - pw / 2, y - h - .07 + .006 * Math.sin(now * 2.5 + c), pw, ph, `background:linear-gradient(135deg,#f4ffe0,${m.col} 55%,#2c7a20);border:1px solid rgba(0,0,0,.35);transform:scaleY(1.5) rotate(45deg);box-shadow:0 0 10px ${m.col};z-index:${z + 2};pointer-events:none`);
   // 在做事時頭旁冒想法泡泡；互動時換成說話框
   const thinking = !st.walk && st.react <= 0 && pie !== c;
-  const ic = MATE_DO[st.d].ic;
+  const ic = (outside ? CAMP_DO : MATE_DO)[st.d].ic;
   if (m.bub.text !== ic) m.bub.text = ic;
   move(m.bub, x + w * .3, y - h - .02 + .004 * Math.sin(now * 2 + c), .07, .07 * W / H * .8, `display:${thinking ? "flex" : "none"};align-items:center;justify-content:center;background:#fffaf0;border:2px solid #c9a46a;border-radius:50%;font-size:${fs(1.1)};z-index:${z + 3};pointer-events:none;box-shadow:-6px 8px 0 -3px #fffaf0,-10px 13px 0 -6px #fffaf0`);
   const talk = st.react > 0 && st.line;
@@ -512,7 +596,7 @@ function bondGain(c, n) {
   if (after > before) { sfx("magical-card-reveal-sparkle-chime", .6); toast(after === 3 || after === 6 || after === 8 ? `♥ ${after} 顆心！他有心事想說：點他選「送禮・心事」` : `${CARDS[c].name} ♥ ${after} 顆心`); }
 }
 function doSocial(c, k) {
-  const s = own.story, id = PICK[c + 1], st = mateSt[c], o = SOCIAL.find((q) => q.k === k), hearts = Math.floor(s.bond[c] / 10);
+  const s = own.story, id = PICK[c + 1], st = (outside ? campSt : mateSt)[c], o = SOCIAL.find((q) => q.k === k), hearts = Math.floor(s.bond[c] / 10);
   if (!st) return;
   let line = "", n = o.gain, ok = true, snd = k;
   if (k === "chat") { line = BOND_TALK[id][(s.day + c + s.social[c]) % 3]; s.talked |= 1 << c; }

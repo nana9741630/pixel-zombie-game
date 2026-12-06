@@ -2,6 +2,7 @@
 export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
   roomFurn: "cdn/value.99f600e57fb49808faa12a990528cd72e03a98516fbca1282e83416fa4511acb.png", // 正面房車＋家具，窗外是黃昏公路（原版浮空島 c98d3b…）
+  camp: "cdn/value.349305899468ed5c788598586886814bfecaba429f3860d8082c8d31977e88a8.png", // 營地：我的房車＋隊友三台房車＋營火（下車畫面）
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
   farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
   crops: "cdn/value.0ef6539915745e7d9669f7fb5d333317e12f6a6a8d9a7f192df0b5eb76ee6437.png", // 3x3 作物：列＝蘿蔔／藥草／棉花，欄＝發芽／長大／成熟
