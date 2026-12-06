@@ -632,6 +632,7 @@ function itinerary(path, a, b) {
 }
 function mapScene() {
   ramB = null; ramRing = null;
+  if (mapTrip) { chaseScene(); return; }
   const s = own.story, from = s.here < PLACES.length ? s.here : 0;
   const dest = mapTrip ? mapTrip.to : pickPlace >= 0 && pickPlace !== from ? pickPlace : -1;
   const path = dest >= 0 ? (mapTrip ? mapTrip.path : route(from, dest)) : null;
@@ -800,6 +801,146 @@ function mapScene() {
     placeRv(u, v, dx < -.0005, Math.abs(Math.sin(now * 14)) * .004);
     drawRoad(e, k < 1, dt * rate * (k < .1 || k > .9 ? .5 : 1));
     if (k >= 1) { const to = mapTrip.to, min = mapTrip.min; mapTrip = null; if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - min); ripen(s); } s.here = to; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6); if (PLACES[to].kind === "home") go("dayhub"); else go("place"); }
+  };
+}
+// ---------- 過地圖：從房車後面看出去開車，左右閃、加速撞飛屍群 ----------
+// 數字是我的：底速每秒 14、加速 30（1.1 秒，冷卻 2.2）；路長 (6 + 路程×16) 秒的底速距離
+const CH = { base: 14, boost: 30, hor: .4, zNear: 2, far: 70, hw: .62, rows: 40, steer: 1.9 };
+function chaseScene() {
+  const s = own.story, TR = mapTrip, D = DRIVE;
+  const from = s.here < PLACES.length ? s.here : 0, dest = TR.to;
+  if (!TR.run) {
+    const Lt = (6 + pathLen(TR.path) * 16) * CH.base, objs = [];
+    TR.enc.forEach((c, ci) => { for (let j = 0; j < c.n; j++) objs.push({ at: c.q * Lt + j * 2.2, ox: (j - (c.n - 1) / 2) * .42 + (Math.random() - .5) * .15, pack: ci, f: j }); });
+    const loose = Math.max(3, Math.floor(Lt / 30));
+    for (let i = 0; i < loose; i++) objs.push({ at: Lt * (.12 + .8 * Math.random()), ox: (Math.random() - .5) * 1.5, pack: -1, f: i });
+    objs.forEach((o) => { o.done = 0; o.wob = Math.random() * 6; });
+    TR.run = { Lt, cam: 0, px: 0, sp: CH.base, boost: 0, cd: 0, slow: 0, objs, trees: Array.from({ length: 18 }, (_, i) => ({ at: i * 4 + 3, side: i % 2 ? 1 : -1, d: 1.5 + Math.random() * 1.2, f: Math.random() < .7 ? 9 : 10 })), hits: 0, curve: 0 };
+  }
+  const R = TR.run, dusk = s.minute >= 960, late = s.minute >= 1020;
+  const sky = late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : dusk ? "linear-gradient(#5a6aa0,#e7a07a 75%,#f6c88a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)";
+  el(0, 0, 1, CH.hor + .01, `background:${sky};z-index:0`);
+  const hills = el(0, CH.hor - .07, 1, .08, "");
+  const rows = Array.from({ length: CH.rows }, () => el(0, 0, 1, .02, ""));
+  const pool = (n) => Array.from({ length: n }, () => el(0, 0, .1, .1, "display:none"));
+  const tb = pool(R.trees.length), zb = pool(R.objs.length);
+  const evs = itinerary(TR.path, from, dest).filter((e) => e.prog > 0).map((e) => ({ ...e, b: el(0, 0, .1, .1, "display:none"), tag: el(0, 0, .3, .03, "display:none", PLACES[e.i].name) }));
+  const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none");
+  const van = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "display:none");
+  const flash = el(0, 0, 1, 1, "display:none"), speedL = el(0, 0, 1, 1, "display:none");
+  const shade = late || dusk ? el(0, 0, 1, 1, `background:${late ? "rgba(30,20,70,.32)" : "rgba(120,60,40,.12)"};z-index:170;pointer-events:none`) : null;
+  hud(`開往${PLACES[dest].name}`);
+  const bar = el(.05, .135, .9, .022, "background:rgba(40,27,18,.7);border:2px solid #c9a46a;border-radius:8px;z-index:205;pointer-events:none");
+  const barFill = el(.055, .139, .1, .014, "");
+  const info = el(.05, .162, .62, .032, `font:800 ${fs(.7)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "");
+  button(.7, .162, .25, .04, "跳過 ▸", () => { R.skip = true; }, "ghost", 210, .75);
+  const combo = el(.1, .23, .8, .08, "display:none");
+  const warn = el(.2, .3, .6, .04, "display:none", "❗ 前方屍群：對準按「💨 加速」");
+  const ring = el(.53, .835, .44, .12, "display:none");
+  const boostB = button(.55, .845, .4, .1, "💨 加速", () => { if (R.cd > 0) return; R.boost = D.boost; R.cd = D.boostCd; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 220, 1.2);
+  el(.03, .955, .6, .03, `font:700 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "左下搖桿左右閃・加速時撞上才撞得飛");
+  const fly = []; let flashT = 0, flashCol = "", comboN = 0, comboT = 0;
+  const yOf = (z) => CH.hor + (1 - CH.hor) * CH.zNear / z;
+  const hwOf = (z) => CH.hw * CH.zNear / z;
+  const curveAt = (z) => R.curve * Math.pow(z / CH.far, 2) * .9;
+  const cxOf = (z) => .5 + curveAt(z) - R.px * hwOf(z);
+  const packDone = (ci) => { const ms = R.objs.filter((o) => o.pack === ci); if (ms.some((o) => !o.done)) return; s.rammed |= 1 << TR.enc[ci].i; if (ms.every((o) => o.done === 1)) { s.items[1] += RAM.metal; s.gold += RAM.gold; toast(`整群撞飛！🪙 +${RAM.gold}　金屬廢料 +${RAM.metal}`); sfx("coins-and-wood-reward-jingle", .6); } };
+  function smash(o) {
+    o.done = 1; s.kills += 1; s.gold += D.gold; R.hits += 1; comboN = comboT > 0 ? comboN + 1 : 1; comboT = 1.8;
+    sfx("car-crash-heavy-thump-body-hit", .85); if (comboN > 1) sfx("zombie-snarl-lunge", .45); haptic("heavy");
+    flashT = .16; flashCol = "rgba(255,250,230,.55)";
+    const side = o.ox - R.px >= 0 ? 1 : -1;
+    fly.push({ b: el(0, 0, .1, .1, ""), t: 0, x: .5 + (o.ox - R.px) * .3, vx: side * (.35 + Math.random() * .3), rot: side * (600 + Math.random() * 500), f: o.f % 4 });
+    if (o.pack >= 0) packDone(o.pack);
+  }
+  function grab(o) {
+    o.done = 2; R.slow = 1.2; s.energy = Math.max(0, s.energy - D.hurt);
+    sfx("zombie-hands-slapping-on-metal-van", .9); sfx("zombie-low-raspy-groan", .5); haptic("heavy");
+    flashT = .45; flashCol = "rgba(200,20,20,.45)"; toast(`沒加速，被扒住車身・⚡-${D.hurt}`);
+    if (o.pack >= 0) packDone(o.pack);
+  }
+  upd = (dt) => {
+    const st = s.move; let steer = st ? st.right : 0;
+    if (pointer.down && pointer.y > T + .25 * H && pointer.y < T + .8 * H) steer = Math.max(-1, Math.min(1, ((pointer.x - L) / W - .5) * 3));
+    R.boost = Math.max(0, R.boost - dt); R.cd = Math.max(0, R.cd - dt); R.slow = Math.max(0, R.slow - dt); comboT = Math.max(0, comboT - dt);
+    const off = Math.abs(R.px) > 1;
+    const want = (R.boost > 0 ? CH.boost : CH.base) * (R.slow > 0 ? .5 : 1) * (off ? .7 : 1);
+    R.sp += (want - R.sp) * Math.min(1, dt * (R.boost > 0 ? 6 : 2.5));
+    R.cam += R.sp * dt;
+    R.curve = Math.sin(R.cam * .013) * .8 + Math.sin(R.cam * .031 + 1) * .35;
+    R.px = Math.max(-1.35, Math.min(1.35, R.px + steer * CH.steer * dt - R.curve * .25 * dt * R.sp / CH.base));
+    const k = Math.min(1, R.cam / R.Lt);
+    // 遠山
+    hills.style = pos(0, CH.hor - .07, 1, .08) + `background:radial-gradient(ellipse 18% 100% at ${50 - R.curve * 30}% 100%,#4e7a4a 60%,transparent 62%),radial-gradient(ellipse 25% 90% at ${15 - R.curve * 20}% 100%,#5d8a55 60%,transparent 62%),radial-gradient(ellipse 22% 80% at ${85 - R.curve * 25}% 100%,#5d8a55 60%,transparent 62%);z-index:1;pointer-events:none;${late ? "filter:brightness(.55) hue-rotate(20deg);" : ""}`;
+    // 路：一條條橫帶
+    const hgt = (1 - CH.hor) / CH.rows;
+    rows.forEach((b, i) => {
+      const y = CH.hor + i * hgt, z = CH.zNear * (1 - CH.hor) / (y + hgt / 2 - CH.hor), band = Math.floor((z + R.cam) / 3.2) % 2;
+      const cx = cxOf(z) * 100, hw = hwOf(z) * 100, rum = hw * .1, ln = hw * .035;
+      const g1 = band ? "#7fa85a" : "#749e50", rm = band ? "#e9e2d0" : "#b8432c", rd = band ? "#77716a" : "#716b64";
+      const L0 = cx - hw, R0 = cx + hw;
+      const lane = band ? `${rd} ${cx - ln}%,#f6ead2 ${cx - ln}%,#f6ead2 ${cx + ln}%,${rd} ${cx + ln}%,` : "";
+      b.style = `position:absolute;left:${px(L)};top:${px(T + y * H)};width:${px(W)};height:${px(hgt * H + 1)};z-index:2;pointer-events:none;background:linear-gradient(90deg,${g1} ${L0 - rum}%,${rm} ${L0 - rum}%,${rm} ${L0}%,${rd} ${L0}%,${lane}${rd} ${R0}%,${rm} ${R0}%,${rm} ${R0 + rum}%,${g1} ${R0 + rum}%)`;
+    });
+    // 路邊的樹
+    R.trees.forEach((t, i) => {
+      let z = t.at - R.cam; if (z < 1) { t.at += 72; t.d = 1.5 + Math.random() * 1.2; z = t.at - R.cam; }
+      const b = tb[i]; if (z > CH.far) { b.style = "display:none"; return; }
+      const y = yOf(z), hw = hwOf(z), x = cxOf(z) + t.side * t.d * hw, h = (t.f === 9 ? .75 : .45) * hw * 1.4, w = h * H / W;
+      move(b, x - w / 2, y - h, w, h, spr(t.f) + `z-index:${100 + Math.round((CH.far - z) * 4)};pointer-events:none;${late ? "filter:brightness(.6);" : ""}`);
+    });
+    // 途經的地點
+    for (const e of evs) {
+      const z = e.prog * R.Lt - R.cam;
+      if (z < 1.2 || z > CH.far) { e.b.style = "display:none"; e.tag.style = "display:none"; continue; }
+      const y = yOf(z), hw = hwOf(z), x = cxOf(z) + (e.i === dest ? 0 : 1.9) * hw, h = 1.1 * hw * 1.4, w = h * H / W;
+      move(e.b, x - w / 2, y - h, w, h, spr(ROADSIDE[e.i]) + `z-index:${100 + Math.round((CH.far - z) * 4)};pointer-events:none`);
+      move(e.tag, x - .15, y - h - .035, .3, .03, `display:flex;align-items:center;justify-content:center;background:${e.i === dest ? "#c8643c" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:6px;font:800 ${fs(.6)} sans-serif;z-index:${101 + Math.round((CH.far - z) * 4)};pointer-events:none`);
+    }
+    // 感染者
+    let near = false;
+    R.objs.forEach((o, i) => {
+      const b = zb[i], z = o.at - R.cam;
+      if (o.done === 1 || z < .9 || z > CH.far) { b.style = "display:none"; if (!o.done && z < .9) { o.done = 3; if (o.pack >= 0) packDone(o.pack); } return; }
+      o.wob += dt; o.ox += Math.sin(o.wob * .9) * .05 * dt + (R.px - o.ox) * (z < 25 ? .12 : 0) * dt; // 車近了牠們會靠過來
+      if (!o.done && z < 22 && Math.abs(o.ox - R.px) < .6) near = true;
+      if (!o.done && z < 2.9 && z > 1.6 && Math.abs(o.ox - R.px) < .3) { if (R.boost > 0) smash(o); else grab(o); if (o.done === 1) { b.style = "display:none"; return; } }
+      const y = yOf(z), hw = hwOf(z), x = cxOf(z) + o.ox * hw, h = .6 * hw * 1.4, gone = o.done === 2;
+      zombieAt(b, x, y, h, Math.floor(o.wob * 5 + o.f) % 4, `z-index:${100 + Math.round((CH.far - z) * 4)};${o.ox > R.px ? "transform:scaleX(-1);" : ""}filter:${gone ? "brightness(.7) sepia(.4)" : "drop-shadow(0 3px 2px rgba(0,0,0,.4))" + (z < 22 && Math.abs(o.ox - R.px) < .6 ? " drop-shadow(0 0 5px #ff3a20)" : "")}${late ? " brightness(.75)" : ""}`);
+    });
+    // 房車（從後面看）
+    const vw = .44, vh = vw * W / H, tilt = steer * 6, bob = Math.abs(Math.sin(now * 15)) * .004 * (R.sp / CH.base), sh = flashT > 0 ? Math.sin(now * 60) * .006 : 0;
+    const vx = .5 - vw / 2 + sh, vy = .9 - vh - bob;
+    move(van, vx, vy, vw, vh, (ART.vanRear ? `background:url(${ART.vanRear}) center bottom/contain no-repeat;` : spr(8)) + `z-index:900;pointer-events:none;transform:rotate(${tilt}deg);filter:drop-shadow(0 8px 4px rgba(0,0,0,.45))${R.boost > 0 ? " drop-shadow(0 0 14px rgba(255,190,80,.9))" : ""}`);
+    move(dust, .5 - vw * .6, .86, vw * 1.2, .07, R.boost > 0 || off ? `background:radial-gradient(ellipse,rgba(230,210,170,${R.boost > 0 ? .75 : .5}),transparent 70%);z-index:901;pointer-events:none;transform:scale(${1 + .15 * Math.sin(now * 30)})` : "display:none");
+    if (s.machine === 1) { // 車尾：活捉的感染者追著吊肉跑
+      const sw = Math.sin(now * 12) * .01;
+      move(rod, .5 + .02, vy + vh * .55, .012, .1, "background:#5b3a22;border-radius:3px;z-index:902;pointer-events:none;transform:rotate(25deg);transform-origin:top");
+      move(meat, .5 + .04 + sw, vy + vh * .55 + .085, .045, .045 * W / H, "background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border:2px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:903;pointer-events:none");
+      zombieAt(tail, .56 + sw * .5, 1.0 + Math.abs(Math.sin(now * 12)) * .006, .16, Math.floor(now * 12) % 4, "z-index:904;filter:brightness(.8)");
+    } else { rod.style = "display:none"; meat.style = "display:none"; tail.style = "display:none"; }
+    speedL.style = R.boost > 0 ? pos(0, 0, 1, 1) + "background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(255,240,210,.35) 100%);z-index:160;pointer-events:none" : "display:none";
+    flashT = Math.max(0, flashT - dt);
+    flash.style = flashT > 0 ? pos(0, 0, 1, 1) + `background:${flashCol};opacity:${Math.min(1, flashT * 4)};z-index:930;pointer-events:none` : "display:none";
+    for (let i = fly.length - 1; i >= 0; i--) {
+      const f = fly[i]; f.t += dt; const q = f.t / 1.1, arc = Math.sin(Math.PI * Math.min(1, q)), h = .22 + .3 * arc;
+      zombieAt(f.b, f.x + f.vx * q, .82 - .45 * arc + h * .3, h, f.f, `z-index:940;transform:rotate(${Math.round(f.rot * q)}deg);opacity:${q > .8 ? (1 - q) * 5 : 1};filter:drop-shadow(0 8px 6px rgba(0,0,0,.5))`);
+      if (q >= 1) { destroy(f.b); fly.splice(i, 1); }
+    }
+    move(combo, .1, .23, .8, .08, comboT > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(comboN > 2 ? 2.3 : 1.8)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:950;pointer-events:none;opacity:${Math.min(1, comboT * 2)}` : "display:none");
+    combo.text = comboN > 1 ? `💥 連撞 ×${comboN}！` : "💥 撞飛！";
+    move(warn, .2, .3, .6, .04, near && R.boost <= 0 ? `display:flex;align-items:center;justify-content:center;background:#b8282a;color:#fff;border-radius:8px;font:900 ${fs(.7)} sans-serif;z-index:951;pointer-events:none;opacity:${.7 + .3 * Math.sin(now * 12)}` : "display:none");
+    ring.style = near && R.boost <= 0 && R.cd <= 0 ? pos(.53, .835, .44, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
+    boostB.text = R.boost > 0 ? "💨 衝啊！" : R.cd > 0 ? "💨 …" : "💨 加速";
+    barFill.style = pos(.055, .139, .89 * k, .014) + "background:linear-gradient(90deg,#ffd27a,#c8643c);border-radius:6px;z-index:206;pointer-events:none";
+    info.text = `🚐 → ${PLACES[dest].name}　🧟 這趟 ${R.hits}　⚡${s.energy}`;
+    if (k >= 1 || R.skip) {
+      const min = TR.min; mapTrip = null;
+      if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - min); ripen(s); }
+      s.here = dest; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6);
+      if (R.hits) toast(`這趟撞飛 ${R.hits} 隻・🪙 +${R.hits * D.gold}`);
+      if (PLACES[dest].kind === "home") go("dayhub"); else go("place");
+    }
   };
 }
 let fightKey = "";
