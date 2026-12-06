@@ -403,7 +403,7 @@ function camper(goal, door, night) {
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
-  { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
+  { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside4[0]}) 0 0/50.05% 50.05% no-repeat,url(${ART.outside4[1]}) 100% 0/50.05% 50.05% no-repeat,url(${ART.outside4[2]}) 0 100%/50.05% 50.05% no-repeat,url(${ART.outside4[3]}) 100% 100%/50.05% 50.05% no-repeat,url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 四塊兩倍解析度的外景，舊圖墊底 // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
   zbs = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048; elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanExt}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車頭、底盤、輪子：跟車廂同一張圖接起來
