@@ -110,8 +110,8 @@ function campFires() {
   CAMP_FIRES.forEach((at, i) => {
     const [x, y] = OUT(...at), d = Math.max(0, i * 1.4 - (now - nightT));
     if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
-    const gw = 260 * k, fw = 34 * k, fh = 54 * k * W / H;
-    elP(x - gw / 2, y - gw * W / H / 2, gw, gw * W / H, `z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(255,175,80,.55),rgba(255,140,50,.18) 40%,transparent 70%);opacity:0;mix-blend-mode:screen;animation:fon${i} .9s ${d}s ease-out forwards,ffl${i} .8s ${d + .9}s ease-in-out infinite alternate;@keyframes fon${i}{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:scale(1)}}@keyframes ffl${i}{from{opacity:.75}to{opacity:1}}`);
+    const gw = 560 * k, fw = 70 * k, fh = 110 * k * W / H;
+    elP(x - gw / 2, y - gw * W / H / 2, gw, gw * W / H, `z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(255,200,110,.85),rgba(255,140,50,.35) 35%,transparent 70%);opacity:0;animation:fon${i} .9s ${d}s ease-out forwards,ffl${i} .8s ${d + .9}s ease-in-out infinite alternate;@keyframes fon${i}{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:scale(1)}}@keyframes ffl${i}{from{opacity:.75}to{opacity:1}}`);
     elP(x - fw / 2, y - fh, fw, fh, `z-index:3;pointer-events:none;clip-path:polygon(50% 0%,62% 25%,80% 45%,88% 68%,78% 90%,50% 100%,22% 90%,12% 68%,20% 45%,38% 25%);background:linear-gradient(0deg,#fff6c8 0 22%,#ffd23f 22% 50%,#ff8a1f 50% 76%,#e8441c 76%);transform-origin:50% 100%;opacity:0;animation:fpo${i} .5s ${d}s ease-out forwards,ftg${i} .3s ${d + .5}s ease-in-out infinite alternate;@keyframes fpo${i}{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}@keyframes ftg${i}{0%{transform:scale(.9,.8) skewX(-8deg)}100%{transform:scale(1.05,1.15) skewX(8deg)}}`);
   });
 }
