@@ -143,4 +143,4 @@ export function hordeAt(h, t) {
   return along(seg, k);
 }
 // 自由駕駛：搖桿開房車在地圖上撞感染者（我的數字）。速度是每秒幾個圖寬；夠快才撞得飛
-export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 1.1, boostCd: 2.2, hitSpeed: .09, gold: 2, metalEvery: 5, fuelPer: .35, minPer: 120, hurt: 2 };
+export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 1.1, boostCd: 2.2, hitSpeed: .09, gold: 2, metalEvery: 5, fuelPer: 1, minPer: 40, hurt: 2 };
