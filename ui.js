@@ -90,8 +90,8 @@ const FURN = [
   { k: "bed", box: [.02, .33, .35, .2], go: [.39, .12], lab: [.22, .54], label: "🛏 床" },
   { k: "kitchen", box: [.6, .3, .32, .16], go: [.56, 0], lab: [.76, .285], label: "🍲 小廚房" },
   { k: "plants", box: [0, .53, .24, .16], go: [.3, .38], lab: [.12, .69], label: "🌱 種植架" },
-  { k: "chair", box: [.67, .46, .32, .14], go: [.63, .24], lab: [.83, .455], label: "📖 藤椅" },
-  { k: "basket", box: [.78, .6, .22, .11], go: [.74, .52], lab: [.87, .715], label: "🧺 物資籃" },
+  { k: "chair", box: [.67, .46, .32, .14], go: [.63, .24], lab: [.72, .455], label: "📖 藤椅" },
+  { k: "basket", box: [.78, .6, .22, .11], go: [.74, .52], lab: [.72, .715], label: "🧺 物資籃" },
 ];
 const HATCH = { box: [.3, .52, .3, .1], go: [.44, .24], lab: [.45, .625] };
 // 地板：u 左到右、v 裡到外；腳下 y 從 .5（床前）到 .92
@@ -2154,7 +2154,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = 7; let seenLayout = 0;
+const LAYOUT = 8; let seenLayout = 0;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
