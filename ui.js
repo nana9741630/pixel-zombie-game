@@ -254,11 +254,11 @@ function zbTick() {
     // 跑＝腿前後交叉＋身體上下顛；推＝整隻前傾往前頂再退半步；搖＝上半身跟著曲柄畫圈；剷＝彎腰鏟下去再挺身拋；餵＝雙手往滾筒送再收回
     const sp = worn ? .35 : 1, d = dir * (flip ? -1 : 1);
     let tx = 0, ty = 0, rot = 0, lx = 0, lsk = 0, lsy = 1;
-    if (act === "run") { const p = now * 3.2 * sp * Math.PI + j; ty = -Math.abs(Math.sin(p)) * .035 * px; rot = d * (4 + Math.sin(p * 2) * 2); lsk = Math.sin(p) * 16; lsy = 1 - Math.abs(Math.cos(p)) * .06; }
-    else if (act === "push") { const c = (now * .7 * sp + j * .4) % 1, e = c < .55 ? Math.sin(c / .55 * Math.PI / 2) : Math.cos((c - .55) / .45 * Math.PI / 2); tx = d * e * .08 * px; lx = d * e * .05 * px; rot = d * (5 + e * 7); lsk = -d * (e * 10) + Math.sin(c * Math.PI * 4) * 4; ty = -Math.abs(Math.sin(c * Math.PI * 4)) * .015 * px; }
-    else if (act === "crank") { const a = (now * 160 * sp) * Math.PI / 180; tx = Math.cos(a) * .05 * px; ty = Math.sin(a) * .05 * px; rot = d * Math.sin(a) * 6; lsy = 1 + Math.sin(a) * .03; }
-    else if (act === "shovel") { const c = (now * .55 * sp + j * .3) % 1; const e = c < .4 ? Math.sin(c / .4 * Math.PI / 2) : c < .55 ? 1 : Math.cos((c - .55) / .45 * Math.PI / 2); rot = d * e * 18; ty = e * .05 * px; tx = d * e * .04 * px; lsy = 1 - e * .06; }
-    else if (act === "feed") { const c = (now * .75 * sp + j * .3) % 1, e = (1 - Math.cos(c * Math.PI * 2)) / 2; tx = d * e * .09 * px; rot = d * e * 8; lx = d * e * .02 * px; }
+    if (act === "run") { const p = now * 3.2 * sp * Math.PI + j; ty = -Math.abs(Math.sin(p)) * .06 * px; rot = d * (4 + Math.sin(p * 2) * 3); lsk = Math.sin(p) * 24; lsy = 1 - Math.abs(Math.cos(p)) * .06; }
+    else if (act === "push") { const c = (now * .7 * sp + j * .4) % 1, e = c < .55 ? Math.sin(c / .55 * Math.PI / 2) : Math.cos((c - .55) / .45 * Math.PI / 2); tx = d * e * .13 * px; lx = d * e * .07 * px; rot = d * (4 + e * 12); lsk = -d * (e * 10) + Math.sin(c * Math.PI * 4) * 4; ty = -Math.abs(Math.sin(c * Math.PI * 4)) * .015 * px; }
+    else if (act === "crank") { const a = (now * 160 * sp) * Math.PI / 180; tx = Math.cos(a) * .08 * px; ty = Math.sin(a) * .08 * px; rot = d * Math.sin(a) * 10; lsy = 1 + Math.sin(a) * .03; }
+    else if (act === "shovel") { const c = (now * .55 * sp + j * .3) % 1; const e = c < .4 ? Math.sin(c / .4 * Math.PI / 2) : c < .55 ? 1 : Math.cos((c - .55) / .45 * Math.PI / 2); rot = d * e * 26; ty = e * .07 * px; tx = d * e * .04 * px; lsy = 1 - e * .06; }
+    else if (act === "feed") { const c = (now * .75 * sp + j * .3) % 1, e = (1 - Math.cos(c * Math.PI * 2)) / 2; tx = d * e * .14 * px; rot = d * e * 12; lx = d * e * .02 * px; }
     if (worn) rot += d * -6;
     const img = `background:url(${ART[key]}) center/100% 100% no-repeat;pointer-events:none;`, fl = flip ? "scaleX(-1) " : "", fil = `filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`;
     // 上半身（頭、手、軀幹）：以腰為軸
