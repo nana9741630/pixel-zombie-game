@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 115,
-  "updatedAt": "2026-12-06T10:53:24.704Z",
-  "summary": "暮光小鎮 is a per-player zombie-survival story with scavenging, companions, travel, farming, night defense and system-linked minigames. world.yml runs lib/sound, ui and rewards in order; ui.js owns gameplay and the player-local interface, using story.js for traveler state/data and art.js for artwork.",
+  "basedOnSpecVersion": 121,
+  "updatedAt": "2026-12-06T11:31:54.127Z",
+  "summary": "暮光小鎮 is a per-player zombie-survival story with scavenging, companions, travel, farming, night defense and minigames. world.yml runs lib/sound, ui and rewards in order; ui.js owns gameplay and the player-local interface, using story.js for traveler state/data and art.js for artwork.",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home; camper, inventory/management and rest interactions in ui.js.",
@@ -24,7 +24,7 @@
   "shared": [
     "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
     "story.js - traveler schema/starts and progression, inventory, cards, sites, night, map/route, encounter, cooking and farming data; imported by ui.js.",
-    "art.js - exports ART image paths used by ui.js, including backgrounds, characters, camper views, map/road, basement and item imagery."
+    "art.js - exports ART image paths used by ui.js, including backgrounds, characters, camper views, map/road, basement and item imagery; hero4 is the 4×4 four-direction protagonist sheet."
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -34,24 +34,25 @@
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema owns each player's progression and resources, including travel, combat, companions, farm state and daily minigame played bits.",
+    "story.js - traveler.story schema owns each player's progression and resources, including travel, combat, companions, farm state, daily minigame played bits and social: u8[3] interaction counts.",
     "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat/machine, cooking, farming and minigame rewards; draws all player-facing scenes and panels.",
     "ui.js - local mini state (mini) drives jab, m2048, flip, zuma and cab; startMini handles eligibility/costs, MINI entries draw and resolve games, and grant applies item/gold/energy/time rewards.",
+    "ui.js - transient mateSt/pie/socialQ run invited companions' camper routines and interaction menu; mateSt movement, reactions and idle animation are device-local variables, while bond and social counts are written to own.story.",
     "art.js - ART owns artwork paths and image references used by ui.js.",
     "rewards.js - writes story.sentWon/story.sentLost once per traveler and spawns milestone.js things; milestone.js defines name, done, error and the server-side achievement job."
   ],
   "flows": [
     "traveler.yml makes per-player traveler.story → story.js supplies its schema/starts → ui.js selects the traveler whose player === me and works on its persistent state.",
     "ui.js reads/writes story.step → indexes story.js STEPS to choose scenes; scene actions advance progression.",
-    "ui.js imports ART from art.js → draws narrative, camper, map, travel, combat, basement, farming and minigame artwork locally.",
+    "ui.js imports ART from art.js → draws narrative, camper, map, travel, combat, farming and minigame artwork; camper uses ART.hero4 for protagonist direction/walk frames.",
     "ui.js imports story.js data/helpers → runs progression, resources, travel, combat, cooking, farming and minigames.",
     "story.js PLACES/route data → ui.js renders the map and runs trips; story.here/visited feed location and visit status.",
     "ui.js writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
     "ui.js mapScene selects a destination and creates mapTrip → chaseScene resolves route encounters; completion writes story.here/minute and updates mill timing.",
     "camper kitchen/plants selections → kitchenScene/cookPanel or farmScene read story.js cooking/farm data and update story items, plots, seeds and minute.",
     "Inventory/supplies interfaces → startMini('jab'/'cab'); vehicle-tail → startMini('m2048'); store search → startMini('flip'); outpost → startMini('zuma'); MINI handlers draw and grant outcomes to own.story.",
-    "flip difficulty choice → FLIP_DIFF selects tile count/kinds/tray capacity/reward; weatherOf(day) selects deterministic daily WEATHER benefits, then layered tiles feed the triple-match tray and reward flow.",
-    "story.played bits gate daily m2048/flip/zuma/cab and reset at next day; startMini marks flip when opening its difficulty picker, whose cancel clears that bit, while jab consumes one story.items[9] first aid kit per normal play and zuma costs 10 energy.",
+    "Invited companions in camper → mateTick/pickDo move transient mateSt among favored MATE_DO activities and draw idle/thought states; clicking opens piePanel, then the player's arrival triggers doSocial, which writes story.bond and story.social and may spend soup or restore energy.",
+    "story.played bits gate daily m2048/flip/zuma/cab and reset at next day; flip difficulty selection and jab first-aid-kit costs are handled in startMini.",
     "ui.js writes story.sentWon/story.sentLost → rewards.js checks outcomes in its later tool step and spawns milestone.js things → milestone.js server job awards configured achievement."
   ],
   "behaviorFamilies": [
@@ -59,10 +60,10 @@
     "story.js SITES and PLACES - stops share scavenging/travel flows with distinct time, energy, items and place kinds.",
     "story.js KINDS - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds later enemy types.",
     "story.js bond data and ui.js bondPanel/rvsPanel - police, chef and engineer share heart/talk/gift/invite behavior but differ in gifts/dialogue; hearts boost their lane tower.",
+    "ui.js camper mate routines - invited police, chef and engineer share autonomous walk/idle/thought and pie-menu social interactions; MATE_FAV, dialogue and response lines vary by person, and social gains are capped per person per day.",
     "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows warning and waives energy loss, road fights allow groups and capture-or-loot.",
     "story.js horde data and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across lanes and resolves boosted collisions.",
-    "story.js FARM.crops and ui.js farmScene - four pots share sow/water/grow/harvest behavior; radish, herb and cotton differ in grow time, item and yield.",
-    "ui.js MINI - five minigames share miniScene/result/reward handling; flip is now difficulty/weather-varied layered triple-match with covered tiles and four face-up-top-only piles, alongside jab, m2048, Zuma and cabinet sorting."
+    "ui.js MINI - five minigames share miniScene/result/reward handling; flip is difficulty/weather-varied layered triple-match with covered tiles and four face-up-top-only piles, alongside jab, m2048, Zuma and cabinet sorting."
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -70,8 +71,8 @@
     "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose player === me, not share story between players.",
     "story.js ITEMS order indexes items/got and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes map location, here, visited bits, road endpoints and roadside frames; keep indices aligned.",
-    "story.played is a u8 bitfield (jab 1, m2048 2, flip 4, zuma 8, cab 16); daily bits reset on sleep/next-day; leaving flip's difficulty picker does not spend its daily use.",
-    "Camper images and interaction coordinates must stay aligned: roomFurn/FURN/HATCH/clampUV, kitchenScene/KSTOVE and farmScene/POTS; keep COOK/FARM indices aligned with ITEMS and crop art."
+    "story.played is a u8 bitfield (jab 1, m2048 2, flip 4, zuma 8, cab 16); daily bits reset on sleep/next-day. story.social is u8[3], one daily interaction count per companion, reset together at sleep; each person's four counted gains cap daily relationship gains, while interactions advance story.minute by 10.",
+    "Camper layout/interaction coordinates must stay aligned: roomFurn/FURN/HATCH/clampUV and floorXY; hero4 sheet rows encode front/back/left/right while columns animate walking. mateSt/pie/socialQ and companion positions are transient ui.js state; story.bond/social remain per-player."
   ],
-  "basedOnManifest": "2e8d0e4f8480c54fe848a97051a115fe302a877edd12ab5cf9f7bdfb5ecce74f"
+  "basedOnManifest": "8835dac1cbcbc5ee56a5e3dad674e38fb95ab738ec3ea7227844a7e72d2b0d16"
 }
