@@ -1,1 +1,1 @@
-tools: [lib/land, lib/light, lib/sky, lib/geometry, follow, gun, lib/physics, lib/sound, lib/way, horde, zombie, zombies, life]
+tools: [lib/land, lib/light, lib/sky, lib/geometry, follow, gun, lib/physics, lib/sound, lib/way, horde, zombie, zombies, life, hud]
