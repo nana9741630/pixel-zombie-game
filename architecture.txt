@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 191,
-  "updatedAt": "2026-12-06T15:34:22.042Z",
-  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製介面，story.js 提供進度 schema 與遊戲資料，art.js 提供素材；房車使用挑高底圖與可自訂家具擺位。",
+  "basedOnSpecVersion": 197,
+  "updatedAt": "2026-12-06T15:39:19.203Z",
+  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製場景，story.js 提供進度 schema 與遊戲資料，art.js 提供素材；房車使用接近方形的挑高底圖、可自訂家具與跟隨角色但受車廂邊界限制的特寫鏡頭。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是挑高房車底圖，furnBed/furnKitchen/furnChair/furnBasket/furnPlants 與 deco0–deco3 是分件家具及擺飾圖。"
+    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是接近方形的挑高房車底圖，furnBed/furnKitchen/furnChair/furnBasket/furnPlants 與 deco0–deco3 是分件家具及擺飾圖。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -40,8 +40,8 @@
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店購買及房車家具擺位，並繪製玩家介面與場景。",
     "ui.js - local FURN 定義五件基本家具與四件商城擺飾的素材、尺寸、預設地板座標及點擊行為；furnUV/furnPut 將擺位存入旅人欄位。",
-    "ui.js - CAM、F/Finv、P/unP 與 floorXY 將房車斜向地板座標映射到畫面；裝飾模式支援選取、格線對齊放置、縮放拖曳及還原預設位置。",
-    "art.js - ART 擁有 UI 使用的素材路徑，包括挑高 vanIso、分件家具及 deco 擺飾圖。",
+    "ui.js - CAM、F/Finv 與 floorXY 將接近方形房車地板座標映射到畫面；特寫鏡頭追隨主角並限制視野留在車廂內，佈置鏡頭可平移縮放，擺放依方形格子吸附。",
+    "art.js - ART 擁有 UI 使用的素材路徑，包括 vanIso、分件家具及 deco 擺飾圖。",
     "rewards.js - 依旅人 sentWon/sentLost 建立 milestone.js 成就事項；milestone.js 定義伺服器成就工作。"
   ],
   "flows": [
@@ -74,8 +74,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "房車座標由 vanIso 圖上的 FL/FA/FB 經 F/Finv、CAM 與 P/unP 映射；挑高底圖的 VAN 尺寸與地板斜角需一併校準，furn 的 10 個 u8 值仍是五組 [u,v]×255。",
-    "佈置模式的兩指縮放/拖曳改變 DZ，放置點依 GRID=[8,18] 吸附；遊玩鏡頭則沿 CAMLINE 跟隨主角。床互動先經 sleepAsk 確認再播放動畫。"
+    "ui.js 房車地板的 FL/FA/FB、F/Finv、VAN 與 art.js vanIso 彼此量測耦合；底圖幾何或比例改動須同步校準家具落點、鏡頭邊界與地板映射。",
+    "房車 furn 的 10 個 u8 值仍是五組 [u,v]×255；佈置格子目前 GRID=[11,10]，snap/放置位置須與此格數一致。遊玩特寫鏡頭 CAM.z=4.4 跟隨角色且限制視野在車廂內；搖桿方向先換算到斜地板座標並在碰牆時沿牆滑。"
   ],
-  "basedOnManifest": "670524daf7987c3a608188cd693927267dca997dd5d04c06da26fa5573eb3827"
+  "basedOnManifest": "89c32dbcb266cc80ff79c3069dc2fb5b5cc572837188c5a5533d45f4e625bbe9"
 }
