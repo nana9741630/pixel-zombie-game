@@ -341,7 +341,8 @@ function act(k, played) {
   const s = own.story, n = STEPS[s.step];
   if (!played && ACTS[k] && !outside && !view) {
     actAnim = { k, t: now }; [goU, goV] = [heroU, heroV]; pending = null;
-    sfx(ACTS[k].sfx, .6); if (k === "kitchen") sfx("stove-gas-burner-ignite-click", .5); haptic("soft"); return;
+    if (k === "bed") sfx("soft-blanket-rustle-sigh", .6); else if (k === "chair") sfx("soft-paper-page-turn", .6); else { sfx("soup-bubbling-pot-stir", .6); sfx("stove-gas-burner-ignite-click", .5); }
+    haptic("soft"); return;
   }
   sfx("wooden-floor-creak-soft", .4);
   if (k === "hatch") {
