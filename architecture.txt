@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 308,
-  "updatedAt": "2026-12-06T18:57:48.747Z",
+  "basedOnSpecVersion": 311,
+  "updatedAt": "2026-12-06T19:02:48.930Z",
   "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地四台喪屍動力採集機的零件與粒子會動態繪製，車尾活捉裝置也以跑步機插圖和動態圖層呈現。",
   "scriptPaths": [],
   "places": [
@@ -27,7 +27,7 @@
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
     "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形營地底圖，outside4 四張依左上、右上、左下、右下覆蓋的高解析度分塊，畫有四台新機器。",
     "art.js - vanExt 是完整房車外觀；vanShell 是近側牆與車尾門等外殼，ui.js 配合 vanIso 呈現車廂；三台隊友房車由 ui.js MATE_RV 放在分開的車位。",
-    "art.js - zsaw、zpump、zline、zcompost 是喪屍動力機器底圖；sawArm、lineCrank、compDisc、compFront 提供分離動畫零件；rearRig 是車尾跑步機、接車拖桿與吊臂整圖。"
+    "art.js - zsaw、zpump、zline、zcompost 是喪屍動力機器底圖；sawArm、lineCrank、compDisc、compFront 提供分離動畫零件；rearRig 是透明背景的車尾跑步機、接車拖桿與吊臂整圖。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -77,7 +77,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "喪屍採集站順序須與 traveler 的 campN、zSt、zAt、zBorn 四格索引一致；STATIONS.slots/roles 的順序對應逐隻綁定。zMade 是每 120 分鐘每隻一份、上限每隻 4 份，三日疲累；領取及加綁需保留未領產出折算。",
-    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 吊環約 (658,346)，ui.js 吊鏈由 (674,78) 到肉 (674,300)，喪屍腳點 (440,824)；MPART 動畫零件須與機台底圖及前支架保持覆蓋次序。"
+    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 為透明背景；吊環約 (658,346)，ui.js 吊鏈由 (674,78) 延伸 183*s 至肉頂 (674,255)，喪屍腳點 (440,824)；MPART 動畫零件須與機台底圖及前支架保持覆蓋次序。"
   ],
-  "basedOnManifest": "6ab1739bc6e5bbaeb80c9236638446f36d1005947bb9d88f5675ffd1d264af8a"
+  "basedOnManifest": "c0bf43cb4b5e1244f6e4483a14f82ac503e017decdaf5cbc113028a3e5db5522"
 }
