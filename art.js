@@ -50,10 +50,14 @@ export const ART = {
   rvChef: "cdn/value.b2f40b22614cddb1c7eb3c05c5a9c1deebf0346466439b1786237031efdd98ee.png", // 廚師的房車：餐車、條紋遮棚、小黑板、煙囪
   rvEng: "cdn/value.a3608326276917b415d6cf7d30f45fe8e7ed3f7150829c59367c0b0c13c9c2ca.png", // 工程師的房車：太陽能板、天線、風車、絞盤
   zwork: "cdn/value.0e8e873e9d28cff5d2381e768035a272e5cac357c5c09f072da33d89c2550598.png", // 喪屍勞工 4x2 去背：欄＝格子衫／吊帶褲／圍裙／帽T，列＝兩格走路（面向左）
-  zsaw: "cdn/value.88eae1e607b2f2367a3d1ec260be373b8e29db4bcd3b9631f8101d74c4df53fe.png", // 喪屍砍柴機：大轉輪帶凸輪舉斧頭砸木樁＋小跑步機送木頭（1536x1024 去背）
-  zpump: "cdn/value.ff6fad1a358e522e3c66346a2a9f5d82c1e08123e13022f1a52116110e22c0d9.png", // 喪屍絞盤水泵：兩根推桿繞圈，齒輪曲柄帶泵
-  zline: "cdn/value.7d9cf09956684e6ef148d372e53a726db1cb8df07ed4522fc4be43a115e6a6e7.png", // 喪屍擰布機：跑步機皮帶帶動滾筒，旁邊晾衣繩
+  zsaw: "cdn/value.6574b1750ffda99401e59f7f8e1592a25ed710ad82ceea669ffceb1842c68af5.png", // 斧頭槓桿拿掉，改由 sawArm 圖層會動（創作者：機台運作要有動畫）。上一版 88eae1…； 喪屍砍柴機：大轉輪帶凸輪舉斧頭砸木樁＋小跑步機送木頭（1536x1024 去背）
+  zpump: "cdn/value.cdffcb9eab0d3ef2dff2328a3f83a0aeb56a634999cb9b3ff4eca86cc14f4eb8.png", // 兩根推桿拿掉，改由程式畫會繞圈的推桿。上一版 ff6fad…； 喪屍絞盤水泵：兩根推桿繞圈，齒輪曲柄帶泵
+  zline: "cdn/value.5934e5989827ad0c87982dc9d33111ef34c565afb64b5287b49469d288af3dd1.png", // 曲柄拿掉，改由 lineCrank 圖層會轉。上一版 7d9cf0…； 喪屍擰布機：跑步機皮帶帶動滾筒，旁邊晾衣繩
   zcompost: "cdn/value.a1bc83ec876db9c248e5b7bec0a3f1dc0e32a314586630a80a1e44625300d6f0.png", // 喪屍堆肥滾桶：推桿繞圈翻桶，旁邊堆肥箱
+  sawArm: "cdn/value.fe3db3fcdfe3576a0861006c4aedc5f47342b853c13b8b51c43a35cd9c422c86.png", // 砍柴機斧頭槓桿（原圖 686,388 起，457x335），繞凸輪 (650,425) 起落
+  lineCrank: "cdn/value.fc32cc204681ca2c6cb44f6809bd1793d12990a87fd373902dc3097a43601f83.png", // 擰布機曲柄（原圖 1222,528 起，211x215），繞軸 (1232,552) 轉
+  compDisc: "cdn/value.8f62678ed006c857e1fd5b483b100c8fd37b279e51109dbb49053a4d0a212fb1.png", // 堆肥滾桶輪輻（圓，壓回橢圓 rx140 ry205，中心 655,445）
+  compFront: "cdn/value.f9f5c9953fda8e7d26ba52e8c4fbe7c48c2b79ab6f727618ac64fd724182bd70.png", // 堆肥滾桶前面的支架、軸心、推桿（585,192 起，710x577），蓋在轉的輪輻上
   zwork8: "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png", // 喪屍勞工 8x4：列＝格子衫／吊帶褲／圍裙／帽T，欄＝八格跑步（面向左，伸手搆肉）
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
   zrun8: "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png", // 車尾喪屍 8x2：上排面向鏡頭伸手搆肉跑、下排背影，欄＝八格跑步（創作者：動畫做精緻）

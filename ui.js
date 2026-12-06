@@ -195,6 +195,7 @@ function campThings(night) {
     const left = GATHER.perDay - s.campN[i], z = s.zSt[i], made = zMade(s, i), worn = zWorn(s, i);
     { const mw = st.w * kx, mh = mw * (1024 / 1536) * W / H; // 喪屍動力機器（新圖），腳底對齊 at
       elP(x - mw / 2, y - mh, mw, mh, `background:url(${ART[st.img]}) center/100% 100% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;filter:${dim}drop-shadow(0 6px 4px rgba(0,0,0,.35))`); }
+    for (const k of MPART[i]) mps.push([el(0, 0, .1, .1, ""), i, k, dim]); // 會動的零件（創作者：機台運作也要有動畫）
     const bw = .24, bh = .03, tag = z ? (worn ? `${st.ic} 累垮了 ♻` : made ? `${st.ic} ${st.n} ×${made} 可領` : `🧟×${z} ${st.n}・工作中`) : `${st.ic} ${st.n}・${st.verb} ${left}/${GATHER.perDay}`;
     elP(x - bw / 2, y - .02, bw, bh, `display:flex;align-items:center;justify-content:center;background:${z && (made || worn) ? "rgba(200,100,60,.94)" : left ? "rgba(40,27,18,.86)" : "rgba(90,80,70,.8)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap`, tag);
     const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
@@ -226,16 +227,64 @@ let zbs = [];
 function zbTick() {
   const s = own.story, kx = IMGK();
   for (const [b, i, j, mb] of zbs) { if (b.style === undefined) continue;
-    const st = STATIONS[i], [fx0, fy0, face, mx0, my0] = st.slots[j], worn = zWorn(s, i);
+    const st = STATIONS[i]; if (!st || !st.slots[j]) continue;
+    let [fx0, fy0, face, mx0, my0] = st.slots[j]; const worn = zWorn(s, i);
     const [ax, ay] = OUT(...st.at), mw = st.w * kx, mh = mw * (1024 / 1536) * W / H, L = ax - mw / 2, T = ay - mh;
+    let zBack = false;
+    if (i === 1) { // 絞盤水泵：兩隻各推一根推桿繞圈走，肉吊在前面一點（創作者：喪屍合作、機台要動）
+      const th = pumpAng(s) + j * Math.PI, R0 = PUMP.r * .78;
+      fx0 = PUMP.cx + Math.cos(th) * R0; fy0 = PUMP.cy + Math.sin(th) * R0 * PUMP.k + PUMP.foot;
+      const ta = th + .45; mx0 = PUMP.cx + Math.cos(ta) * R0; my0 = PUMP.cy + Math.sin(ta) * R0 * PUMP.k + PUMP.foot - 330;
+      face = -Math.sin(th) > 0 ? 1 : 0; zBack = Math.sin(th) < 0;
+    }
     const x = L + fx0 / 1536 * mw, y = T + fy0 / 1024 * mh, h = HUMAN(), w = h * H / W;
     const cyc = now * (worn ? .5 : 1.5) + i * .23 + j * .37, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
     const bob = worn ? 0 : -Math.abs(Math.sin(ph)) * 3, lean = worn ? 8 : -4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
     // 每隻臉前吊一塊肉，追著肉原地跑，力氣傳進機器（創作者：喪屍要合作）
-    const zz = 5 + Math.round(ay * 100) + 2;
+    const zz = 5 + Math.round(ay * 100) + (zBack ? -2 : 3);
     if (mb && mb.style !== undefined) { const mH = h * .42, mW = mH * .667 * H / W, sw = Math.sin(now * 2.3 + j) * 6;
       move(mb, L + mx0 / 1536 * mw - mW / 2, T + my0 / 1024 * mh, mW, mH, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${zz - 1};pointer-events:none;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); }
     move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(((i + j) % 4) * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${zz};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${face ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+  }
+}
+// 機台會動的零件（我的設計）：砍柴機斧頭槓桿被凸輪抬起再砸下、水泵兩根推桿繞圈、擰布機曲柄轉、堆肥滾桶輪輻轉，各帶木屑／水花／土屑
+const MPART = [["arm", "p0", "p1", "p2", "p3"], ["bar", "p0", "p1", "p2"], ["crank", "p0", "p1", "p2"], ["disc", "front", "p0", "p1", "p2"]];
+const PUMP = { cx: 628, cy: 345, r: 560, k: .43, foot: 330 }; // 推桿中心（原圖）、半徑、斜看壓扁比例、推桿到地面
+let mps = [];
+const mRun = (s, i) => (s.zSt[i] > 0 && !zWorn(s, i)) || (gath && gath.i === i);
+const pumpAng = (s) => (mRun(s, 1) ? now * .55 : 0) + .35;
+function mpTick() {
+  const s = own.story, kx = IMGK();
+  for (const [b, i, k, dim] of mps) { if (b.style === undefined) continue;
+    const st = STATIONS[i], [ax, ay] = OUT(...st.at), mw = st.w * kx, mh = mw * (1024 / 1536) * W / H, L = ax - mw / 2, T = ay - mh;
+    const X = (px) => L + px / 1536 * mw, Y = (py) => T + py / 1024 * mh, Wd = (px) => px / 1536 * mw, Ht = (py) => py / 1024 * mh;
+    const z0 = 5 + Math.round(ay * 100), run = mRun(s, i), f = dim ? `filter:${dim};` : "";
+    if (k === "arm") { // 斧頭：1.6 秒一輪，慢慢抬 10°，0.15 秒砸下
+      const c = (now / 1.6) % 1, a = run ? (c < .8 ? -10 * Math.sin(c / .8 * Math.PI / 2) : -10 * (1 - (c - .8) / .2) * (c < .85 ? 1 : 0)) : 0;
+      move(b, X(686), Y(388), Wd(457), Ht(335), `background:url(${ART.sawArm}) center/100% 100% no-repeat;z-index:${z0 + 1};pointer-events:none;transform-origin:${((650 - 686) / 457 * 100).toFixed(1)}% ${((425 - 388) / 335 * 100).toFixed(1)}%;transform:rotate(${a.toFixed(2)}deg);${f}`);
+      if (run && c > .8 && c < .83 && b._hit !== Math.floor(now / 1.6)) { b._hit = Math.floor(now / 1.6); if (CAM.z < 3.95) try { sound("cdn/sfx-axe-chopping-wood-log.mp3", undefined, { gain: .12 }); } catch (e) {} }
+    } else if (k === "bar") { // 推桿：一根長木桿穿過中心，斜看壓扁，繞圈
+      const th = pumpAng(s), R0 = PUMP.r;
+      move(b, X(PUMP.cx - R0), Y(PUMP.cy - R0), Wd(2 * R0), Ht(2 * R0), `z-index:${z0 + 1};pointer-events:none;transform:scaleY(${PUMP.k}) rotate(${(th * 180 / Math.PI).toFixed(1)}deg);background:linear-gradient(180deg,transparent calc(50% - ${(Ht(48) * H).toFixed(1)}px),#2a1a10 calc(50% - ${(Ht(48) * H).toFixed(1)}px),#c47a3e calc(50% - ${(Ht(36) * H).toFixed(1)}px),#e09a5a 50%,#8a4f26 calc(50% + ${(Ht(36) * H).toFixed(1)}px),#2a1a10 calc(50% + ${(Ht(48) * H).toFixed(1)}px),transparent calc(50% + ${(Ht(48) * H).toFixed(1)}px));-webkit-mask:linear-gradient(90deg,transparent 4%,#000 4.5%,#000 95.5%,transparent 96%);mask:linear-gradient(90deg,transparent 4%,#000 4.5%,#000 95.5%,transparent 96%);${f}`);
+    } else if (k === "crank") { // 曲柄：繞軸一直轉
+      const a = run ? (now * 160) % 360 : 0;
+      move(b, X(1222), Y(528), Wd(211), Ht(215), `background:url(${ART.lineCrank}) center/100% 100% no-repeat;z-index:${z0 + 1};pointer-events:none;transform-origin:${(10 / 211 * 100).toFixed(1)}% ${(24 / 215 * 100).toFixed(1)}%;transform:rotate(${a.toFixed(1)}deg);${f}`);
+    } else if (k === "disc") { // 堆肥滾桶：輪輻轉（圓圖壓回橢圓）
+      const a = run ? (now * 70) % 360 : 0;
+      move(b, X(655 - 205), Y(445 - 205), Wd(410), Ht(410), `background:url(${ART.compDisc}) center/100% 100% no-repeat;z-index:${z0 + 1};pointer-events:none;transform:scaleX(${(140 / 205).toFixed(3)}) rotate(${a.toFixed(1)}deg);${f}`);
+    } else if (k === "front") {
+      move(b, X(585), Y(192), Wd(710), Ht(577), `background:url(${ART.compFront}) center/100% 100% no-repeat;z-index:${z0 + 2};pointer-events:none;${f}`);
+    } else { // 木屑／水滴／土屑
+      const n = +k[1];
+      if (!run || CAM.z >= 3.95 && false) { if (b._off !== 1) { move(b, 0, 0, 0, 0, "display:none"); b._off = 1; } continue; }
+      b._off = 0;
+      let px, py, sz, col, op = 1;
+      if (i === 0) { const c = (now / 1.6) % 1, t = c < .8 ? 1 : (c - .8) / .2; px = 1080 + (n - 1.5) * 60 * t * 2.2; py = 680 - Math.sin(t * Math.PI) * (90 + n * 25); sz = 26; col = "#e8c48a"; op = c < .8 ? 0 : 1 - t * .6; }
+      else if (i === 1) { const t = (now * 1.3 + n / 3) % 1; px = 1125 + (n - 1) * 30 * t; py = 640 + t * 130; sz = 18 - t * 6; col = "#9fd8ff"; op = 1 - t * .5; }
+      else if (i === 2) { const t = (now * 1.1 + n / 3) % 1; px = 920 + n * 45; py = 700 + t * 80; sz = 14; col = "#bfe4ff"; op = 1 - t; }
+      else { const t = (now * .9 + n / 3) % 1; px = 600 + n * 70 + t * 40; py = 640 - Math.sin(t * Math.PI) * 120; sz = 22; col = "#6b4a2a"; op = 1 - t * .7; }
+      move(b, X(px) - Wd(sz) / 2, Y(py) - Ht(sz) / 2, Wd(sz), Ht(sz), `background:${col};border:1px solid rgba(0,0,0,.35);border-radius:${i === 1 || i === 2 ? "50% 50% 50% 50% / 60% 60% 40% 40%" : "3px"};opacity:${op.toFixed(2)};z-index:${z0 + 3};pointer-events:none;transform:rotate(${(now * 300 + n * 90) % 360}deg)`);
+    }
   }
 }
 let gathB = null;
@@ -423,7 +472,7 @@ function camper(goal, door, night) {
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
   { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside4[0]}) 0 0/50.05% 50.05% no-repeat,url(${ART.outside4[1]}) 100% 0/50.05% 50.05% no-repeat,url(${ART.outside4[2]}) 0 100%/50.05% 50.05% no-repeat,url(${ART.outside4[3]}) 100% 100%/50.05% 50.05% no-repeat,url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 四塊兩倍解析度的外景，舊圖墊底 // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
-  zbs = []; gathB = null; taps = [];
+  zbs = []; mps = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048; elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanExt}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車頭、底盤、輪子：跟車廂同一張圖接起來
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
@@ -528,7 +577,7 @@ function camper(goal, door, night) {
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     if (cookTick) cookTick(dt);
-    firesTick(night); zbTick(); gatherTick();
+    firesTick(night); zbTick(); mpTick(); gatherTick();
     if (CAM.z < 3.95 && !sub && !actAnim) { // 一指拖拉看營地
       const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
       if (pointer.down && ps <= 1 && (dragS || !onStick())) { if (dragS) { PAN.x -= (pointer.x - dragS.x) / W / CAM.z; PAN.y -= (pointer.y - dragS.y) / H / CAM.z; } dragS = { x: pointer.x, y: pointer.y }; } else dragS = null;
