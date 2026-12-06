@@ -53,6 +53,8 @@ export const ART = {
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
   zrun8: "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png", // 車尾喪屍 8x2：上排面向鏡頭伸手搆肉跑、下排背影，欄＝八格跑步（創作者：動畫做精緻）
   zrunIso: "cdn/value.8eca3187ffbfe06e3904739924d6c3a93eaa11deefd81dc7891a2bb5cbe25e22.png", // 車尾喪屍 8x1：等角斜背影朝右上（車頭方向）跑（創作者：喪屍要跟車子同方向）
+  rearRig: "cdn/value.b6266f14d696b431a195835d6ac604829542b52e22cf66a3efc56d1e3378d65f.png", // 車尾整組（從同畫風整車插圖挖出來）：焊在車尾的吊桿、鐵鍊掛肉、拖在車後的輸送帶。1120x1280，吊桿焊點在 (840,80)、喪屍腳在 (520,880)
+  zrunBack: "cdn/value.7e4ee223a6ac0d242f9c3235905e11d76a3b56db2dbf46a035d4bb36394ff437.png", // 車尾喪屍 8x1（每格 256x688）：斜背影朝右上（車頭）跑，從同一張插圖照出來
   meathook: "cdn/value.684d0e82bf4f57c1530ffc69f16fd58cb594d5bcb1d3bd8d70c3156c99675887.png", // 可愛像素帶骨肉掛小鐵鉤，跟人物同畫風、不見血（創作者：肉太血腥，要可愛像素）。上一版寫實生肉 e3fe04…
   zrun: "cdn/value.124cda00a59a65b4157d6eada3aed28fb1f0c5e728af96bc004fc0835e93e1e1.png", // 車尾喪屍跑步 4 格（面向右）
   heroGather: "cdn/value.7550dd780f8f17e4e528c463f01a1ae8bde43747315c834adc380e84a55530a0.png", // 主角採集 4x2：欄＝劈柴／壓水／擰布／翻堆肥，列＝兩格
