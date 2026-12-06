@@ -164,6 +164,7 @@ function camper(goal, door, night) {
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
+  if (sub === "tales") talesPanel();
   if (sub === "status") statusPanel();
   cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
@@ -249,6 +250,7 @@ function campScene(goal, door, night) {
   if (sub === "quests") questBoard();
   if (sub === "status") statusPanel();
   if (sub === "rvs") rvsPanel();
+  if (sub === "tales") talesPanel();
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   const hero = el(0, 0, .1, .1, "");
   upd = (dt) => {
@@ -269,7 +271,7 @@ let dockOpen = "";
 const DOCK = [
   ["people", "👤", "人物", () => [["📋 角色狀態", () => { sub = "status"; }], ["🚐 隊友房車", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。先去救人吧。"); sub = "rvs"; }]]],
   ["decor", "🛋", "佈置", () => [[view ? "⟲ 轉回正面" : "⟲ 看對向", () => { view = 1 - view; }], ["🪴 房車佈置", () => toast("佈置之後做：等核心流程穩定再開。")]]],
-  ["story", "📖", "劇情", () => [["📖 旅行手帳", () => { sub = "diary"; }], ["✉ 無署名手札", () => toast(own.story.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]]],
+  ["story", "📖", "劇情", () => [["📖 旅行手帳", () => { sub = "diary"; }], ["🔥 營火夜話", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。救回來的人，會在營火邊說起自己的事。"); sub = "tales"; talesSel = null; }], ["✉ 無署名手札", () => toast(own.story.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]]],
   ["life", "🏠", "生活", () => {
     const s = own.story, n = STEPS[s.step], out = n === "dayhub" || n === "prep" || n === "morning";
     return [["🧺 據點管理", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
@@ -655,6 +657,37 @@ function bondPanel(c) {
   if (lastLine && lastFor === c) say.text = lastLine; else { lastLine = ""; lastFor = c; }
 }
 let lastLine = "", lastFor = -1;
+// 營火夜話：好感劇情冊。每個救回來的隊友三段心事（♥3／♥6／♥8 解鎖），在「劇情」欄翻看（章名是我取的）
+const TALE_NAME = { police: ["早安的記憶", "不想再失去", "有你在的房車"], chef: ["沒問出口的事", "最後一句話", "多留一份"], engineer: ["塗鴉的圖紙", "不是為了逃避", "去任何地方"] };
+const TALE_AT = [3, 6, 8];
+let talesSel = null;
+function talesPanel() {
+  const s = own.story;
+  overlay("🔥 營火夜話");
+  el(.09, .195, .82, .03, `font:600 ${fs(.68)} sans-serif;color:#7a6a55;z-index:320`, "好感到 ♥3、♥6、♥8，他們會在營火邊說起自己的事。");
+  const crew = [0, 1, 2].filter((c) => s.cards[c]);
+  crew.forEach((c, k) => {
+    const id = PICK[c + 1], y = .235 + k * .135, hearts = Math.floor(s.bond[c] / 10);
+    el(.08, y, .84, .125, "background:#fff8e6;border:2px solid #c9a46a;border-radius:12px;z-index:320");
+    el(.09, y + .01, .14, .105, `background:url(${ART[id]}) center top/180% auto no-repeat;background-color:#e9d6ae;border-radius:10px;z-index:321`);
+    el(.25, y + .01, .3, .03, `font:900 ${fs(.85)} sans-serif;color:#3b2516;z-index:321`, CARDS[c].name);
+    el(.5, y + .012, .4, .03, `font:900 ${fs(.62)} sans-serif;color:#c0405a;z-index:321;text-align:right`, "♥".repeat(hearts) + "♡".repeat(10 - hearts));
+    TALE_AT.forEach((need, j) => {
+      const open = hearts >= need, on = talesSel && talesSel[0] === c && talesSel[1] === j;
+      button(.25 + j * .222, y + .052, .21, .062, open ? `${on ? "▸ " : ""}${j + 1}・${TALE_NAME[id][j]}` : `🔒 ♥${need}`, () => {
+        if (!open) { sfx("soft-error-buzz", .4); return toast(`${CARDS[c].name}還要 ${need - hearts} 顆心才肯說`); }
+        talesSel = [c, j]; sfx("soft-paper-page-turn", .5); dirty = true;
+      }, on ? "hot" : "main", 330, .58);
+    });
+  });
+  const y0 = .235 + crew.length * .135 + .01;
+  el(.08, y0, .84, .895 - y0, "background:#3a2618;border:2px solid #c9a46a;border-radius:12px;z-index:320");
+  if (talesSel) {
+    const [c, j] = talesSel, id = PICK[c + 1];
+    el(.11, y0 + .015, .78, .035, `font:900 ${fs(.85)} sans-serif;color:#ffd99a;z-index:321`, `🔥 ${CARDS[c].name}・第 ${j + 1} 夜「${TALE_NAME[id][j]}」`);
+    el(.11, y0 + .06, .78, .895 - y0 - .07, `font:500 ${fs(.85)} sans-serif;color:#f6ead2;line-height:1.6;z-index:321;white-space:pre-wrap;animation:tin .5s ease-out both;@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`, `營火劈啪響了一聲。${CARDS[c].name}看著火，慢慢開口：\n\n${BOND_STORY[id][j].replace(/^\d+ 顆心・/, "")}`);
+  } else el(.11, y0 + .02, .78, .1, `font:600 ${fs(.78)} sans-serif;color:#d8c49a;line-height:1.5;z-index:321;white-space:pre-wrap`, "點一段已解鎖的心事來讀。\n還鎖著的，多陪他們聊聊、送喜歡的東西。");
+}
 // 隊友各住自己的房車（停在營地旁），好感夠了才能邀來同住
 const RV_TINT = ["hue-rotate(190deg) saturate(1.2)", "hue-rotate(320deg) saturate(1.3)", "hue-rotate(60deg) saturate(1.1)"];
 const MOVE_IN = {
