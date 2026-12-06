@@ -165,15 +165,15 @@ const DOCK = [
   }],
 ];
 function dock() {
-  el(0, .87, 1, .13, "background:linear-gradient(rgba(30,20,14,0),rgba(30,20,14,.88) 30%);border-top:2px solid rgba(201,164,106,.6);border-radius:18px 18px 0 0;z-index:215");
+  el(.4, .875, .58, .115, "background:rgba(30,20,14,.88);border:2px solid rgba(201,164,106,.7);border-radius:16px;z-index:215");
   DOCK.forEach(([k, ic, name, list], i) => {
-    const x = .04 + i * .235, on = dockOpen === k;
-    const b = el(x, .885, .21, .1, `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;z-index:216;background:${on ? "rgba(243,227,195,.95)" : "transparent"};color:${on ? "#4a2f1c" : "#f6ead2"};font:800 ${fs(.78)} sans-serif;&:active{background:rgba(243,227,195,.35)}`, undefined, true);
-    el(x, .89, .21, .055, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.6)};z-index:217;pointer-events:none`, ic);
-    el(x, .945, .21, .035, `text-align:center;font:800 ${fs(.78)} sans-serif;color:${on ? "#4a2f1c" : "#f6ead2"};z-index:217;pointer-events:none`, name);
+    const x = .41 + i * .142, on = dockOpen === k;
+    const b = el(x, .882, .135, .1, `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;z-index:216;background:${on ? "rgba(243,227,195,.95)" : "transparent"};color:${on ? "#4a2f1c" : "#f6ead2"};font:800 ${fs(.78)} sans-serif;&:active{background:rgba(243,227,195,.35)}`, undefined, true);
+    el(x, .887, .135, .05, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.6)};z-index:217;pointer-events:none`, ic);
+    el(x, .94, .135, .035, `text-align:center;font:800 ${fs(.72)} sans-serif;color:${on ? "#4a2f1c" : "#f6ead2"};z-index:217;pointer-events:none`, name);
     btns.push([b, () => { dockOpen = on ? "" : k; sfx("soft-paper-page-turn", .35); dirty = true; }]);
     if (on) {
-      const items = list(), h = .062, top = .875 - items.length * (h + .008) - .012, px0 = Math.min(.55, Math.max(.03, x - .08));
+      const items = list(), h = .062, top = .875 - items.length * (h + .008) - .012, px0 = Math.min(.55, Math.max(.4, x - .14));
       el(px0, top, .42, items.length * (h + .008) + .012, "background:rgba(40,27,18,.95);border:2px solid #c9a46a;border-radius:14px;z-index:225;box-shadow:0 6px 16px rgba(0,0,0,.5)");
       items.forEach(([label, fn], j) => button(px0 + .015, top + .008 + j * (h + .008), .39, h, label, () => { dockOpen = ""; fn(); dirty = true; }, "main", 226, .8));
     }
