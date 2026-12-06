@@ -68,6 +68,15 @@ export const ART = {
   zwComp0: "cdn/value.5035a8e4321e9e52d809588bbd418a854c996316857d4c6690e6d643ca8bde2a.png", // 拿鏟子剷堆肥
   zwComp1: "cdn/value.d5a3fcfb1846c0028d9a6512a36eac15473a11b84a0690ad2f2505b63b24adfd.png", // 頂推桿
   zwPump0: "cdn/value.73f89f9ae58ad43a5f392a370c699c8d425a3acf8e7d66f3900903a85950473a.png", // 推絞盤推桿
+  zsSaw0: "cdn/value.db36528ddafc03971aeeb079cfee9152824c09cea4a36b338dc5b1fec1eb75ad.png", // 4 格逐格工作動作，從 zwSaw0 畫（創作者：拆半身晃看不懂）
+  zsSaw1: "cdn/value.ea9ab7fa6686c976825a2609da9cf13886505a14a5aa8a2a93b3034581d4b107.png", // 4 格逐格工作動作，從 zwSaw1 畫（創作者：拆半身晃看不懂）
+  zsSaw2: "cdn/value.8cba3cee64a655088db3ec44a09cac0212c832159ffa6644293060d6202988c1.png", // 4 格逐格工作動作，從 zwSaw2 畫（創作者：拆半身晃看不懂）
+  zsPump0: "cdn/value.2ec81f5d713b4493994449fa511ce6e428d529e59a55a92bde676efa34a4723f.png", // 4 格逐格工作動作，從 zwPump0 畫（創作者：拆半身晃看不懂）
+  zsLine0: "cdn/value.c932c892db1858639790230a755ead9d2ef4712f62158c7fc317aa824bce53a3.png", // 4 格逐格工作動作，從 zwLine0 畫（創作者：拆半身晃看不懂）
+  zsLine1: "cdn/value.bbe836ee0533b3042d0318dcb201556cc81c21cb435b465515871782dbd1db3c.png", // 4 格逐格工作動作，從 zwLine1 畫（創作者：拆半身晃看不懂）
+  zsLine2: "cdn/value.cfed193b8e9545fdabc1e2ad4c5a752e7af4f4dc49e37675ed14c8063475f98a.png", // 4 格逐格工作動作，從 zwLine2 畫（創作者：拆半身晃看不懂）
+  zsComp0: "cdn/value.dca56ea69eb3a54a94ff16a10479206e7f00dcbcd24fa9a9c5c02eaae94cac5c.png", // 4 格逐格工作動作，從 zwComp0 畫（創作者：拆半身晃看不懂）
+  zsComp1: "cdn/value.78c3d8ceafe0cf3369f4d6e964c396b05f97715f5c65bdfdf9d3a3eef315bc34.png", // 4 格逐格工作動作，從 zwComp1 畫（創作者：拆半身晃看不懂）
   zacts: "cdn/value.35bb30bcabea6e86140c5145fa86968359b579202866687710d7be4fed06cc3c.png", // 推桿列的直柱擦掉； 喪屍勞工 8x4 工作動作：列＝推桿／搖曲柄／剷料／餵布，欄＝八格（面向左）
   zwork8: "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png", // 喪屍勞工 8x4：列＝格子衫／吊帶褲／圍裙／帽T，欄＝八格跑步（面向左，伸手搆肉）
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
