@@ -1128,6 +1128,37 @@ function nightScene() {
   };
 }
 
+// ---------- 偵錯面板（只有做遊戲的人看得到）----------
+let dbg = false;
+function debugUI() {
+  const s = own.story;
+  button(.03, .185, .1, .045, "🛠", () => { dbg = !dbg; dirty = true; }, dbg ? "hot" : "ghost", 880, .9);
+  if (!dbg) return;
+  el(.03, .235, .82, .5, "background:rgba(20,14,10,.94);border:2px solid #e0b46a;border-radius:12px;z-index:870");
+  el(.05, .24, .78, .03, `font:800 ${fs(.7)} sans-serif;color:#ffd99a;z-index:871`, `偵錯　第 ${s.day} 日 ${hhmm(s.minute)}　⛽${s.fuel} 🧺${s.items[12]}　車尾 ${["空", "跑", "好了"][s.machine] || s.machine}`);
+  const fx = (f) => () => { f(); ripen(s); sfx("soft-paper-page-turn", .4); dirty = true; };
+  const nextDay = () => { s.day = Math.min(10, s.day + 1); s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.rammed = 0; s.talked = 0; s.gifted = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; s.step = I("morning"); };
+  const L = [
+    ["⛽ 燃油 +5", () => { s.fuel = Math.min(250, s.fuel + 5); }],
+    ["🧺 燃油罐 +3", () => { s.items[12] += 3; }],
+    ["⏩ 時間 +60 分", () => { s.minute = Math.min(1070, s.minute + 60); }],
+    ["🌆 跳到 17:00", () => { s.minute = Math.max(s.minute, 1020); }],
+    ["☀ 下一天早上", nextDay],
+    ["🏕 回房車（白天）", () => { s.minute = Math.min(s.minute, 960); s.step = I("dayhub"); s.here = 0; }],
+    ["⚡ 體力滿", () => { s.energy = 100; }],
+    ["🪙 金幣 +100", () => { s.gold += 100; }],
+    ["❤ 隊友好感 +10", () => { for (let c = 0; c < 3; c++) s.bond[c] = Math.min(100, s.bond[c] + 10); }],
+    ["👥 三位隊友都救回", () => { for (let c = 0; c < 3; c++) s.cards[c] = Math.max(1, s.cards[c]); }],
+    ["🪢 給一隻活捉的", () => { if (!s.machine) s.caught = 1; }],
+    ["✅ 車尾汽油好了", () => { if (s.machine === 1 || s.caught) { s.caught = 0; s.machine = 2; } }],
+    ["🧟 屍群重新出現", () => { s.rammed = 0; }],
+    ["🗺 地點今天重置", () => { s.visited = 0; }],
+    ["🪵 木材 +10", () => { s.items[0] += 10; }],
+    ["🎟 招募券 +3", () => { s.tickets += 3; }],
+  ];
+  L.forEach(([t, f], i) => button(.05 + (i % 2) * .395, .28 + Math.floor(i / 2) * .055, .375, .047, t, fx(f), "main", 880, .68));
+}
+
 // ---------- 每一步 ----------
 export function step(dt) {
   if (!me) return;
@@ -1141,6 +1172,7 @@ export function step(dt) {
     built = s.step; bw = canvas.width; bh = canvas.height; dirty = false;
     musicFor(s.step);
     SCENE[STEPS[s.step]]();
+    if (me.builds) debugUI();
     frame();
   }
   for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { fn(); break; } } // 最上面（最後畫的）先接
