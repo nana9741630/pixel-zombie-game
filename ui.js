@@ -499,7 +499,7 @@ function camper(goal, door, night) {
       zrun2At(winZ.zb, zx, zy, Hd * .78, 0, f, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { // 拉遠：吊桿從車尾門頂伸出去，肉吊在桿尾；喪屍在肉後面，背影朝車子（右上）原地狂奔
       const hh = HUMAN(), sw = Math.sin(now * 5) * .004 * CAM.z, f = Math.floor(now * 10) % 4,
-        [ax, ay] = P(...F(.5, 1)), [bx, by] = P(...F(.5, 1.34)), [zx, zy0] = P(...F(.5 + Math.sin(now * 1.3) * .03, 1.52)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(now * 10 * Math.PI / 2)) * .004 * CAM.z;
+        [ax, ay] = P(...F(.5, 1)), [bx, by] = P(...F(.5, 1.62)), [zx, zy0] = P(...F(.5 + Math.sin(now * 1.3) * .03, 1.9)), top = hh * 1.15, zy = zy0 - Math.abs(Math.sin(now * 10 * Math.PI / 2)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W;
       move(outZ.pole, x0, y0, len, .005 * CAM.z, `z-index:${10 + Math.round(by * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:0 50%;transform:rotate(${Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3}deg)`);
       const ms = .03 * CAM.z, my = y1 + hh * .3;
