@@ -420,6 +420,18 @@ function camper(goal, door, night) {
     el(X + .012, Y + .006, Wd, .03, `z-index:211;pointer-events:none;font:900 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000`, "🚐 車尾窗：牠在追肉");
     winZ = { X, Y, Wd, Hd, meat, zb, rope, dust };
   }
+  // 車尾跑步輸送帶（創作者：喪屍底下要有跑輪，停車固定、開車跟著走）：拖桿焊在車尾，輸送帶貼地，帶子往車尾外轉，喪屍在上面原地追肉
+  if (s0.machine === 1 && !decor && CAM.z < 3.95) {
+    const quadAt = (u0, v0, du, dv, dy, style) => { const [ox, oy] = P(...F(u0, v0)), a = FA[0] * du * CAM.z * W / 100, b = FA[1] * du * CAM.z * H / 100, c = FB[0] * dv * CAM.z * W / 100, d = FB[1] * dv * CAM.z * H / 100;
+      elP(ox, oy + dy, .1, .1, `width:100px;height:100px;pointer-events:none;transform-origin:0 0;transform:matrix(${a},${b},${c},${d},0,0);${style}`); };
+    const th = .006 * CAM.z, dk = night ? "filter:brightness(.7);" : "";
+    quadAt(.43, 1.42, .14, .72, 0, `z-index:141;background:linear-gradient(90deg,#3b2516,#8a5a32 30%,#b07a44 50%,#8a5a32 70%,#3b2516);border-radius:8px;box-shadow:0 0 0 3px #2a1a10;${dk}`); // 拖桿
+    quadAt(.26, 2.1, .48, .38, th, `z-index:142;background:#2a1d14;border-radius:10px;${dk}`); // 底座厚度
+    quadAt(.26, 2.1, .48, .38, 0, `z-index:143;background:#6b4423;border-radius:10px;box-shadow:inset 0 0 0 6px #8a5a32,inset 0 0 0 9px #3b2516;${dk}`); // 木框
+    quadAt(.31, 2.13, .38, .32, 0, `z-index:143;border-radius:6px;background:repeating-linear-gradient(0deg,#3a3633 0 7px,#55504a 7px 10px);background-size:100% 20px;animation:tread .35s linear infinite;@keyframes tread{from{background-position:0 0}to{background-position:0 20px}};${dk}`); // 帶子往後轉
+    quadAt(.27, 2.12, .05, .34, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(0deg,#c9a46a 0 8px,#6b4423 8px 16px);animation:tread .35s linear infinite;${dk}`); // 左滾輪
+    quadAt(.68, 2.12, .05, .34, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(0deg,#c9a46a 0 8px,#6b4423 8px 16px);animation:tread .35s linear infinite;${dk}`); // 右滾輪
+  }
   // 車外近側的牆：拉近（2.6 倍以上）是實牆、看到車屁股；拉遠漸漸變半透明，看得到裡面的佈置（創作者要求）
   if (!decor && CAM.z < 3.95) { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048, op = Math.max(.3, Math.min(1, .3 + (CAM.z - 1.2) / 1 * .7));
     elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanShell}) center/100% 100% no-repeat;z-index:140;pointer-events:none;opacity:${op.toFixed(2)};${night ? tint : ""}`); }
@@ -516,7 +528,7 @@ function camper(goal, door, night) {
       zrun8At(winZ.zb, zx, zy, Hd * .74, 0, f, ph, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { // 拉遠：鐵吊桿從車尾伸出去，鉤子掛帶骨生肉；喪屍在肉後面，背影朝車子原地狂奔
       const hh = HUMAN(), cyc = now * 1.5, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2,
-        [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .02, 2.28)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
+        [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5, 2.3)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W, ang = Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3;
       move(outZ.pole, x0, y0 - .006 * CAM.z, len, .012 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#e3c18a,#a0723f 45%,#5b3a22);border:2px solid #3b2516;border-radius:6px;box-shadow:0 4px 3px rgba(0,0,0,.45);transform-origin:0 50%;transform:rotate(${ang}deg)`);
       const mh = hh * .62, mw = mh * .66 * H / W;
