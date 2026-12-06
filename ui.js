@@ -812,13 +812,16 @@ function chaseScene() {
   if (!TR.run) {
     const Lt = (6 + pathLen(TR.path) * 16) * CH.base, objs = [];
     TR.enc.forEach((c, ci) => { for (let j = 0; j < c.n; j++) objs.push({ at: c.q * Lt + j * 2.2, ox: (j - (c.n - 1) / 2) * .42 + (Math.random() - .5) * .15, pack: ci, f: j }); });
-    const loose = Math.max(3, Math.floor(Lt / 30));
+    const loose = Math.max(3, Math.floor(Lt / 30 * (s.minute >= 990 ? 1.5 : 1))); // 夜路多一半（我的數字）
     for (let i = 0; i < loose; i++) objs.push({ at: Lt * (.12 + .8 * Math.random()), ox: (Math.random() - .5) * 1.5, pack: -1, f: i });
     objs.forEach((o) => { o.done = 0; o.wob = Math.random() * 6; });
     TR.run = { Lt, cam: 0, px: 0, sp: CH.base, boost: 0, cd: 0, slow: 0, objs, trees: Array.from({ length: 18 }, (_, i) => ({ at: i * 4 + 3, side: i % 2 ? 1 : -1, d: 1.5 + Math.random() * 1.2, f: Math.random() < .7 ? 9 : 10 })), hits: 0, curve: 0 };
+    if (s.minute >= 990) { sfx("car-headlight-switch-click", .6); sfx("night-crickets-and-distant-owl-ambience", .45); toast("天黑了，只剩車燈照路……小心兩邊的紅眼睛"); }
   }
   const R = TR.run, dusk = s.minute >= 960, late = s.minute >= 1020;
-  const sky = late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : dusk ? "linear-gradient(#5a6aa0,#e7a07a 75%,#f6c88a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)";
+  // 夜路：16:00 起慢慢暗，16:30 後車燈亮，17:00 全黑只剩車燈照前面（我的時間點）
+  const nk = Math.max(0, Math.min(1, (s.minute - 960) / 60)), lights = s.minute >= 990;
+  const sky = lights ? "linear-gradient(#05061a,#141634 70%,#2a2244)" : late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : dusk ? "linear-gradient(#5a6aa0,#e7a07a 75%,#f6c88a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)";
   el(0, 0, 1, CH.hor + .01, `background:${sky};z-index:0`);
   const hills = el(0, CH.hor - .07, 1, .08, "");
   const rows = Array.from({ length: CH.rows }, () => el(0, 0, 1, .02, ""));
@@ -828,7 +831,10 @@ function chaseScene() {
   const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none");
   const van = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "display:none");
   const flash = el(0, 0, 1, 1, "display:none"), speedL = el(0, 0, 1, 1, "display:none");
-  const shade = late || dusk ? el(0, 0, 1, 1, `background:${late ? "rgba(30,20,70,.32)" : "rgba(120,60,40,.12)"};z-index:170;pointer-events:none`) : null;
+  if (lights) { el(.12, .05, .12, .12 * W / H, "background:radial-gradient(circle at 40% 40%,#fffbe6,#e9dfb8 55%,transparent 62%);z-index:1;pointer-events:none;filter:drop-shadow(0 0 12px #fff3c0)"); el(0, 0, 1, CH.hor - .06, "background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 22%,#fff,transparent),radial-gradient(1px 1px at 85% 35%,#fff,transparent),radial-gradient(1px 1px at 33% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 32%,#fff,transparent);z-index:1;pointer-events:none"); }
+  const dark = lights ? el(0, 0, 1, 1, "") : null, beam = lights ? el(0, 0, 1, 1, "") : null, tailL = lights ? el(0, 0, .1, .1, "") : null;
+  const eyes = lights ? pool(R.objs.length) : [];
+  const shade = !lights && (late || dusk) ? el(0, 0, 1, 1, `background:${late ? "rgba(30,20,70,.32)" : "rgba(120,60,40,.12)"};z-index:170;pointer-events:none`) : null;
   hud(`開往${PLACES[dest].name}`);
   const bar = el(.05, .135, .9, .022, "background:rgba(40,27,18,.7);border:2px solid #c9a46a;border-radius:8px;z-index:205;pointer-events:none");
   const barFill = el(.055, .139, .1, .014, "");
@@ -901,18 +907,25 @@ function chaseScene() {
     let near = false;
     R.objs.forEach((o, i) => {
       const b = zb[i], z = o.at - R.cam;
-      if (o.done === 1 || z < .9 || z > CH.far) { b.style = "display:none"; if (!o.done && z < .9) { o.done = 3; if (o.pack >= 0) packDone(o.pack); } return; }
+      if (o.done === 1 || z < .9 || z > CH.far) { b.style = "display:none"; if (eyes[i]) eyes[i].style = "display:none"; if (!o.done && z < .9) { o.done = 3; if (o.pack >= 0) packDone(o.pack); } return; }
       o.wob += dt; o.ox += Math.sin(o.wob * .9) * .05 * dt + (R.px - o.ox) * (z < 25 ? .12 : 0) * dt; // 車近了牠們會靠過來
       if (!o.done && z < 22 && Math.abs(o.ox - R.px) < .6) near = true;
-      if (!o.done && z < 2.9 && z > 1.6 && Math.abs(o.ox - R.px) < .3) { if (R.boost > 0) smash(o); else grab(o); if (o.done === 1) { b.style = "display:none"; return; } }
+      if (!o.done && z < 2.9 && z > 1.6 && Math.abs(o.ox - R.px) < .3) { if (R.boost > 0) smash(o); else grab(o); if (o.done === 1) { b.style = "display:none"; if (eyes[i]) eyes[i].style = "display:none"; return; } }
       const y = yOf(z), hw = hwOf(z), x = cxOf(z) + o.ox * hw, h = .6 * hw * 1.4, gone = o.done === 2;
       zombieAt(b, x, y, h, Math.floor(o.wob * 5 + o.f) % 4, `z-index:${100 + Math.round((CH.far - z) * 4)};${o.ox > R.px ? "transform:scaleX(-1);" : ""}filter:${gone ? "brightness(.7) sepia(.4)" : "drop-shadow(0 3px 2px rgba(0,0,0,.4))" + (z < 22 && Math.abs(o.ox - R.px) < .6 ? " drop-shadow(0 0 5px #ff3a20)" : "")}${late ? " brightness(.75)" : ""}`);
+      if (eyes[i]) { const ew = Math.max(.012, h * .35 * W / H); move(eyes[i], x - ew / 2, y - h * .86, ew, ew * .4 * W / H, gone ? "display:none" : `background:radial-gradient(circle at 25% 50%,#ff4a2a 0 18%,transparent 30%),radial-gradient(circle at 75% 50%,#ff4a2a 0 18%,transparent 30%);z-index:605;pointer-events:none;filter:drop-shadow(0 0 3px #ff2a10);opacity:${.6 + .4 * Math.sin(o.wob * 3 + i)}`); }
     });
     // 房車（從後面看）
     const vw = .44, vh = vw * W / H, tilt = steer * 6, bob = Math.abs(Math.sin(now * 15)) * .004 * (R.sp / CH.base), sh = flashT > 0 ? Math.sin(now * 60) * .006 : 0;
     const vx = .5 - vw / 2 + sh, vy = .9 - vh - bob;
     move(van, vx, vy, vw, vh, (ART.vanRear ? `background:url(${ART.vanRear}) center bottom/contain no-repeat;` : spr(8)) + `z-index:900;pointer-events:none;transform:rotate(${tilt}deg);filter:drop-shadow(0 8px 4px rgba(0,0,0,.45))${R.boost > 0 ? " drop-shadow(0 0 14px rgba(255,190,80,.9))" : ""}`);
     move(dust, .5 - vw * .6, .86, vw * 1.2, .07, R.boost > 0 || off ? `background:radial-gradient(ellipse,rgba(230,210,170,${R.boost > 0 ? .75 : .5}),transparent 70%);z-index:901;pointer-events:none;transform:scale(${1 + .15 * Math.sin(now * 30)})` : "display:none");
+    if (lights) { // 夜路：四周黑，車燈往前照出一個光區
+      const bx = 50 + steer * 7 + R.curve * 5, ly = (vy + vh * .45) * 100, a = .78 + .17 * nk, fl = Math.random() < .015 ? .5 : 0;
+      dark.style = pos(0, 0, 1, 1) + `background:radial-gradient(ellipse 30% 21% at ${bx}% 61%,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 42%,rgba(4,6,22,${a * .8}) 78%,rgba(2,3,14,${a}) 100%);z-index:600;pointer-events:none`;
+      beam.style = pos(0, 0, 1, 1) + `background:linear-gradient(rgba(255,236,170,0) 40%,rgba(255,236,170,${.2 - fl * .3 + (R.boost > 0 ? .08 : 0)}) 85%);clip-path:polygon(${bx - 9}% ${ly}%,${bx + 9}% ${ly}%,${bx + 30}% 44%,${bx - 30}% 44%);z-index:601;pointer-events:none`;
+      move(tailL, vx, vy + vh * .5, vw, vh * .3, `background:radial-gradient(circle at 14% 50%,rgba(255,40,30,.95) 0 6%,rgba(255,40,30,.35) 14%,transparent 26%),radial-gradient(circle at 86% 50%,rgba(255,40,30,.95) 0 6%,rgba(255,40,30,.35) 14%,transparent 26%);z-index:905;pointer-events:none;transform:rotate(${tilt}deg)`);
+    }
     if (s.machine === 1) { // 車尾：活捉的感染者追著吊肉跑
       const sw = Math.sin(now * 12) * .01;
       move(rod, .5 + .02, vy + vh * .55, .012, .1, "background:#5b3a22;border-radius:3px;z-index:902;pointer-events:none;transform:rotate(25deg);transform-origin:top");
@@ -1399,6 +1412,7 @@ function debugUI() {
     ["⛽ 燃油 +5", () => { s.fuel = Math.min(250, s.fuel + 5); }],
     ["🧺 燃油罐 +3", () => { s.items[12] += 3; }],
     ["⏩ 時間 +60 分", () => { s.minute = Math.min(1070, s.minute + 60); }],
+    ["🌙 跳到 16:40（夜路）", () => { s.minute = Math.max(s.minute, 1000); }],
     ["🌆 跳到 17:00", () => { s.minute = Math.max(s.minute, 1020); }],
     ["☀ 下一天早上", nextDay],
     ["🏕 回房車（白天）", () => { s.minute = Math.min(s.minute, 960); s.step = I("dayhub"); s.here = 0; }],
