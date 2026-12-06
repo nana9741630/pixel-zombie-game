@@ -26,5 +26,6 @@ export const ART = {
   girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
   roadside: "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png", // 雛形 roadside 公路圖集 4x3
   basement: "cdn/value.717e4c848f7c96c71b4fe9540e1563d7a3dba84e34b153c9fd16ec8ba882fb97.png", // 房車地下室：跑步機、吊肉、油泵、油桶（照房車畫風補畫）
+  vanRear: "cdn/value.37e99d79448e823401eae35256165338e1764f396c4060a34cfc64d11678330e.png", // 房車背面（過地圖車後視角，照公路圖集畫風補畫）
   map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
 };
