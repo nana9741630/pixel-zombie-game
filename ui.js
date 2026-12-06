@@ -504,10 +504,10 @@ function camper(goal, door, night) {
       zrun8At(winZ.zb, zx, zy, Hd * .74, 0, f, ph, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { // 拉遠：鐵吊桿從車尾伸出去，鉤子掛帶骨生肉；喪屍在肉後面，背影朝車子原地狂奔
       const hh = HUMAN(), cyc = now * 1.5, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2,
-        [ax, ay] = P(...F(.5, 1)), [bx, by] = P(...F(.5, 1.62)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .03, 1.9)), top = hh * 1.15, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
+        [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .03, 2.3)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W, ang = Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3;
       move(outZ.pole, x0, y0, len, .007 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#a9b2b8,#5a6168 55%,#2c3034);border-radius:3px;box-shadow:0 3px 3px rgba(0,0,0,.4);transform-origin:0 50%;transform:rotate(${ang}deg)`);
-      const mh = hh * .42, mw = mh * .66 * H / W;
+      const mh = hh * .62, mw = mh * .66 * H / W;
       move(outZ.meat, x1 - mw / 2, y1, mw, mh, `z-index:148;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,.5))`);
       // 斜撐：從車尾保險桿撐到吊桿中段，像真的焊上去的支架
       const sx0 = ax, sy0 = ay - hh * .35, sx1 = x0 + (x1 - x0) * .5, sy1 = y0 + (y1 - y0) * .5, sl = Math.hypot((sx1 - sx0) * W, (sy1 - sy0) * H) / W;
