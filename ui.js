@@ -96,13 +96,13 @@ function camSet(decor) { CAM.z = decor ? .95 : 1.4; CAM.cx = decor ? .5 : .53; C
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 const FURN = [
   { k: "bed", img: "furnBed", w: .15, ar: 485 / 312, def: [.16, .58], label: "🛏 床" },
-  { k: "kitchen", img: "furnKitchen", w: .19, ar: 461 / 442, def: [.2, .16], label: "🍲 小廚房" },
+  { k: "kitchen", img: "furnKitchen", w: .19, ar: 461 / 442, def: [.16, .3], label: "🍲 小廚房" },
   { k: "plants", img: "furnPlants", w: .17, ar: 460 / 431, def: [.2, .9], label: "🌱 種植架" },
   { k: "chair", img: "furnChair", w: .15, ar: 469 / 400, def: [.78, .3], label: "📖 藤椅" },
   { k: "basket", img: "furnBasket", w: .1, ar: 453 / 319, def: [.86, .88], label: "🧺 物資籃" },
   // 商城買的擺飾（story.js DECO 的順序）：沒有用途，只能擺
   { k: "rug", img: "deco0", w: .2, ar: 367 / 456, def: [.55, .5], label: "地毯", deco: 0, flat: true },
-  { k: "shelf", img: "deco1", w: .13, ar: 468 / 396, def: [.12, .33], label: "書櫃", deco: 1 },
+  { k: "shelf", img: "deco1", w: .13, ar: 468 / 396, def: [.1, .12], label: "書櫃", deco: 1 },
   { k: "plant", img: "deco2", w: .1, ar: 433 / 372, def: [.88, .08], label: "盆栽", deco: 2 },
   { k: "lamp", img: "deco3", w: .06, ar: 467 / 201, def: [.9, .55], label: "落地燈", deco: 3 },
 ];
