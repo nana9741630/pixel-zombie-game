@@ -8,6 +8,11 @@ export const ART = {
   furnChair: "cdn/value.cb67bcbeff98b05bd154ab28a347a35ef33eafe1c5e8c47d50eae16034e75715.png",
   furnBasket: "cdn/value.0bb950cade77769242ea57afaa2564efbe1b17dcd1e851558f9a4c5d61903a59.png",
   furnPlants: "cdn/value.127b576332e78154e6b9a18dad900e54bcb054bcfc15ec22639f5aa49c01a6aa.png",
+  vanIso: "cdn/value.be3bf812edf8c7c5bb0bf37600c851a4c7c7ec212318eb615c36630941800034.png", // 斜上方看的空車廂（創作者：要斜的、能佈置）：車頭在右上、車尾在左下，素色底
+  deco0: "cdn/value.e3fa200b6b982676149ed29297152cf5b66f046f6fe0b3e731bbbd911ea1c810.png", // 編織圓地毯
+  deco1: "cdn/value.0cb1a7016511c3ff18ddb21eee3d73da9916ffde86ae481c8e48c93f2db36b61.png", // 小書櫃
+  deco2: "cdn/value.00febee342a7e0edf27baa3e230c82ac56c011e27891f591588e60997611f20d.png", // 龜背芋盆栽
+  deco3: "cdn/value.5aeb4a53f04ea4ff765580ba27287a7d55cd480ef52a76f05afc54e15f52804d.png", // 落地燈
   camp: "cdn/value.349305899468ed5c788598586886814bfecaba429f3860d8082c8d31977e88a8.png", // 營地：我的房車＋隊友三台房車＋營火（下車畫面）
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
   farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
