@@ -136,7 +136,7 @@ function camper(goal, door, night) {
   el(0, 0, 1, 1, "background:#f6ead6;z-index:0");
   { const [bx, by] = P(0, 0); elP(bx, by, CAM.z, CAM.z * R, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   const floor = el(0, .1, 1, .84, "z-index:1", undefined, true);
-  btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z);
+  btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = Finv(CAM.cx + (px - (CAM.follow ? .44 : .5)) / CAM.z, CAM.cy + (py - .5) / CAM.z);
     if (decor) { if (decorSel < 0) return; const [cu, cv] = clampUV(u, v); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; }]);
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
@@ -147,7 +147,7 @@ function camper(goal, door, night) {
     if (!hasF(s0, i)) return;
     const r = furnRect(s0, i), sel = decor && decorSel === i, call = !decor && (f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)));
     const b = elP(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${f.flat ? 3 : 10 + Math.round(r.fy * 100)};filter:drop-shadow(0 ${f.flat ? 1 : 6}px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}`, undefined, true);
-    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
+    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...Finv(CAM.cx + (px - (CAM.follow ? .44 : .5)) / CAM.z, CAM.cy + (py - .5) / CAM.z)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
     if (f.deco !== undefined && !sel) return;
     const label = f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label;
     const lx = r.fx;
