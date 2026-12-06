@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "basedOnSpecVersion": 19,
+  "updatedAt": "2026-12-06T01:31:09.204Z",
+  "summary": "末日生存 is a co-op zombie holdout in a ruined town at dusk, with a local helicopter-crash opening, shared zombie waves, a per-player pistol and life, and crate pickups. world.yml orders the terrain, lighting, sky, movement/camera, combat, wave and zombie rules, UI, supplies, and arrival tools; YAML files seed the square and its things.",
+  "scriptPaths": [],
+  "places": [
+    "space 1 - the town square and surrounding streets; you.yml starts each player here, with sun.yml lighting it, town.yml placing the burnt houses and persistent helicopter wreck, supplies.yml placing eight crates, and home.yml opening the den portal."
+  ],
+  "roots": [
+    "world.yml - tools run in this order: lib/land, lib/light, lib/sky, lib/geometry, follow, gun, lib/physics, lib/sound, lib/way, horde, zombie, zombies, life, hud, supply, arrival.",
+    "you.yml - per-player person with avatar, walk, gun, life, motion/move, physics/body, and starting position; walk.js owns its movement input.",
+    "eye.js + follow.js - eye.js creates a device-local camera for the player's own walk thing; follow places and turns it after walk movement.",
+    "land/ground.js + geometry/scatter.js - terrain height/color and scattered meadow/land detail, brought in by the land and geometry tools.",
+    "hud.js - per-device screen plate for life, ammo, wave state, hurt direction, and event banners."
+  ],
+  "shared": [
+    "lib/land - horde.js imports height(space, x, z) to place zombies on the terrain.",
+    "life.js - exports milestones(won); horde.js calls it for per-player lost/won achievement records.",
+    "horde.js - exports WAVES, imported by hud.js so its wave display uses the wave limit.",
+    "lib/sound - imported by gun.js, zombie.js, zombies.js, and supply.js for pistol, zombie, and pickup audio.",
+    "lib/mesh - supply.js imports build/material and re-exports attributes for the crate mesh."
+  ],
+  "notableExports": [
+    "arrival.js - schema, local, step",
+    "eye.js - schema, local, step",
+    "follow.js - step",
+    "gun.js - schema, startsAmmo, starts, step",
+    "horde.js - schema, WAVES, zombiePerson, step",
+    "life.js - schema, starts, step, milestones",
+    "land/ground.js - surfaces, lies, column, land, dye, shader",
+    "supply.js - schema, surfaces, shader, mesh, step"
+  ],
+  "ownership": [
+    "walk.js - owns the player's `walk.move`, `walk.jump`, and `walk.slow` controls; sends intended movement to lib/motion/move.",
+    "gun.js - writes the player's `gun.ammo`, `gun.shots`, `gun.hitAt`, and `gun.hitThing`; raycasts and damages `zombie.hp`.",
+    "life.js - writes `life.hp`, `hurt`, `from`, `down`, `deaths`, `sentLost`, and `sentWon`; resets the player's `at` after a down.",
+    "horde.js - owns the shared `horde` wave state (`wave`, `left`, `next`, `trickle`, `armed`, `kills`, `won`, `made`, `lost`) and spawns zombies.",
+    "zombie.js - owns `zombie.hp`, `swing`, and `groan`; tracks the nearest living player, sets their `life` damage fields, and destroys defeated zombies.",
+    "supply.js - owns each crate's `supply.ready`; draws its wood/metal crate and awards ammo or life on pickup.",
+    "eye.js / follow.js - eye owns local `eye.look`, `own`, `turn`, `tilt`, `back`, `over`, and `high`; follow writes camera `at`/`rotation` and the player's `camera/fade`.",
+    "hud.js - creates and updates device-local screen boxes from the player's `life`/`gun` and shared `horde` state."
+  ],
+  "flows": [
+    "gun.js reads `gun.fire` and camera aim → raycasts and writes `gun.ammo`, `gun.shots`, `gun.hitAt`/`hitThing`, and the struck zombie's `zombie.hp`; zombies.js reacts to lost hp with hit sounds and debris.",
+    "walk.js reads `walk.move`/jump/slow → lib/motion/move moves the player's thing; life.js reads `walk.move` and `gun.shots` → sets shared `horde.armed` on the first move or shot.",
+    "horde.js reads `horde.armed`, player presence, kills/alive zombies, and `lib/land.height` → advances waves and spawns `zombie` + `avatar` + `way/walks` things around players.",
+    "zombie.js reads zombie hp and nearby `walk`/`player`/`life` things → follows the nearest living player through `way/walks`; each in-range swipe writes `life.hp`, `life.from`, and `life.hurt`.",
+    "life.js reads player life and activity → downs/revives the player, heals after six seconds unhurt, and wakes the horde; horde.js calls `milestones()` → spawns per-player `milestone` things.",
+    "supply.js reads nearby player `gun` and `life` → adds 15 ammo or 40 life, sets `supply.ready` for 40 seconds, and marks the pickup in `gun.got`/`gotKind`.",
+    "hud.js reads player `life`/`gun`, shared `horde`, and zombie count → draws the health bar, ammo, wave count, hit direction, and banners.",
+    "arrival.js finds this device's player → spawns and moves local helicopter/crash/fire/debris things; town.yml's `wreckShell` and `wreckGlow` are separate persistent wreck and light.",
+    "zombies.js watches `zombie.swing`/`hp` and `gone(\"zombie\")` → plays swipe/hit/fall audio and creates short-lived hit debris."
+  ],
+  "behaviorFamilies": [
+    "zombie.js / horde.js - all zombies share `zombie` hp/swing state and follow/swipe behavior; horde varies generated avatar appearance, target, spawn position, and `way/walks.pace` by wave.",
+    "town/ruin.js - repeated `town/ruin` houses share one ruined-brick mesh; town.yml varies their positions and rotations.",
+    "supply.js - crate things share one mesh and pickup/refill rule; `supply.kind` varies ammo versus med, with eight placements in supplies.yml."
+  ],
+  "probableOrphans": [],
+  "migrationNotes": [
+    "Keep world.yml tool order: follow runs before gun and the horde/zombie rules; arrival is the last listed tool.",
+    "All seeded town positions are in space 1; keep the player spawn, the crash route/end, and town data in that same place.",
+    "`horde.armed` is global shared state, awakened by any player's movement or shots; if no players remain, horde.js destroys zombies and resets the wave state.",
+    "Player respawn is after 1.4 seconds at (0, .9, 0); life persists per player, while the wave continues.",
+    "Pistol cadence is .28 s and ammunition is initialized to 15; zombie hp is 100, each hit deals 34, and the swipe is 12 every 1.6 s within 1.5 m.",
+    "arrival.js and eye.js are local properties; the scripted crash is distinct from town.yml's persistent wreck shell/light."
+  ],
+  "basedOnManifest": "8781cd20f5bd02bb1b4559f973436d30a4e08696dfc2383cf0cc22b7dce15389"
+}
