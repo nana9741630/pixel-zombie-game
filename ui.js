@@ -6,6 +6,7 @@ import { SHOP_TABS, DECO, SEED_SHOP, UPG, GIFTS, LOOKS, STEPS, ITEMS, CARDS, SIT
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
+dirty = true; // 換圖後重畫一次 v3
 let els = [], btns = [], types = [], upd = null, now = 0, t0 = 0;
 let sub = "", view = 0, heroU = .5, heroV = .55, goU = .5, goV = .55, pending = null, face = 1, walkT = 0;
 let toastBox = null, toastUntil = 0, music = null, musicName = "", selCard = -1, reveal = -1;
@@ -416,7 +417,7 @@ function camper(goal, door, night) {
   outZ = null;
   if (s0.machine === 1) { outZ = { rope: el(0, 0, .1, .1, ""), pole: el(0, 0, .1, .1, ""), meat: el(0, 0, .1, .1, ""), zb: el(0, 0, .1, .1, ""), dust: el(0, 0, .1, .1, "") }; } // 車尾外面：吊桿掛肉，喪屍在公路上追
   if (s0.machine === 1 && !decor && CAM.z >= 3.95) { // 車尾窗往後看：公路往遠方收，吊桿從窗頂伸出去掛肉，喪屍正面朝你跑、伸手搆肉（創作者：要看到肉在牠前面）
-    const X = .45, Y = .255, Wd = .4, Hd = .19;
+    const X = .55, Y = .265, Wd = .3, Hd = .145; // 縮小（創作者：特寫車尾窗可以縮小）。上一版 .45/.255/.4/.19
     el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:16px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:url(${ART.rearWin}) center/cover no-repeat;${night ? "filter:brightness(.45) saturate(.7) hue-rotate(-15deg);" : ""}`);
     el(X + Wd * .495, Y, .007, Hd * .3, "z-index:209;pointer-events:none;background:#5b3a22;border-radius:3px");
     const zb = el(0, 0, .1, .1, ""), meat = el(0, 0, .1, .1, ""), rope = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "");
