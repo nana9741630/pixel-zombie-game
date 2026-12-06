@@ -816,7 +816,7 @@ function chaseScene() {
     const loose = Math.max(3, Math.floor(Lt / 30 * (s.minute >= 990 ? 1.5 : 1))); // 夜路多一半（我的數字）
     for (let i = 0; i < loose; i++) objs.push({ at: Lt * (.12 + .8 * Math.random()), ox: (Math.floor(Math.random() * 3) - 1) * LW, pack: -1, f: i, hop: Math.random() < .45 });
     objs.forEach((o) => { o.done = 0; o.wob = Math.random() * 6; });
-    TR.run = { Lt, lane: 0, cam: 0, px: 0, sp: CH.base, boost: 0, cd: 0, slow: 0, objs, trees: Array.from({ length: 18 }, (_, i) => ({ at: i * 4 + 3, side: i % 2 ? 1 : -1, d: 1.5 + Math.random() * 1.2, f: Math.random() < .7 ? 9 : 10 })), hits: 0, curve: 0 };
+    TR.run = { Lt, gas: 1, lane: 0, cam: 0, px: 0, sp: CH.base, boost: 0, cd: 0, slow: 0, objs, trees: Array.from({ length: 18 }, (_, i) => ({ at: i * 4 + 3, side: i % 2 ? 1 : -1, d: 1.5 + Math.random() * 1.2, f: Math.random() < .7 ? 9 : 10 })), hits: 0, curve: 0 };
     if (s.minute >= 990) { sfx("car-headlight-switch-click", .6); sfx("night-crickets-and-distant-owl-ambience", .45); toast("天黑了，只剩車燈照路……小心兩邊的紅眼睛"); }
   }
   const R = TR.run, dusk = s.minute >= 960, late = s.minute >= 1020;
@@ -847,8 +847,9 @@ function chaseScene() {
   const shift = (d) => { const nl = Math.max(-1, Math.min(1, R.lane + d)); if (nl === R.lane) { haptic("soft"); return; } R.lane = nl; sfx("quick-whoosh-swing", .45); haptic("soft"); };
   button(.41, .86, .15, .1, "◀", () => shift(-1), "main", 220, 1.6);
   button(.82, .86, .15, .1, "▶", () => shift(1), "main", 220, 1.6);
-  const boostB = button(.58, .86, .22, .1, "💨 衝撞", () => { if (R.cd > 0) return; R.boost = D.boost; R.cd = D.boostCd; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 220, 1.2);
-  el(.41, .825, .56, .03, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:center`, "◀ ▶ 換道（也能左右滑）・衝撞時撞上才撞得飛");
+  const boostB = button(.58, .86, .22, .1, "💨 衝撞", () => { if (R.gas > .08) { sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); } }, "hot", 220, 1.1);
+  const gasBar = el(.6, .945, .18, .008, "");
+  el(.41, .825, .56, .03, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:center`, "◀ ▶ 換道・按住「衝撞」才撞得飛");
   const fly = []; let flashT = 0, flashCol = "", comboN = 0, comboT = 0;
   const yOf = (z) => CH.hor + (1 - CH.hor) * CH.zNear / z;
   const hwOf = (z) => CH.hw * CH.zNear / z;
@@ -877,7 +878,10 @@ function chaseScene() {
     if (pointer.down && R.pd && !R.sw && Math.abs(pointer.x - R.sx) > W * .09) { R.sw = true; shift(pointer.x > R.sx ? 1 : -1); }
     if (!pointer.down) R.pd = false;
     const steer = Math.max(-1, Math.min(1, (R.lane * LW - R.px) * 3));
-    R.boost = Math.max(0, R.boost - dt); R.cd = Math.max(0, R.cd - dt); R.slow = Math.max(0, R.slow - dt); comboT = Math.max(0, comboT - dt);
+    // 衝撞：按住一直衝，油條 3 秒用完，放開 2.5 秒回滿（我的數字）
+    const hold = boostB.press && boostB.press.held;
+    if (hold && R.gas > 0) { R.gas = Math.max(0, R.gas - dt / 3); R.boost = .12; if (R.gas === 0) { sfx("old-van-engine-sputter-stall", .4); } } else if (!hold) R.gas = Math.min(1, R.gas + dt / 2.5);
+    R.boost = Math.max(0, R.boost - dt); R.cd = 0; R.slow = Math.max(0, R.slow - dt); comboT = Math.max(0, comboT - dt);
     const off = false;
     const want = (R.boost > 0 ? CH.boost : CH.base) * (R.slow > 0 ? .5 : 1) * (off ? .7 : 1);
     R.sp += (want - R.sp) * Math.min(1, dt * (R.boost > 0 ? 6 : 2.5));
@@ -952,8 +956,9 @@ function chaseScene() {
     move(combo, .1, .23, .8, .08, comboT > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(comboN > 2 ? 2.3 : 1.8)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:950;pointer-events:none;opacity:${Math.min(1, comboT * 2)}` : "display:none");
     combo.text = comboN > 1 ? `💥 連撞 ×${comboN}！` : "💥 撞飛！";
     move(warn, .2, .3, .6, .04, near && R.boost <= 0 ? `display:flex;align-items:center;justify-content:center;background:#b8282a;color:#fff;border-radius:8px;font:900 ${fs(.7)} sans-serif;z-index:951;pointer-events:none;opacity:${.7 + .3 * Math.sin(now * 12)}` : "display:none");
-    ring.style = near && R.boost <= 0 && R.cd <= 0 ? pos(.565, .85, .25, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
-    boostB.text = R.boost > 0 ? "💨 衝啊！" : R.cd > 0 ? "💨 …" : "💨 衝撞";
+    ring.style = near && R.boost <= 0 && R.gas > .08 ? pos(.565, .85, .25, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
+    boostB.text = R.boost > 0 ? "💨 衝啊！" : R.gas < .08 ? "💨 回氣中" : "💨 按住衝";
+    gasBar.style = pos(.6, .945, .18 * R.gas, .008) + `background:${R.gas < .25 ? "#ff6a3a" : "#ffd27a"};border-radius:4px;z-index:230;pointer-events:none;box-shadow:0 0 4px rgba(0,0,0,.5)`;
     barFill.style = pos(.055, .139, .89 * k, .014) + "background:linear-gradient(90deg,#ffd27a,#c8643c);border-radius:6px;z-index:206;pointer-events:none";
     info.text = `🚐 → ${PLACES[dest].name}　🧟 這趟 ${R.hits}　⚡${s.energy}`;
     if (k >= 1 || R.skip) {
