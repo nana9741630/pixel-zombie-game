@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 315,
-  "updatedAt": "2026-12-06T19:10:39.715Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地四台喪屍動力採集機按各工作槽位播放不同動作，車尾活捉裝置也以插圖和動態圖層呈現。",
+  "basedOnSpecVersion": 317,
+  "updatedAt": "2026-12-06T19:14:03.764Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地四台喪屍動力採集機按各工作槽位播放不同動作與身體動畫，車尾活捉裝置也以插圖和動態圖層呈現。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -60,7 +60,7 @@
     "ui.js 拉遠營地時讀 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
     "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 呈現房車外觀；活捉喪屍時車尾以 ART.rearRig、ART.zrunBack、ART.meathook 組成裝置畫面，rope 繪短鏈。",
     "ui.js STATIONS 的槽位與 zSt[i] → 繪出合作勞動喪屍及吊肉；mpTick 依 mRun/now 更新 MPART 零件與粒子，維持底圖、動畫和前支架圖層順序。",
-    "STATIONS.slots[j] 的 acts[j] → ui.js 選喪屍動作圖：run 用 ART.zwork8，push/crank/shovel/feed 用 ART.zacts 對應列；工作動畫隨各槽位播放。"
+    "STATIONS.slots[j] 的 acts[j] → ui.js 選 zwork8 跑步或 zacts 對應工作圖格，並以週期姿勢、位移及傾斜動畫帶動身體；槽位首隻分別跑轉輪、推桿、搖曲柄、剷料。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -78,8 +78,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "喪屍採集站順序須與 traveler 的 campN、zSt、zAt、zBorn 四格索引一致；STATIONS.slots/roles/acts 的槽位順序逐隻對應，run 使用 zwork8，其他動作列依 push、crank、shovel、feed 對應 zacts。zMade 每 120 分鐘每隻一份、上限每隻 4 份，三日疲累；領取及加綁需保留未領產出折算。",
+    "喪屍採集站順序須與 traveler 的 campN、zSt、zAt、zBorn 四格索引一致；STATIONS.slots/roles/acts 同索引對應，首隻依序為 saw 的 run、pump 的 push、line 的 crank、compost 的 shovel。run 使用 zwork8，其他動作列依 push、crank、shovel、feed 對應 zacts；zMade 每 120 分鐘每隻一份、上限每隻 4 份，三日疲累；領取及加綁需保留未領產出折算。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 為透明背景；吊環約 (658,346)，吊鏈與喪屍定位及機台動畫圖層須配合底圖。"
   ],
-  "basedOnManifest": "243e2f1eae27b3eb9cbbabb42597de734bf6ffc6cfc43e6efb0c8b9938be4aa7"
+  "basedOnManifest": "b17cf5db4133958447659b3eda02a505d2f03d769f3b4131a61bae179dd32fb7"
 }
