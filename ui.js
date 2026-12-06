@@ -148,6 +148,8 @@ function camper(goal, door, night) {
     move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero}) ${col * 20}% 0%/600% 500% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${night ? "filter:brightness(.7) hue-rotate(200deg) saturate(.8);" : ""}filter:drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
+// 地圖鈕常駐上排右側（避開左下搖桿）
+function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { before && before(); go("map"); }, "hot", 210, .85); }
 function act(k) {
   const s = own.story, n = STEPS[s.step];
   sfx("wooden-floor-creak-soft", .4);
@@ -489,10 +491,9 @@ const SCENE = {
     if (s.day === 1 && !(s.lesson & 1)) { go("fight1"); return; }
     if (s.day >= MILL.unlockDay && !(s.lesson & 4)) { upstairs = "dayhub"; go("basement"); return; }
     if (due) camper(`16:00 手帳說的人會被咬：去救${CARDS[due - 1].name}`, ["16:00 救援 ▸", () => { s.target = due; go("rescue2"); }]);
-    else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), ["🗺 地圖 ▸", () => go("map")]);
+    else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), [s.visited ? "今晚整備 ▸" : "直接整備 ▸", () => go("prep")]);
     else camper("天黑了：可以開夜路出門，或回物資籃整備今晚", ["據點管理 ▸", () => go("prep")]);
-    if (!due && s.minute < 1020) button(.03, .9, .4, .07, s.visited ? "今晚整備 ▸" : "直接整備", () => go("prep"), "main", 220, .9);
-    if (due || s.minute >= 1020) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9);
+    topMap();
     if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   map() { mapScene(); },
   fight1() { fightLesson(); },
@@ -539,9 +540,9 @@ const SCENE = {
     dialog(CARDS[s.pick - 1].name, who, s.minute < 1020 ? "「收穫不錯。還有時間，可以再去別處看看。」" : "「這些夠撐今晚了。天快黑了，回去整備吧。」");
     btns[btns.length - 1][1] = () => go(s.minute < 1020 ? "map" : "dayhub");
   },
-  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (!sub) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
+  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (!sub) topMap(); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
-  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (!sub) topMap(() => { s.read = true; }); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   rescue2() {
     const s = own.story, tgt = s.target, who = PICK[tgt];
     bg(ART.alley, "filter:brightness(1.15) sepia(.25)");
