@@ -4,6 +4,7 @@ you:
   avatar: {}
   walk: {}
   gun: {}
+  life: {}
   camera/fade: 0
   motion/move: {}
   physics/body: { shape: capsule, kinematic: true, upright: true, layer: 31, mask: 0x7fffffff }

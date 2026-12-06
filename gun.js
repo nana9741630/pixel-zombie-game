@@ -19,13 +19,14 @@ export function step(t, dt) {
   way[0] = -Math.sin(ry) * Math.cos(rx); way[1] = Math.sin(rx); way[2] = -Math.cos(ry) * Math.cos(rx);
   // from the chest, toward what the camera's middle meets 60 m out
   const c = [cam.at.space, cam.at.x, cam.at.y, cam.at.z];
-  const aim = raycast(c, way, 80, (o) => o.player !== undefined || o.arrival);
+  const aim = raycast(c, way, 80, (o) => o.player !== undefined || o.arrival === true);
   const tx = aim ? c[1] + way[0] * aim.distance : c[1] + way[0] * 80, ty = aim ? c[2] + way[1] * aim.distance : c[2] + way[1] * 80, tz = aim ? c[3] + way[2] * aim.distance : c[3] + way[2] * 80;
   from[0] = t.at.space; from[1] = t.at.x; from[2] = t.at.y + .4; from[3] = t.at.z;
   let dx = tx - from[1], dy = ty - from[2], dz = tz - from[3]; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
   t.rotation.y = Math.atan2(-dx, -dz);
   const hit = raycast(from, [dx, dy, dz], 80, (o) => o === t || o.player !== undefined);
   const hx = hit ? from[1] + dx * hit.distance : tx, hy = hit ? from[2] + dy * hit.distance : ty, hz = hit ? from[3] + dz * hit.distance : tz;
+  if (hit?.thing?.zombie !== undefined) hit.thing.zombie.hp -= 34;
   t.gun.hitAt = [hx, hy, hz]; t.gun.hitThing = hit?.thing ?? null; t.gun.shots += 1;
   sound("cdn/sfx-pistol-gunshot-crack-outdoors-echo.mp3", t, { gain: .8, rate: .95 + Math.random() * .1 });
   haptic(18, .6, .8);
