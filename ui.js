@@ -1706,7 +1706,7 @@ function debugUI() {
     ["🎮 重置今天的小遊戲", () => { s.played = 0; }],
     ["💉 試玩：打針", () => startMini("jab", true)],
     ["🔧 試玩：2048", () => startMini("m2048", true)],
-    ["🃏 試玩：翻牌", () => startMini("flip", true)],
+    ["🃏 試玩：對對碰", () => startMini("flip", true)],
     ["🧟 試玩：祖瑪", () => startMini("zuma", true)],
     ["🗄 試玩：整理櫃子", () => startMini("cab", true)],
   ];
