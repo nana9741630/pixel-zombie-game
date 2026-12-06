@@ -29,4 +29,5 @@ export const SITES = [
   { id: "woods", name: "林間補給點", art: "woods", minutes: 90, energy: 24, sure: [[0, 3, 7], [4, 1, 3]], drops: [[3, .75, 1, 3], [7, .6, 1, 2], [9, .2, 1, 1]], text: "松林裡的小木屋前，堆著剛鋸下的原木。" },
 ];
 // 守夜：content/zombies.js REBIRTH_DEFENSE_RULES 的第一夜
-export const NIGHT = { base: 12, hp: 16, waves: 3, perWave: 3, travel: 22, baseDps: 1.2, damage: 2, support: 6, supportEvery: 8, slow: .7, splash: .35, healEvery: 6, rewardWood: 6, rewardTickets: 1, rewardGold: 20 };
+export const NIGHT = { base: 12, hp: 16, waves: 3, perWave: 3, travel: 22, baseDps: 1.6, // 雛形 1.2；教學夜改 1.6（我的調整），三種首卡都守得住
+  damage: 2, support: 6, supportEvery: 8, slow: .7, splash: .35, healEvery: 6, rewardWood: 6, rewardTickets: 1, rewardGold: 20 };
