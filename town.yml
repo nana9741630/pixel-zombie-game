@@ -56,7 +56,11 @@ wreck:
   rotation: [.15, 2.3, .35]
   color: [.18, .03, 90]
   matter: metal
-  "fx/emit": { fire: 1, smoke: 2 }
+wreckFire:
+  at: [1, 1.5, 1.6, -11]
+  size: [2, 1, 2]
+  passable: true
+  "fx/emit": { fire: 1, smoke: 1 }
 wreckGlow:
   at: [1, 1, 2.2, -11]
   "light/lamp": { intensity: 25, range: 18 }

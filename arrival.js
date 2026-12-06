@@ -12,8 +12,7 @@ export function step(dt) {
   if (!own) return;
   if (started < 0) {
     started = time.now;
-    heli = spawn({ arrival: true, heli: true, passable: true, at: [1, START[1], START[2], START[3]], size: [14, 4, 14], rotation: [0, 0, 0], color: [.42, .06, 120], ends: time.now + 7,
-      "fx/emit": { fire: 1, smoke: 1 }, "light/lamp": { intensity: 40, range: 25 } });
+    heli = spawn({ arrival: true, heli: true, passable: true, at: [1, START[1], START[2], START[3]], size: [14, 4, 14], rotation: [0, 0, 0], color: [.42, .06, 120], ends: time.now + 7, "light/lamp": { intensity: 40, range: 25 } });
     return;
   }
   const s = time.now - started;
@@ -26,7 +25,7 @@ export function step(dt) {
   } else if (!fire) {
     if (heli && heli.at !== undefined) destroy(heli);
     // the blast: a flash, a fireball's light, the boom, the pieces
-    fire = spawn({ arrival: true, passable: true, at: [1, END[1], END[2] + 1, END[3]], "light/lamp": { intensity: 400, range: 60 }, color: [.8, .2, 50], "fx/emit": { fire: 3, smoke: 3, push: [0, 6, 0], lasts: 3 }, ends: time.now + 9 });
+    fire = spawn({ arrival: true, passable: true, at: [1, END[1], END[2] + 1, END[3]], "light/lamp": { intensity: 400, range: 60 }, color: [.8, .2, 50], size: [4, 3, 4], "fx/emit": { fire: 2, smoke: 2, push: [0, 6, 0], lasts: 3 }, ends: time.now + 9 });
     import("lib/sound").then(({ sound }) => sound("cdn/sfx-huge-helicopter-crash-explosion-metal-debris.mp3", [1, END[1], END[2], END[3]], { gain: 1.2 }));
     haptic("heavy");
     for (let i = 0; i < 110; i++) {
