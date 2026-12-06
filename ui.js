@@ -539,7 +539,7 @@ const SCENE = {
     dialog(CARDS[s.pick - 1].name, who, s.minute < 1020 ? "「收穫不錯。還有時間，可以再去別處看看。」" : "「這些夠撐今晚了。天快黑了，回去整備吧。」");
     btns[btns.length - 1][1] = () => go(s.minute < 1020 ? "map" : "dayhub");
   },
-  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
+  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (!sub) button(.03, .9, .4, .07, "🗺 地圖 ▸", () => go("map"), "main", 220, .9); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
   morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   rescue2() {
