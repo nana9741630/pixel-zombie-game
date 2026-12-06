@@ -151,9 +151,9 @@ function camper(goal, door, night) {
   hud(goal);
   if (door) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
   if (STEPS[s0.step] !== "waking" && !sub) dock();
-  const mates = [0, 1, 2].filter((c) => s0.cards[c]);
-  if (mates.length && STEPS[s0.step] !== "waking") {
-    const ready = mates.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
+  const crew = [0, 1, 2].filter((c) => s0.cards[c]);
+  if (crew.length && STEPS[s0.step] !== "waking") {
+    const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
   if (sub === "rvs") rvsPanel();
