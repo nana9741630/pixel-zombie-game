@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -156,7 +156,7 @@ function act(k) {
     else toast("蘿蔔湯：蘿蔔 ×2 ＋ 飲水 ×1，材料不夠。");
   }
   else if (k === "bed") {
-    if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.talked = 0; s.gifted = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
+    if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.rammed = 0; s.talked = 0; s.gifted = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
     else toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。" : "才剛醒來，先看看手帳吧。");
   }
   else if (k === "plants") toast("種植架：四個空土盆。明天再播種吧。");
@@ -556,7 +556,7 @@ const SCENE = {
     el(.12, .37, .76, .18, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `小狗：${s.dog === 1 ? "活狗店長" : "鬼狗店長"}\n小女孩：${s.helped ? "幫了她" : "沒停下"}\n隊員：${owned}\n體力 ${s.energy}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n第二章・共同生活（第 2～5 日）`);
     button(.2, .56, .6, .06, "開始第 2 日 ▸", () => go("morning"), "hot", 420, 1);
     button(.25, .66, .5, .05, "從序章重新開始", () => {
-      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0, lesson: 0, caught: 0, machine: 0, mstart: 0, mday: 0 });
+      Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0, lesson: 0, caught: 0, machine: 0, mstart: 0, mday: 0, rammed: 0, kills: 0 });
       for (let j = 0; j < 9; j++) s.shards[j] = 0;
       for (let j = 0; j < 3; j++) s.bond[j] = 15; s.talked = 0; s.gifted = 0; s.visited = 0; s.here = 0; s.fuel = 6;
       const st = [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1]; for (let j = 0; j < 13; j++) { s.items[j] = st[j]; s.got[j] = 0; } for (let j = 0; j < 9; j++) s.cards[j] = 0; for (let j = 0; j < 3; j++) s.lanes[j] = 0;

@@ -9,6 +9,8 @@ export const schema = {
   here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
   // 打怪教學／活捉：lesson 位元 1 打怪教學過了、2 第一桶汽油領過、4 看過地下室介紹；caught 帶在身上的感染者；machine 0 空 1 在跑 2 可領
   lesson: "u8", caught: "u8", machine: "u8", mstart: "u16", mday: "u8",
+  // 遊蕩屍群：rammed 今天撞飛過的屍群（位元）、kills 一共撞飛幾隻
+  rammed: "u8", kills: "u16",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -124,3 +126,17 @@ export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1
 export const MILL = { minutes: 60, unlockDay: 2 };
 // 打怪（雛形的攻擊／防守反擊）：點一下 1 傷害，看到 ❗ 按防守會反擊 2 傷害（我的數字）
 export const BRAWL = { hit: 1, counter: 2, windup: .95, hurt: 5 };
+// 遊蕩屍群：在公路上來回晃（ROADS 的序號、晃的範圍、速度）。開車經過時按「加速撞」（我的設計與數字）
+export const HORDES = [
+  { road: 1, a: .2, b: .8, sp: .21, ph: 0, n: 3 },
+  { road: 2, a: .25, b: .75, sp: .17, ph: 1.7, n: 4 },
+  { road: 3, a: .3, b: .85, sp: .19, ph: 3.1, n: 3 },
+  { road: 4, a: .3, b: .8, sp: .15, ph: 4.4, n: 4 },
+  { road: 6, a: .25, b: .7, sp: .23, ph: 2.2, n: 3 },
+];
+export const RAM = { gold: 5, metal: 1, slowMin: 15, slowEnergy: 5 };
+export function hordeAt(h, t) {
+  const [x, y, via] = ROADS[h.road], seg = [[PLACES[x].u, PLACES[x].v], ...via, [PLACES[y].u, PLACES[y].v]];
+  const k = h.a + (h.b - h.a) * (.5 + .5 * Math.sin(t * h.sp + h.ph));
+  return along(seg, k);
+}
