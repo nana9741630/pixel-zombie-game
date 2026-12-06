@@ -87,11 +87,11 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 // ---------- 房車（雙視角）----------
 // 正面房車是一張照透視畫好家具的圖（art.js roomFurn）；家具點擊框是畫面比例 [x, y, w, h]，go 是走過去站的位置（u, v），lab 是牌子位置
 const FURN = [
-  { k: "bed", box: [.17, .29, .45, .2], go: [.41, .05], lab: [.4, .47], label: "🛏 床" },
-  { k: "kitchen", box: [.6, .32, .34, .14], go: [.63, 0], lab: [.76, .3], label: "🍲 小廚房" },
-  { k: "plants", box: [0, .4, .29, .18], go: [.17, .31], lab: [.14, .56], label: "🌱 種植架" },
-  { k: "chair", box: [.7, .41, .3, .15], go: [.68, .31], lab: [.74, .425], label: "📖 藤椅" },
-  { k: "basket", box: [.78, .56, .22, .11], go: [.83, .52], lab: [.76, .67], label: "🧺 物資籃" },
+  { k: "bed", box: [.02, .33, .35, .2], go: [.39, .12], lab: [.22, .54], label: "🛏 床" },
+  { k: "kitchen", box: [.6, .3, .32, .16], go: [.56, 0], lab: [.76, .285], label: "🍲 小廚房" },
+  { k: "plants", box: [0, .53, .24, .16], go: [.3, .38], lab: [.12, .69], label: "🌱 種植架" },
+  { k: "chair", box: [.67, .46, .32, .14], go: [.63, .24], lab: [.83, .455], label: "📖 藤椅" },
+  { k: "basket", box: [.78, .6, .22, .11], go: [.74, .52], lab: [.87, .715], label: "🧺 物資籃" },
 ];
 const HATCH = { box: [.3, .52, .3, .1], go: [.44, .24], lab: [.45, .625] };
 // 地板：u 左到右、v 裡到外；腳下 y 從 .5（床前）到 .92
@@ -100,7 +100,7 @@ function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + C
 function clampUV(u, v) {
   u = Math.max(0, Math.min(1, u)); v = Math.max(0, Math.min(1, v));
   if (outside) return [u, v];
-  if (!view) { const x = .05 + .9 * u; if (x < .3) v = Math.max(v, .27); if (x > .68) v = Math.max(v, .45); }
+  if (!view) { const x = .05 + .9 * u; if (x < .26) v = Math.max(v, .45); if (x > .7) v = Math.max(v, .52); }
   return [u, v];
 }
 function camper(goal, door, night) {
@@ -125,9 +125,9 @@ function camper(goal, door, night) {
     for (const f of FURN) spot(f.box, f.lab, f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label, f.k, f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)), false);
     // 地板艙門入口 2026-12-06 依創作者拿掉（車尾從「生活」選單進）
     // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-    { const rb = el(.56, .71, .3, .085, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
+    { const rb = el(.33, .79, .34, .08, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
       btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
-      el(.56, .735, .3, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
+      el(.33, .812, .34, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
   } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
   const ab = el(0, 0, .1, .1, "z-index:-1"), az = el(0, 0, .1, .1, "z-index:-1", ""), adim = el(0, 0, 1, 1, "z-index:-1;pointer-events:none");
@@ -320,9 +320,9 @@ function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { b
 // ---------- 家具互動動畫：爬上床蓋被子、坐進藤椅翻書、在爐前攪鍋（演完才進下一步）----------
 // 位置是新車廂圖上的畫面比例；ART.heroActs 是 4x3：列＝睡覺／看書／煮飯，欄＝四格。秒數是我的
 const ACTS = {
-  bed: { row: 0, x: .4, y: .44, w: .36, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
-  chair: { row: 1, x: .835, y: .575, w: .26, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
-  kitchen: { row: 2, x: .74, y: .5, w: .24, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
+  bed: { row: 0, x: .2, y: .5, w: .36, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
+  chair: { row: 1, x: .83, y: .6, w: .26, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
+  kitchen: { row: 2, x: .72, y: .49, w: .22, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
 };
 let actAnim = null;
 function animTick(hero, ab, az, adim, night) {
