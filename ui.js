@@ -606,9 +606,9 @@ function camper(goal, door, night) {
   if (!decor && !sub) { // 縮放：木頭圓鈕，左上一直在（創作者：選單要符合畫風）
     const KN = `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.25)} serif;color:#fff3d6;text-shadow:0 2px 0 #3a2414;background:radial-gradient(circle at 35% 30%,#c8925a,#8a5a2e 60%,#5e3a1c);border:3px solid #3a2414;border-radius:50%;box-shadow:inset 0 2px 0 rgba(255,230,190,.45),0 3px 0 #3a2414;&:active{transform:translateY(2px);box-shadow:inset 0 2px 0 rgba(255,230,190,.45),0 1px 0 #3a2414}`;
     const kb = (y, t, fn) => { const b = el(.03, y, .1, .1 * W / H, KN + ";z-index:232", t, true); b._r = [.03, y, .1, .1 * W / H]; btns.push([b, fn]); };
-    kb(.135, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
-    kb(.135 + .1 * W / H + .01, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
-    if (FAR) button(.15, .14, .3, .045, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .78); }
+    kb(.245, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
+    kb(.245 + .1 * W / H + .01, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
+    if (FAR) button(.15, .25, .3, .045, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .78); }
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
@@ -800,9 +800,9 @@ function dock() {
   el(DK.x, DK.y, DK.w, DK.h, "z-index:215;pointer-events:none;border-radius:18px;background:linear-gradient(#7a4c28,#5a3519 55%,#4a2b14);border:3px solid #2a170b;box-shadow:inset 0 2px 0 rgba(255,210,150,.35),inset 0 -3px 0 rgba(0,0,0,.3),0 6px 12px rgba(0,0,0,.5);outline:2px dashed rgba(240,205,150,.55);outline-offset:-8px");
   for (const bx of [DK.x - .012, DK.x + DK.w - .02]) el(bx, DK.y + DK.h / 2 - .018, .032, .036, "z-index:216;pointer-events:none;border-radius:6px;background:linear-gradient(135deg,#f6d98a,#b8862e 55%,#7a5418);border:2px solid #4a3010;box-shadow:0 2px 2px rgba(0,0,0,.5)");
   DOCK.forEach(([k, ic, name, list, badge], i) => {
-    const x = DK.x + i * cw, on = dockOpen === k, iw = cw * .82, ih = iw * W / H;
+    const x = DK.x + i * cw, on = dockOpen === k, iw = cw * 1.08, ih = iw * W / H; // 圖示放大、頭頂探出背帶一點
     const b = el(x, DK.y, cw, DK.h, `z-index:217;border-radius:14px;${on ? "background:radial-gradient(ellipse at 50% 45%,rgba(255,214,140,.5),transparent 70%);" : ""}&:active{background:radial-gradient(ellipse at 50% 45%,rgba(255,214,140,.35),transparent 70%)}`, undefined, true);
-    el(x + (cw - iw) / 2, DK.y + .006, iw, ih, `z-index:218;pointer-events:none;background:url(${ART.menuIcons}) ${ic * 25}% 0/500% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55));transform-origin:50% 90%;${on ? "transform:translateY(-6px) scale(1.12);" : ""}`);
+    el(x + (cw - iw) / 2, DK.y - .016, iw, ih, `z-index:218;pointer-events:none;background:url(${ART.menuIcons}) ${ic * 25}% 0/500% 100% no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55));transform-origin:50% 90%;${on ? "transform:translateY(-6px) scale(1.12);" : ""}`);
     el(x, DK.y + DK.h - .036, cw, .03, `z-index:218;pointer-events:none;text-align:center;font:900 ${fs(.7)} sans-serif;color:${on ? "#ffd98a" : "#f6e6c8"};text-shadow:0 2px 0 #2a170b,0 0 4px #2a170b`, name);
     if (badge && badge()) el(x + cw * .66, DK.y - .004, .042, .042 * W / H, `z-index:219;pointer-events:none;display:flex;align-items:center;justify-content:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8584a,#a8251c 70%);border:2px solid #fff0d0;font:900 ${fs(.62)} sans-serif;color:#fff;box-shadow:0 2px 3px rgba(0,0,0,.5);animation:bdg 1s ease-in-out infinite alternate;@keyframes bdg{to{transform:scale(1.15)}}`, k === "shop" ? "🎁" : "!");
     btns.push([b, () => { if (!list) { dockOpen = ""; sub = "shop"; sfx("soft-paper-page-turn", .4); dirty = true; return; } dockOpen = on ? "" : k; sfx("soft-paper-page-turn", .35); dirty = true; }]);
