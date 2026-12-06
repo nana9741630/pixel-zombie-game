@@ -767,7 +767,7 @@ function campScene(goal, door, night) {
   };
 }
 // 背包列（創作者：選單太醜、要收納、同類放一起、符合畫風）：皮革背帶上五個手繪圖示，點了往上展開一張羊皮紙選單
-// 出門（地圖、下車／回房車、車尾）・夥伴（角色、隊友房車、夜話）・手帳（任務、手帳、手札）・房車（佈置、據點、背包、急救針）・商城（直接開）
+// 出門（地圖、下車／回房車、車尾）・夥伴（角色、隊友房車、夜話）・手帳（任務、手帳、據點管理、手札）・房車（佈置、背包、急救針）・商城（直接開）
 let dockOpen = "";
 const DOCK = [
   ["out", 0, "出門", () => {
@@ -786,12 +786,12 @@ const DOCK = [
     const s = own.story, [d, g] = qList(s), ready = [...d, ...g].filter((x) => x.ok).length, dd = d.filter((x) => x.got).length;
     return [["📋", `任務懸賞板 ${dd}/${d.length}${ready ? " ❗" : ""}`, ready ? `${ready} 個可以領獎` : "每日任務、長期目標", () => { sub = "quests"; }],
       ["📖", "旅行手帳", "今天的情報", () => { sub = "diary"; }],
+      ["🧺", "據點管理", "招募與編隊", () => { const n = STEPS[s.step]; if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
       ["✉", "無署名手札", "夾在舊地圖裡的散頁", () => toast(s.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]];
   }, () => { const [d, g] = qList(own.story); return [...d, ...g].some((x) => x.ok); }],
   ["home", 3, "房車", () => {
     const s = own.story, n = STEPS[s.step];
     return [["🪴", "房車佈置", "搬家具、擺飾", () => { outside = false; sub = "decor"; decorSel = -1; }],
-      ["🧺", "據點管理", "招募與編隊", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
       ["🎒", "背包", "看帶了什麼", () => { sub = "bag"; }],
       ["💉", `急救針（${s.items[9]}）`, "打針小遊戲", () => startMini("jab")],
       ["↺", "還原擺法", "家具搬回原位", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]];
