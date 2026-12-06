@@ -1858,34 +1858,73 @@ const MINI = {
     },
     finish(m, s) { const mx = Math.max(...m.g), t = grant(s, [[1, Math.max(0, mx - 3)], [12, mx >= 6 ? 1 : 0]], mx >= 7 ? 30 : 0, 0, 30); sfx("victory-fanfare-short-brass", .5); return { title: `做出了 ${PART[mx]} ${PARTN[mx]}！`, text: `得分 ${m.score}\n${mx < 4 ? "再合大一點，做出電池才有零件拿。" : "發電機轉得更順了。"}\n${t}` }; },
   },
-  // ---- 翻牌：雜貨店後面的櫃子，翻出兩個一樣的就帶走 ----
+  // ---- 對對碰：雜貨店後面的櫃子，物資疊好幾層。點最上層的放進下面 7 格，三個一樣就消掉；7 格塞滿就收工 ----
+  // 擺法：先倒著「拆」一次盤面決定花色，所以一定有解（我的做法）。48 塊、8 種各 6 塊（我的數字）
   flip: {
-    init(m, s) { const k = [7, 3, 6, 2, 8, 4, 0, 12]; if (s.day === 3) k[2] = 1; if (s.day === 5) k[4] = 10; m.cards = shuffle([...k, ...k]); m.open = []; m.done = 0; m.tries = 10; m.found = []; m.lock = 0; m.last = -1; },
+    init(m, s) {
+      const k = [7, 3, 6, 2, 8, 4, 0, 12]; if (s.day === 3) k[2] = 1; if (s.day === 5) k[4] = 10;
+      const T = [];
+      for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) T.push({ gx: x * 2, gy: y * 2, z: 0 });
+      for (let y = 0; y < 3; y++) for (let x = 0; x < 5; x++) T.push({ gx: x * 2 + 1, gy: y * 2 + 1, z: 1 });
+      for (let y = 0; y < 2; y++) for (let x = 0; x < 4; x++) T.push({ gx: x * 2 + 2, gy: y * 2 + 2, z: 2 });
+      T.push({ gx: 5, gy: 3, z: 3 });
+      T.forEach((t) => { t.alive = true; });
+      m.tiles = T;
+      const types = shuffle([...k, ...k]), left = T.map((t, i) => i);
+      for (const ty of types) for (let n = 0; n < 3; n++) {
+        const free = left.filter((i) => !left.some((j) => T[j].z > T[i].z && Math.abs(T[j].gx - T[i].gx) < 2 && Math.abs(T[j].gy - T[i].gy) < 2));
+        const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; left.splice(left.indexOf(pick), 1);
+      }
+      m.tray = []; m.found = []; m.last = -1; m.pop = 0; m.combo = 0;
+    },
+    covered(m, i) { const t = m.tiles[i]; return m.tiles.some((o) => o.alive && o.z > t.z && Math.abs(o.gx - t.gx) < 2 && Math.abs(o.gy - t.gy) < 2); },
     draw(m, s) {
-      miniFrame("翻櫃子：翻出兩個一樣的就帶走", ART.store);
-      el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🔦 剩 ${m.tries} 次　找到 ${m.found.length}/8 對`);
-      const gx = .04, cw = .205, ch = .125;
-      m.cards.forEach((it, i) => {
-        const x = gx + (i % 4) * cw, y = .2 + Math.floor(i / 4) * (ch + .008), done = (m.done >> i) & 1, up = done || m.open.includes(i);
-        const b = el(x, y, cw - .015, ch, `border-radius:12px;z-index:20;${up ? `background:${done ? "#e3f2cf" : "#fff8e6"};border:3px solid ${done ? "#5b9a5a" : "#c9a46a"};` : "background:repeating-linear-gradient(90deg,#8a5a32 0 8px,#7a4e2a 8px 16px);border:3px solid #4a2f1c;box-shadow:inset 0 0 0 4px #a0703e,0 4px 0 #3b2516;"}${i === m.last && up ? "animation:fl .25s ease-out;@keyframes fl{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}" : ""}&:active{filter:brightness(1.1)}`, undefined, true);
-        btns.push([b, () => MINI.flip.tap(m, s, i)]);
-        if (up) { const iw = (cw - .015) * .62; el(x + (cw - .015 - iw) / 2, y + .01, iw, iw * W / H, icoStyle(it) + `z-index:21;pointer-events:none;${i === m.last ? "animation:fl .25s ease-out;" : ""}`); el(x, y + ch - .03, cw - .015, .025, `text-align:center;font:800 ${fs(.6)} sans-serif;color:#4a2f1c;z-index:21;pointer-events:none`, ITEMS[it]); }
-        else el(x, y, cw - .015, ch, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.6)};z-index:21;pointer-events:none;opacity:.8`, "🗄");
+      miniFrame("對對碰：點最上層的，三個一樣就消掉", ART.store);
+      const left = m.tiles.filter((t) => t.alive).length;
+      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 櫃子還有 ${left} 個　湊齊 ${m.found.length} 組`);
+      const X0 = .03, Y0 = .21, tw = .14, th = tw * W / H * 1.18;
+      el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
+      m.tiles.forEach((t, i) => {
+        if (!t.alive) return;
+        const cov = MINI.flip.covered(m, i), x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .006, z = 20 + t.z * 10;
+        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? "#8a8478" : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
+        if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
+        const iw = (tw - .006) * .78; el(x + (tw - .006 - iw) / 2, y + (th - .006 - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
       });
-      el(.06, .76, .88, .06, `font:600 ${fs(.7)} sans-serif;color:#e9d6ae;text-align:center;line-height:1.5;z-index:205;white-space:pre-wrap`, "配錯了扣一次手電筒電量。\n沒電了就帶著找到的回去。");
-      if (!m.res && m.lock) upd = () => { if (now > m.lock) { m.lock = 0; m.open = []; if (m.tries <= 0) m.res = MINI.flip.finish(m, s); dirty = true; } };
+      // 下面 7 格
+      const ty = Y0 + th * 4 + .04, sw = .84 / 7;
+      el(.03, ty - .008, .84, sw * W / H + .016, "background:rgba(40,27,18,.88);border:3px solid #c9a46a;border-radius:12px;z-index:60");
+      for (let k = 0; k < 7; k++) {
+        const x = .035 + k * sw, it = m.tray[k], warn = m.tray.length >= 5;
+        el(x, ty, sw - .01, (sw - .01) * W / H, `z-index:61;border-radius:8px;background:${it === undefined ? (warn ? "rgba(200,70,50,.25)" : "rgba(255,240,210,.1)") : "#fff8e6"};border:2px solid ${it === undefined ? "rgba(201,164,106,.4)" : "#8a6a3e"};pointer-events:none`);
+        if (it !== undefined) el(x + .008, ty + .008 * W / H, sw - .026, (sw - .026) * W / H, icoStyle(it) + `z-index:62;pointer-events:none;${k === m.lastSlot ? "animation:tin .2s ease-out both;@keyframes tin{from{transform:scale(.3) translateY(-30px)}to{transform:none}}" : ""}`);
+      }
+      if (m.pop && now - m.pop < .9) el(.1, ty - .07, .7, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.4)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 14px #ff8a30;z-index:70;pointer-events:none;animation:mpop .4s both`, m.combo > 1 ? `連消 ×${m.combo}！` : "消掉三個！");
+      el(.04, ty + sw * W / H + .03, .82, .06, `font:600 ${fs(.68)} sans-serif;color:#e9d6ae;text-align:center;line-height:1.5;z-index:205;white-space:pre-wrap`, "灰色的被壓住了，先拿上面的。\n7 格塞滿就只能帶著湊齊的回去。");
+      if (m.pop && now - m.pop < .9) upd = () => { if (now - m.pop >= .9) dirty = true; };
     },
     tap(m, s, i) {
-      if (m.res || m.lock || m.open.includes(i) || ((m.done >> i) & 1)) return;
-      m.open.push(i); m.last = i; sfx("wooden-drawer-slide-open", .5);
-      if (m.open.length === 2) {
-        const [a, b] = m.open;
-        if (m.cards[a] === m.cards[b]) { m.done |= (1 << a) | (1 << b); m.found.push(m.cards[a]); m.open = []; sfx("magical-card-reveal-sparkle-chime", .6); haptic("soft"); if (m.found.length === 8) m.res = MINI.flip.finish(m, s); }
-        else { m.tries -= 1; m.lock = now + .8; sfx("soft-error-buzz", .3); }
+      if (m.res || m.tray.length >= 7) return;
+      const t = m.tiles[i]; if (!t.alive || MINI.flip.covered(m, i)) return;
+      t.alive = false; sfx("wooden-drawer-slide-open", .45); haptic("soft");
+      let at = m.tray.lastIndexOf(t.it); at = at < 0 ? m.tray.length : at + 1;
+      m.tray.splice(at, 0, t.it); m.lastSlot = at;
+      if (m.tray.filter((x) => x === t.it).length === 3) {
+        m.tray = m.tray.filter((x) => x !== t.it); m.found.push(t.it); m.lastSlot = -1;
+        m.combo = now - m.pop < 2.5 ? m.combo + 1 : 1; m.pop = now;
+        sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy");
       }
+      if (!m.tiles.some((q) => q.alive)) m.res = MINI.flip.finish(m, s);
+      else if (m.tray.length >= 7) { sfx("sad-low-horn-defeat", .5); m.res = MINI.flip.finish(m, s); }
       dirty = true;
     },
-    finish(m, s) { const c = {}; for (const it of m.found) c[it] = (c[it] || 0) + 1; const t = grant(s, Object.entries(c).map(([k, n]) => [+k, n]), 0, 0, 20); return { title: m.found.length === 8 ? "整個櫃子翻空了！" : `找到 ${m.found.length} 對`, text: `櫃子後面還藏著東西。\n${t}` }; },
+    finish(m, s) {
+      const c = {}; for (const it of m.found) c[it] = (c[it] || 0) + 1;
+      const all = !m.tiles.some((q) => q.alive);
+      const t = grant(s, Object.entries(c).map(([k, n]) => [+k, Math.ceil(n / 2)]), all ? 20 : 0, 0, 20);
+      if (all) sfx("victory-fanfare-short-brass", .6);
+      return { title: all ? "整個櫃子清空了！" : m.found.length ? `湊齊 ${m.found.length} 組` : "格子塞滿了……", text: `${all ? "最底下還壓著一個零錢罐。" : "櫃子裡還有東西，下次再來。"}\n${t}` };
+    },
   },
   // ---- 祖瑪：居民據點的院子，感染者排成一串沿小路擠向門口，射同色的三個連起來就消掉 ----
   zuma: {
