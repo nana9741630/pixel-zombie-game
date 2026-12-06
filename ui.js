@@ -234,9 +234,20 @@ const KSTOVE = { x: .48, y: .435 }; // 畫裡爐火的位置（火焰、蒸氣�
 function cookPanel() {
   const s = own.story, soup = 5;
   const card = (y, h) => el(.05, y, .9, h, "background:rgba(241,226,194,.95);border:3px solid #6b4423;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:310");
-  const flame = el(KSTOVE.x - .09, KSTOVE.y, .18, .04, "");
-  const steam = el(KSTOVE.x - .08, KSTOVE.y - .12, .16, .06, "");
-  const glowFire = (strong) => { move(flame, KSTOVE.x - .09, KSTOVE.y, .18, .04, `background:radial-gradient(ellipse at 50% 100%,#fff0a0,#ff8a30 45%,transparent 70%);z-index:20;pointer-events:none;opacity:${strong ? 1 : .55};transform:scaleY(${1 + .35 * Math.sin(now * 18)})`); move(steam, KSTOVE.x - .08, KSTOVE.y - .13 - .01 * Math.sin(now * 2), .16, .06, `background:radial-gradient(ellipse,rgba(255,255,255,.6),transparent 70%);z-index:20;pointer-events:none;opacity:${strong ? .5 + .3 * Math.sin(now * 3) : .2}`); };
+  // 2D 卡通爐火：一簇簇火舌各自跳（CSS 動畫自己跑），煮的時候大而橘、閒著小而藍；水壺嘴冒卡通蒸氣
+  const strong = !!(cook && cook.phase === "play");
+  const TONGUE = "clip-path:polygon(50% 0%,60% 22%,76% 42%,88% 64%,84% 84%,68% 97%,50% 100%,32% 97%,16% 84%,12% 64%,24% 42%,40% 22%);";
+  const hot = "linear-gradient(0deg,#fff6c8 0 22%,#ffd23f 22% 48%,#ff8a1f 48% 74%,#e8441c 74%)";
+  const cold = "linear-gradient(0deg,#e9fbff 0 25%,#7fd0ff 25% 60%,#3a78e8 60%)";
+  el(KSTOVE.x - .11, KSTOVE.y - .01, .22, .05, `z-index:19;pointer-events:none;background:radial-gradient(ellipse at 50% 70%,${strong ? "rgba(255,150,50,.55)" : "rgba(90,160,255,.3)"},transparent 70%);animation:gl .5s ease-in-out infinite alternate;@keyframes gl{from{opacity:.65}to{opacity:1}}`);
+  for (let i = 0; i < 7; i++) {
+    const off = Math.abs(i - 3) / 3, h = (strong ? .04 : .017) * (1 - off * .45), w = strong ? .03 : .022, x = KSTOVE.x - .075 + i * .025, dur = .26 + (i % 3) * .07, del = (i * .11) % .4;
+    el(x - w / 2, KSTOVE.y + .028 - h, w, h, `z-index:20;pointer-events:none;${TONGUE}background:${strong ? hot : cold};transform-origin:50% 100%;animation:fl ${dur}s ${del}s ease-in-out infinite alternate;@keyframes fl{0%{transform:scale(.9,.75) skewX(-9deg)}50%{transform:scale(1.05,1.15) skewX(3deg)}100%{transform:scale(.95,.9) skewX(10deg)}}`);
+  }
+  [0, 1, 2].forEach((i) => {
+    const r = strong ? .045 : .03;
+    el(.585 - r / 2, .385 - r * .5625, r, r * .5625 / .5625 * W / H * (1 / .5625) * .5625, `z-index:21;pointer-events:none;border-radius:50%;background:#fbf6ee;border:2px solid rgba(160,150,140,.8);opacity:0;animation:pf ${strong ? 1.4 : 2.4}s ${i * (strong ? .47 : .8)}s ease-out infinite;@keyframes pf{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:${strong ? .95 : .5}}100%{transform:translate(${12 + i * 6}px,-${strong ? 70 : 40}px) scale(1.3);opacity:0}}`);
+  });
   if (!cook || cook.phase === "pick") {
     cook = { phase: "pick" };
     card(.53, .44);
@@ -256,7 +267,7 @@ function cookPanel() {
       sfx("slurping-hot-soup-from-spoon", .7); toast(`熱湯下肚，暖到指尖 · ⚡ +${COOK.eat}`); dirty = true;
     }, "main", 330, .8);
     el(.09, y1 + .135, .82, .05, `font:500 ${fs(.64)} sans-serif;color:#7a6a55;line-height:1.4;z-index:320;white-space:pre-wrap`, `三段火候：下鍋、慢燉、收火。平均 ${COOK.perfect} 分以上煮出 2 碗，蘿蔔湯多一碗。煮一次 ${COOK.minutes} 分鐘。`);
-    cookTick = () => { if (flame.style !== undefined) glowFire(false); };
+    cookTick = null;
   } else if (cook.phase === "play") {
     const c = cook, stp = () => COOK.steps[Math.min(2, c.scores.length)];
     card(.53, .44);
@@ -287,7 +298,6 @@ function cookPanel() {
       move(zone, .095 + .81 * Math.max(0, st.center - COOK.tol), .6, .81 * (Math.min(1, st.center + COOK.tol) - Math.max(0, st.center - COOK.tol)), .045, "background:rgba(170,255,200,.55);border-radius:6px;box-shadow:0 0 12px #8fffc0;z-index:321;pointer-events:none");
       move(mid, .095 + .81 * st.center - .002, .6, .004, .045, "background:#fff;z-index:322;pointer-events:none");
       move(ptr, .095 + .81 * p - .012, .585, .024, .075, "background:#3b2516;border:2px solid #fff3d6;border-radius:6px;z-index:323;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.5)");
-      glowFire(true);
     };
   } else {
     const c = cook;
@@ -298,7 +308,7 @@ function cookPanel() {
     el(.5, .69, .4, .05, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, c.practice ? "（練習，不出湯）" : `熱湯 +${c.bowls}`);
     el(.09, .77, .82, .05, `font:500 ${fs(.78)} sans-serif;color:#7a6a55;text-align:center;z-index:320`, c.practice ? "抓到手感了，就用真材料煮一鍋吧。" : `${c.name}煮好了，香味飄滿整台房車。`);
     button(.25, .84, .5, .07, "收下 ▸", () => { cook = null; dirty = true; }, "hot", 330, 1);
-    cookTick = () => { if (flame.style !== undefined) glowFire(false); };
+    cookTick = null;
   }
 }
 // ---------- 好感 ----------
