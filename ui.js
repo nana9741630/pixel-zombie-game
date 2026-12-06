@@ -110,6 +110,8 @@ function camper(goal, door, night) {
   const floor = el(0, .45, 1, .55, "z-index:1", undefined, true);
   btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; let u = (fx - .05) / .9, v = (fy - .5) / .42; if (view) { u = 1 - u; v = 1 - v; } [goU, goV] = clampUV(u, v); pending = null; }]);
   const s0 = own.story;
+  // 車尾綁著活喪屍（machine 1）：從左邊第二扇窗看得到牠在公路上追著吊肉跑
+  winZ = !view && s0.machine === 1 ? [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")] : null;
   const spot = (box, lab, label, k, call, locked) => {
     const [x, y, w, h] = box;
     const b = el(x, y, w, h, `z-index:5;border-radius:18px;${call ? "animation:hcall 1.2s ease-in-out infinite;@keyframes hcall{50%{box-shadow:0 0 0 3px #ffd27a,0 0 22px #ffb340;background:rgba(255,210,120,.12)}}" : ""}&:active{background:rgba(255,225,160,.22)}`, undefined, true);
@@ -165,6 +167,7 @@ function camper(goal, door, night) {
   upd = (dt) => {
     if (cookTick) cookTick(dt);
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
+    if (winZ) { const zx = .4 + Math.sin(now * .9) * .025, zy = .272 + Math.abs(Math.sin(now * 12)) * .003; zombieAt(winZ[0], zx, zy, .062, Math.floor(now * 12) % 4, `z-index:1;filter:brightness(.75) sepia(.3)${night ? " brightness(.6)" : ""}`); move(winZ[1], zx + .025 + Math.sin(now * 12) * .003, zy - .05, .014, .014 * W / H, "z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border-radius:45% 55% 50% 50%"); }
     for (const m of mates) mateTick(m, dt);
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
@@ -444,7 +447,7 @@ const SOC_LINE = {
   meal: { police: "你們分著喝湯。「以前值班都吃便當，熱湯真好。」", chef: "「嗯，火候不錯嘛。下次讓我調味。」", engineer: "他捧著碗暖手。「吃飽了，腦袋才轉得動。」" },
 };
 const SOC_SFX = { praise: "magical-card-reveal-sparkle-chime", dance: "cheerful-ukulele-strum-short", nodance: "awkward-silence-crickets-chirp", ghost: "spooky-wind-howl-short", chat: "friendly-chatter-two-people-short", joke: "warm-group-laugh-short", flop: "awkward-silence-crickets-chirp", five: "high-five-hand-clap", hug: "warm-hug-cloth-rustle-sigh", nohug: "awkward-silence-crickets-chirp", meal: "slurping-hot-soup-from-spoon" };
-let mateSt = [null, null, null], pie = -1, socialQ = null;
+let mateSt = [null, null, null], pie = -1, socialQ = null, winZ = null;
 function pickDo(st, c) {
   const fav = MATE_FAV[c], others = mateSt.filter((o, i) => o && i !== c).map((o) => o.d);
   let d = st.d;

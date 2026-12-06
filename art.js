@@ -1,7 +1,7 @@
 // 美術：大多是創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的原圖，其餘照它的畫風補畫。
 export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
-  roomFurn: "cdn/value.c98d3b40de0007fb803bed26eeb087e971727a67fe5e14828e55b874dbd399fa.png", // 正面房車＋家具，照透視一張畫好
+  roomFurn: "cdn/value.99f600e57fb49808faa12a990528cd72e03a98516fbca1282e83416fa4511acb.png", // 正面房車＋家具，窗外是黃昏公路（原版浮空島 c98d3b…）
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
   farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
   crops: "cdn/value.0ef6539915745e7d9669f7fb5d333317e12f6a6a8d9a7f192df0b5eb76ee6437.png", // 3x3 作物：列＝蘿蔔／藥草／棉花，欄＝發芽／長大／成熟
