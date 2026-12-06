@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 256,
-  "updatedAt": "2026-12-06T17:42:03.909Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠可在大型像素營地圖上拖看，房車外觀、營地採集點的吊肉與喪屍動畫由 art.js 素材及 ui.js 疊繪共同構成。",
+  "basedOnSpecVersion": 259,
+  "updatedAt": "2026-12-06T17:44:39.296Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠可在大型像素營地圖上拖看，房車外觀、營地採集點的吊肉與喪屍動畫由 art.js 素材及 ui.js 疊繪共同構成，車尾活捉裝置也有輸送帶與追肉感染者畫面。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -35,14 +35,14 @@
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema：每位玩家的劇情、資源、旅行、戰鬥、同伴、農作與每日狀態；任務欄位含 qDay、qk、qn、qd、qo、qOpen。",
+    "story.js - traveler.story schema：每位玩家的劇情、資源、旅行、戰鬥、同伴、農作與每日狀態；lesson、caught、machine、mstart、mday 記錄活捉教學及車尾感染者的綁定／產油進度。",
     "story.js - furn:u8[10]、furnOn:bool 保存五件基本家具的位置與自訂狀態；decoOwn:u8、deco:u8[8] 保存商城擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級道具數、好感道具數及車廂外觀索引。",
     "story.js - campDay、campN:u8[4]、lootGot 保存營地日期、四個採集點今日使用次數及當日拾取位元；zUnlock、zSt:u8[4]、zAt:u32[4]、zBorn:u32[4] 保存喪屍勞動解鎖、各點綁屍及產出／工作起始時間。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及房車家具擺位，並繪製介面與場景。",
     "ui.js - local STATIONS/GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車；campThings、stationPanel、lootTake 繪製互動並寫回 own.story。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定大型外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拉遠時的拖看位置。",
-    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；RIGS 定義外景三處掛肉鉤位置，車尾及營地喪屍跑步動畫由 step 更新。"
+    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；RIGS 定義外景三處掛肉鉤位置，車尾及營地喪屍跑步動畫由 step 更新；machine=1 時近景另畫車尾拖桿、木框跑步帶與滾輪。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -54,10 +54,10 @@
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；購得後 me.owns 供 LOOKS 判斷，選用時寫 story.look。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具及擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
     "ui.js 拉遠營地時讀取一指 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
-    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時 winZ/outZ 動畫使用 ART.meathook、zrun8 或 zwork8 呈現吊肉與跑步。",
+    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時 winZ/outZ 動畫使用 ART.meathook、zrun8 或 zwork8 呈現。",
     "ui.js RIGS 將外景掛肉點對應到 ART.meathook；zbs 依採集點放置勞工並以 ART.zwork8 八格圖集動畫，zMade 由 zAt 計時且下限為零。",
     "ui.js campThings 讀 story.cards/invited → 有救回的隊友才顯示對應 ART 房車，未同住者顯示在車旁；點房車開 rvs，點隊友開 bond。",
-    "ui.js campReset 讀 story.day 並重設每日 campN、lootGot；LOOT/lootOn 決定當日亮起的拾取點，點亮物寫 story.lootGot 並增加 story.items、gold 或 seeds。"
+    "ui.js 活捉流程把 story.caught 移入車尾並設 story.machine=1 → camper 讀 machine：近景畫車尾拖桿與運轉輸送帶、遠景窗外吊肉並用 ART.zrun8 畫朝車頭追肉的背影；行車時間推進 mstart，滿時 machine=2 可領燃油罐。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -76,7 +76,7 @@
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；MAP 的 -960/-480/3840 範圍須與 2880 方形 outside 圖及 OUTV/OUTX/OUTY 縮放一致，vanExt/vanShell 疊圖也依 VAN 原點定位。",
-    "營地採集點 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 的索引與外景座標需對應吊肉鉤及勞工位置，zwork8/zrun8 為 8 欄跑步圖集，HUMAN() 共用身高尺，story.zAt/zBorn 以 absMin 分鐘計時。"
+    "營地採集點 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 的索引與外景座標需對應吊肉鉤及勞工位置，zwork8/zrun8 為 8 欄跑步圖集，HUMAN() 共用身高尺，story.zAt/zBorn 以 absMin 分鐘計時；車尾輸送帶只在 machine=1 且 CAM.z<3.95 的近景繪製，位置依 F、FA、FB 投影，窗外吊肉追跑場景用 zrun8。"
   ],
-  "basedOnManifest": "b8d434bb565cd5db0d51979230d60f1d74c4fe109ab894b2cbd61dc100756b31"
+  "basedOnManifest": "05d7d7bdda0474e7663811e53002206b18afe4584a19ec87d7ce392b5996c022"
 }
