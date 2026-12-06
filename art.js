@@ -24,5 +24,6 @@ export const ART = {
   chef: "cdn/value.e3753fc0e618f8cdc24149005c81ecb12b02eb040616f748baf46a4abfe1f2e1.webp",
   engineer: "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp",
   girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
+  roadside: "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png", // 雛形 roadside 公路圖集 4x3
   map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
 };
