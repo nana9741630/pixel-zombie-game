@@ -126,6 +126,23 @@ function pinchTick() {
 }
 // 手指在搖桿上時不算點地板或家具（創作者：沒點床卻去睡、靠近廚房就煮）
 function onStick() { return pointer.touch && Math.hypot(pointer.x - .219 * canvas.width, pointer.y - .863 * canvas.height) < Math.max(95, .26 * canvas.width); }
+// 自己判斷點擊：手指放開、沒拖動、不在搖桿上、不是兩指，才算點；點到最前面的家具，否則是地板
+let taps = [], tapFloor = null, tapS = null;
+function tapTick() {
+  const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
+  if (pointer.down) {
+    if (!tapS) tapS = { x: pointer.x, y: pointer.y, t: now, bad: onStick() || ps > 1 };
+    else if (ps > 1 || Math.hypot(pointer.x - tapS.x, pointer.y - tapS.y) > 14) tapS.bad = true;
+    return;
+  }
+  if (!tapS) return;
+  const tp = tapS; tapS = null;
+  if (tp.bad || now - tp.t > .6) return;
+  const px = (tp.x - L) / W, py = (tp.y - T) / H, ox = -(CAM.cx - panCx) * CAM.z, oy = -(CAM.cy - panCy) * CAM.z;
+  let hit = null, hz = -1;
+  for (const [r, z, fn] of taps) { const x = r.x + ox, y = r.y + oy; if (px > x + r.w * .1 && px < x + r.w * .9 && py > y + r.h * .1 && py < y + r.h && z > hz) { hz = z; hit = fn; } }
+  if (hit) hit(); else if (tapFloor) { const sx = pointer.x, sy = pointer.y; pointer.x = tp.x; pointer.y = tp.y; tapFloor(); pointer.x = sx; pointer.y = sy; }
+}
 function camGoal() { const [x] = F(heroU, heroV); return x; }
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
@@ -170,10 +187,11 @@ function camper(goal, door, night) {
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
   el(0, 0, 1, 1, "background:#fcf7eb;z-index:0");
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
-  const floor = el(0, .1, 1, .84, "z-index:1", undefined, true);
-  btns.push([floor, () => { if (!decor && onStick()) return; const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
+  // 地板和家具不放按壓層：按壓層會蓋住引擎的搖桿，手指推不到（創作者：走路卡住）。點擊改由 tapTick 自己判斷
+  taps = []; tapS = null;
+  tapFloor = (() => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
     if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
-    [goU, goV] = clampUV(u, v); pending = null; }]);
+    [goU, goV] = clampUV(u, v); pending = null; });
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
   // 車尾小窗（遊玩時固定在左邊）：看出去是公路，吊桿掛著肉，活捉的感染者在後面追（創作者：要清楚）
   winZ = null;
@@ -191,8 +209,8 @@ function camper(goal, door, night) {
   FURN.forEach((f, i) => {
     if (!hasF(s0, i)) return;
     const r = furnRect(s0, i), sel = decor && decorSel === i, call = !decor && (f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)));
-    const b = elP(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${f.flat ? 3 : 10 + Math.round(r.fy * 100)};filter:drop-shadow(0 ${f.flat ? 1 : 6}px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}`, undefined, true);
-    btns.push([b, () => { if (!decor && onStick()) return; if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...unP(px, py)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
+    const b = elP(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${f.flat ? 3 : 10 + Math.round(r.fy * 100)};filter:drop-shadow(0 ${f.flat ? 1 : 6}px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}pointer-events:none`);
+    taps.push([r, f.flat ? 3 : 10 + Math.round(r.fy * 100), () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...unP(px, py)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
     if (f.deco !== undefined && !sel) return;
     const label = f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label;
     const lx = r.fx;
