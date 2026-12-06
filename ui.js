@@ -85,50 +85,57 @@ function hud(goal) {
 function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:330`); }
 
 // ---------- 房車（雙視角）----------
-// 正面房車是一張照透視畫好家具的圖（art.js roomFurn）；家具點擊框是畫面比例 [x, y, w, h]，go 是走過去站的位置（u, v），lab 是牌子位置
+// 俯視車廂（art.js vanTop）：家具是一件件的圖，位置存在 story.furn（每件 [u, v]，0～255），佈置模式可以搬
+// 地板：u 左到右、v 車頭到車尾；FX/FY 是畫面比例。w 是家具在畫面上的寬，ar 是圖的高寬比（我的數字）
+const FX = [.15, .7], FY = [.29, .53];
 const FURN = [
-  { k: "bed", box: [.02, .33, .35, .2], go: [.39, .12], lab: [.22, .54], label: "🛏 床" },
-  { k: "kitchen", box: [.6, .3, .32, .16], go: [.56, 0], lab: [.76, .285], label: "🍲 小廚房" },
-  { k: "plants", box: [0, .53, .24, .16], go: [.3, .38], lab: [.12, .69], label: "🌱 種植架" },
-  { k: "chair", box: [.67, .46, .32, .14], go: [.63, .24], lab: [.72, .455], label: "📖 藤椅" },
-  { k: "basket", box: [.78, .6, .22, .11], go: [.74, .52], lab: [.72, .715], label: "🧺 物資籃" },
+  { k: "bed", img: "furnBed", w: .22, ar: 485 / 312, def: [.12, .3], label: "🛏 床" },
+  { k: "kitchen", img: "furnKitchen", w: .3, ar: 461 / 442, def: [.86, .22], label: "🍲 小廚房" },
+  { k: "plants", img: "furnPlants", w: .28, ar: 460 / 431, def: [.15, .68], label: "🌱 種植架" },
+  { k: "chair", img: "furnChair", w: .25, ar: 469 / 400, def: [.85, .58], label: "📖 藤椅" },
+  { k: "basket", img: "furnBasket", w: .17, ar: 453 / 319, def: [.86, .86], label: "🧺 物資籃" },
 ];
-const HATCH = { box: [.3, .52, .3, .1], go: [.44, .24], lab: [.45, .625] };
-// 地板：u 左到右、v 裡到外；腳下 y 從 .5（床前）到 .92
-function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; if (view) { u = 1 - u; v = 1 - v; } return [.05 + .9 * u, .5 + .42 * v, .85 + .3 * v]; }
-// 正面時別走進家具裡：左邊種植架前、右邊藤椅和物資籃前
-function clampUV(u, v) {
-  u = Math.max(0, Math.min(1, u)); v = Math.max(0, Math.min(1, v));
-  if (outside) return [u, v];
-  if (!view) { const x = .05 + .9 * u; if (x < .26) v = Math.max(v, .45); if (x > .7) v = Math.max(v, .52); }
-  return [u, v];
-}
+const HATCH = { go: [.5, .9] };
+function furnUV(s, i) { if (!s.furnOn) return FURN[i].def; return [s.furn[i * 2] / 255, s.furn[i * 2 + 1] / 255]; }
+function furnRect(s, i) { const f = FURN[i], [u, v] = furnUV(s, i), h = f.w * f.ar * W / H, fx = FX[0] + FX[1] * u, fy = FY[0] + FY[1] * v; return { x: fx - f.w / 2, y: fy - h, w: f.w, h, fx, fy, u, v }; }
+function furnGo(s, i) { const [u, v] = furnUV(s, i); return [Math.max(0, Math.min(1, u + (u > .5 ? -.24 : .24))), Math.max(0, Math.min(1, v + .02))]; }
+let decorSel = -1;
+function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; return [FX[0] + FX[1] * u, FY[0] + FY[1] * v, .78 + .1 * v]; }
+function clampUV(u, v) { return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]; }
 function camper(goal, door, night) {
   if (outside && !sub.startsWith("cook") && sub !== "farm") return campScene(goal, door, night);
   if (sub === "cook") return kitchenScene(goal, night);
   if (sub === "farm") return farmScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
-  el(0, 0, 1, 1, `background:url(${view ? ART.room180 : ART.roomFurn}) center ${view ? "64%" : "center"}/cover no-repeat;z-index:0;${tint}`);
-  const floor = el(0, .45, 1, .55, "z-index:1", undefined, true);
-  btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; let u = (fx - .05) / .9, v = (fy - .5) / .42; if (view) { u = 1 - u; v = 1 - v; } [goU, goV] = clampUV(u, v); pending = null; }]);
-  const s0 = own.story;
-  // 車尾綁著活喪屍（machine 1）：從左邊第二扇窗看得到牠在公路上追著吊肉跑
-  winZ = !view && s0.machine === 1 ? [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")] : null;
-  const spot = (box, lab, label, k, call, locked) => {
-    const [x, y, w, h] = box;
-    const b = el(x, y, w, h, `z-index:5;border-radius:18px;${call ? "animation:hcall 1.2s ease-in-out infinite;@keyframes hcall{50%{box-shadow:0 0 0 3px #ffd27a,0 0 22px #ffb340;background:rgba(255,210,120,.12)}}" : ""}&:active{background:rgba(255,225,160,.22)}`, undefined, true);
-    btns.push([b, () => { const f = k === "hatch" ? HATCH : FURN.find((q) => q.k === k); [goU, goV] = f.go; pending = k; }]);
-    el(lab[0] - .1, lab[1], .2, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${locked ? "#bfae90" : "#fff3d6"};z-index:190;pointer-events:none`, label);
-  };
-  if (!view) {
-    const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
-    for (const f of FURN) spot(f.box, f.lab, f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label, f.k, f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)), false);
-    // 地板艙門入口 2026-12-06 依創作者拿掉（車尾從「生活」選單進）
-    // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-    { const rb = el(.36, .655, .28, .07, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
-      btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
-      el(.36, .672, .28, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
-  } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
+  view = 0;
+  el(0, 0, 1, 1, `background:url(${ART.vanTop}) center/cover no-repeat;z-index:0;${tint}`);
+  const s0 = own.story, decor = sub === "decor";
+  const floor = el(0, .2, 1, .72, "z-index:1", undefined, true);
+  btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H, u = (fx - FX[0]) / FX[1], v = (fy - FY[0]) / FY[1];
+    if (decor) { if (decorSel < 0) return; if (!s0.furnOn) { for (let i = 0; i < 5; i++) { const [a, b] = FURN[i].def; s0.furn[i * 2] = Math.round(a * 255); s0.furn[i * 2 + 1] = Math.round(b * 255); } s0.furnOn = true; }
+      const [cu, cv] = clampUV(u, v); s0.furn[decorSel * 2] = Math.round(cu * 255); s0.furn[decorSel * 2 + 1] = Math.round(cv * 255); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
+    [goU, goV] = clampUV(u, v); pending = null; }]);
+  // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
+  winZ = s0.machine === 1 ? [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")] : null;
+  // 家具：每件一張圖，照腳下的 y 排前後；點了走過去用（佈置模式：點了拿起）
+  const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
+  FURN.forEach((f, i) => {
+    const r = furnRect(s0, i), sel = decor && decorSel === i, call = !decor && (f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)));
+    const b = el(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${10 + Math.round(r.fy * 100)};filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}`, undefined, true);
+    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
+    const label = f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label;
+    const lx = Math.max(.12, Math.min(.72, r.fx));
+    el(lx - .1, r.fy + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:${sel ? "rgba(255,200,90,.95)" : call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${sel ? "#3b2516" : "#fff3d6"};z-index:190;pointer-events:none`, sel ? "✋ 點地板放下" : label);
+  });
+  // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
+  if (!decor) { const rb = el(.38, .74, .24, .06, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
+    btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
+    el(.38, .752, .24, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.58)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
+  if (decor) {
+    el(.03, .13, .94, .07, `display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(40,27,18,.9);border:2px solid #c9a46a;border-radius:12px;font:800 ${fs(.72)} sans-serif;color:#ffe6b8;z-index:400;pointer-events:none;padding:0 8px`, decorSel < 0 ? "🛋 佈置：點一件家具拿起來" : `✋ 拿著「${FURN[decorSel].label}」：點地板放下`);
+    button(.55, .86, .4, .062, "✔ 佈置完成", () => { sub = ""; decorSel = -1; sfx("soft-pop-bubble-ui", .5); dirty = true; }, "hot", 420, .9);
+    button(.05, .86, .4, .062, "↺ 還原擺法", () => { s0.furnOn = false; decorSel = -1; sfx("wooden-block-place-click", .5); dirty = true; }, "ghost", 420, .85);
+  }
   const hero = el(0, 0, .1, .1, "", undefined);
   const ab = el(0, 0, .1, .1, "z-index:-1"), az = el(0, 0, .1, .1, "z-index:-1", ""), adim = el(0, 0, 1, 1, "z-index:-1;pointer-events:none");
   let pet = null;
@@ -156,9 +163,8 @@ function camper(goal, door, night) {
   });
   if (pie >= 0 && !sub) { const m = mates.find((q) => q.c === pie); if (m) piePanel(m); else pie = -1; }
   if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.18), rgba(10,14,40,.45));z-index:150;pointer-events:none");
-  button(.76, .078, .21, .045, view ? "⟲ 正面" : "⟲ 對向", () => { view = 1 - view; dirty = true; }, "ghost", 210, .8);
   hud(goal);
-  if (door) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
+  if (door && !decor) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
   if (STEPS[s0.step] !== "waking" && !sub) dock();
   const crew = [0, 1, 2].filter((c) => s0.cards[c]);
   if (crew.length && STEPS[s0.step] !== "waking") {
@@ -178,9 +184,10 @@ function camper(goal, door, night) {
   upd = (dt) => {
     if (cookTick) cookTick(dt);
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
-    if (winZ) { const zx = .4 + Math.sin(now * .9) * .025, zy = .272 + Math.abs(Math.sin(now * 12)) * .003; zombieAt(winZ[0], zx, zy, .062, Math.floor(now * 12) % 4, `z-index:1;filter:brightness(.75) sepia(.3)${night ? " brightness(.6)" : ""}`); move(winZ[1], zx + .025 + Math.sin(now * 12) * .003, zy - .05, .014, .014 * W / H, "z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border-radius:45% 55% 50% 50%"); }
+    if (winZ) { const zx = .3 + Math.sin(now * .9) * .06, zy = .935 + Math.abs(Math.sin(now * 12)) * .003; zombieAt(winZ[0], zx, zy, .05, Math.floor(now * 12) % 4, `z-index:1;filter:brightness(.75) sepia(.3)${night ? " brightness(.6)" : ""}`); move(winZ[1], zx + .025 + Math.sin(now * 12) * .003, zy - .05, .014, .014 * W / H, "z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border-radius:45% 55% 50% 50%"); }
     for (const m of mates) mateTick(m, dt);
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
+    if (sub === "decor") pending = null;
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
@@ -280,7 +287,7 @@ function campScene(goal, door, night) {
 let dockOpen = "";
 const DOCK = [
   ["people", "👤", "人物", () => [["📋 角色狀態", () => { sub = "status"; }], ["🚐 隊友房車", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。先去救人吧。"); sub = "rvs"; }]]],
-  ["decor", "🛋", "佈置", () => [[view ? "⟲ 轉回正面" : "⟲ 看對向", () => { view = 1 - view; }], ["🪴 房車佈置", () => toast("佈置之後做：等核心流程穩定再開。")]]],
+  ["decor", "🛋", "佈置", () => [["🪴 房車佈置", () => { outside = false; sub = "decor"; decorSel = -1; }], ["↺ 還原擺法", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]]],
   ["story", "📖", "劇情", () => [["📖 旅行手帳", () => { sub = "diary"; }], ["🔥 營火夜話", () => { if (![0, 1, 2].some((c) => own.story.cards[c])) return toast("還沒有隊友。救回來的人，會在營火邊說起自己的事。"); sub = "tales"; talesSel = null; }], ["✉ 無署名手札", () => toast(own.story.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]]],
   ["life", "🏠", "生活", () => {
     const s = own.story, n = STEPS[s.step], out = n === "dayhub" || n === "prep" || n === "morning";
@@ -320,13 +327,14 @@ function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { b
 // ---------- 家具互動動畫：爬上床蓋被子、坐進藤椅翻書、在爐前攪鍋（演完才進下一步）----------
 // 位置是新車廂圖上的畫面比例；ART.heroActs 是 4x3：列＝睡覺／看書／煮飯，欄＝四格。秒數是我的
 const ACTS = {
-  bed: { row: 0, x: .2, y: .5, w: .36, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
-  chair: { row: 1, x: .83, y: .6, w: .26, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
-  kitchen: { row: 2, x: .72, y: .49, w: .22, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
+  bed: { row: 0, x: .2, y: .5, w: .26, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
+  chair: { row: 1, x: .83, y: .6, w: .22, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
+  kitchen: { row: 2, x: .72, y: .49, w: .2, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
 };
 let actAnim = null;
 function animTick(hero, ab, az, adim, night) {
-  const a = actAnim, A = ACTS[a.k], e = now - a.t;
+  const a = actAnim, A = ACTS[a.k], e = now - a.t, fi = FURN.findIndex((f) => f.k === a.k), fr = furnRect(own.story, fi);
+  A.x = fr.fx; A.y = a.k === "kitchen" ? fr.fy + .02 : a.k === "bed" ? fr.y + fr.h * .75 : fr.fy - fr.h * .08;
   if (hero.style !== undefined) hero.style = "display:none";
   const h = A.w * W / H, f = A.row === 1 ? Math.min(3, Math.floor(e * A.fps)) : Math.floor(e * A.fps) % 4;
   const pop = Math.min(1, e / .25);
@@ -662,8 +670,8 @@ function foundPanel() {
 // ---------- 隊友的日常與互動（模擬市民式）----------
 // 隊友在房車裡自己挑事做：走過去、頭上冒泡泡、待著一陣子再換。點他們出圓形選單，你走過去互動，好感跳心。數字是我的
 const MATE_DO = [
-  { at: [.63, .03], ic: "🍳" }, { at: [.68, .34], ic: "📖" }, { at: [.2, .34], ic: "🌱" }, { at: [.82, .56], ic: "📦" },
-  { at: [.5, .62], ic: "💭" }, { at: [.36, .8], ic: "🙆" }, { at: [.41, .08], ic: "💤" }, { at: [.46, .3], ic: "🎵" },
+  { at: [.62, .24], ic: "🍳" }, { at: [.6, .6], ic: "📖" }, { at: [.4, .7], ic: "🌱" }, { at: [.62, .88], ic: "📦" },
+  { at: [.5, .45], ic: "💭" }, { at: [.45, 1], ic: "🙆" }, { at: [.38, .32], ic: "💤" }, { at: [.5, .12], ic: "🎵" },
 ];
 const MATE_FAV = [[3, 4, 5], [0, 2, 7], [1, 3, 6]]; // 警察愛顧物資和門口、廚師愛廚房和盆栽、工程師愛藤椅看圖紙
 const SOCIAL_CAP = 4; // 每人每天前 4 次互動會加好感（我的數字）
@@ -2154,7 +2162,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = 8; let seenLayout = 0;
+const LAYOUT = 9; let seenLayout = 0;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
