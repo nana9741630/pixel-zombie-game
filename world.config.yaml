@@ -1,4 +1,7 @@
 name: "末日生存"
-description: ""
+description: "黄昏的废弃小镇，搜刮物资，和朋友一起守住一波波丧尸。"
 engine:
   core: 2
+achievements:
+  won: { name: "活下来了", description: "守住全部五波丧尸" }
+  lost: { name: "第一次倒下", description: "被丧尸撕倒一次" }
