@@ -1,7 +1,7 @@
 // 美術：大多是創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的原圖，其餘照它的畫風補畫。
 export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
-  roomFurn: "cdn/value.467c752fdc807e3d96cb020fe4d09e76e87b124c000f59879c2e955a3afce674.png", // 正面房車＋家具：真的車廂（圓頂天窗、置物櫃、側拉門、看得到駕駛座）。上一版像屋子 83ad6e…（有艙門版 99f600…；原版浮空島 c98d3b…）
+  roomFurn: "cdn/value.e6677cd00346cdbe9d0dff1ccdb3abe206cdcaf545ba18ee1bfc56c9c8cd7554.webp", // 正面房車＋家具：真的車廂（圓頂天窗、置物櫃、側拉門、看得到駕駛座）。上一版像屋子 83ad6e…（有艙門版 99f600…；原版浮空島 c98d3b…）
   camp: "cdn/value.349305899468ed5c788598586886814bfecaba429f3860d8082c8d31977e88a8.png", // 營地：我的房車＋隊友三台房車＋營火（下車畫面）
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
   farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
