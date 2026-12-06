@@ -1827,7 +1827,7 @@ const MINI = {
     init(m) { m.g = Array(16).fill(0); m.score = 0; m.fresh = [addTile(m.g), addTile(m.g)]; m.merged = []; },
     draw(m, s) {
       miniFrame("修發電機：滑動，同樣的零件會合起來", ART.vanRear, "brightness(.38) saturate(.7)");
-      const bx = .06, bw = .88, by = .2, bh = bw * W / H, cw = bw / 4, chh = bh / 4, mx = Math.max(...m.g);
+      const bx = .05, bw = .78, by = .2, bh = bw * W / H, cw = bw / 4, chh = bh / 4, mx = Math.max(...m.g);
       el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `得分 ${m.score}　目前最大：${PART[mx]} ${PARTN[mx]}`);
       el(bx - .012, by - .006, bw + .024, bh + .012, "background:#5b3a22;border:3px solid #c9a46a;border-radius:14px;z-index:10;box-shadow:0 8px 18px rgba(0,0,0,.5)");
       for (let i = 0; i < 16; i++) {
@@ -1847,8 +1847,8 @@ const MINI = {
         dirty = true;
       };
       const ay = by + bh + .02;
-      [["◀", 0], ["▲", 2], ["▼", 3], ["▶", 1]].forEach(([t, d], k) => button(.06 + k * .225, ay, .205, .065, t, () => doMove(d), "main", 220, 1.4));
-      button(.25, ay + .08, .5, .06, "🔧 收工結算", () => { if (!m.res) { m.res = MINI.m2048.finish(m, s); dirty = true; } }, "hot", 220, .9);
+      [["◀", 0], ["▲", 2], ["▼", 3], ["▶", 1]].forEach(([t, d], k) => button(.04 + k * .2, ay, .18, .065, t, () => doMove(d), "main", 220, 1.4));
+      button(.19, ay + .08, .5, .06, "🔧 收工結算", () => { if (!m.res) { m.res = MINI.m2048.finish(m, s); dirty = true; } }, "hot", 220, .9);
       el(.05, ay + .15, .9, .04, `font:600 ${fs(.66)} sans-serif;color:#e9d6ae;text-align:center;z-index:205`, "做出電池起就有金屬廢料・輪胎多一罐燃油・插頭再 +30 金幣");
       if (!m.res) upd = () => {
         if (pointer.down) { if (m.sx === undefined) { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; m.sx = fx > bx && fx < bx + bw && fy > by && fy < by + bh ? pointer.x : null; m.sy = pointer.y; } }
@@ -1863,7 +1863,7 @@ const MINI = {
     draw(m, s) {
       miniFrame("翻櫃子：翻出兩個一樣的就帶走", ART.store);
       el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🔦 剩 ${m.tries} 次　找到 ${m.found.length}/8 對`);
-      const gx = .07, cw = .215, ch = .125;
+      const gx = .04, cw = .205, ch = .125;
       m.cards.forEach((it, i) => {
         const x = gx + (i % 4) * cw, y = .2 + Math.floor(i / 4) * (ch + .008), done = (m.done >> i) & 1, up = done || m.open.includes(i);
         const b = el(x, y, cw - .015, ch, `border-radius:12px;z-index:20;${up ? `background:${done ? "#e3f2cf" : "#fff8e6"};border:3px solid ${done ? "#5b9a5a" : "#c9a46a"};` : "background:repeating-linear-gradient(90deg,#8a5a32 0 8px,#7a4e2a 8px 16px);border:3px solid #4a2f1c;box-shadow:inset 0 0 0 4px #a0703e,0 4px 0 #3b2516;"}${i === m.last && up ? "animation:fl .25s ease-out;@keyframes fl{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}" : ""}&:active{filter:brightness(1.1)}`, undefined, true);
@@ -1892,7 +1892,7 @@ const MINI = {
     draw(m, s) {
       miniFrame("守院子：點畫面射出，同色三個就消掉", null);
       crop(PLACES[3], "filter:brightness(.5) saturate(.8)");
-      const X0 = .04, SW = .92, Y0 = .17, SH = SW * W / H, map = (u, v) => [X0 + u * SW, Y0 + v * SH], bw = 2 * ZR * SW, bh = bw * W / H;
+      const X0 = .03, SW = .82, Y0 = .18, SH = SW * W / H, map = (u, v) => [X0 + u * SW, Y0 + v * SH], bw = 2 * ZR * SW, bh = bw * W / H;
       el(X0, Y0, SW, SH, "background:radial-gradient(circle,rgba(120,150,80,.35),rgba(40,30,20,.55));border-radius:20px;z-index:2;pointer-events:none");
       for (let d = 0; d < ZP.L; d += .045) { const [x, y] = map(...zpos(d)); el(x - bw * .45, y - bh * .45, bw * .9, bh * .9, "background:rgba(120,90,50,.55);border-radius:50%;z-index:3;pointer-events:none"); }
       const [hx, hy] = map(...zpos(ZP.L));
@@ -1976,12 +1976,12 @@ const MINI = {
     draw(m, s) {
       miniFrame("整理物資櫃：同一種放同一格", ART.roomFurn);
       el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.78)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `點一格拿起最上面的，再點另一格放下・${m.moves} 步`);
-      el(.04, .2, .92, .52, "background:linear-gradient(#a0703e,#7a4e2a);border:4px solid #4a2f1c;border-radius:14px;z-index:10;box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 0 0 4px #b8854a");
+      el(.02, .2, .84, .52, "background:linear-gradient(#a0703e,#7a4e2a);border:4px solid #4a2f1c;border-radius:14px;z-index:10;box-shadow:0 10px 20px rgba(0,0,0,.5),inset 0 0 0 4px #b8854a");
       m.sh.forEach((q, i) => {
-        const x = .075 + (i % 3) * .29, y = .23 + Math.floor(i / 3) * .245, w = .27, h = .21, full = q.length === 3 && q.every((v) => v === q[0]), sel = m.sel === i;
+        const x = .04 + (i % 3) * .27, y = .23 + Math.floor(i / 3) * .245, w = .25, h = .21, full = q.length === 3 && q.every((v) => v === q[0]), sel = m.sel === i;
         const b = el(x, y, w, h, `z-index:12;border-radius:10px;background:linear-gradient(#3b2516,#5b3a22 70%,#8a5a32 70% 76%,#5b3a22 76%);border:3px solid ${full ? "#7bd06a" : sel ? "#ffd27a" : "#2a1a10"};${sel ? "box-shadow:0 0 16px #ffb340;" : full ? "box-shadow:0 0 12px #7bd06a;" : ""}&:active{filter:brightness(1.15)}`, undefined, true);
         btns.push([b, () => MINI.cab.tap(m, s, i)]);
-        q.forEach((it, j) => { const iw = .08, lift = sel && j === q.length - 1; el(x + .012 + j * .085, y + h * .7 - iw * W / H, iw, iw * W / H, icoStyle(it) + `z-index:13;pointer-events:none;${lift ? "transform:translateY(-16px);filter:drop-shadow(0 0 6px #ffd27a);" : "filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));"}`); });
+        q.forEach((it, j) => { const iw = .08, lift = sel && j === q.length - 1; el(x + .01 + j * .079, y + h * .7 - iw * W / H, iw, iw * W / H, icoStyle(it) + `z-index:13;pointer-events:none;${lift ? "transform:translateY(-16px);filter:drop-shadow(0 0 6px #ffd27a);" : "filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));"}`); });
         if (full) el(x, y + .005, w, .035, `text-align:center;font:900 ${fs(.8)} sans-serif;color:#9ff08a;z-index:14;pointer-events:none;animation:tmg .3s both`, `✓ ${ITEMS[q[0]]}`);
         else if (!q.length) el(x, y + .07, w, .03, `text-align:center;font:700 ${fs(.62)} sans-serif;color:#c9a46a;z-index:14;pointer-events:none`, "空格");
       });
