@@ -532,7 +532,7 @@ function camper(goal, door, night) {
       const fx = rl + 575 * kx, fy = rt + 835 * s, hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
       move(outZ.zb, fx - wz / 2, fy - hz * 475 / 520, wz, hz, `z-index:148;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
       // 肉吊在桿尾、帶子正上方，就在喪屍臉前面（創作者：肉在哪裡）
-      const mh = 250 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6;
+      const mh = 320 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6; // 放大，拉遠也看得出是肉（創作者：肉被擋住，看不出牠在做什麼）
       move(outZ.meat, rl + 612 * kx - mw / 2, rt + 262 * s, mw, mh, `z-index:149;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
       for (const k of ["rope", "dust"]) if (outZ[k].style !== undefined && outZ[k]._off !== 1) { move(outZ[k], 0, 0, 0, 0, "display:none"); outZ[k]._off = 1; } }
     if (!actAnim) tapTick();
