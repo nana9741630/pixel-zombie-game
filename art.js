@@ -12,7 +12,7 @@ export const ART = {
   kitchen: "cdn/value.4f9434f238259ced8917535dabe7d176033c174a261131515599179a0b0e1a93.webp",
   plants: "cdn/value.a1b096bdfb99ad428adf0046b0c3b1138e33a18574bd2f26bae00d6620b64c8f.webp",
   hero: "cdn/value.b5240b49f4f3eafff4e82448c2f3234c19818797accf5b5369ed38e362bc53ee.webp",    // 6 欄 5 列側面走路
-  hero4: "cdn/value.37fbc74a4789ba78b9027a41a3fb88b51f17152cc2bb91c40417f2d90ef0d513.png", // 主角 4x4（左右側臉加眼睛白色高光；上一版 b55b5e…；正面背面照原本正面頭像；左右側臉重畫成大眼帶笑。上一版 94bc1c…）：列＝正面／背面／左／右，欄＝走路四格（同一個人、同一套衣服）
+  hero4: "cdn/value.b527ac0650540708b184a4a1b998f9a220a726a61cca8b8b5460d1c4402aad22.png", // 主角 4x4（左右側臉眼睛高光：小而柔，照正面畫法；上一版硬白點 37fbc7…；原 b55b5e…；正面背面照原本正面頭像；左右側臉重畫成大眼帶笑。上一版 94bc1c…）：列＝正面／背面／左／右，欄＝走路四格（同一個人、同一套衣服）
   faces: "cdn/value.4603261fafe6458de4517e34d7710e3e2553935e08c8f467b4462ceb2f5aeed7.webp",   // 6 欄 3 列表情
   dog: "cdn/value.a1c1b808e80e1e81e61deed3bf8ebb33e915fe82a398a8312725ed30567f5b48.webp",
   items: "cdn/value.78d9948c4125073a62465f21bf56e7aa40193ad55d28c1aeefad3b37167f3c23.webp",   // 4x4 物資
