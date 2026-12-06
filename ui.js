@@ -147,7 +147,17 @@ function camper(goal, door, night) {
     if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; }]);
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
-  winZ = s0.machine === 1 ? [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")] : null;
+  // 車尾小窗（遊玩時固定在左邊）：看出去是公路，吊桿掛著肉，活捉的感染者在後面追（創作者：要清楚）
+  winZ = null;
+  if (s0.machine === 1 && !decor) {
+    const X = .03, Y = .2, Wd = .36, Hd = .15;
+    el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:14px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 55%" : "#f0a878,#f6c88a 55%"},#6f8f4a 55%,#6f8f4a 64%,#6c665f 64%);`);
+    el(X + .01, Y + Hd * .79, Wd - .02, Hd * .05, `z-index:206;pointer-events:none;background:repeating-linear-gradient(90deg,#f6ead2 0 14px,transparent 14px 34px);animation:rd .35s linear infinite;@keyframes rd{from{background-position:0 0}to{background-position:34px 0}}`);
+    el(X + Wd * .62, Y + Hd * .16, Wd * .38, .006, "z-index:207;pointer-events:none;background:#5b3a22;border-radius:3px");
+    const meat = el(0, 0, .1, .1, ""), zb = el(0, 0, .1, .1, "");
+    el(X + .012, Y + .006, Wd, .03, `z-index:209;pointer-events:none;font:900 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000`, "🚐 車尾：追肉中");
+    winZ = { X, Y, Wd, Hd, meat, zb };
+  }
   // 家具：每件一張圖，照腳下的 y 排前後；點了走過去用（佈置模式：點了拿起）
   const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
   FURN.forEach((f, i) => {
@@ -221,7 +231,9 @@ function camper(goal, door, night) {
   upd = (dt) => {
     if (cookTick) cookTick(dt);
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
-    if (winZ) { const [zx, zy0] = P(.075 + Math.sin(now * .9) * .015, .935 * R), zy = zy0 + Math.abs(Math.sin(now * 12)) * .003; zombieAt(winZ[0], zx, zy, .075 * CAM.z, Math.floor(now * 12) % 4, `z-index:1;filter:brightness(.9)${night ? " brightness(.6)" : ""}`); move(winZ[1], zx + .045 + Math.sin(now * 12) * .003, zy - .11 * CAM.z, .022, .022 * W / H, "z-index:1;pointer-events:none;background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border-radius:45% 55% 50% 50%"); }
+    if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
+      move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
+      zombieAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
