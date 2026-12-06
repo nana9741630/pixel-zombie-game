@@ -11,3 +11,6 @@ sell:
   roadking: { name: "限時・公路王者包", price: 120 }
   energy: { name: "體力補給", price: 20 }
   goldbag: { name: "一袋金幣", price: 30 }
+  look1: { name: "外觀・胡桃深木", price: 30, once: true }
+  look2: { name: "外觀・薄荷車廂", price: 30, once: true }
+  look3: { name: "外觀・星夜藍", price: 30, once: true }

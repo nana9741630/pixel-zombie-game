@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState, SHOP, FREE, weekNo, weekEnds, LAB, DISHES } from "./story.js";
+import { SHOP_TABS, DECO, SEED_SHOP, UPG, GIFTS, LOOKS, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState, SHOP, FREE, weekNo, weekEnds, LAB, DISHES } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -108,7 +108,8 @@ function camper(goal, door, night) {
   if (sub === "farm") return farmScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
   view = 0;
-  el(0, 0, 1, 1, `background:url(${ART.vanTop}) center/cover no-repeat;z-index:0;${tint}`);
+  const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
+  el(0, 0, 1, 1, `background:url(${ART.vanTop}) center/cover no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`);
   const s0 = own.story, decor = sub === "decor";
   const floor = el(0, .2, 1, .72, "z-index:1", undefined, true);
   btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H, u = (fx - FX[0]) / FX[1], v = (fy - FY[0]) / FY[1];
@@ -820,6 +821,10 @@ function bondPanel(c) {
       k++;
     }
   }
+  // 商城買的好感道具：不占每天一次的送禮
+  const gs = GIFTS.map((g, i) => i).filter((i) => s.gifts[i] > 0);
+  gs.forEach((gi, k) => { const g = GIFTS[gi];
+    button(.09 + k * .275, .815, .26, .05, `${g.ic}${g.name}×${s.gifts[gi]}`, () => { s.gifts[gi] -= 1; gain(g.bond); lastLine = story || `「${g.name}……給我的？」他愣了一下，笑了。`; sfx("magical-card-reveal-sparkle-chime", .6); haptic("soft"); dirty = true; }, "hot", 330, .62); });
   if (lastLine && lastFor === c) say.text = lastLine; else { lastLine = ""; lastFor = c; }
 }
 let lastLine = "", lastFor = -1;
@@ -2198,22 +2203,49 @@ function shopGrant(s, p) {
   if (p.seeds) for (let k = 0; k < 3; k++) s.seeds[k] = Math.min(250, s.seeds[k] + p.seeds[k]);
 }
 let shopFx = 0, shopMsg = "";
+let shopTab = 0;
 function shopPanel() {
-  const s = own.story, wk = weekNo();
   overlay("🛒 營火商店");
-  el(.09, .195, .82, .03, `font:900 ${fs(.8)} sans-serif;color:#2f7a3a;z-index:320`, "🎁 免費禮包・每天都能領");
+  SHOP_TABS.forEach((t, i) => button(.075 + i * .1425, .2, .135, .042, t, () => { shopTab = i; sfx("soft-paper-page-turn", .35); dirty = true; }, shopTab === i ? "hot" : "ghost", 330, .62));
+  if (shopTab === 0) return shopFeatured();
+  const s = own.story, buy = (cost, fn, msg) => { if (s.gold < cost) { sfx("soft-pop-bubble-ui", .3); return toast(`金幣不夠（要 🪙${cost}）`); } s.gold -= cost; fn(); shopFx = now; sfx("coins-clinking-purchase", .7); haptic("heavy"); toast(msg); dirty = true; };
+  el(.09, .255, .82, .03, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:320`, shopTab === 5 ? `💎 Spawn spoins 買一次永久擁有・🪙${s.gold}` : `🪙 用金幣買・你有 🪙${s.gold}`);
+  const row = (k, y, title, sub2, label, fn, hot = true) => {
+    el(.09, y, .82, .088, `background:#fff8e6;border:2px solid #c9a46a;border-radius:12px;z-index:320`);
+    el(.12, y + .01, .52, .032, `font:900 ${fs(.8)} sans-serif;color:#3b2516;z-index:321;white-space:nowrap`, title);
+    el(.12, y + .045, .52, .03, `font:700 ${fs(.6)} sans-serif;color:#6b4423;z-index:321;white-space:nowrap`, sub2);
+    button(.66, y + .02, .23, .05, label, fn, hot ? "hot" : "main", 330, .8);
+  };
+  const y0 = .295, dy = .098;
+  if (shopTab === 1) DECO.forEach((d, i) => { const has = (s.decoOwn >> i) & 1;
+    row(i, y0 + i * dy, `🛋 ${d.name}`, has ? "已擺進房車・「佈置」可以搬" : "買了直接擺進房車", has ? "已擁有" : `🪙 ${d.gold}`, () => { if (has) return; buy(d.gold, () => { s.decoOwn |= 1 << i; }, `🛋 ${d.name}擺進房車了，去「佈置」挪位置`); }, !has); });
+  if (shopTab === 1) el(.09, y0 + 4 * dy + .01, .82, .05, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320;line-height:1.4;white-space:pre-wrap`, "床、小廚房、藤椅這些基本家具本來就有\n買來的擺飾一樣在「佈置」點起來搬");
+  if (shopTab === 2) SEED_SHOP.forEach((p, i) => row(i, y0 + i * dy, `🌱 ${p.name} ×${p.n}`, `現在有 ${s.seeds[p.seed]} 顆`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.seeds[p.seed] = Math.min(250, s.seeds[p.seed] + p.n); }, `🌱 ${p.name} +${p.n}`)));
+  if (shopTab === 3) UPG.forEach((p, i) => row(i, y0 + i * dy, `${p.ic} ${p.name}`, `${p.desc}・有 ${s.upg[i]} 個`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.upg[i] = Math.min(250, s.upg[i] + 1); }, `${p.ic} ${p.name}收進背包了`)));
+  if (shopTab === 3) el(.09, y0 + 4 * dy + .01, .82, .03, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320`, "升級房車和武器的功能之後開放，先存著");
+  if (shopTab === 4) GIFTS.forEach((p, i) => row(i, y0 + i * dy, `${p.ic} ${p.name}（好感 +${p.bond}）`, `有 ${s.gifts[i]} 個・隊友好感頁送出`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.gifts[i] = Math.min(250, s.gifts[i] + 1); }, `${p.ic} ${p.name}收好了，去隊友的好感頁送他`)));
+  if (shopTab === 4) el(.09, y0 + 3 * dy + .01, .82, .03, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320`, "好感道具不占每天一次的送禮");
+  if (shopTab === 5) { const owns = (me && Array.isArray(me.owns)) ? me.owns : [];
+    LOOKS.forEach((p, i) => { const has = i === 0 || owns.includes(p.k), on = s.look === i;
+      row(i, y0 + i * dy, `🎨 ${p.name}`, on ? "使用中" : has ? "已擁有・點一下換上" : "房車內裝換色", on ? "使用中" : has ? "換上" : `💎 ${p.price}`, () => { if (on) return; if (has) { s.look = i; sfx("magical-card-reveal-sparkle-chime", .6); toast(`🎨 換成${p.name}`); dirty = true; } else { sfx("soft-pop-bubble-ui", .5); open(`spawn:buy/${p.k}`); } }, !on);
+      el(.66 - .1, y0 + i * dy + .02, .08, .05, `background:url(${ART.vanTop}) center 40%/220% no-repeat;border-radius:8px;border:2px solid #c9a46a;z-index:321;filter:${p.filter || "none"}`); });
+  }
+}
+function shopFeatured() {
+  const s = own.story, wk = weekNo();
+  el(.09, .25, .82, .03, `font:900 ${fs(.8)} sans-serif;color:#2f7a3a;z-index:320`, "🎁 免費禮包・每天都能領");
   const free = [
     { n: `⚡ 免費體力 +${FREE.energy}`, got: s.freeE === s.day, fn: () => { s.freeE = s.day; s.energy = Math.min(100, s.energy + FREE.energy); return `體力 +${FREE.energy}`; } },
     { n: `🌱 免費種子 ${FREE.seeds.join("/")}`, got: s.freeS === s.day, fn: () => { s.freeS = s.day; for (let k = 0; k < 3; k++) s.seeds[k] = Math.min(250, s.seeds[k] + FREE.seeds[k]); return "蘿蔔、藥草、棉花種子收下了"; } },
   ];
   free.forEach((f, i) => {
     const x = .09 + i * .415;
-    el(x, .23, .4, .1, `background:${f.got ? "#ece3cf" : "#e6f5d8"};border:2px solid ${f.got ? "#c9b48a" : "#5b9a5a"};border-radius:12px;z-index:320`);
-    el(x, .238, .4, .03, `text-align:center;font:800 ${fs(.7)} sans-serif;color:#3b2516;z-index:321`, f.n);
-    button(x + .05, .275, .3, .045, f.got ? "明天再來" : "免費領取", () => { if (f.got) return toast("今天領過了，睡一覺明天再來"); shopMsg = f.fn(); shopFx = now; sfx("magical-card-reveal-sparkle-chime", .7); haptic("heavy"); toast(`🎁 ${shopMsg}`); dirty = true; }, f.got ? "main" : "hot", 330, .78);
+    el(x, .28, .4, .1, `background:${f.got ? "#ece3cf" : "#e6f5d8"};border:2px solid ${f.got ? "#c9b48a" : "#5b9a5a"};border-radius:12px;z-index:320`);
+    el(x, .288, .4, .03, `text-align:center;font:800 ${fs(.7)} sans-serif;color:#3b2516;z-index:321`, f.n);
+    button(x + .05, .325, .3, .045, f.got ? "明天再來" : "免費領取", () => { if (f.got) return toast("今天領過了，睡一覺明天再來"); shopMsg = f.fn(); shopFx = now; sfx("magical-card-reveal-sparkle-chime", .7); haptic("heavy"); toast(`🎁 ${shopMsg}`); dirty = true; }, f.got ? "main" : "hot", 330, .78);
   });
-  el(.09, .345, .55, .03, `font:900 ${fs(.8)} sans-serif;color:#c0405a;z-index:320`, "⏳ 本週限時");
-  const left = el(.5, .347, .41, .03, `text-align:right;font:800 ${fs(.68)} sans-serif;color:#c0405a;z-index:320`, "");
+  el(.09, .39, .55, .03, `font:900 ${fs(.8)} sans-serif;color:#c0405a;z-index:320`, "⏳ 本週限時");
+  const left = el(.5, .392, .41, .03, `text-align:right;font:800 ${fs(.68)} sans-serif;color:#c0405a;z-index:320`, "");
   const owns = (me && Array.isArray(me.owns)) ? me.owns : [];
   const card = (p, y, tag) => {
     const i = SHOP.indexOf(p), sold = p.once && (owns.includes(p.k) || s.paid[i] > 0);
@@ -2223,11 +2255,11 @@ function shopPanel() {
     button(.66, y + .025, .23, .052, sold ? "已買過" : `💎 ${p.price}`, () => { if (sold) return; sfx("soft-pop-bubble-ui", .5); open(`spawn:buy/${p.k}`); }, sold ? "main" : "hot", 330, .85);
   };
   const lim = SHOP.filter((p) => p.limited === wk % 2);
-  lim.forEach((p, k) => card(p, .38 + k * .108, "🔥 "));
-  const y1 = .38 + lim.length * .108 + .01;
+  lim.forEach((p, k) => card(p, .425 + k * .1, "🔥 "));
+  const y1 = .425 + lim.length * .1 + .005;
   el(.09, y1, .82, .03, `font:900 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, "📦 補給包");
-  SHOP.filter((p) => p.limited === undefined).forEach((p, k) => card(p, y1 + .035 + k * .108, ""));
-  el(.09, .87, .82, .03, `text-align:center;font:600 ${fs(.55)} sans-serif;color:#7a6a55;z-index:320`, "💎 是 Spawn 的 spoins，買了東西會直接放進你的背包");
+  SHOP.filter((p) => p.limited === undefined).forEach((p, k) => card(p, y1 + .033 + k * .1, ""));
+  el(.09, .875, .82, .03, `text-align:center;font:600 ${fs(.55)} sans-serif;color:#7a6a55;z-index:320`, "💎 是 Spawn 的 spoins，買了東西會直接放進你的背包");
   if (now - shopFx < 1.4) for (let i = 0; i < 8; i++) el(.2 + i * .08, .26, .05, .03, `z-index:340;pointer-events:none;font-size:${fs(1.3)};text-align:center;opacity:0;animation:sg 1.3s ${i * .06}s ease-out both;@keyframes sg{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1;transform:translateY(-20px) scale(1.2)}100%{transform:translateY(-90px) scale(.8);opacity:0}}`, ["✨", "🎁", "⭐", "🌱"][i % 4]);
   const prev = upd;
   upd = (dt) => { prev && prev(dt); if (left.style !== undefined) left.text = `剩 ${fmtLeft(weekEnds() - Date.now())}・下週換新`; };

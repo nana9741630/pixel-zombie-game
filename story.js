@@ -27,6 +27,8 @@ export const schema = {
   rcp: "u16", rHint: "u8[8]", rNote: "u8", chefDay: "u8", dish: "u8[8]",
   // 房車佈置：furn 每件家具腳下的位置 [u, v]×5（0～255 對應地板），furnOn 擺過了沒（沒擺過用預設）
   furn: "u8[10]", furnOn: "bool",
+  // 商城分類：decoOwn 買了的擺飾（位元）、deco 擺飾位置 [u, v]×4（都 0 用預設）、upg 升級道具數、gifts 好感道具數、look 用中的車廂內裝
+  decoOwn: "u8", deco: "u8[8]", upg: "u8[4]", gifts: "u8[3]", look: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -195,3 +197,29 @@ export const SHOP = [
 export const FREE = { energy: 30, seeds: [2, 1, 1] };
 export const weekNo = () => Math.floor((Date.now() / 86400000 + 3) / 7); // 以 UTC 週一為界
 export const weekEnds = () => (weekNo() + 1) * 7 * 86400000 - 3 * 86400000;
+
+// 商城分類（創作者：家具、種籽、升級道具、好感道具、外觀）。價格是我的。金幣買，外觀用 spoins（world.config.yaml sell）
+export const SHOP_TABS = ["🎁 精選", "🛋 家具", "🌱 種籽", "⚙ 升級", "💗 好感", "🎨 外觀"];
+export const DECO = [
+  { k: "rug", name: "編織圓地毯", gold: 120, w: .3, ar: 1, def: [.5, .55], flat: true },
+  { k: "shelf", name: "小書櫃", gold: 180, w: .2, ar: 1.1, def: [.1, .95] },
+  { k: "plant", name: "龜背芋盆栽", gold: 90, w: .16, ar: 1.3, def: [.92, .4] },
+  { k: "lamp", name: "落地燈", gold: 150, w: .13, ar: 2.2, def: [.08, .5] },
+];
+export const SEED_SHOP = [{ name: "蘿蔔種子", seed: 0, n: 3, gold: 20 }, { name: "藥草種子", seed: 1, n: 2, gold: 30 }, { name: "棉花種子", seed: 2, n: 2, gold: 40 }];
+// 升級道具：先收著，之後升級房車和武器時用
+export const UPG = [
+  { name: "車體鋼板", ic: "🛡", gold: 200, desc: "之後升級房車裝甲" },
+  { name: "引擎零件", ic: "🔩", gold: 250, desc: "之後升級房車速度、省油" },
+  { name: "武器零件", ic: "🔧", gold: 180, desc: "之後升級武器" },
+  { name: "強化弩箭", ic: "🏹", gold: 220, desc: "之後升級守夜弩塔" },
+];
+// 好感道具：送給隊友，不占每天一次的送禮
+export const GIFTS = [{ name: "手寫信", ic: "💌", gold: 60, bond: 12 }, { name: "熱可可", ic: "☕", gold: 40, bond: 8 }, { name: "野花束", ic: "💐", gold: 50, bond: 10 }];
+// 外觀：房車內裝的色調（第 0 個免費）
+export const LOOKS = [
+  { k: "", name: "原木車廂", price: 0, filter: "" },
+  { k: "look1", name: "胡桃深木", price: 30, filter: "sepia(.35) saturate(1.2) brightness(.82) contrast(1.08)" },
+  { k: "look2", name: "薄荷車廂", price: 30, filter: "hue-rotate(95deg) saturate(.75) brightness(1.05)" },
+  { k: "look3", name: "星夜藍", price: 30, filter: "hue-rotate(185deg) saturate(.8) brightness(.9)" },
+];
