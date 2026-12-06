@@ -384,6 +384,7 @@ function camper(goal, door, night) {
   { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
   zbs = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
+  { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048; elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanExt}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車頭、底盤、輪子：跟車廂同一張圖接起來
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   // 地板和家具不放按壓層：按壓層會蓋住引擎的搖桿，手指推不到（創作者：走路卡住）。點擊改由 tapTick 自己判斷
   tapS = null;
