@@ -96,11 +96,15 @@ const OUTW = 1920, OUTH = 2880, OUTV = 793.6, OUTX = 538.7, OUTY = 954.7;
 function OUT(px, py) { return P(VAN.x + (px - OUTX) * VAN.s / OUTV, VAN.y + (py - OUTY) * VAN.s * R / OUTV); }
 // 鄰居營地（圖上的位置）：火堆冒煙、各自在忙的小泡泡。只是背景，點不到
 const CAMP_LIFE = [
-  { at: [745, 400], smoke: true, ic: "🍲", say: "煮晚餐" }, { at: [600, 420], ic: "🪵", say: "劈柴" },
-  { at: [1460, 330], ic: "👕", say: "晾衣服" }, { at: [1560, 380], smoke: true, ic: "🔥", say: "顧火" },
-  { at: [985, 2390], ic: "🔧", say: "修引擎" }, { at: [1180, 2420], ic: "💧", say: "澆菜" },
-  { at: [1490, 2700], ic: "🐕", say: "跟狗玩" }, { at: [1251, 1810], smoke: true, glow: true },
+  { at: [1251, 1810], smoke: true, glow: true }, { at: [745, 400], smoke: true }, { at: [1560, 380], smoke: true },
 ];
+// 看得到的鄰居（創作者：我看不到其他人）：ART.neighbors 4x2，欄＝人、列＝兩格動作。站在各自車旁忙，點不到。位置是我的
+const NEIGH = [
+  { at: [330, 445], col: 0, ic: "🪓", say: "劈柴" }, { at: [905, 430], col: 1, ic: "🍲", say: "煮晚餐" },
+  { at: [1585, 1440], col: 2, ic: "👕", say: "晾衣服" }, { at: [1390, 2480], col: 3, ic: "💧", say: "澆菜" },
+  { at: [1250, 345], col: 2, ic: "👕", say: "收衣服" }, { at: [760, 2330], col: 0, ic: "🔧", say: "修車" },
+];
+
 // 夜裡鄰居營火一盞一盞亮起來（創作者說好）：由遠到近，每 1.4 秒點一盞，每盞「嚓」一聲。位置是圖上的鄰居營地、秒數是我的
 const CAMP_FIRES = [[1560, 380], [745, 400], [1460, 300], [600, 440], [1180, 2420], [985, 2400], [1490, 2700], [1251, 1810]];
 let nightT = -1, firesLit = 0;
@@ -125,6 +129,13 @@ function firesTick(night) {
 function campLife(night) {
   if (night) campFires(); else nightT = -1;
   const k = CAM.z * VAN.s / OUTV * W; // 圖上 1px 是幾個畫面 px
+  const ky = VAN.s * R * CAM.z / OUTV, kx = VAN.s * CAM.z / OUTV;
+  NEIGH.forEach((n, i) => {
+    const [x, y] = OUT(...n.at); if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
+    const h = 210 * ky, w = h * H / W * .62;
+    elP(x - w / 2, y - h, w, h, `z-index:${5 + Math.round(y * 100)};pointer-events:none;background:url(${ART.neighbors}) ${n.col * 33.333}% 0%/400% 200% no-repeat;filter:${night ? "brightness(.7) saturate(.8) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.45));animation:nb${i} ${.55 + i * .07}s steps(1) infinite;@keyframes nb${i}{0%{background-position:${n.col * 33.333}% 0%}50%{background-position:${n.col * 33.333}% 100%}}`);
+    elP(x - .05, y - h - .036, .1, .03, `display:flex;align-items:center;justify-content:center;gap:2px;z-index:189;pointer-events:none;background:rgba(255,248,230,.9);border:1.5px solid #6b4423;border-radius:10px;font:800 ${fs(.5)} sans-serif;color:#4a2f1c;white-space:nowrap;animation:lb${i} 2.4s ${i * .37}s ease-in-out infinite;@keyframes lb${i}{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`, `${n.ic} ${n.say}`);
+  });
   CAMP_LIFE.forEach((c, i) => {
     const [x, y] = OUT(...c.at);
     if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
