@@ -123,7 +123,7 @@ function camper(goal, door, night) {
   if (!view) {
     const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
     for (const f of FURN) spot(f.box, f.lab, f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label, f.k, f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)), false);
-    if (STEPS[s0.step] !== "waking") { const open = s0.day >= MILL.unlockDay, call = open && (s0.caught || s0.machine === 2); spot(HATCH.box, HATCH.lab, open ? (call ? "🚐 車尾 ❗" : "🚐 車尾") : "車尾・🔒", "hatch", call, !open); }
+    // 地板艙門入口 2026-12-06 依創作者拿掉（車尾從「生活」選單進）
   } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
   let pet = null;
