@@ -3,16 +3,16 @@ export const ART = {
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
   roomFurn: "cdn/value.ccd124dd065a213b160abaf02c3d967a02624d5754401d81c1667abbade7cc56.png", // 正面房車＋家具：從車尾往前看，最裡面是駕駛座，兩邊是側牆（創作者：車頭車尾不能在同一側）。上一版 e6677c…。上一版像屋子 83ad6e…（有艙門版 99f600…；原版浮空島 c98d3b…）
   vanTop: "cdn/value.0a959a6c3eb03994216199d8db3abcdd2628ff9a88a660b679ebfa0e64b29ef4.png", // 俯視空車廂：車頭在上、車尾雙門在下（創作者：要能佈置，所以家具不畫在底圖上）
-  furnBed: "cdn/value.8ba9d8011b96a3666d445ae20fe0fb73db721fb2b11df7483d3c05821a94fe34.png",
-  furnKitchen: "cdn/value.e4bde9ac2be4ca44d2022699031f3c8f12f5afba38d5d1d590aff8ad4a25f8d0.png",
-  furnChair: "cdn/value.cb67bcbeff98b05bd154ab28a347a35ef33eafe1c5e8c47d50eae16034e75715.png",
-  furnBasket: "cdn/value.0bb950cade77769242ea57afaa2564efbe1b17dcd1e851558f9a4c5d61903a59.png",
-  furnPlants: "cdn/value.127b576332e78154e6b9a18dad900e54bcb054bcfc15ec22639f5aa49c01a6aa.png",
-  vanIso: "cdn/value.be3bf812edf8c7c5bb0bf37600c851a4c7c7ec212318eb615c36630941800034.png", // 斜上方看的空車廂（創作者：要斜的、能佈置）：車頭在右上、車尾在左下，素色底
-  deco0: "cdn/value.e3fa200b6b982676149ed29297152cf5b66f046f6fe0b3e731bbbd911ea1c810.png", // 編織圓地毯
-  deco1: "cdn/value.0cb1a7016511c3ff18ddb21eee3d73da9916ffde86ae481c8e48c93f2db36b61.png", // 小書櫃
-  deco2: "cdn/value.00febee342a7e0edf27baa3e230c82ac56c011e27891f591588e60997611f20d.png", // 龜背芋盆栽
-  deco3: "cdn/value.5aeb4a53f04ea4ff765580ba27287a7d55cd480ef52a76f05afc54e15f52804d.png", // 落地燈
+  furnBed: "cdn/value.a4734b9af13d48fdbb7c3efce1d8be2ff1568e3e2c444196fb2a33bea70a4ceb.png",
+  furnKitchen: "cdn/value.ac54e9f4dc7b8766ce979afd9c450b23c3f78aba0c380794ec01ab8024713fe3.png",
+  furnChair: "cdn/value.4852b4155399242e306cba589e03c7f1c35468b863d569899469db178efad67b.png",
+  furnBasket: "cdn/value.b455ae808623b88f33e075be986b84249c17308a7144844fab915452733ecac5.png",
+  furnPlants: "cdn/value.70520a624205c9ebf37c61c032d78566febf968a3e962e10cbe87dc16a4cbff6.png",
+  vanIso: "cdn/value.53cbf41efad924785bfb906c6b6f2b511a19bd16b9a23d59eb1022c41b37c1a9.png", // 等角（2:1）空車廂，照創作者給的倉鼠遊戲截圖的視角：只留裡牆和駕駛座隔間，近側切到膝高，車頭右上、車尾雙門左下，正方形素色底。上一版透視 be3bf8…
+  deco0: "cdn/value.c0dc1b7f71b9da8c26879ff9f0892560c1b0838797dda2f74afb562be2449c8f.png", // 編織圓地毯
+  deco1: "cdn/value.27a467fea51f3d0fc1b7e6eef86025c92d76be04fac874cead32fc37d71f416b.png", // 小書櫃
+  deco2: "cdn/value.d26633e0ff7179ce33416329feb95fbb6c8406303b394fc3636edb33b820e66f.png", // 龜背芋盆栽
+  deco3: "cdn/value.9afb63fd6781f4b0bf92914dc5d098c5fe5c0c1d8c274ef0cf509efb4d5ae1a9.png", // 落地燈
   camp: "cdn/value.349305899468ed5c788598586886814bfecaba429f3860d8082c8d31977e88a8.png", // 營地：我的房車＋隊友三台房車＋營火（下車畫面）
   kitchenScene: "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png", // 小廚房近景：點廚房整個畫面換成這裡
   farmScene: "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png", // 種植架近景：窗邊四個土盆
