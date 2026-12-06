@@ -1,21 +1,18 @@
-# 末日生存 · design
+# 暮光小鎮 · 第一章（第一天到第一夜）
 
-**The moment** (0-8 s, by itself): a burning army helicopter comes in low over your head from behind, spinning, and drives into the street ahead: blast, a hundred pieces flung past you. Its wreck keeps burning in the square.
+照創作者雛形 github.com/nana9741630/pixel-zombie-game（prototype/rv-two-view）重做：流程、台詞、數值都照它的 content/*.js 與 docs/game-plan-v2.md。
 
-**What it is**: co-op zombie survival in an overgrown ruined town at dusk. Scavenge crates, shoot, hold out.
+**抵達的那一刻**（0-6 秒，不用按）：序章巷子，實驗室燈閃，三隻喪屍從巷底晃過來，小狗在紙箱裡發抖，第 5 秒撲上來一下，然後選：救狗／避開。
 
-**Loop**: wake in the square -> move or fire wakes the horde -> wave comes 8 s later from the town's edge -> shoot (开枪), run to crates for ammo / med kits -> wave cleared, 10 s breath -> next wave.
+**流程**：序章（救狗分歧）→ 被咬倒數 → 房車醒來 → 藤椅翻手帳（三條情報）→ 狗店長（活狗／鬼狗）買血清（金幣不足走教學援助）→ 死者檔案選救誰（警察／廚師／工程師）→ 小女孩分歧 → 注射小遊戲（亮色區 0.38-0.62，10 秒，廚師且沒幫女孩 7 秒，可重試）→ 取得戰鬥卡 → 白天搜刮一次（雜貨店／公路廢車／林間）→ 據點管理：教學招募券、三路編隊 → 第一夜三路三波守備 → 戰報（木材+6、招募券+1、金幣+20）→ 隊友一句、預告應驗、陌生筆跡「別去那間藥局」→ 上床 → 第 2 日 08:00 第一章完。
 
-**Win**: hold all 5 waves (milestone won, "活下来了"). **Lose**: go down at 0 life (milestone lost) — back on your feet at the square 1.4 s later, wave still running.
+**房車**：四視角素材的 0° 與 180° 兩面，右上「對向」切換；點家具角色走過去再開：藤椅=手帳、物資籃=背包／據點管理、小廚房=蘿蔔湯（蘿蔔×2＋飲水×1，體力+20）、床=睡覺（只在夜裡）、種植架=明天。
 
-**Numbers** (all her picks):
-- player life 100, heals 4/s after 6 s unhurt
-- pistol: 34 per hit (3 to drop a zombie), 0.28 s between shots, starts 15 rounds
-- zombie: 100 life, swipe 12 every 1.6 s within 1.5 m, pace 0.9 + 0.25/wave
-- wave n: 3 + 2n zombies, one every 2.2 s, at most 8 up at once
-- crates: ammo +15 or med +40, refill 40 s; 8 crates
+**守夜**（雛形數值）：防線 12，喪屍 16 血、走 22 秒、到了每 1.5 秒打 2；每路一座弩塔每秒 1.2＋隊員戰力×0.6（我的換算）；警察／守衛本路減速 0.7、工程師類範圍 0.35、廚師／醫護每 6 秒修 1；支援補刀 6 傷害、8 秒冷卻；可暫停、2 倍速。失敗可調隊重試，不扣東西。
 
-**Open**: more weapons (shotgun, bat) in crates? night falling wave by wave? barricades?
+**多人**：每位玩家有自己的旅人進度（per player），各自玩自己的故事。
 
-**Decisions**
-- 2025: built from the creator's brief (doomsday zombie survival, ruined overgrown town at dusk).
+**沒做／待續**：完整死亡演出、真正被咬倒數、兩人戰鬥卡牌、第二章起的內容、種田、佈置、關係互動、地圖拖車。
+
+**決定**
+- 2026-12-06：創作者要求在這個世界照雛形重做第一天到第一夜；原本的 3D 喪屍鎮（末日生存）收起，版本紀錄裡都在。

@@ -1,7 +1,7 @@
-name: "末日生存"
-description: "黄昏的废弃小镇，搜刮物资，和朋友一起守住一波波丧尸。"
+name: "暮光小鎮"
+description: "可愛 Q 版的重生喪屍生存：救狗、醒來、讀手帳、救下第一位隊友，白天搜刮，夜晚守住房車。"
 engine:
   core: 2
 achievements:
-  won: { name: "活下来了", description: "守住全部五波丧尸" }
-  lost: { name: "第一次倒下", description: "被丧尸撕倒一次" }
+  won: { name: "守住第一夜", description: "第一次守住三路防線" }
+  lost: { name: "防線被突破", description: "第一次讓喪屍突破防線" }

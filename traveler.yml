@@ -1,0 +1,4 @@
+# 每位玩家自己的旅人進度（story.js），各自從序章玩起，離開再回來接著玩
+traveler:
+  per: player
+  story: {}
