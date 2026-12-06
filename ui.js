@@ -104,7 +104,7 @@ function camper(goal, door, night) {
     const b = el(x - w / 2, y - h, w, h, `background:url(${ART[f.k]}) center bottom/contain no-repeat;z-index:${10 + Math.round(y * 100)};image-rendering:pixelated;${night ? "filter:brightness(.6) hue-rotate(200deg) saturate(.7);" : ""}&:active{filter:brightness(1.25)}`, undefined, true);
     btns.push([b, () => { goU = f.u; goV = Math.min(1, f.v + (f.v < .5 ? .2 : -.12)); if (view) {} pending = f.k; }]);
     const call = f.k === "kitchen";
-    el(x - .09, y + .002, .18, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:#fff3d6;z-index:${11 + Math.round(y * 100)};pointer-events:none`, f.label);
+    el(x - .09, y + .002, .18, .026, `display:flex;align-items:center;justify-content:center;background:${call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:#fff3d6;z-index:190;pointer-events:none`, f.label);
   }
   const s0 = own.story;
   if (STEPS[s0.step] !== "waking") { // 地板艙門：地下室（第二章開放）
@@ -260,6 +260,7 @@ function cookPanel() {
     }, "hot", 330, 1.3);
     button(.3, .77, .4, .055, "取消，保留材料", () => { cook = null; dirty = true; }, "main", 330, .8);
     cookTick = (dt) => {
+      if (label.style === undefined || cook !== c) return;
       c.t += dt; const st = stp(), p = cookPos(c.t, st.speed);
       label.text = `${st.name}　${c.scores.length + 1} / 3`;
       move(zone, .095 + .81 * Math.max(0, st.center - COOK.tol), .44, .81 * (Math.min(1, st.center + COOK.tol) - Math.max(0, st.center - COOK.tol)), .045, "background:rgba(170,255,200,.55);border-radius:6px;box-shadow:0 0 12px #8fffc0;z-index:321;pointer-events:none");
