@@ -1,62 +1,64 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 44,
-  "updatedAt": "2026-12-06T02:50:22.429Z",
-  "summary": "暮光小鎮 is a phone-screen zombie-survival story with persistent per-player traveler progress, story scenes, scavenging and night defense. world.yml runs lib/sound, ui.js and rewards.js in that order; story.js supplies the progression schema and game data, while art.js supplies local-screen artwork. The map and travel are UI simulations, not numbered Spawn spaces: the van follows a road graph defined in story.js.",
+  "basedOnSpecVersion": 50,
+  "updatedAt": "2026-12-06T03:35:22.989Z",
+  "summary": "暮光小鎮 is a phone-screen zombie-survival story with persistent per-player traveler progress, scavenging, road travel and night defense. world.yml runs lib/sound, ui and rewards in that order; story.js supplies progression data and rules, while art.js supplies local-screen artwork. The map, fights and basement are UI simulations rather than numbered Spawn spaces.",
   "scriptPaths": [],
   "places": [],
   "roots": [
-    "world.yml - tools run in order: lib/sound, ui, rewards; ui.js updates story outcomes before rewards.js checks them.",
-    "traveler.yml - makes a `traveler` per player with `story: {}`; each player's story persists across visits.",
-    "ui.js - sole gameplay tool (`step`); selects the current player's traveler and renders/advances story, camper, map, site and defense scenes.",
-    "art.js - exports ART, imported by ui.js for narrative/gameplay artwork, map and roadside atlas images."
+    "world.yml - tool order is lib/sound, ui, rewards; ui.js writes traveler outcomes before rewards.js checks them.",
+    "traveler.yml - makes a traveler per player with story: {}; that player's progress persists across visits.",
+    "ui.js - sole gameplay tool (`step`); selects the player's traveler and renders scenes, camper, map, fights, basement and night defense.",
+    "art.js - exports ART, imported by ui.js for story, camper, road, map, zombie and basement artwork."
   ],
   "shared": [
     "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
-    "story.js - owns `story` schema and starts plus STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES, road graph/routes, MARKET and BOND data/helpers; ui.js imports these to run gameplay.",
-    "art.js - exports ART, imported by ui.js for backgrounds, characters, camper/furniture, cards, zombies, map and roadside atlas."
+    "story.js - owns the story schema/starts and STEPS, inventory, cards, sites, night, places, route, market, bond, brawl and treadmill data/helpers; ui.js imports them.",
+    "art.js - exports ART, imported by ui.js for backgrounds, characters, camper/furniture, cards, zombies, map/road and basement images."
   ],
   "notableExports": [
-    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, ROADS, pathLen, route, project, along, tripMinutes, tripFuel, ROADSIDE, MARKET, price, BOND",
+    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, ROADS, pathLen, route, project, along, tripMinutes, tripFuel, ROADSIDE, MARKET, price, BOND, MILL, BRAWL",
     "ui.js - step",
     "rewards.js - step",
     "art.js - ART",
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - property `story` schema fields include move, step, dog, pick, helped, serum, day, minute, gold, energy, items, got, site, tickets, cards, lanes, drew, lost, won, target, read, scav, wall, shards, sentWon, sentLost, here, visited, fuel, bond, talked and gifted.",
-    "ui.js - writes the player's story progression, choices, time/resources, map location and daily visits, bonds, cards/shards/lanes, wall and night won/lost; draws device-local narrative, camper, map, places and night scenes.",
-    "rewards.js - writes `story.sentWon` and `story.sentLost` once per traveler and spawns that player's matching milestone thing.",
-    "milestone.js - milestone property's `name`, `done` and `error` fields; server-side achievement job."
+    "story.js - `traveler.story` schema owns per-player progression and resources; added `lesson`, `caught`, `machine`, `mstart`, `mday` for combat teaching and basement production.",
+    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat lesson and captured-zombie/machine state; draws the device-local game screens.",
+    "rewards.js - writes `story.sentWon` and `story.sentLost` once per traveler and spawns the matching milestone thing.",
+    "milestone.js - milestone property fields `name`, `done`, `error`; server-side achievement job."
   ],
   "flows": [
     "traveler.yml makes one `traveler.story` per player → story.js supplies its schema/starts → ui.js selects the traveler whose `player === me` and uses its persistent state.",
-    "ui.js reads/writes `story.step` → indexes story.js STEPS for scenes; scene actions update choices and progression.",
-    "ui.js imports ART from art.js → draws narrative, camper, map, place and night artwork on the local screen.",
-    "ui.js imports ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES, MARKET, BOND and night/map helpers from story.js → runs inventory, scavenging, recruitment, travel and night defense.",
-    "story.js PLACES and ROADS → route(a,b) finds the shortest road path; pathLen, project and along support route length, itinerary projection and positions along it.",
-    "ui.js selects `story.here` and destination → route/tripMinutes/tripFuel determine the road journey; travel spends `story.fuel`, animates the van along the route, then writes `story.here` and advances `story.minute`.",
-    "ui.js mapScene reads `story.here` and `story.visited` → displays eight places and visit status; entering a stop dispatches by PLACES kind and scav site index.",
-    "ui.js reads/writes `story.items`, `story.gold`, `story.energy`, `story.got`, `story.visited` and `story.fuel` → scavenging, harvest, neighbor gifts, market, road rewards and refueling change per-player resources.",
-    "ui.js camper draws recruited CARDS → bondPanel reads/writes `story.bond`, `story.talked`, `story.gifted` and `story.items` for daily talk, gifts and heart-story dialogue.",
-    "ui.js reads `story.bond` and `story.lanes` in night simulation → defender hearts boost lane tower damage; success/failure increments `story.won`/`story.lost` and awards resources.",
-    "ui.js kitchen interaction reads/writes `story.items` and `story.energy` → consumes ingredients, restores energy and advances time.",
-    "ui.js night simulation reads `story.lanes`, `story.wall`, day and NIGHT/KINDS data → simulates three-lane waves; rewards.js reads `story.won`/`story.lost` and sent flags → spawns milestone things defined by milestone.js."
+    "ui.js reads/writes `story.step` → indexes story.js STEPS for scenes; scene actions advance progression.",
+    "ui.js imports ART from art.js → draws narrative, camper, map, road, combat and basement artwork locally.",
+    "ui.js imports story.js items, cards, sites, night/kind, place, market, bond, route, MILL and BRAWL data/helpers → runs the game systems.",
+    "story.js PLACES and ROADS → route/trip helpers calculate road paths, travel time/fuel and van/itinerary positions in ui.js.",
+    "ui.js reads `story.here` and `story.visited` → mapScene shows place/visit status; placeScene dispatches by PLACES kind and site.",
+    "ui.js reads/writes `story.items`, `gold`, `energy`, `got`, `visited` and `fuel` → scavenging, harvest, market, road rewards and refueling update per-player resources.",
+    "ui.js brawl/roadFight uses story.js BRAWL → player taps deal damage, timely defense counters; road encounters resolve to loot or `story.caught` for capture.",
+    "ui.js basementScene reads/writes `story.caught`, `machine`, `mstart`, `mday`, `minute` and `items` → load one zombie, ripen one fuel can after MILL.minutes, then claim it; `lesson` tracks tutorial milestones.",
+    "ui.js camper draws recruited CARDS → bondPanel reads/writes `story.bond`, `talked`, `gifted` and items for daily talk, gifts and heart dialogue; kitchen interaction spends items for energy.",
+    "ui.js reads `story.bond` and `story.lanes` in night simulation → defender hearts boost lane tower damage.",
+    "ui.js night simulation reads lanes, wall, day and NIGHT/KINDS → writes won/lost; rewards.js reads those counters and sent flags → spawns milestone.js achievement things."
   ],
   "behaviorFamilies": [
     "story.js `CARDS` - recruited/lane members share card management; roles differ in power, skill, rarity and weight.",
-    "story.js `SITES` and `PLACES` - scavenging stops share the scavenging flow with distinct time, energy, guaranteed items and drops; place kinds vary across home, scav, farm, market, outpost and road.",
-    "story.js `KINDS` - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds runners day 3, jumpers day 4 and gas enemies day 5.",
-    "story.js `BOND` and ui.js bondPanel - police, chef and engineer share heart, talk and gift behavior but vary liked item and dialogue; each full heart boosts its lane's tower by 4%."
+    "story.js `SITES` and `PLACES` - stops share scavenging/travel flows with distinct time, energy, items and place kinds.",
+    "story.js `KINDS` - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds runners, jumpers and gas enemies on later days.",
+    "story.js `BOND` and ui.js bondPanel - police, chef and engineer share heart/talk/gift behavior but differ in liked item and dialogue; each full heart boosts their lane tower.",
+    "ui.js `brawl` - tutorial and road zombies share tap-to-hit/defend-counter behavior; lesson mode slows the warning and waives energy loss, road fights have multiple enemies and capture-or-loot resolution.",
+    "story.js MILL and ui.js basementScene - a single captured zombie is loaded into the treadmill; machine state distinguishes empty, producing and ready, yielding one fuel can per run."
   ],
   "probableOrphans": [],
   "migrationNotes": [
     "Keep world.yml tool order `[lib/sound, ui, rewards]`: ui.js uses sound and writes story outcomes before rewards.js checks them.",
-    "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose `player === me`, not share a story between players.",
+    "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose `player === me`, not share story between players.",
     "story.js ITEMS order indexes `items`/`got` arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
-    "story.js STEPS order is persisted as numeric `story.step`; append rather than reorder existing steps. PLACES order indexes `story.here`, `story.visited` bits, ROADS endpoints and ROADSIDE frames; keep those indices aligned.",
-    "Road travel uses normalized map coordinates and the weighted-by-length path built from story.js ROADS; tripMinutes/tripFuel and ui.js van/itinerary animations depend on the same route geometry. Map travel and road encounters remain UI simulations, not numbered spaces or spawned world things.",
-    "Achievement awards are one-shot per traveler: preserve rewards.js won/lost counter checks and `sentWon`/`sentLost` guards."
+    "story.js STEPS is persisted as numeric `story.step`; append rather than reorder existing steps. PLACES order indexes `here`, visited bits, ROADS endpoints and ROADSIDE frames; keep indices aligned.",
+    "Road travel uses normalized map coordinates and the weighted-by-length story.js ROADS graph; tripMinutes/tripFuel and ui.js van/itinerary animations depend on its geometry.",
+    "Keep `lesson` bit meanings (1 combat lesson, 2 first fuel claim, 4 basement intro) and `machine` states (0 empty, 1 running, 2 ready) aligned with ui.js; production timing uses persisted day/minute fields."
   ],
-  "basedOnManifest": "a6b95cb7603708443b7c0024292c1b46387ba618548960c49443796cedad8307"
+  "basedOnManifest": "b3aa3bf62703d76f01125782f33411cb49370b911b576e19f2b1c922163b84d0"
 }
