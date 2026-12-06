@@ -262,7 +262,13 @@ function camper(goal, door, night) {
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
     if (sub === "decor") { pending = null; pinchTick(); }
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
-    if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
+    if (Math.abs(sr) + Math.abs(sf) > .15) { // 搖桿照畫面方向走：推上就往畫面上方，換算成斜地板的 u v（創作者：走路會卡住）
+      const k = view ? -1 : 1, ex = sr * k, ey = -sf * k / R, det = FA[0] * FB[1] - FB[0] * FA[1];
+      let du = (ex * FB[1] - FB[0] * ey) / det, dv = (FA[0] * ey - ex * FA[1]) / det; const n = Math.hypot(du, dv) || 1; du /= n; dv /= n;
+      let nu = heroU + du * .12, nv = heroV + dv * .12;
+      if (nu < 0 || nu > 1) { nu = Math.max(0, Math.min(1, nu)); nv = heroV + Math.sign(dv) * .12; } // 碰牆就沿著牆滑，不會停住
+      if (nv < 0 || nv > 1) { nv = Math.max(0, Math.min(1, nv)); nu = heroU + Math.sign(du) * .12; }
+      [goU, goV] = clampUV(nu, nv); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
     let walking = false;
     if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx, sy = view ? -dy : dy; if (Math.abs(sy) > Math.abs(sx) * 1.2 && Math.abs(sy) > .002) face = sy > 0 ? 2 : 3; else if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
