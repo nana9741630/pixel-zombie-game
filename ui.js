@@ -304,7 +304,7 @@ function camAt(cx) {
   return [cx, cy];
 }
 const DZ = { z: 1.05, cx: .47, cy: .25 }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
-const PZ = { z: 4.4 }; const PZMIN = .3; // 地圖變大，可以拉更遠 // 遊玩特寫也能兩指縮放（創作者：我縮放不了），範圍內不露車廂外
+const PZ = { z: 4.4 }; const PZMIN = .46; // 地圖變大，可以拉更遠 // 遊玩特寫也能兩指縮放（創作者：我縮放不了），範圍內不露車廂外
 function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : PZ.z; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
