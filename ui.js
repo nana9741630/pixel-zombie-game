@@ -89,28 +89,35 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 // 地板是圖上的平行四邊形：u 從裡牆（左上）到外側（右下）、v 從車頭（右上）到車尾（左下）。數字是量圖得來的
 // 圖是正方形：圖上的比例 (ix, iy) → 舞台 (ix, iy*R)。地板角量自 vanIso：裡牆靠駕駛座 (.695,.376)、外側靠駕駛座 (.928,.483)、裡牆靠車尾 (.146,.635)
 const R = 9 / 16;
-const FL = [.695, .376 * R], FA = [.222, .11 * R], FB = [-.562, .272 * R];
+const FL = [.713, .327 * R], FA = [.22, .132 * R], FB = [-.596, .293 * R]; // 量自 vanIso（2048 正方形，原畫風版）
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近、跟著主角左右移（看不到車廂外緣太多），佈置時拉遠看整台、外面是素色底（創作者要求）
-const CAM = { z: 1.5, cx: .5, cy: .485 * R, follow: true };
-function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? 1.12 : 1.5; CAM.cy = decor ? .5 * R : .485 * R; if (decor) CAM.cx = .54; else CAM.cx = camGoal(); }
-function camGoal() { const [x] = F(heroU, heroV); return Math.max(.313, Math.min(.693, x)); }
-function P(x, y) { return [(CAM.follow ? .44 : .5) + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
-let pan = [], panCx = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（x 是 panCx 時的位置）
+// 遊玩：拉近 3.8 倍，鏡頭只沿車廂斜線滑（量圖算出的範圍：畫面四角永遠在車廂裡，看不到背景）；佈置：拉遠看整台，外面素色底
+const CAM = { z: 3.8, cx: .5, cy: .46 * R, follow: true };
+const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
+function camAt(cx) { cx = Math.max(CAMLINE.x0, Math.min(CAMLINE.x1, cx)); return [cx, (CAMLINE.y0 + CAMLINE.k * (cx - CAMLINE.x0)) * R - .0375 / CAM.z]; }
+function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? 1 : 3.8; if (decor) { CAM.cx = .5; CAM.cy = .47 * R; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
+function camGoal() { const [x] = F(heroU, heroV); return x; }
+function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
+function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
+let pan = [], panCx = 0, panCy = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（位置是 panCx/panCy 時的）
 function elP(x, y, w, h, style, text, press) { const b = el(x, y, w, h, style, text, press); pan.push([b, x, y, w, h, style]); return b; }
-function panTo(cx) { if (Math.abs(cx - panCx) < .0015) return; CAM.cx = cx; const dx = -(cx - panCx) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y, w, h, st); }
+function panTo(cx) { const [nx, ny] = camAt(cx); if (Math.abs(nx - CAM.cx) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
+// 佈置格子：地板切成 GRID 格，放下時對齊格子中心
+const GRID = [8, 18];
+const snap = (u, v) => [Math.min(GRID[0] - 1, Math.floor(u * GRID[0])) / GRID[0] + .5 / GRID[0], Math.min(GRID[1] - 1, Math.floor(v * GRID[1])) / GRID[1] + .5 / GRID[1]];
 const FURN = [
-  { k: "bed", img: "furnBed", w: .2, ar: 474 / 452, def: [.22, .74], label: "🛏 床" },
-  { k: "kitchen", img: "furnKitchen", w: .17, ar: 474 / 428, def: [.18, .2], label: "🍲 小廚房" },
-  { k: "plants", img: "furnPlants", w: .15, ar: 433 / 421, def: [.18, .47], label: "🌱 種植架" },
-  { k: "chair", img: "furnChair", w: .11, ar: 438 / 382, def: [.72, .14], label: "📖 藤椅" },
-  { k: "basket", img: "furnBasket", w: .075, ar: 408 / 345, def: [.86, .74], label: "🧺 物資籃" },
+  { k: "bed", img: "furnBed", w: .13, ar: 602 / 615, def: [.25, .8], label: "🛏 床" },
+  { k: "kitchen", img: "furnKitchen", w: .1, ar: 525 / 514, def: [.16, .22], label: "🍲 小廚房" },
+  { k: "plants", img: "furnPlants", w: .095, ar: 608 / 502, def: [.14, .5], label: "🌱 種植架" },
+  { k: "chair", img: "furnChair", w: .065, ar: 551 / 476, def: [.72, .14], label: "📖 藤椅" },
+  { k: "basket", img: "furnBasket", w: .05, ar: 443 / 422, def: [.85, .86], label: "🧺 物資籃" },
   // 商城買的擺飾（story.js DECO 的順序）：沒有用途，只能擺
-  { k: "rug", img: "deco0", w: .17, ar: 286 / 473, def: [.5, .33], label: "地毯", deco: 0, flat: true },
-  { k: "shelf", img: "deco1", w: .09, ar: 474 / 357, def: [.12, .95], label: "書櫃", deco: 1 },
-  { k: "plant", img: "deco2", w: .08, ar: 432 / 363, def: [.86, .95], label: "盆栽", deco: 2 },
-  { k: "lamp", img: "deco3", w: .045, ar: 444 / 227, def: [.85, .34], label: "落地燈", deco: 3 },
+  { k: "rug", img: "deco0", w: .13, ar: 364 / 606, def: [.55, .5], label: "地毯", deco: 0, flat: true },
+  { k: "shelf", img: "deco1", w: .06, ar: 593 / 449, def: [.12, .64], label: "書櫃", deco: 1 },
+  { k: "plant", img: "deco2", w: .055, ar: 561 / 493, def: [.88, .32], label: "盆栽", deco: 2 },
+  { k: "lamp", img: "deco3", w: .03, ar: 584 / 237, def: [.4, .06], label: "落地燈", deco: 3 },
 ];
 const HATCH = { go: [.5, .9] };
 const hasF = (s, i) => FURN[i].deco === undefined || ((s.decoOwn >> FURN[i].deco) & 1);
@@ -122,7 +129,7 @@ function furnPut(s, i, u, v) { const f = FURN[i], a = Math.max(1, Math.round(u *
 function furnRect(s, i) { const f = FURN[i], [u, v] = furnUV(s, i), w = f.w * CAM.z, h = w * f.ar * W / H, [bx, by] = F(u, v), [fx, fy0] = P(bx, by), fy = fy0 + (f.flat ? h / 2 : h * .14); return { x: fx - w / 2, y: fy - h, w, h, fx, fy, u, v }; }
 function furnGo(s, i) { const [u, v] = furnUV(s, i); return [Math.max(0, Math.min(1, u + (u > .5 ? -.28 : .28))), Math.max(0, Math.min(1, v))]; }
 let decorSel = -1;
-function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .42 * CAM.z]; }
+function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .265 * CAM.z]; }
 function clampUV(u, v) { return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]; }
 function camper(goal, door, night) {
   if (outside && !sub.startsWith("cook") && sub !== "farm") return campScene(goal, door, night);
@@ -132,12 +139,12 @@ function camper(goal, door, night) {
   view = 0;
   const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
   const s0 = own.story, decor = sub === "decor";
-  camSet(decor); pan = []; panCx = CAM.cx;
+  camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
   el(0, 0, 1, 1, "background:#f6ead6;z-index:0");
   { const [bx, by] = P(0, 0); elP(bx, by, CAM.z, CAM.z * R, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   const floor = el(0, .1, 1, .84, "z-index:1", undefined, true);
-  btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = Finv(CAM.cx + (px - (CAM.follow ? .44 : .5)) / CAM.z, CAM.cy + (py - .5) / CAM.z);
-    if (decor) { if (decorSel < 0) return; const [cu, cv] = clampUV(u, v); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
+  btns.push([floor, () => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
+    if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; }]);
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
   winZ = s0.machine === 1 ? [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")] : null;
@@ -147,18 +154,20 @@ function camper(goal, door, night) {
     if (!hasF(s0, i)) return;
     const r = furnRect(s0, i), sel = decor && decorSel === i, call = !decor && (f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)));
     const b = elP(r.x, r.y, r.w, r.h, `background:url(${ART[f.img]}) center bottom/contain no-repeat;z-index:${f.flat ? 3 : 10 + Math.round(r.fy * 100)};filter:drop-shadow(0 ${f.flat ? 1 : 6}px 4px rgba(0,0,0,.35))${sel ? " drop-shadow(0 0 8px #ffd27a) brightness(1.15)" : ""}${night ? " brightness(.8)" : ""};${sel ? "transform:translateY(-8px);" : ""}`, undefined, true);
-    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...Finv(CAM.cx + (px - (CAM.follow ? .44 : .5)) / CAM.z, CAM.cy + (py - .5) / CAM.z)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
+    btns.push([b, () => { if (decor) { decorSel = decorSel === i ? -1 : i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; return; } if (f.deco !== undefined) { if (f.flat) { const px = (pointer.x - L) / W, py = (pointer.y - T) / H; [goU, goV] = clampUV(...unP(px, py)); pending = null; } else { sfx("soft-pop-bubble-ui", .3); toast(`${f.label}・在「佈置」裡可以搬`); } return; } [goU, goV] = furnGo(s0, i); pending = f.k; }]);
     if (f.deco !== undefined && !sel) return;
     const label = f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label;
     const lx = r.fx;
     elP(lx - .1, r.fy + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:${sel ? "rgba(255,200,90,.95)" : call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${sel ? "#3b2516" : "#fff3d6"};z-index:190;pointer-events:none`, sel ? "✋ 點地板放下" : label);
   });
   // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-  const [rx0, ry0] = P(...F(.66, .48)), rw = .12 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .025 * CAM.z;
-  if (!decor) { const rb = elP(rx, ry, rw, .05 * CAM.z, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
+  const [rx0, ry0] = P(...F(.6, .3)), rw = .07 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .015 * CAM.z;
+  if (!decor) { const rb = elP(rx, ry, rw, .03 * CAM.z, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
     btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
-    elP(rx, ry + .01 * CAM.z, rw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.58)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
-  if (decor) {
+    elP(rx, ry + .004 * CAM.z, rw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.58)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
+  if (decor) { // 地板格子：一個 100px 的方格圖，用 matrix 斜貼到地板的平行四邊形上
+    const [ox, oy] = P(...F(0, 0)), a = FA[0] * CAM.z * W / 100, b = FA[1] * CAM.z * H / 100, c = FB[0] * CAM.z * W / 100, d = FB[1] * CAM.z * H / 100;
+    elP(ox, oy, .1, .1, `width:100px;height:100px;z-index:2;pointer-events:none;transform-origin:0 0;transform:matrix(${a},${b},${c},${d},0,0);background:repeating-linear-gradient(90deg,rgba(255,236,190,.55) 0 1.2px,transparent 1.2px ${100 / GRID[0]}px),repeating-linear-gradient(0deg,rgba(255,236,190,.55) 0 1.2px,transparent 1.2px ${100 / GRID[1]}px);border:1.5px solid rgba(255,220,150,.8)`);
     el(.03, .13, .94, .07, `display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(40,27,18,.9);border:2px solid #c9a46a;border-radius:12px;font:800 ${fs(.72)} sans-serif;color:#ffe6b8;z-index:400;pointer-events:none;padding:0 8px`, decorSel < 0 ? "🛋 佈置：點一件家具拿起來" : `✋ 拿著「${FURN[decorSel].label}」：點地板放下`);
     button(.55, .86, .4, .062, "✔ 佈置完成", () => { sub = ""; decorSel = -1; sfx("soft-pop-bubble-ui", .5); dirty = true; }, "hot", 420, .9);
     button(.05, .86, .4, .062, "↺ 還原擺法", () => { s0.furnOn = false; decorSel = -1; sfx("wooden-block-place-click", .5); dirty = true; }, "ghost", 420, .85);
@@ -190,6 +199,7 @@ function camper(goal, door, night) {
   });
   if (pie >= 0 && !sub) { const m = mates.find((q) => q.c === pie); if (m) piePanel(m); else pie = -1; }
   if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.18), rgba(10,14,40,.45));z-index:150;pointer-events:none");
+  if (!decor) el(0, 0, 1, .075, "background:linear-gradient(#2a1c12,#3b2819);z-index:180;pointer-events:none");
   hud(goal);
   if (door && !decor) button(.58, .79, .39, .062, door[0], door[1], "hot", 220, .95);
   if (STEPS[s0.step] !== "waking" && !sub) dock();
@@ -355,9 +365,9 @@ function topMap(before) { button(.6, .13, .37, .05, "🗺 地圖 ▸", () => { b
 // ---------- 家具互動動畫：爬上床蓋被子、坐進藤椅翻書、在爐前攪鍋（演完才進下一步）----------
 // 位置是新車廂圖上的畫面比例；ART.heroActs 是 4x3：列＝睡覺／看書／煮飯，欄＝四格。秒數是我的
 const ACTS = {
-  bed: { row: 0, x: .2, y: .5, w: .17, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
-  chair: { row: 1, x: .83, y: .6, w: .15, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
-  kitchen: { row: 2, x: .72, y: .49, w: .13, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
+  bed: { row: 0, x: .2, y: .5, w: .1, dur: 2.6, fps: 2.5, sfx: "soft-blanket-rustle-sigh", z: "💤" },
+  chair: { row: 1, x: .83, y: .6, w: .09, dur: 1.9, fps: 2.6, sfx: "soft-paper-page-turn", z: "📖" },
+  kitchen: { row: 2, x: .72, y: .49, w: .08, dur: 1.7, fps: 6, sfx: "soup-bubbling-pot-stir", z: "♨" },
 };
 let actAnim = null;
 function animTick(hero, ab, az, adim, night) {
