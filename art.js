@@ -9,7 +9,8 @@ export const ART = {
   furnBasket: "cdn/value.12765d290c60c01105684cc854853c5b4b5eb5d183ce1b751553ba7d05c718d0.png", // 從帶家具的整張房車圖（vanfurnished 316840…）挖出來，透視跟車廂一致（創作者：生成好插圖再挖出來）。上一版 39935f…； 重新去背（創作者：家具還沒去背好）。上一版 14d560…
   furnPlants: "cdn/value.8834a853738fa54af9313f5ce3465c2c5fa352bc41e989808c8d58b1538f6ee1.png", // 從帶家具的整張房車圖（vanfurnished 316840…）挖出來，透視跟車廂一致（創作者：生成好插圖再挖出來）。上一版 a7740a…； 重新去背（創作者：家具還沒去背好）。上一版 e1b72c…
   vanIso: "cdn/value.c7c9fc06b8407031a9d8a1e4ac9fd6a4678cc7bcdcaebf6322e135b596cc535a.png", // 車窗裡換成營地黃昏景色，跟車外同一片（創作者：窗外要跟背景一樣）。上一版 3f5375…； 去掉素色底，停在公路上（創作者：拉遠要看到外面）。上一版有底色 cc27f3…； 窗戶縮成小圓角車窗，跟角色同比例（創作者：這叫車窗？要跟角色同比例）。上一版大片窗 607e3b…； 兩端窗戶照同面牆的窗框補齊，不再糊掉（創作者：窗戶不要變形）。上一版 8ae9b1…； 窗戶降到膝蓋上方、頂端照舊高（創作者：人物要能直接看出窗戶，牆往上挑高）。上一版窗太高 82eebb…； 接近正方形的寬車廂（創作者：長寬不要差太多），駕駛座開口在右牆中間。上一版長條挑高 6e16c2…；挑高版：牆高一倍、窗戶抬到家具上方，地板扳成 2:1 跟家具同斜角。上一版矮牆 f1f2b4…； 等角（2:1）空車廂，照創作者原本畫風重畫（橄欖綠牆、深木地板、拱形木頂）。上一版扁平卡通 53cbf4…；，照創作者給的倉鼠遊戲截圖的視角：只留裡牆和駕駛座隔間，近側切到膝高，車頭右上、車尾雙門左下，正方形素色底。上一版透視 be3bf8…
-  outside: "cdn/value.02641b31fd0871e2bd028e8d7389b45de26da63927a9905ba7a08729a215e2d1.png", // 公路邊的營地：房車車殼＋車頭＋輪子、遮陽棚營火，外圍鄰居營地（創作者：要像一台車、像停靠據點）。上一版只有公路 fcd704…
+  outside: "cdn/value.14bed8f8cd7e0ff50144efe4d668b01af2b73bba75a6a938c9d1453f129d1518.png", // 像素畫風營地（創作者：背景要跟角色同畫風），鄰居換成喪屍採集機關、隊友車位留空。上一版寫實 02641b…
+  outsideOld: "cdn/value.02641b31fd0871e2bd028e8d7389b45de26da63927a9905ba7a08729a215e2d1.png", // 公路邊的營地：房車車殼＋車頭＋輪子、遮陽棚營火，外圍鄰居營地（創作者：要像一台車、像停靠據點）。上一版只有公路 fcd704…
   deco0: "cdn/value.c03f197dee29f8171006cbb02922476b1f69d7225b0b1613a0545691a5391da7.png", // 編織圓地毯
   deco1: "cdn/value.f76ee94f3d8c6e80079e1566d20c24aeee8e60780ea590cad4083968c5efe99a.png", // 小書櫃
   deco2: "cdn/value.6035687b29ef266d6d9323cd9cd77aa39c9b047e771bb95cb7b309123f26ef1f.png", // 龜背芋盆栽
@@ -42,6 +43,12 @@ export const ART = {
   police: "cdn/value.ee391faea9509710ac6e9b6548dda6c9199ecd840e6ceec3d4dcdc64d2d8ab1c.webp",
   chef: "cdn/value.e3753fc0e618f8cdc24149005c81ecb12b02eb040616f748baf46a4abfe1f2e1.webp",
   engineer: "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp",
+  rvPolice: "cdn/value.981f1b68713f99f71585244733e0bd7e69581a5cb7812f6bda161c905c521422.png", // 警察的房車：藍白、警燈、星徽、防撞桿
+  rvChef: "cdn/value.b2f40b22614cddb1c7eb3c05c5a9c1deebf0346466439b1786237031efdd98ee.png", // 廚師的房車：餐車、條紋遮棚、小黑板、煙囪
+  rvEng: "cdn/value.a3608326276917b415d6cf7d30f45fe8e7ed3f7150829c59367c0b0c13c9c2ca.png", // 工程師的房車：太陽能板、天線、風車、絞盤
+  zwork: "cdn/value.0e8e873e9d28cff5d2381e768035a272e5cac357c5c09f072da33d89c2550598.png", // 喪屍勞工 4x2 去背：欄＝格子衫／吊帶褲／圍裙／帽T，列＝兩格走路（面向左）
+  zrun: "cdn/value.124cda00a59a65b4157d6eada3aed28fb1f0c5e728af96bc004fc0835e93e1e1.png", // 車尾喪屍跑步 4 格（面向右）
+  heroGather: "cdn/value.7550dd780f8f17e4e528c463f01a1ae8bde43747315c834adc380e84a55530a0.png", // 主角採集 4x2：欄＝劈柴／壓水／擰布／翻堆肥，列＝兩格
   neighbors: "cdn/value.e836c81945553f4e80e3fb8cf07df70b2ec06734278702b0d25c0b854494bc20.png", // 鄰居 4x2 去背：欄＝劈柴／煮飯／晾衣／澆花，列＝兩格動作
   girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
   roadside: "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png", // 雛形 roadside 公路圖集 4x3

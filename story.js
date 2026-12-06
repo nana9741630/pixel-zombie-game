@@ -29,6 +29,9 @@ export const schema = {
   furn: "u8[10]", furnOn: "bool",
   // 商城分類：decoOwn 買了的擺飾（位元）、deco 擺飾位置 [u, v]×4（都 0 用預設）、upg 升級道具數、gifts 好感道具數、look 用中的車廂內裝
   decoOwn: "u8", deco: "u8[8]", upg: "u8[4]", gifts: "u8[3]", look: "u8",
+  // 營地外景：campDay 今天的編號、campN 四個採集點今天自己動手幾次、lootGot 今天撿過的小驚喜（位元）
+  // 喪屍勞動（後續劇情才開）：zUnlock 開了沒、zSt 採集點綁了感染者、zAt 這批開始的絕對分鐘、zBorn 綁上去的絕對分鐘
+  campDay: "u8", campN: "u8[4]", lootGot: "u8", zUnlock: "bool", zSt: "u8[4]", zAt: "u32[4]", zBorn: "u32[4]",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
