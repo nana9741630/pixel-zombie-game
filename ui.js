@@ -111,7 +111,8 @@ function camAt(cx) {
   return [cx, cy];
 }
 const DZ = { z: 1.05, cx: .47, cy: .25 }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
-function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 4.4; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
+const PZ = { z: 4.4 }; // 遊玩特寫也能兩指縮放（創作者：我縮放不了），範圍內不露車廂外
+function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : PZ.z; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
   const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y));
@@ -119,6 +120,7 @@ function pinchTick() {
   const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   if (!pinch) { pinch = { d, mx, my }; decorSel = -1; return; } // 兩指時放掉剛點到的家具
   const k = d / Math.max(1, pinch.d);
+  if (sub !== "decor") { PZ.z = Math.max(4, Math.min(7, PZ.z * k)); pinch = { d, mx, my }; if (Math.abs(k - 1) > .002) dirty = true; return; }
   DZ.z = Math.max(.6, Math.min(3.2, DZ.z * k));
   DZ.cx = Math.max(.1, Math.min(.95, DZ.cx - (mx - pinch.mx) / W / DZ.z));
   DZ.cy = Math.max(.1 * R, Math.min(.9 * R, DZ.cy - (my - pinch.my) / H / DZ.z));
@@ -226,6 +228,8 @@ function camper(goal, door, night) {
     elP(ox, oy, .1, .1, `width:100px;height:100px;z-index:2;pointer-events:none;transform-origin:0 0;transform:matrix(${a},${b},${c},${d},0,0);background:repeating-linear-gradient(90deg,rgba(255,236,190,.55) 0 1.2px,transparent 1.2px ${100 / GRID[0]}px),repeating-linear-gradient(0deg,rgba(255,236,190,.55) 0 1.2px,transparent 1.2px ${100 / GRID[1]}px);border:1.5px solid rgba(255,220,150,.8)`);
     el(.03, .13, .94, .07, `display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(40,27,18,.9);border:2px solid #c9a46a;border-radius:12px;font:800 ${fs(.72)} sans-serif;color:#ffe6b8;z-index:400;pointer-events:none;padding:0 8px`, decorSel < 0 ? "🛋 佈置：點家具拿起來・兩指縮放拖曳看整台" : `✋ 拿著「${FURN[decorSel].label}」：點地板放下`);
     button(.55, .86, .4, .062, "✔ 佈置完成", () => { sub = ""; decorSel = -1; sfx("soft-pop-bubble-ui", .5); dirty = true; }, "hot", 420, .9);
+    button(.03, .21, .12, .055, "＋", () => { DZ.z = Math.min(3.2, DZ.z * 1.3); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 420, 1.3);
+    button(.03, .275, .12, .055, "－", () => { DZ.z = Math.max(.6, DZ.z / 1.3); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 420, 1.3);
     button(.05, .86, .4, .062, "↺ 還原擺法", () => { s0.furnOn = false; decorSel = -1; sfx("wooden-block-place-click", .5); dirty = true; }, "ghost", 420, .85);
   }
   const hero = el(0, 0, .1, .1, "", undefined);
@@ -284,7 +288,8 @@ function camper(goal, door, night) {
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
-    if (sub === "decor") { pending = null; pinchTick(); }
+    if (sub === "decor") pending = null;
+    if (sub === "decor" || !sub) pinchTick();
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { // 搖桿照畫面方向走：推上就往畫面上方，換算成斜地板的 u v（創作者：走路會卡住）
       const k = view ? -1 : 1, ex = sr * k, ey = -sf * k / R, det = FA[0] * FB[1] - FB[0] * FA[1];
