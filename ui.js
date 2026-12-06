@@ -283,7 +283,7 @@ const DOCK = [
       ["🛒 營火商店", () => { sub = "shop"; }],
       [`💉 急救針（${s.items[9]}）`, () => startMini("jab")],
       ["🗺 出門走走", () => { if (!out) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
-      ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { [goU, goV] = HATCH.go; view = 0; pending = "hatch"; }]] : [])];
+      ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { view = 0; act("hatch"); }]] : [])];
   }],
 ];
 function dock() {
