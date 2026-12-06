@@ -25,6 +25,8 @@ export const schema = {
   paid: "u8[8]", freeE: "u8", freeS: "u8",
   // 菜譜研發：rcp 解鎖的新菜（位元，DISHES 序）、rHint 每道菜被提示到第幾條、rNote 研究筆記（失敗累積）、chefDay 廚師最後給提示的日子、dish 做好的新菜數量
   rcp: "u16", rHint: "u8[8]", rNote: "u8", chefDay: "u8", dish: "u8[8]",
+  // 房車佈置：furn 每件家具腳下的位置 [u, v]×5（0～255 對應地板），furnOn 擺過了沒（沒擺過用預設）
+  furn: "u8[10]", furnOn: "bool",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
