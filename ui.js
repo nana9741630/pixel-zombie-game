@@ -1749,7 +1749,7 @@ const FLIP_DIFF = [
 const WEATHER = [
   { id: "sun", name: "晴天", icon: "☀️", tip: "看得清楚：送你 1 次「↩ 撤回」，放錯可以拿回來。" },
   { id: "rain", name: "雨天", icon: "🌧", tip: "雨水接得到：下面多 1 格（8 格），湊到就多一瓶飲用水。" },
-  { id: "fog", name: "起霧", icon: "🌫", tip: "霧很濃：被壓住的看不見是什麼。湊齊 4 組以上 +10 金幣。" },
+  { id: "fog", name: "起霧", icon: "🌫", tip: "霧一陣一陣：被壓住的隔一個看不見。湊齊 4 組以上 +10 金幣。" },
   { id: "wind", name: "大風", icon: "🌬", tip: "風把櫃子吹得亂七八糟：送你 1 次「🌪 洗牌」。" },
 ];
 const weatherOf = (s) => WEATHER[(s.day * 7 + 2) % 4];
@@ -1905,11 +1905,11 @@ const MINI = {
       el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       m.tiles.forEach((t, i) => {
         if (!t.alive) return;
-        const cov = MINI.flip.covered(m, i), x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .006, z = 20 + t.z * 10;
-        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? (m.fog ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
+        const cov = MINI.flip.covered(m, i), hid = cov && m.fog && (Math.floor((t.gx + t.gy) / 2) + t.z) % 2 === 0, x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .006, z = 20 + t.z * 10;
+        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? (hid ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
         if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
         const iw = (tw - .006) * .78;
-        if (cov && m.fog) el(x, y, tw - .006, th - .006, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:#c8ced4;z-index:${z + 1};pointer-events:none`, "?");
+        if (hid) el(x, y, tw - .006, th - .006, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:#c8ced4;z-index:${z + 1};pointer-events:none`, "?");
         else el(x + (tw - .006 - iw) / 2, y + (th - .006 - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
       });
       if (m.fog) el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(200,210,220,.35));z-index:58;pointer-events:none;border-radius:14px");
