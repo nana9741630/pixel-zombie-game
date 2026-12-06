@@ -474,10 +474,10 @@ function mateTick(m, dt) {
 }
 function piePanel(m) {
   const s = own.story, c = m.c, st = m.st, [x, y, k] = floorXY(st.u, st.v), h = .19 * k;
-  const cx = Math.max(.24, Math.min(.76, x)), cy = Math.max(.3, Math.min(.68, y - h * .55)), r = .2, hearts = Math.floor(s.bond[c] / 10);
+  const cx = Math.max(.3, Math.min(.66, x)), cy = Math.max(.3, Math.min(.66, y - h * .55)), r = .19, hearts = Math.floor(s.bond[c] / 10);
   const close = el(0, 0, 1, 1, "background:rgba(10,8,6,.35);z-index:240", undefined, true);
   btns.push([close, () => { pie = -1; dirty = true; }]);
-  el(cx - .13, cy - .03, .26, .06, `display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(40,27,18,.92);border:2px solid #c9a46a;border-radius:12px;font:900 ${fs(.8)} sans-serif;color:#fff3d6;z-index:250;pointer-events:none;line-height:1.25`, `${CARDS[c].name}\n♥${hearts}・今天 ${Math.min(s.social[c], SOCIAL_CAP)}/${SOCIAL_CAP}`).style += "white-space:pre-line;";
+  el(cx - .13, cy - .03, .26, .06, `display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(40,27,18,.92);border:2px solid #c9a46a;border-radius:12px;font:900 ${fs(.8)} sans-serif;color:#fff3d6;z-index:250;pointer-events:none;line-height:1.25;white-space:pre-line`, `${CARDS[c].name}\n♥${hearts}・今天 ${Math.min(s.social[c], SOCIAL_CAP)}/${SOCIAL_CAP}`);
   SOCIAL.forEach((o, i) => {
     const a = -Math.PI / 2 + i * Math.PI * 2 / SOCIAL.length, bw2 = .17, bh2 = bw2 * W / H;
     const bx = cx + Math.cos(a) * r - bw2 / 2, by = cy + Math.sin(a) * r * W / H - bh2 / 2;
