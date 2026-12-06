@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 148,
-  "updatedAt": "2026-12-06T14:17:13.038Z",
-  "summary": "暮光小鎮是 per-player 的喪屍生存故事，包含探索、同伴、據點生活、夜間守備與小遊戲；玩家可由房車下車到營地，與同伴互動，並在營火夜話重讀已解鎖的心事。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作 traveler.story 並繪製介面，story.js 提供持久資料及商城商品資料，art.js 提供美術素材。",
+  "basedOnSpecVersion": 158,
+  "updatedAt": "2026-12-06T14:23:25.077Z",
+  "summary": "暮光小鎮是每位玩家各自保存旅人進度的喪屍生存故事，涵蓋房車生活、地圖探索、同伴、守夜與小遊戲。world.yml 依序執行 lib/sound、ui、rewards；ui.js 以 story.js 的資料操作 traveler.story 並繪製遊戲，art.js 提供素材。廚房現有火候料理、菜譜解鎖與研發流程。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；ui.js 的房車、物資管理與休息互動。",
@@ -18,16 +18,16 @@
     "world.yml - tools 順序 [lib/sound, ui, rewards]；ui.js 先寫旅人結果，rewards.js 再檢查。",
     "traveler.yml - traveler.story 以 per: player 建立並保存每位玩家的進度。",
     "ui.js - 唯一遊戲工具 step；選取自己的 traveler，執行劇情、遊戲場景及玩家介面。",
-    "art.js - exports ART，由 ui.js 讀取劇情、房車、地圖、道路、戰鬥及小遊戲素材；camp 是下車營地背景。",
+    "art.js - exports ART，由 ui.js 讀取劇情、房車、地圖、道路、戰鬥及小遊戲素材；roomFurn 是重繪後的真實車廂背景。",
     "world.config.yaml - 遊戲名稱、描述、won/lost 成就及 sell 商城商品價格。"
   ],
   "shared": [
     "lib/sound - ui.js 匯入，用於音樂與劇情、遊戲音效。",
     "story.js - traveler schema/starts 與劇情、物品、卡牌、地點、夜戰、路線、遭遇、料理、農作、任務及商城資料；ui.js 匯入。",
-    "art.js - exports ART 素材路徑供 ui.js 使用；camp 是下車營地圖，roomFurn 是窗外黃昏公路的房車畫面，hero4 是四方向行走圖（列為正面／背面／左／右，欄為步行格）。"
+    "art.js - exports ART 素材路徑供 ui.js 使用；roomFurn 是圓頂天窗、置物櫃、側拉門及駕駛座可見的房車內部圖，camp 是下車營地背景，hero4 是四方向行走圖。"
   ],
   "notableExports": [
-    "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, SHOP, FREE, weekNo, weekEnds",
+    "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, LAB, DISHES, SHOP, FREE, weekNo, weekEnds",
     "ui.js - step",
     "rewards.js - step",
     "art.js - ART",
@@ -35,26 +35,27 @@
   ],
   "ownership": [
     "story.js - traveler.story schema 擁有每位玩家的進度與資源，包括旅行、戰鬥、同伴、農作、每日小遊戲及社交計數；任務狀態為 qDay、qk、qn、qd、qo、qOpen。",
+    "story.js - rcp、rHint、rNote、chefDay、dish 保存已解鎖菜譜位元、各菜譜提示進度、研發筆記、廚師當日提示日及已做好的菜數量；LAB、DISHES 是研發規則與配方資料。",
     "story.js - paid: u8[8] 記錄已交付的付費商品數，freeE/freeS 記錄遊戲日免費體力／種子的領取日；SHOP、FREE 是商城商品與免費包資料。",
     "ui.js - 寫 story 進度、選擇、資源、旅行、羈絆、卡牌／編隊、戰鬥、料理、農作、小遊戲、懸賞及商城領取狀態，並繪製所有玩家場景及面板。",
     "ui.js - local 小遊戲狀態處理 jab、m2048、flip、zuma、cab；mateSt/campSt、outside、pie/socialQ、talesSel、shopFx/shopMsg 是同伴、夜話及商城介面暫態。",
-    "ui.js - talesPanel 以 BOND_STORY、TALE_NAME、TALE_AT 呈現隊友心事；shopPanel/shopDeliver/shopGrant 管理免費領取、購買交付及背包發放。",
-    "art.js - ART 擁有 ui.js 使用的美術路徑；hero4 提供主角方向行走格，camp 提供下車營地背景。",
+    "ui.js - cook 的 book/lab/play/done 狀態承載當前菜譜檢視、材料鍋與火候流程；菜品成品數及解鎖、提示則寫回 own.story。",
+    "art.js - ART 擁有 ui.js 使用的美術路徑；hero4 提供主角方向行走格，roomFurn 是房車內景，camp 是下車營地背景。",
     "rewards.js - 依 story.sentWon/story.sentLost 產生 milestone.js 事項；milestone.js 定義 name、done、error 與伺服器成就工作。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的 traveler 並操作其持久狀態。",
     "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；場景互動推進流程。",
-    "ui.js 匯入 art.js 的 ART → 繪製劇情、房車、地圖、旅行、戰鬥、農作及小遊戲；房車走路動畫取 ART.hero4，下車場景取 ART.camp。",
+    "ui.js 匯入 art.js 的 ART → 繪製劇情、房車、地圖、旅行、戰鬥、農作及小遊戲；房車走路動畫取 ART.hero4，車內背景取 ART.roomFurn，下車場景取 ART.camp。",
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、農作及小遊戲。",
     "story.js PLACES/路線資料 → ui.js 繪製地圖及旅程；story.here/visited 提供所在位置與拜訪狀態。",
     "ui.js 寫 story.items、gold、energy、got、visited、fuel → 搜刮、收成、市集、道路獎勵與補油更新個人資源。",
     "ui.js mapScene 選目的地並建立 mapTrip → chaseScene 結算路上遭遇；結束後寫 story.here/minute 並更新旅程時間。",
+    "房車廚房 → ui.js cookScene 以 story.js COOK 顯示既有火候菜色，並以 LAB/DISHES 顯示研發與菜譜；材料命中解鎖新菜，失敗扣料並累積 rNote，廚師每日可用 chefDay/rHint 給提示。",
+    "菜譜 bookPanel → 玩家選已解鎖菜品並以 COOK 火候流程烹調 → ui.js 扣配方材料、增加 story.dish 成品；食用成品消耗 dish 並回復 energy。",
     "房車廚房／種植架選擇 → kitchenScene/cookPanel 或 farmScene 讀 story.js 料理／農作資料並更新物品、菜圃、種子與 minute。",
     "物品／補給介面 → startMini('jab'/'cab')；車尾、雜貨店、據點分別啟動 m2048、flip、zuma；小遊戲處理器將結果發給 own.story。",
-    "受邀同伴在房車、救回的同伴在下車營地 → mateTick/pickDo 更新 mateSt/campSt；互動抵達後 doSocial 寫 story.bond/story.social。",
-    "劇情欄營火夜話 → talesPanel 以 own.story.cards/bond 查可解鎖章節並讀 BOND_STORY；選章存在 local talesSel，不改持久進度。",
-    "shopPanel 依 SHOP、weekNo 和 me.owns 提供每遊戲日免費領取與當週商品 → 寫 freeE/freeS、energy/seeds；shopDeliver 對照 me.owns 商品筆數與 story.paid，shopGrant 發放 gold/tickets/items/seeds/energy。"
+    "房車地板上的研發器區目前是提示用預留位，點擊只顯示工程師相關訊息；車尾改由生活選單進入，不再有地板艙門入口。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊成員共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -64,7 +65,7 @@
     "ui.js 同伴 mate routines - 車內同伴與營地隊友共用走動、閒置、想法及圓形互動選單；活動位置、喜好與個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄，chaseScene 將敵人放入車道並結算加成碰撞。",
-    "ui.js MINI - 五種小遊戲共用 miniScene/result/reward 流程：jab、m2048、分層翻牌 flip、Zuma、cabinet sorting。"
+    "ui.js MINI - 五種小遊戲共用 miniScene/result/reward 流程：jab、m2048、flip、zuma、cab；COOK 的既有菜與 DISHES 新菜共用三段火候玩法。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -72,8 +73,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須選 player === me 的 thing，不可共用 story。",
     "story.js ITEMS 順序索引 items/got 與 SITES；CARDS 順序索引 cards/shards/pick，lane/card 引用為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；PLACES 順序索引地圖位置、here、visited、道路端點及路邊畫面，須保持一致。",
-    "story.qn 索引依序是每日搜刮、收成、料理；qDay/qk/qn/qd 在日變更時同步重置每日進度與領取位元，qo 是長期目標領取位元。",
-    "story.played 是 u8 每日小遊戲位元，story.social 每日同伴互動數於睡眠重置；房車家具、艙門與地板互動座標需互相對齊，hero4 列仍是正面／背面／左／右；下車營地與車內共用 mateTick/pickDo/doSocial，outside 分流 CAMP_DO/CAMP_FAV 與車內活動資料。商城商品 key 對應 world.config.yaml sell、me.owns 與 SHOP.k；paid 記發貨筆數，freeE/freeS 以 story.day 限每日領取。"
+    "菜譜索引依 story.js DISHES 順序：rcp 是位元遮罩，rHint/dish 各按菜譜索引；新增菜譜只能加在尾端，最多 8 道，不能重排既有配方。材料 ID 對應 ITEMS。",
+    "房車家具與 floor 座標需對齊新的 ART.roomFurn；地板艙門入口已移除，車尾由生活選單呼叫 act('hatch')，不要把研發器預留位當成已可用互動或已安裝設備。"
   ],
-  "basedOnManifest": "d75bec335e911d26f07d0be64ddba57a13d89eef4f127ccb2721daeded33d7c3"
+  "basedOnManifest": "3259b96cdd1d4edd14d5728cba0f3dfcd864d4b8914da9dba8664d8a7a53f1b7"
 }
