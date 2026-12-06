@@ -99,6 +99,10 @@ const CAM = { z: 4.4, cx: .5, cy: .46 * R, follow: true };
 const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
 // 特寫鏡頭跟著主角上下左右走，但畫面四邊不出車廂（牆頂線、近牆底線量自 vanIso）
 function camAt(cx) {
+  if (CAM.z < 3.95) { // 拉遠：不鎖在車廂裡，越遠越往整台車中間靠，看得到外面的公路（創作者：佈置完也要看整台）
+    const t = Math.max(0, (CAM.z - .6) / 3.35), [, hy] = F(heroU, heroV);
+    return [.5 + (cx - .5) * t, .25 + (hy - .06 - .25) * t];
+  }
   const hw = .5 / CAM.z, hh = .5 / CAM.z, [, hy] = F(heroU, heroV);
   cx = Math.max(.1 + hw, Math.min(.85 - hw, cx));
   const top = (x) => x < .468 ? .1686 - .2656 * (x - .0948) : .0695 + .2665 * (x - .468);
@@ -120,7 +124,7 @@ function pinchTick() {
   const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   if (!pinch) { pinch = { d, mx, my }; decorSel = -1; return; } // 兩指時放掉剛點到的家具
   const k = d / Math.max(1, pinch.d);
-  if (sub !== "decor") { PZ.z = Math.max(4, Math.min(7, PZ.z * k)); pinch = { d, mx, my }; if (Math.abs(k - 1) > .002) dirty = true; return; }
+  if (sub !== "decor") { PZ.z = Math.max(.6, Math.min(7, PZ.z * k)); pinch = { d, mx, my }; if (Math.abs(k - 1) > .002) dirty = true; return; }
   DZ.z = Math.max(.6, Math.min(3.2, DZ.z * k));
   DZ.cx = Math.max(.1, Math.min(.95, DZ.cx - (mx - pinch.mx) / W / DZ.z));
   DZ.cy = Math.max(.1 * R, Math.min(.9 * R, DZ.cy - (my - pinch.my) / H / DZ.z));
@@ -187,7 +191,8 @@ function camper(goal, door, night) {
   const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
-  el(0, 0, 1, 1, "background:#fcf7eb;z-index:0");
+  el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
+  { const [ox, oy] = P(.5 - 1.5 * VAN.s, .25 - 1.5 * VAN.s * R); elP(ox, oy, 3 * CAM.z * VAN.s, 3 * CAM.z * R * VAN.s, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外的黃昏公路
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   // 地板和家具不放按壓層：按壓層會蓋住引擎的搖桿，手指推不到（創作者：走路卡住）。點擊改由 tapTick 自己判斷
   taps = []; tapS = null;
@@ -197,7 +202,9 @@ function camper(goal, door, night) {
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
   // 車尾小窗（遊玩時固定在左邊）：看出去是公路，吊桿掛著肉，活捉的感染者在後面追（創作者：要清楚）
   winZ = null;
-  if (s0.machine === 1 && !decor) {
+  outZ = null;
+  if (s0.machine === 1) { outZ = { pole: el(0, 0, .1, .1, ""), meat: el(0, 0, .1, .1, ""), zb: el(0, 0, .1, .1, ""), dust: el(0, 0, .1, .1, "") }; } // 車尾外面：吊桿掛肉，喪屍在公路上追
+  if (s0.machine === 1 && !decor && CAM.z >= 3.95) {
     const X = .03, Y = .31, Wd = .38, Hd = .16;
     el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:14px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 55%" : "#f0a878,#f6c88a 55%"},#6f8f4a 55%,#6f8f4a 64%,#6c665f 64%);`);
     el(X + .01, Y + Hd * .79, Wd - .02, Hd * .05, `z-index:206;pointer-events:none;background:repeating-linear-gradient(90deg,#f6ead2 0 14px,transparent 14px 34px);animation:rd .35s linear infinite;@keyframes rd{from{background-position:0 0}to{background-position:34px 0}}`);
@@ -268,6 +275,7 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
+  if (!decor && !sub) { button(.03, .3, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 212, 1.2); button(.03, .355, .11, .05, "－", () => { PZ.z = Math.max(.6, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 212, 1.2); if (PZ.z < 3.95) button(.03, .41, .26, .045, "🔍 回到特寫", () => { PZ.z = 4.4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 212, .7); }
   if (STEPS[s0.step] !== "waking") button(.39, .13, .19, .05, "🚪 下車", () => goOut(), "hot", 210, .75);
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
@@ -284,6 +292,12 @@ function camper(goal, door, night) {
     if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
       move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
       zombieAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
+    if (outZ && outZ.zb.style !== undefined) { const k = .42 * CAM.z, bob = Math.sin(now * 9) * .02,
+        [px0, py0] = P(...F(.5, 1.06)), [px1, py1] = P(...F(.5, 1.24)), [zx, zy] = P(...F(.5 + Math.sin(now * 1.3) * .06, 1.42 + Math.sin(now * 2.1) * .03)), ph = .16 * k;
+      move(outZ.pole, Math.min(px0, px1), py1 - ph, Math.abs(px1 - px0) + .004, .006 * CAM.z, `z-index:${10 + Math.round(py1 * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:100% 50%;transform:rotate(${Math.atan2((py1 - py0) * H, (px0 - px1) * W) * 57.3}deg)`);
+      move(outZ.meat, px1 - .012 * CAM.z, py1 - ph + .006 * CAM.z + bob * k, .024 * CAM.z, .024 * CAM.z * W / H, `z-index:${11 + Math.round(py1 * 100)};pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 10px rgba(255,180,150,.8)`);
+      move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:${9 + Math.round(zy * 100)};pointer-events:none;border-radius:50%;background:radial-gradient(rgba(200,170,120,.55),transparent 70%)`);
+      zombieAt(outZ.zb, zx, zy - Math.abs(Math.sin(now * 12)) * .003 * CAM.z, .2 * k, Math.floor(now * 12) % 4, `z-index:${10 + Math.round(zy * 100)};transform:scaleX(-1);filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
@@ -840,7 +854,7 @@ const SOC_LINE = {
   meal: { police: "你們分著喝湯。「以前值班都吃便當，熱湯真好。」", chef: "「嗯，火候不錯嘛。下次讓我調味。」", engineer: "他捧著碗暖手。「吃飽了，腦袋才轉得動。」" },
 };
 const SOC_SFX = { praise: "magical-card-reveal-sparkle-chime", dance: "cheerful-ukulele-strum-short", nodance: "awkward-silence-crickets-chirp", ghost: "spooky-wind-howl-short", chat: "friendly-chatter-two-people-short", joke: "warm-group-laugh-short", flop: "awkward-silence-crickets-chirp", five: "high-five-hand-clap", hug: "warm-hug-cloth-rustle-sigh", nohug: "awkward-silence-crickets-chirp", meal: "slurping-hot-soup-from-spoon" };
-let mateSt = [null, null, null], campSt = [null, null, null], outside = false, pie = -1, socialQ = null, winZ = null;
+let outZ = null, mateSt = [null, null, null], campSt = [null, null, null], outside = false, pie = -1, socialQ = null, winZ = null;
 function pickDo(st, c) {
   const DO = outside ? CAMP_DO : MATE_DO, fav = outside ? CAMP_FAV[c] : MATE_FAV[c], others = (outside ? campSt : mateSt).filter((o, i) => o && i !== c).map((o) => o.d);
   let d = st.d;
