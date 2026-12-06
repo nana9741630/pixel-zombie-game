@@ -260,6 +260,15 @@ function zbTick() {
     else if (act === "shovel") { const c = (now * .55 * sp + j * .3) % 1; const e = c < .4 ? Math.sin(c / .4 * Math.PI / 2) : c < .55 ? 1 : Math.cos((c - .55) / .45 * Math.PI / 2); rot = d * e * 26; ty = e * .07 * px; tx = d * e * .04 * px; lsy = 1 - e * .06; }
     else if (act === "feed") { const c = (now * .75 * sp + j * .3) % 1, e = (1 - Math.cos(c * Math.PI * 2)) / 2; tx = d * e * .14 * px; rot = d * e * 12; lx = d * e * .02 * px; }
     if (worn) rot += d * -6;
+    // 逐格動作（創作者：拆半身晃看不懂在做什麼）：每隻照插圖畫了四格真動作，換格播放；腳底對齊原來的位置
+    const sheet = ART[key.replace("zw", "zs")];
+    if (sheet) {
+      const fps = { run: 8, push: 3.2, crank: 4.5, shovel: 2.6, feed: 2.4 }[act] || 4, fr = Math.floor(now * fps * sp + j * 1.7) % 4;
+      const sh = h * 1.08, sw = sh * (720 / 1024) * H / W, sx = x + w / 2 - sw / 2, sy = y + h - sh;
+      move(b, sx, sy, sw, sh, `background:url(${sheet}) ${(fr * 33.333).toFixed(3)}% 0/400% 100% no-repeat;pointer-events:none;z-index:${zz + 1};${flip ? "transform:scaleX(-1);" : ""}filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+      if (lb && lb.style !== undefined && lb._off !== 1) { move(lb, 0, 0, 0, 0, "display:none"); lb._off = 1; }
+      continue;
+    }
     const img = `background:url(${ART[key]}) center/100% 100% no-repeat;pointer-events:none;`, fl = flip ? "scaleX(-1) " : "", fil = `filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`;
     // 上半身（頭、手、軀幹）：以腰為軸
     move(b, x, y, w, h, `${img}z-index:${zz + 1};clip-path:inset(0 0 40% 0);transform-origin:50% 60%;transform:${fl}translate(${(flip ? -tx : tx).toFixed(1)}px,${ty.toFixed(1)}px) rotate(${(flip ? -rot : rot).toFixed(2)}deg);${fil}`);
