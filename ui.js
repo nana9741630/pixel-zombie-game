@@ -43,7 +43,10 @@ function el(x, y, w, h, style = "", text, press) {
   els.push(b); return b;
 }
 function move(b, x, y, w, h, style) { b.style = pos(x, y, w, h) + style; }
-function clear() { FAR = false; for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
+let noStick = false; // 房車裡不用搖桿，點哪裡走哪裡（創作者要求）
+const RING0 = { x: 0, y: 0, r: 0 };
+function ringTick() { for (const c of having("input/control")) { const r = c["input/control"]; if (r.radius > 0 && !RING0.r) { RING0.x = r.x; RING0.y = r.y; RING0.r = r.radius; } if (noStick) { if (r.radius !== 0) { r.radius = 0; r.x = -5; r.y = -5; } } else if (r.radius === 0 && RING0.r) { r.x = RING0.x; r.y = RING0.y; r.radius = RING0.r; } } }
+function clear() { FAR = false; noStick = false; for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
 const BTN = {
   main: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#4a2f1c;background:#f3e3c3;border:3px solid #6b4423;border-radius:12px;box-shadow:0 4px 0 #6b4423;&:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4423}`,
   hot: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#fff7e6;background:#c8643c;border:3px solid #7a3218;border-radius:12px;box-shadow:0 4px 0 #7a3218;&:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3218}`,
@@ -442,7 +445,7 @@ function pinchTick() {
   pinch = { d, mx, my }; dirty = true;
 }
 // 手指在搖桿上時不算點地板或家具（創作者：沒點床卻去睡、靠近廚房就煮）
-function onStick() { return pointer.touch && Math.hypot(pointer.x - .219 * canvas.width, pointer.y - .863 * canvas.height) < Math.max(95, .26 * canvas.width); }
+function onStick() { return !noStick && pointer.touch && Math.hypot(pointer.x - .219 * canvas.width, pointer.y - .863 * canvas.height) < Math.max(95, .26 * canvas.width); }
 // 自己判斷點擊：手指放開、沒拖動、不在搖桿上、不是兩指，才算點；點到最前面的家具，否則是地板
 let taps = [], tapFloor = null, tapS = null, btnT = -9; // btnT：剛按過按鈕的時間，這次放開不算點地板
 function tapTick() {
@@ -503,6 +506,7 @@ function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + C
 function clampUV(u, v) { return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]; }
 function camper(goal, door, night) {
   if (outside && !sub.startsWith("cook") && sub !== "farm") return campScene(goal, door, night);
+  noStick = true;
   if (sub === "cook") return kitchenScene(goal, night);
   if (sub === "farm") return farmScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
@@ -793,7 +797,7 @@ const DOCK = [
   }, () => false],
   ["shop", 4, "商城", null, () => freeReady(own.story)],
 ];
-const DK = { x: .37, y: .868, w: .6, h: .122 };
+const DK = { x: .42, y: .868, w: .55, h: .122 }; // 右移，讓開左下搖桿（創作者：壓到滑桿）
 function dock() {
   const n = DOCK.length, cw = DK.w / n;
   // 皮革背帶：深褐皮、車縫線、兩頭銅扣
@@ -2738,6 +2742,7 @@ export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
   now += dt; fit();
+  ringTick();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
   shopDeliver(s);
