@@ -170,7 +170,7 @@ const DOCK = [
     return [["🧺 據點管理", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
       ["🎒 背包", () => { sub = "bag"; }],
       ["🗺 出門走走", () => { if (!out) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
-      ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { goU = HATCH.u; goV = Math.min(1, HATCH.v + .12); pending = "hatch"; }]] : [])];
+      ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { [goU, goV] = HATCH.go; view = 0; pending = "hatch"; }]] : [])];
   }],
 ];
 function dock() {
@@ -525,7 +525,6 @@ const SCENE = {
   },
   waking() {
     const room = el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0`);
-    for (const f of FURN) { const [x, y, k] = floorXY(f.u, f.v), w = f.w * k, h = w * f.ar * W / H; el(x - w / 2, y - h, w, h, `background:url(${ART[f.k]}) center bottom/contain no-repeat;z-index:${10 + Math.round(y * 100)}`); }
     const fade = el(0, 0, 1, 1, "z-index:300;background:#000;pointer-events:none");
     let shown = false;
     upd = () => { const t = now - t0; fade.style = pos(0, 0, 1, 1) + `z-index:300;pointer-events:none;background:rgba(0,0,0,${Math.max(0, 1 - t / 2.5)})`; if (!shown && t > 1.6) { shown = true; sfx("birds-chirping-morning-window", .5); dialog("你", "heroWow", LINES.waking); btns[btns.length - 1][1] = () => { heroU = .5; heroV = .55; goU = .5; goV = .55; go("camper"); }; } };
