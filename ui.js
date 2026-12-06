@@ -609,8 +609,6 @@ function diary() {
   el(.085, .135, .735, .745, "z-index:307;background:#efdfbc;border-radius:4px 10px 10px 4px;transform:translate(3px,2.5px)");
   // 這一頁
   const pg = el(.085, .135, .735, .745, `z-index:310;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,rgba(120,80,40,.22),transparent 7%),repeating-linear-gradient(transparent 0 ${px(H * .034 - 1)},rgba(110,140,170,.28) ${px(H * .034 - 1)} ${px(H * .034)}),#fbf1da;box-shadow:inset -10px 0 18px rgba(120,80,40,.12);transform-origin:0 50%;${dDir ? `animation:pgin .45s ease-out both;@keyframes pgin{from{transform:scaleX(.55);filter:brightness(.82)}to{transform:scaleX(1);filter:brightness(1)}}` : ""}`);
-  // 翻走的那張紙
-  if (dDir > 0) el(.085, .135, .735, .745, `z-index:330;pointer-events:none;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#fbf1da,#e8d5ac);transform-origin:0 50%;animation:pgout .45s ease-in both;@keyframes pgout{0%{transform:scaleX(1) skewY(0deg);opacity:1}70%{transform:scaleX(.08) skewY(-6deg);opacity:1}100%{transform:scaleX(0) skewY(-8deg);opacity:0}}`);
   // 線圈
   for (let k = 0; k < 9; k++) el(.062, .175 + k * .078, .055, .024, "z-index:332;pointer-events:none;border-radius:12px;border:3px solid #b9b2a4;border-left-color:#7d776c;border-bottom-color:#8d877b;background:transparent;box-shadow:1px 2px 2px rgba(0,0,0,.35)");
   // 紅色邊線
