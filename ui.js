@@ -30,8 +30,10 @@ function musicFor(step) {
 // ---------- 版面 ----------
 function fit() { const cw = canvas.width, ch = canvas.height; H = Math.min(ch, cw / .5625); W = H * .5625; L = (cw - W) / 2; T = (ch - H) / 2; }
 function pos(x, y, w, h) { return `position:absolute;left:${px(L + x * W)};top:${px(T + y * H)};width:${px(w * W)};height:${px(h * H)};`; }
+// z-index 200 以上是介面：右邊讓出 Spawn 的工具列
+const rail = (x, style) => { const m = /z-index:(\d+)/.exec(style); return m && +m[1] >= 200 && +m[1] < 900 ? `max-width:calc(100vw - env(safe-area-inset-right) - ${px(L + x * W)});` : ""; };
 function el(x, y, w, h, style = "", text, press) {
-  const b = spawn({ style: pos(x, y, w, h) + style, ...(text !== undefined ? { text } : {}), ...(press ? { press: {} } : {}) });
+  const b = spawn({ style: pos(x, y, w, h) + rail(x, style) + style, ...(text !== undefined ? { text } : {}), ...(press ? { press: {} } : {}) });
   els.push(b); return b;
 }
 function move(b, x, y, w, h, style) { b.style = pos(x, y, w, h) + style; }
