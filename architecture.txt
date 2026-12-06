@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 259,
-  "updatedAt": "2026-12-06T17:44:39.296Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠可在大型像素營地圖上拖看，房車外觀、營地採集點的吊肉與喪屍動畫由 art.js 素材及 ui.js 疊繪共同構成，車尾活捉裝置也有輸送帶與追肉感染者畫面。",
+  "basedOnSpecVersion": 266,
+  "updatedAt": "2026-12-06T17:54:09.215Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景；拉遠時營地圖可拖看，房車及營地物件由 art.js 素材與 ui.js 疊繪構成，車尾活捉裝置以整組插圖搭配等角喪屍跑步圖呈現。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效；營地夜間逐盞點火及自己採集時也由 ui.js 播放音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形大營地圖，vanExt/vanShell/vanIso 補出房車外觀；meathook、zwork8、zrun8 分別供吊骨肉、營地勞工八格跑步及車尾喪屍八格跑步動畫使用。"
+    "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形大營地圖，vanExt/vanShell/vanIso 補出房車外觀；rearRig 是車尾吊桿、吊肉與輸送帶整組插圖，zrunBack 是相配的 8 格斜背影跑步動畫。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -42,7 +42,7 @@
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及房車家具擺位，並繪製介面與場景。",
     "ui.js - local STATIONS/GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車；campThings、stationPanel、lootTake 繪製互動並寫回 own.story。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定大型外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拉遠時的拖看位置。",
-    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；RIGS 定義外景三處掛肉鉤位置，車尾及營地喪屍跑步動畫由 step 更新；machine=1 時近景另畫車尾拖桿、木框跑步帶與滾輪。"
+    "ui.js - camper 疊繪 outside、vanExt、vanIso 與 vanShell；RIGS 定義外景三處掛肉鉤位置；車尾拉遠構圖將 ART.rearRig 與 ART.zrunBack 疊繪，近景窗外使用 zrun8 動畫。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -54,10 +54,9 @@
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；購得後 me.owns 供 LOOKS 判斷，選用時寫 story.look。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具及擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
     "ui.js 拉遠營地時讀取一指 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
-    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時 winZ/outZ 動畫使用 ART.meathook、zrun8 或 zwork8 呈現。",
+    "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 拉遠時呈現車頭與車廂外觀，近側牆按鏡頭距離淡化；活捉喪屍時近景用 zrun8，拉遠時用 ART.rearRig 和 ART.zrunBack 組成車尾吊肉／輸送帶畫面。",
     "ui.js RIGS 將外景掛肉點對應到 ART.meathook；zbs 依採集點放置勞工並以 ART.zwork8 八格圖集動畫，zMade 由 zAt 計時且下限為零。",
-    "ui.js campThings 讀 story.cards/invited → 有救回的隊友才顯示對應 ART 房車，未同住者顯示在車旁；點房車開 rvs，點隊友開 bond。",
-    "ui.js 活捉流程把 story.caught 移入車尾並設 story.machine=1 → camper 讀 machine：近景畫車尾拖桿與運轉輸送帶、遠景窗外吊肉並用 ART.zrun8 畫朝車頭追肉的背影；行車時間推進 mstart，滿時 machine=2 可領燃油罐。"
+    "ui.js campThings 讀 story.cards/invited → 有救回的隊友才顯示對應 ART 房車，未同住者顯示在車旁；點房車開 rvs，點隊友開 bond。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -76,7 +75,7 @@
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；MAP 的 -960/-480/3840 範圍須與 2880 方形 outside 圖及 OUTV/OUTX/OUTY 縮放一致，vanExt/vanShell 疊圖也依 VAN 原點定位。",
-    "營地採集點 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 的索引與外景座標需對應吊肉鉤及勞工位置，zwork8/zrun8 為 8 欄跑步圖集，HUMAN() 共用身高尺，story.zAt/zBorn 以 absMin 分鐘計時；車尾輸送帶只在 machine=1 且 CAM.z<3.95 的近景繪製，位置依 F、FA、FB 投影，窗外吊肉追跑場景用 zrun8。"
+    "營地採集點 STATIONS 順序對應 campN/zSt/zAt/zBorn 四格及 heroGather/zwork 圖集欄；RIGS 的索引與外景座標需對應吊肉鉤及勞工位置，zwork8/zrun8 為 8 欄動畫，HUMAN() 共用身高尺，story.zAt/zBorn 以 absMin 分鐘計時；車尾拉遠畫面以 rearRig 對位並疊 zrunBack，近景窗外吊肉追跑仍用 zrun8。"
   ],
-  "basedOnManifest": "05d7d7bdda0474e7663811e53002206b18afe4584a19ec87d7ce392b5996c022"
+  "basedOnManifest": "75bdd03b2bf75d6ccbb3ad65875c5d486072835298942a22c640b74746df1d14"
 }
