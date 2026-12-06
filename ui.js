@@ -90,10 +90,10 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 const FX = [.15, .7], FY = [.29, .53];
 const FURN = [
   { k: "bed", img: "furnBed", w: .22, ar: 485 / 312, def: [.12, .3], label: "🛏 床" },
-  { k: "kitchen", img: "furnKitchen", w: .3, ar: 461 / 442, def: [.86, .22], label: "🍲 小廚房" },
+  { k: "kitchen", img: "furnKitchen", w: .3, ar: 461 / 442, def: [.8, .22], label: "🍲 小廚房" },
   { k: "plants", img: "furnPlants", w: .28, ar: 460 / 431, def: [.15, .68], label: "🌱 種植架" },
-  { k: "chair", img: "furnChair", w: .25, ar: 469 / 400, def: [.85, .58], label: "📖 藤椅" },
-  { k: "basket", img: "furnBasket", w: .17, ar: 453 / 319, def: [.86, .86], label: "🧺 物資籃" },
+  { k: "chair", img: "furnChair", w: .25, ar: 469 / 400, def: [.8, .56], label: "📖 藤椅" },
+  { k: "basket", img: "furnBasket", w: .17, ar: 453 / 319, def: [.84, .84], label: "🧺 物資籃" },
 ];
 const HATCH = { go: [.5, .9] };
 function furnUV(s, i) { if (!s.furnOn) return FURN[i].def; return [s.furn[i * 2] / 255, s.furn[i * 2 + 1] / 255]; }
