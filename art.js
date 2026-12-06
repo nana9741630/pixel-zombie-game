@@ -58,7 +58,7 @@ export const ART = {
   lineCrank: "cdn/value.fc32cc204681ca2c6cb44f6809bd1793d12990a87fd373902dc3097a43601f83.png", // 擰布機曲柄（原圖 1222,528 起，211x215），繞軸 (1232,552) 轉
   compDisc: "cdn/value.8f62678ed006c857e1fd5b483b100c8fd37b279e51109dbb49053a4d0a212fb1.png", // 堆肥滾桶輪輻（圓，壓回橢圓 rx140 ry205，中心 655,445）
   compFront: "cdn/value.f9f5c9953fda8e7d26ba52e8c4fbe7c48c2b79ab6f727618ac64fd724182bd70.png", // 堆肥滾桶前面的支架、軸心、推桿（585,192 起，710x577），蓋在轉的輪輻上
-  zacts: "cdn/value.f3b2757d4c0c3cf3b5dbc436fb2442c2c0a14106180d6b123c640d17ee8db832.png", // 喪屍勞工 8x4 工作動作：列＝推桿／搖曲柄／剷料／餵布，欄＝八格（面向左）
+  zacts: "cdn/value.35bb30bcabea6e86140c5145fa86968359b579202866687710d7be4fed06cc3c.png", // 推桿列的直柱擦掉； 喪屍勞工 8x4 工作動作：列＝推桿／搖曲柄／剷料／餵布，欄＝八格（面向左）
   zwork8: "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png", // 喪屍勞工 8x4：列＝格子衫／吊帶褲／圍裙／帽T，欄＝八格跑步（面向左，伸手搆肉）
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
   zrun8: "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png", // 車尾喪屍 8x2：上排面向鏡頭伸手搆肉跑、下排背影，欄＝八格跑步（創作者：動畫做精緻）
