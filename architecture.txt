@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 72,
-  "updatedAt": "2026-12-06T04:40:30.191Z",
-  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js renders and runs gameplay, using story.js for progression and simulation data and art.js for artwork.",
+  "basedOnSpecVersion": 79,
+  "updatedAt": "2026-12-06T04:48:38.678Z",
+  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js renders and runs gameplay, using story.js for progression and simulation data and art.js for artwork. The map and free-driving routes can also be opened at night.",
   "scriptPaths": [],
   "places": [],
   "roots": [
     "world.yml - tool order is lib/sound, ui, rewards; ui.js writes traveler outcomes before rewards.js checks them.",
     "traveler.yml - makes one traveler per player with story: {}; progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, travel, encounters, vehicle-tail/mill and night defense.",
+    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, travel, encounters, vehicle-tail/mill and night defense; map entry is available from the dayhub and prep screen, including at night.",
     "art.js - exports ART, imported by ui.js for locally drawn story, camper, map, road, zombie and basement artwork; ART.vanRear is used for the rear-view driving scene, with sprite 8 fallback."
   ],
   "shared": [
@@ -40,8 +40,8 @@
     "ui.js reads story.here and story.visited → mapScene shows place/visit status; placeScene dispatches by place kind/site.",
     "ui.js reads/writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
     "ui.js mapScene selects a destination and creates mapTrip with route and HORDES encounters → chaseScene renders the rear-view road and resolves groups; completion writes story.here/minute and updates mill timing.",
-    "ui.js chaseScene reads pointer swipes, s.move and ◀/▶ presses → changes its local three-lane TR.run.lane; held 💨 衝撞 spends/refills local TR.run.gas and boosts collision outcomes.",
-    "ui.js chaseScene uses dusk time to draw darkness, headlight beam and enemy red eyes → detects matching-lane collisions; boosted hits add kills/gold and clearing a pack adds RAM.metal to story.items[1] and RAM.gold, while missed boosts reduce story.energy.",
+    "ui.js chaseScene reads ◀/▶ presses to change local TR.run.lane; holding 💨 衝撞 spends/refills TR.run.gas and boosts collision outcomes, and dragging left/right while holding it also changes lanes.",
+    "ui.js chaseScene uses dusk time to draw darkness, headlight beam and enemy red eyes → detects matching-lane collisions; boosted hits add kills/gold and clearing a pack adds RAM.metal to story.items[1] and RAM.gold, while missed boosts reduce energy.",
     "ui.js brawl/roadFight uses BRAWL → taps damage enemies and timely defense counters; road fights resolve to loot or story.caught for capture; capture/machine state feeds the vehicle-tail fuel cycle."
   ],
   "behaviorFamilies": [
@@ -50,7 +50,7 @@
     "story.js KINDS - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds later enemy types.",
     "story.js BOND and ui.js bondPanel/rvsPanel - police, chef and engineer share heart/talk/gift/invite behavior but differ in preferred gifts and dialogue; hearts boost their lane tower.",
     "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows the warning and waives energy loss, while road fights allow multiple enemies and capture-or-loot.",
-    "story.js HORDES and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across three lanes, some hop into the player's lane, and boost collisions smash them while missed boosts cost energy.",
+    "story.js HORDES and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across three lanes, some hop into the player's lane, and boost collisions smash them while missed boosts can injure the traveler.",
     "story.js MILL and ui.js basementScene/vehicle-tail display - one captured zombie runs after bait while machine state distinguishes empty, producing and ready, yielding one fuel can per run; running state is also shown tied behind the van.",
     "story.js DRIVE and ui.js driveScene - free-driving zombies wander and approach the van; speed determines whether collision knocks them away for rewards or they damage energy."
   ],
@@ -60,8 +60,8 @@
     "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose player === me, not share story between players.",
     "story.js ITEMS order indexes items/got arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes here, visited bits, ROADS endpoints and ROADSIDE frames; keep indices aligned.",
-    "Morning's start-today action sets story.read and enters dayhub; keep this transition distinct from opening the diary. On due-rescue days, the camper's map button is available before minute 1020.",
-    "Keep lesson bits (1 combat lesson, 2 first fuel claim, 4 basement intro), invited bits (0 police, 1 chef, 2 engineer), and machine states (0 empty, 1 running, 2 ready) aligned with ui.js. TR.run's lane/gas/lighting are local driving state; preserve three lanes, held-to-boost gas depletion/refill and night thresholds (16:00 dim, 16:30 headlights)."
+    "The camper map entry is available during evening/night and prep; mapScene no longer blocks late departures, and free driving also has no dusk cutoff. The map HUD advises returning by 18:00 for defense.",
+    "Keep lesson bits (1 combat lesson, 2 first fuel claim, 4 basement intro), invited bits (0 police, 1 chef, 2 engineer), and machine states (0 empty, 1 running, 2 ready) aligned with ui.js. Chase controls are bottom ◀/衝撞/▶ buttons; hold 衝撞 and drag horizontally for one-hand lane changes."
   ],
-  "basedOnManifest": "402ce5fb53099ec08ade4870899990603f469017f5576c9b1e3df98dd5fd6e73"
+  "basedOnManifest": "372b65ff473a841d03dd6bb864b79c641510dc2bedcaa638fb9e907403b40d61"
 }
