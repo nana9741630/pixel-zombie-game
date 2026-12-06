@@ -1,0 +1,27 @@
+// 美術：大多是創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的原圖，其餘照它的畫風補畫。
+export const ART = {
+  room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
+  room180: "cdn/value.36a5d71e1872ebbd0a9fe646b012af2bf629073c3d9154ffb04fef28d0ac4f16.webp", // 房車 對向 (room-180)
+  bed: "cdn/value.49b94c934bc314e1800a137b1c028198bdb7255097cbfc7afd6a7dec9cf685dd.webp",
+  basket: "cdn/value.3ec4e67c2f932f4945b33497bb9cc45405139f54c13b1b048e1566f42755f436.webp",
+  chair: "cdn/value.ee6a3a5be8365e61b99ff7b7ad9ac40518effefd98c92e89586f29ea98c04085.webp",
+  kitchen: "cdn/value.4f9434f238259ced8917535dabe7d176033c174a261131515599179a0b0e1a93.webp",
+  plants: "cdn/value.a1b096bdfb99ad428adf0046b0c3b1138e33a18574bd2f26bae00d6620b64c8f.webp",
+  hero: "cdn/value.b5240b49f4f3eafff4e82448c2f3234c19818797accf5b5369ed38e362bc53ee.webp",    // 6 欄 5 列側面走路
+  faces: "cdn/value.4603261fafe6458de4517e34d7710e3e2553935e08c8f467b4462ceb2f5aeed7.webp",   // 6 欄 3 列表情
+  dog: "cdn/value.a1c1b808e80e1e81e61deed3bf8ebb33e915fe82a398a8312725ed30567f5b48.webp",
+  items: "cdn/value.78d9948c4125073a62465f21bf56e7aa40193ad55d28c1aeefad3b37167f3c23.webp",   // 4x4 物資
+  road: "cdn/value.03e10e2bb30e6d9574d2807c4fc5f3fc15482186d9768654c13523b2d7dfbd9c.webp",
+  woods: "cdn/value.ef1f33951fbf28912d0eb28b995e5202b55a62ff92cbb3babb510e7dca7ab5f8.webp",
+  cg: "cdn/value.8c742412402a0674abbe5394904aa5df55bbc3daf1d38f7222453845ad5cc53f.webp",
+  alley: "cdn/value.4caa8dce9ca82ab4b2a2f596fff5b480b649d151c0c447e1168eb7e50ebe774b.png",
+  shop: "cdn/value.100d0dbd3f85a26d20cd6cf8120fcce13a702c94689ca5be91a4f65c409a0b19.png",
+  store: "cdn/value.cea903f9544db031a270bf1d10caefa573dea65f9b6336a4f06bec2f422d5d76.png",
+  night: "cdn/value.158df0ad493541ef56f0be3d6c1f6788465502605223af045fb5cf56cf566552.png",
+  zombie: "cdn/value.4b9ebac9aaac3959a1a605d6dc0f6dde6a1415eb115eac3a47a6453e86b617b3.png",   // 4 格走路
+  crossbow: "cdn/value.d5aa43ded4920e598dd21925bcaf358819f6d88b953f3a69b915bd44ce5125fb.png",
+  police: "cdn/value.ee391faea9509710ac6e9b6548dda6c9199ecd840e6ceec3d4dcdc64d2d8ab1c.webp",
+  chef: "cdn/value.e3753fc0e618f8cdc24149005c81ecb12b02eb040616f748baf46a4abfe1f2e1.webp",
+  engineer: "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp",
+  girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
+};
