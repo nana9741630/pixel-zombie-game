@@ -23,6 +23,8 @@ export const schema = {
   qDay: "u8", qk: "u16", qn: "u8[3]", qd: "u8", qo: "u16", qOpen: "bool",
   // 商城：paid 每個付費禮包已發過幾次（對照 me.owns）、freeE／freeS 免費體力／種子最後領的是第幾日
   paid: "u8[8]", freeE: "u8", freeS: "u8",
+  // 菜譜研發：rcp 解鎖的新菜（位元，DISHES 序）、rHint 每道菜被提示到第幾條、rNote 研究筆記（失敗累積）、chefDay 廚師最後給提示的日子、dish 做好的新菜數量
+  rcp: "u16", rHint: "u8[8]", rNote: "u8", chefDay: "u8", dish: "u8[8]",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -157,6 +159,18 @@ export const DRIVE = { zombies: 18, accel: .55, max: .15, boostMax: .26, boost: 
 // 火候料理：雛形 content/recipes.js 的 COOKING_STEPS／COOKING_RULES。蘿蔔湯多一碗、喝一碗體力 +25（雛形 mealHint）、煮一次 20 分（我的）
 export const COOK = { steps: [{ name: "下鍋", center: .32, speed: .48 }, { name: "慢燉", center: .67, speed: .57 }, { name: "收火", center: .48, speed: .66 }], tol: .2, perfect: 85, good: 55, eat: 25, minutes: 20,
   recipes: [{ name: "蔬菜湯", need: [[3, 2]] }, { name: "蘿蔔湯", need: [[3, 2], [7, 1]], bonus: 1 }] };
+// 菜譜研發（我的設計與數字）：材料 0 木材 3 蘿蔔 4 藥草 6 罐頭 7 飲用水。自己試做：材料完全對上一道沒解鎖的菜就解鎖；
+// 失敗扣每種材料各 1、記一筆研究筆記，滿 NOTES 筆揭開最接近那道的一條提示（慢）。廚師救回後每天能問一次：直接多一條提示。
+// 提示等級：1..材料數 依序揭開材料種類，再一級揭開份量。之後更新菜譜就往 DISHES 後面加（最多 8 道，順序別改）
+export const LAB = { pantry: [3, 4, 6, 7, 0], max: 5, minutes: 15, notes: 3 };
+export const DISHES = [
+  { name: "藥草茶", need: [[4, 1], [7, 1]], eat: 20, ic: "🍵", line: "淡淡的苦，喝完腦袋清醒多了。" },
+  { name: "營火烤蘿蔔", need: [[3, 1], [0, 1]], eat: 18, ic: "🍠", line: "外皮焦香，裡面甜得冒煙。" },
+  { name: "草本蘿蔔湯", need: [[3, 2], [4, 1]], eat: 32, ic: "🥣", line: "藥草把蘿蔔的甜吊了出來。" },
+  { name: "罐頭雜燴粥", need: [[6, 2], [7, 1]], eat: 30, ic: "🍚", line: "一鍋糊糊，卻是末日裡最像家的味道。" },
+  { name: "罐頭燉菜", need: [[6, 1], [3, 1], [7, 1]], eat: 38, ic: "🍲", line: "罐頭肉配蘿蔔燉軟，廚師會點頭的那種。" },
+  { name: "營火藥膳鍋", need: [[4, 2], [6, 1], [7, 1]], eat: 50, ic: "♨", line: "滿車都是藥香，連鬼狗都飄過來聞。" },
+];
 // 種田（我的設計與數字）：播種 → 澆水才開始長 → 時間到收成。時間用遊戲分鐘，睡一覺約 600 分。收成會還 1～2 顆種子
 export const FARM = { init: [3, 2, 1], act: 5, crops: [
   { name: "蘿蔔", item: 3, grow: 360, yield: [2, 3] },
