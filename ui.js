@@ -109,7 +109,7 @@ function camper(goal, door, night) {
     const [x, y, k] = floorXY(HATCH.u, HATCH.v), w = .2 * k, h = w * .45 * W / H, open = s0.day >= MILL.unlockDay, call = open && (s0.caught || s0.machine === 2);
     const b = el(x - w / 2, y - h / 2, w, h, `background:repeating-linear-gradient(90deg,#7a5232 0 18%,#5e3d24 18% 20%);border:3px solid #3b2516;border-radius:6px;box-shadow:inset 0 0 0 2px #a07a4a,0 3px 0 rgba(0,0,0,.35);z-index:${9 + Math.round(y * 100)};${night ? "filter:brightness(.6) hue-rotate(200deg) saturate(.7);" : ""}${call ? "animation:hcall 1s ease-in-out infinite;@keyframes hcall{50%{box-shadow:0 0 0 4px #ffd27a,0 0 18px #ffb340}}" : ""}&:active{filter:brightness(1.25)}`, undefined, true);
     btns.push([b, () => { goU = HATCH.u; goV = Math.min(1, HATCH.v + .12); pending = "hatch"; }]);
-    el(x - .1, y + h / 2 + .002, .2, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.85);border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${call ? "#ffd27a" : "#fff3d6"};z-index:${10 + Math.round(y * 100)};pointer-events:none`, open ? (call ? "地下室 ❗" : "地下室・下樓") : "地下室・🔒");
+    el(x - .1, y + h / 2 + .002, .2, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.85);border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${call ? "#ffd27a" : "#fff3d6"};z-index:${10 + Math.round(y * 100)};pointer-events:none`, open ? (call ? "🚐 車尾 ❗" : "🚐 車尾") : "車尾・🔒");
   }
   const hero = el(0, 0, .1, .1, "", undefined);
   let pet = null;
@@ -152,8 +152,8 @@ function act(k) {
   const s = own.story, n = STEPS[s.step];
   sfx("wooden-floor-creak-soft", .4);
   if (k === "hatch") {
-    if (s.day < MILL.unlockDay) toast("艙門鎖著。手帳說：第二章才打得開。");
-    else { upstairs = n; sfx("wooden-trapdoor-creak-open", .7); go("basement"); }
+    if (s.day < MILL.unlockDay) toast("車尾的吊肉桿還沒裝好。手帳說：第二章才開放。");
+    else { upstairs = n; sfx("car-door-close-thunk", .6); go("basement"); }
   }
   else if (k === "chair") { sub = "diary"; dirty = true; }
   else if (k === "basket") { sub = n === "prep" ? "supplies" : "bag"; dirty = true; }
@@ -354,7 +354,7 @@ function rescueDue(s) { if (s.day !== 3 && s.day !== 5) return 0; const missing 
 const mainName = (s) => CARDS[s.pick - 1].name;
 const DIARY = {
   1: () => [["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"], ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"]],
-  2: () => [["高", "#b8432c", "今晚仍需留意防線", "數量比昨晚多。木材可以加固防線。"], ["中", "#b8862c", "地下室的艙門打開了", "活捉一隻感染者帶回來，牠能踩跑步機幫你產汽油。"], ["低", "#5b7a4a", "第 3 日・超市被洗劫", "明天雜貨店的罐頭會被搬空。另一個人也會出事。"]],
+  2: () => [["高", "#b8432c", "今晚仍需留意防線", "數量比昨晚多。木材可以加固防線。"], ["中", "#b8862c", "車尾的吊肉桿裝好了", "活捉一隻感染者綁在車尾，牠追著肉跑就能幫你產汽油。"], ["低", "#5b7a4a", "第 3 日・超市被洗劫", "明天雜貨店的罐頭會被搬空。另一個人也會出事。"]],
   3: () => [["高", "#b8432c", "今晚出現疾跑者", "黃色的感染者，跑得比別人快。"], ["中", "#b8862c", "第 3 日・超市被洗劫", "罐頭價格 ×3，雜貨店今天找不到罐頭。"], ["低", "#5b7a4a", "16:00 又有人會被咬", "狗店長替你留了血清。這次別遲到。"]],
   4: () => [["高", "#b8432c", "今晚出現跳躍者", "紫色的感染者會一口氣跳過一段路。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "明天下雨，今天能囤就囤。"], ["低", "#5b7a4a", "「別去那間藥局。」", "這行字又出現了，筆跡比上次更深。"]],
   5: () => [["高", "#b8432c", "今晚出現沼氣者", "綠色的感染者，打在防線上特別痛。"], ["中", "#b8862c", "雨後藥局缺貨", "繃帶價格 ×3，雜貨店今天找不到繃帶。"], ["低", "#5b7a4a", "16:00 最後一個人", "三個人都救回來，房車就滿了。"]],
@@ -893,15 +893,15 @@ function chaseScene() {
       let z = t.at - R.cam; if (z < 1) { t.at += 72; t.d = 1.5 + Math.random() * 1.2; z = t.at - R.cam; }
       const b = tb[i]; if (z > CH.far) { b.style = "display:none"; return; }
       const y = yOf(z), hw = hwOf(z), x = cxOf(z) + t.side * t.d * hw, h = (t.f === 9 ? .75 : .45) * hw * 1.4, w = h * H / W;
-      move(b, x - w / 2, y - h, w, h, spr(t.f) + `z-index:${100 + Math.round((CH.far - z) * 4)};pointer-events:none;${late ? "filter:brightness(.6);" : ""}`);
+      move(b, x - w / 2, y - h, w, h, spr(t.f) + `z-index:${100 + Math.round((CH.far - z) * 1.2)};pointer-events:none;${late ? "filter:brightness(.6);" : ""}`);
     });
     // 途經的地點
     for (const e of evs) {
       const z = e.prog * R.Lt - R.cam;
       if (z < 1.2 || z > CH.far) { e.b.style = "display:none"; e.tag.style = "display:none"; continue; }
       const y = yOf(z), hw = hwOf(z), x = cxOf(z) + (e.i === dest ? 0 : 1.9) * hw, h = 1.1 * hw * 1.4, w = h * H / W;
-      move(e.b, x - w / 2, y - h, w, h, spr(ROADSIDE[e.i]) + `z-index:${100 + Math.round((CH.far - z) * 4)};pointer-events:none`);
-      move(e.tag, x - .15, y - h - .035, .3, .03, `display:flex;align-items:center;justify-content:center;background:${e.i === dest ? "#c8643c" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:6px;font:800 ${fs(.6)} sans-serif;z-index:${101 + Math.round((CH.far - z) * 4)};pointer-events:none`);
+      move(e.b, x - w / 2, y - h, w, h, spr(ROADSIDE[e.i]) + `z-index:${100 + Math.round((CH.far - z) * 1.2)};pointer-events:none`);
+      move(e.tag, x - .15, y - h - .035, .3, .03, `display:flex;align-items:center;justify-content:center;background:${e.i === dest ? "#c8643c" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:6px;font:800 ${fs(.6)} sans-serif;z-index:${101 + Math.round((CH.far - z) * 1.2)};pointer-events:none`);
     }
     // 感染者
     let near = false;
@@ -912,8 +912,8 @@ function chaseScene() {
       if (!o.done && z < 22 && Math.abs(o.ox - R.px) < .6) near = true;
       if (!o.done && z < 2.9 && z > 1.6 && Math.abs(o.ox - R.px) < .3) { if (R.boost > 0) smash(o); else grab(o); if (o.done === 1) { b.style = "display:none"; if (eyes[i]) eyes[i].style = "display:none"; return; } }
       const y = yOf(z), hw = hwOf(z), x = cxOf(z) + o.ox * hw, h = .6 * hw * 1.4, gone = o.done === 2;
-      zombieAt(b, x, y, h, Math.floor(o.wob * 5 + o.f) % 4, `z-index:${100 + Math.round((CH.far - z) * 4)};${o.ox > R.px ? "transform:scaleX(-1);" : ""}filter:${gone ? "brightness(.7) sepia(.4)" : "drop-shadow(0 3px 2px rgba(0,0,0,.4))" + (z < 22 && Math.abs(o.ox - R.px) < .6 ? " drop-shadow(0 0 5px #ff3a20)" : "")}${late ? " brightness(.75)" : ""}`);
-      if (eyes[i]) { const ew = Math.max(.012, h * .35 * W / H); move(eyes[i], x - ew / 2, y - h * .86, ew, ew * .4 * W / H, gone ? "display:none" : `background:radial-gradient(circle at 25% 50%,#ff4a2a 0 18%,transparent 30%),radial-gradient(circle at 75% 50%,#ff4a2a 0 18%,transparent 30%);z-index:605;pointer-events:none;filter:drop-shadow(0 0 3px #ff2a10);opacity:${.6 + .4 * Math.sin(o.wob * 3 + i)}`); }
+      zombieAt(b, x, y, h, Math.floor(o.wob * 5 + o.f) % 4, `z-index:${100 + Math.round((CH.far - z) * 1.2)};${o.ox > R.px ? "transform:scaleX(-1);" : ""}filter:${gone ? "brightness(.7) sepia(.4)" : "drop-shadow(0 3px 2px rgba(0,0,0,.4))" + (z < 22 && Math.abs(o.ox - R.px) < .6 ? " drop-shadow(0 0 5px #ff3a20)" : "")}${late ? " brightness(.75)" : ""}`);
+      if (eyes[i]) { const ew = Math.max(.012, h * .35 * W / H); move(eyes[i], x - ew / 2, y - h * .86, ew, ew * .4 * W / H, gone ? "display:none" : `background:radial-gradient(circle at 25% 50%,#ff4a2a 0 18%,transparent 30%),radial-gradient(circle at 75% 50%,#ff4a2a 0 18%,transparent 30%);z-index:195;pointer-events:none;filter:drop-shadow(0 0 3px #ff2a10);opacity:${.6 + .4 * Math.sin(o.wob * 3 + i)}`); }
     });
     // 房車（從後面看）
     const vw = .44, vh = vw * W / H, tilt = steer * 6, bob = Math.abs(Math.sin(now * 15)) * .004 * (R.sp / CH.base), sh = flashT > 0 ? Math.sin(now * 60) * .006 : 0;
@@ -922,9 +922,9 @@ function chaseScene() {
     move(dust, .5 - vw * .6, .86, vw * 1.2, .07, R.boost > 0 || off ? `background:radial-gradient(ellipse,rgba(230,210,170,${R.boost > 0 ? .75 : .5}),transparent 70%);z-index:901;pointer-events:none;transform:scale(${1 + .15 * Math.sin(now * 30)})` : "display:none");
     if (lights) { // 夜路：四周黑，車燈往前照出一個光區
       const bx = 50 + steer * 7 + R.curve * 5, ly = (vy + vh * .45) * 100, a = .78 + .17 * nk, fl = Math.random() < .015 ? .5 : 0;
-      dark.style = pos(0, 0, 1, 1) + `background:radial-gradient(ellipse 30% 21% at ${bx}% 61%,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 42%,rgba(4,6,22,${a * .8}) 78%,rgba(2,3,14,${a}) 100%);z-index:600;pointer-events:none`;
-      beam.style = pos(0, 0, 1, 1) + `background:linear-gradient(rgba(255,236,170,0) 40%,rgba(255,236,170,${.2 - fl * .3 + (R.boost > 0 ? .08 : 0)}) 85%);clip-path:polygon(${bx - 9}% ${ly}%,${bx + 9}% ${ly}%,${bx + 30}% 44%,${bx - 30}% 44%);z-index:601;pointer-events:none`;
-      move(tailL, vx, vy + vh * .5, vw, vh * .3, `background:radial-gradient(circle at 14% 50%,rgba(255,40,30,.95) 0 6%,rgba(255,40,30,.35) 14%,transparent 26%),radial-gradient(circle at 86% 50%,rgba(255,40,30,.95) 0 6%,rgba(255,40,30,.35) 14%,transparent 26%);z-index:905;pointer-events:none;transform:rotate(${tilt}deg)`);
+      dark.style = pos(0, 0, 1, 1) + `background:radial-gradient(ellipse 30% 21% at ${bx}% 61%,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 42%,rgba(4,6,22,${a * .8}) 78%,rgba(2,3,14,${a}) 100%);z-index:192;pointer-events:none`;
+      beam.style = pos(0, 0, 1, 1) + `background:linear-gradient(rgba(255,236,170,0) 40%,rgba(255,236,170,${.2 - fl * .3 + (R.boost > 0 ? .08 : 0)}) 85%);clip-path:polygon(${bx - 9}% ${ly}%,${bx + 9}% ${ly}%,${bx + 30}% 44%,${bx - 30}% 44%);z-index:193;pointer-events:none`;
+      const tr = px(W * vw * .07); move(tailL, vx, vy + vh * .58, vw, vh * .22, `background:radial-gradient(circle ${tr} at 15% 50%,rgba(255,60,40,.95),rgba(255,40,30,.35) 45%,transparent),radial-gradient(circle ${tr} at 85% 50%,rgba(255,60,40,.95),rgba(255,40,30,.35) 45%,transparent);z-index:905;pointer-events:none;transform:rotate(${tilt}deg)`);
     }
     if (s.machine === 1) { // 車尾：活捉的感染者追著吊肉跑
       const sw = Math.sin(now * 12) * .01;
@@ -1107,15 +1107,15 @@ function fightLesson() {
 }
 
 function captureReason(s) {
-  if (s.day < MILL.unlockDay) return "地下室還鎖著：第二章才開放";
-  if (s.caught || s.machine) return "跑步機只容得下一隻";
+  if (s.day < MILL.unlockDay) return "車尾的吊肉桿還沒裝好：第二章才開放";
+  if (s.caught || s.machine) return "車尾只綁得下一隻";
   return "";
 }
 function millGoal(s) {
   if (s.day < MILL.unlockDay || (s.lesson & 2)) return "";
-  if (s.machine === 2) return "地下室：汽油好了，下去領";
+  if (s.machine === 2) return "車尾汽油裝滿了：點「🚐 車尾」領";
   if (s.machine === 1) return "車尾的感染者追著肉跑：開車出門跑更快";
-  if (s.caught) return "帶回了感染者：點地板艙門下地下室，把牠綁到車尾";
+  if (s.caught) return "後車廂有一隻感染者：點「🚐 車尾」把牠綁上去";
   return "村外公路：打倒感染者，選「活捉」";
 }
 function ripen(s) { if (s.machine === 1 && (s.day > s.mday || s.minute >= s.mstart + MILL.minutes)) s.machine = 2; }
@@ -1152,49 +1152,76 @@ function downedChoice(s, bit, back) {
     for (let j = 0; j < 13; j++) s.items[j] += s.got[j]; s.gold += 15; sfx("coins-and-wood-reward-jingle", .7);
     finish(`收拾乾淨了。\n撿到：${s.got.map((n, j) => n ? ITEMS[j] + " +" + n : "").filter(Boolean).join("、")}、金幣 +15`);
   });
-  card(.52, "活捉", "帶回地下室", reason || "放棄這批戰利品\n牠能踩跑步機產汽油", "🪢", !reason, () => {
-    s.visited |= bit; s.minute = Math.min(1070, s.minute + 40); fightKey = ""; s.caught = 1; sfx("rope-tying-tight-pull", .8); haptic("heavy");
-    finish("你用繩子把牠捆得結結實實，塞進房車後車廂。牠還在低吼。\n回營地，從房車地板的艙門下地下室。");
+  card(.52, "活捉", "綁上車尾", reason || "放棄這批戰利品\n牠追著吊肉跑就產汽油", "🪢", !reason, () => {
+    s.visited |= bit; s.minute = Math.min(1070, s.minute + 40); fightKey = ""; s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("rope-tying-tight-pull", .8); sfx("chain-rattle-metal-clank", .6); haptic("heavy");
+    finish("你把牠綁在房車車尾，桿子前吊一塊肉。牠盯著肉低吼，腳已經開始動了。\n開車時牠跑得更起勁。跑滿 60 分鐘，回房車點「🚐 車尾」領汽油。");
   });
   if (reason) el(.06, .82, .88, .04, `font:700 ${fs(.72)} sans-serif;color:#ffd99a;text-align:center;text-shadow:0 2px 3px #000;z-index:20`, `活捉：${reason}`);
 }
 
-// ---------- 地下室：跑步機產汽油（雛形 fuel-trial：一台、一隻、60 分鐘一桶）----------
+// ---------- 車尾：活捉的感染者綁在房車後面，追著吊肉跑，帶動發電機產汽油（60 分鐘一桶）----------
 function basementScene() {
   const s = own.story; ripen(s);
   const who = PICK[s.pick] || "engineer", name = s.pick ? CARDS[s.pick - 1].name : "隊友";
-  bg(ART.basement);
-  const lamp = el(.62, .08, .34, .22, "z-index:2;pointer-events:none");
-  hud(s.machine === 1 ? `車尾的感染者追著肉跑（${hhmm(s.mstart)} 綁上）` : "地下室");
-  const z = el(0, 0, .1, .1, "");
-  const drip = el(0, 0, .03, .02, "");
-  const belt = el(.17, .43, .32, .16, "z-index:3;pointer-events:none");
+  const late = s.minute >= 1020;
+  el(0, 0, 1, .42, `background:${late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)"};z-index:0`);
+  el(0, .34, 1, .1, `background:radial-gradient(ellipse 22% 100% at 20% 100%,#4e7a4a 60%,transparent 62%),radial-gradient(ellipse 30% 90% at 75% 100%,#5d8a55 60%,transparent 62%);z-index:1;${late ? "filter:brightness(.6);" : ""}`);
+  el(0, .42, 1, .58, `background:linear-gradient(#7fa85a,#6a9548);z-index:1;${late ? "filter:brightness(.6);" : ""}`);
+  el(0, .42, 1, .58, `background:linear-gradient(#8a847c,#6e6861);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);z-index:2;${late ? "filter:brightness(.6);" : ""}`);
+  const lane = el(0, .42, 1, .58, "");
+  [[.04, .3, .3], [.78, .29, .32], [.15, .36, .18], [.66, .35, .2]].forEach(([x, y, h]) => el(x, y, h * H / W, h, spr(9) + `z-index:3;pointer-events:none;${late ? "filter:brightness(.6);" : ""}`));
+  hud(s.machine === 1 ? `車尾的感染者追著肉跑（${hhmm(s.mstart)} 綁上）` : s.machine === 2 ? "車尾：汽油裝滿了！" : "房車車尾");
+  const vw = .64, vh = vw * W / H, vx = .5 - vw / 2, vy = .2;
+  el(vx, vy, vw, vh, `background:url(${ART.vanRear}) center bottom/contain no-repeat;z-index:10;filter:drop-shadow(0 10px 6px rgba(0,0,0,.45))`);
+  // 發電機與油量表（掛在保險桿上）
+  const genX = .5 + vw * .22, genY = vy + vh * .78;
+  el(genX - .06, genY, .12, .07, "background:linear-gradient(#5a6066,#3a4046);border:3px solid #23272b;border-radius:8px;z-index:12;box-shadow:inset 0 0 0 2px #7a8288");
+  const gauge = el(0, 0, .1, .1, "");
+  const fan = el(genX - .045, genY + .008, .03, .03 * W / H, "");
+  // 吊肉桿：從車頂往後伸出來，肉吊在前面
+  const rodY = vy + vh * .18;
+  el(.5 - .01, rodY, .02, .26, "background:linear-gradient(90deg,#7a5232,#5b3a22);border-radius:4px;z-index:13;transform:rotate(-14deg);transform-origin:top center;box-shadow:0 3px 3px rgba(0,0,0,.3)");
+  const string = el(0, 0, .1, .1, ""), meat = el(0, 0, .1, .1, "");
+  const rope = el(0, 0, .1, .1, ""), z = el(0, 0, .1, .1, ""), sweat = el(0, 0, .1, .1, "");
   // 下方面板
   el(.04, .7, .92, .28, "background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;z-index:300");
-  const st = s.machine === 2 ? "✅ 可領取：燃油罐 ×1 裝滿了" : s.machine === 1 ? `⛽ 車尾追肉中：${Math.max(0, s.mstart + MILL.minutes - s.minute)} 分後裝滿` : s.caught ? "🪢 後車廂捆著一隻感染者" : "⚙ 跑步機空著";
+  const left = Math.max(0, s.mstart + MILL.minutes - s.minute);
+  const st = s.machine === 2 ? "✅ 燃油罐 ×1 裝滿了，可以領" : s.machine === 1 ? `⛽ 追肉中：再 ${left} 分鐘裝滿` : s.caught ? "🪢 後車廂捆著一隻感染者" : "⚙ 車尾空著：去村外公路活捉一隻";
   el(.07, .715, .86, .04, `font:900 ${fs(1)} sans-serif;color:#ffd99a;z-index:301`, st);
-  el(.07, .758, .86, .07, `font:500 ${fs(.78)} sans-serif;color:#f6ead2;line-height:1.45;z-index:301;white-space:pre-wrap`, "把牠綁在房車車尾，桿子前吊一塊肉，牠會一路追著跑，帶動發電機抽油。\n一次一隻、跑 60 分鐘一桶；開車時跑得更起勁，路程算兩倍。");
+  el(.07, .758, .86, .07, `font:500 ${fs(.76)} sans-serif;color:#f6ead2;line-height:1.45;z-index:301;white-space:pre-wrap`, "感染者綁在車尾，吊肉晃在牠眼前，牠一路追著跑，帶動發電機抽油。\n一次一隻、60 分鐘一桶；開車時跑得更起勁，路程算兩倍。");
   const act = (label, fn, kind = "hot") => button(.07, .84, .52, .07, label, fn, kind, 320, .95);
-  if (s.caught && s.machine === 0) act("綁到車尾 ▸", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast("牠被綁上車尾，盯著那塊肉開始跑！開車時看下排公路。"); dirty = true; });
+  if (s.caught && s.machine === 0) act("綁到車尾 ▸", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast("牠被綁上車尾，盯著那塊肉開始跑！"); dirty = true; });
   else if (s.machine === 1) act("等待 60 分 ▸", () => { if (s.minute + MILL.minutes > 1070) { toast("太晚了：睡一覺，明早就裝滿"); return; } s.minute += MILL.minutes; ripen(s); sfx("clock-ticking-fast", .5); dirty = true; });
-  else if (s.machine === 2) act("領取燃油罐 ▸", () => { s.machine = 0; s.items[12] += 1; const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(first ? "燃油罐 +1！第二章教學完成：活捉 → 跑步機 → 汽油" : "燃油罐 +1"); dirty = true; });
-  else act(s.day >= MILL.unlockDay ? "去村外公路活捉一隻" : "鎖著", () => toast("回樓上按「🗺 地圖」，去村外公路。打倒最後一隻時選「活捉」。"), "main");
-  button(.62, .84, .31, .07, "◂ 回樓上", () => { sfx("wooden-ladder-climb-steps", .6); go(upstairs || "dayhub"); }, "main", 320, .9);
+  else if (s.machine === 2) act("領取燃油罐 ▸", () => { s.machine = 0; s.items[12] += 1; const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(first ? "燃油罐 +1！第二章教學完成：活捉 → 車尾追肉 → 汽油" : "燃油罐 +1"); dirty = true; });
+  else act(s.day >= MILL.unlockDay ? "去村外公路活捉一隻" : "還沒開放", () => toast("回房車按「🗺 地圖」，去村外公路。打倒最後一隻時選「活捉」。"), "main");
+  button(.62, .84, .31, .07, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go(upstairs || "dayhub"); }, "main", 320, .9);
   el(.07, .92, .86, .035, `font:700 ${fs(.7)} sans-serif;color:#c9b48a;z-index:301`, `🧺 燃油罐 ${s.items[12]}・⛽ 車裡燃油 ${s.fuel}　（地圖上燃油低於 3 可加油）`);
   if (!(s.lesson & 4)) {
-    dialog(name, who, `${name}掀開房車地板的艙門：「我改裝了跑步機，前面吊塊肉，感染者會一直追。」\n「去村外公路打倒一隻，別打死，綁回來。跑一小時就是一桶汽油。」`, [["懂了 ▸", () => { s.lesson |= 4; dirty = true; }]]);
+    dialog(name, who, `${name}帶你繞到房車後面：「我在車尾裝了吊肉桿，接上發電機。感染者綁在這，會一直追著肉跑。」\n「去村外公路打倒一隻，別打死，活捉了直接綁上來。跑一小時就是一桶汽油。」`, [["懂了 ▸", () => { s.lesson |= 4; dirty = true; }]]);
   }
-  let groan = 0;
+  let groan = 1.5;
   upd = (dt) => {
-    lamp.style = pos(.62, .08, .34, .22) + `z-index:2;pointer-events:none;background:radial-gradient(circle at 60% 55%, rgba(255,180,80,${.28 + .06 * Math.sin(now * 7) + (Math.random() < .03 ? -.12 : 0)}), transparent 65%)`;
-    if (s.machine === 2) {
-      const run = false, h = .2, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * 9)) * .008 : 0;
-      move(z, .3 - w / 2, .555 - h - bob, w, h, `background:url(${ART.zombie}) ${(run ? Math.floor(now * 9) % 4 : 0) * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;z-index:5;pointer-events:none;${run ? "" : "filter:brightness(.75);transform:rotate(-10deg) translateY(6px);"}`);
-      belt.style = pos(.17, .43, .32, .16) + `z-index:3;pointer-events:none;${run ? `background:repeating-linear-gradient(160deg,transparent 0 14px,rgba(0,0,0,.25) 14px 18px);background-position:0 ${Math.round((now * 60) % 18)}px;opacity:.7;mix-blend-mode:multiply` : ""}`;
-      const k = (now * 1.6) % 1;
-      move(drip, .935, .36 + k * .1, .02, .02 * W / H * 1.4, run ? `background:#f2b83a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:6;pointer-events:none;opacity:${1 - k * .6};box-shadow:0 0 6px #ffcc55` : "display:none");
+    const run = s.machine === 1, full = s.machine === 2, has = run || full;
+    const sp = run ? 12 : 3, sw = Math.sin(now * (run ? 4.5 : 1.5)) * (run ? .035 : .012);
+    lane.style = pos(0, .42, 1, .58) + `background:repeating-linear-gradient(transparent 0 26px,#f6ead2 26px 52px);background-size:3% 52px;background-position:center ${run ? Math.round((now * 120) % 52) : 0}px;background-repeat:repeat-y;clip-path:polygon(49.5% 0,50.5% 0,52% 100%,48% 100%);z-index:3;pointer-events:none;${late ? "filter:brightness(.6);" : ""}`;
+    // 肉：吊在桿尾，跟著晃
+    const tipX = .5 + Math.sin(14 * Math.PI / 180) * .26 * (H / W) * -1 * .0 + .063, tipY = rodY + .25;
+    move(string, tipX - .002, tipY, .004, .06, "background:#d8c8a0;z-index:14;pointer-events:none;transform-origin:top;transform:rotate(" + Math.round(-sw * 400) + "deg)");
+    const mx = tipX + Math.sin(-sw * 7) * .06, my = tipY + .055;
+    move(meat, mx - .035, my, .07, .07 * W / H, `background:radial-gradient(circle at 40% 35%,#f0a090,#c24a3e 55%,#7a2a22);border:3px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:15;pointer-events:none;box-shadow:0 4px 4px rgba(0,0,0,.3)`);
+    if (has) {
+      const h = .34, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * sp)) * .015 : 0, zx = .5 + (mx - .5) * .5 + (run ? Math.sin(now * 2.1) * .015 : 0), zy = .7 - bob;
+      zombieAt(z, zx, zy, h, run ? Math.floor(now * sp) % 4 : 0, `z-index:20;${zx < mx ? "" : "transform:scaleX(-1);"}filter:drop-shadow(0 8px 4px rgba(0,0,0,.4))${full ? " brightness(.85)" : ""}`);
+      // 繩子：從保險桿拉到牠腰上
+      const ax = .5 - vw * .1, ay = vy + vh * .8, bx = zx, by = zy - h * .45, len = Math.hypot((bx - ax) * W, (by - ay) * H), ang = Math.atan2((by - ay) * H, (bx - ax) * W);
+      rope.style = `position:absolute;left:${px(L + ax * W)};top:${px(T + ay * H)};width:${px(len)};height:4px;background:repeating-linear-gradient(90deg,#c9a46a 0 6px,#8a6a3a 6px 9px);border-radius:2px;transform-origin:0 50%;transform:rotate(${ang}rad);z-index:19;pointer-events:none`;
+      move(sweat, zx + .05, zy - h * .95, .06, .04, full ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.2)} sans-serif;z-index:21;pointer-events:none;opacity:${.5 + .5 * Math.sin(now * 3)}` : "display:none");
+      sweat.text = "💦";
       if (run) { groan -= dt; if (groan <= 0) { groan = 3 + Math.random() * 3; sfx("zombie-low-raspy-groan", .35); } }
-    } else { z.style = "display:none"; if (s.machine !== 1) drip.style = "display:none"; else { const k = (now * 1.6) % 1; move(drip, .935, .36 + k * .1, .02, .02 * W / H * 1.4, `background:#f2b83a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:6;pointer-events:none;opacity:${1 - k * .6};box-shadow:0 0 6px #ffcc55`); } }
+    } else { z.style = "display:none"; sweat.style = "display:none"; rope.style = pos(.5 - vw * .1, vy + vh * .8, .006, .12) + "background:#c9a46a;border-radius:2px;z-index:19;pointer-events:none;transform:rotate(8deg);transform-origin:top"; }
+    const k = full ? 1 : run ? Math.min(1, 1 - left / MILL.minutes) : 0;
+    move(gauge, genX + .005, genY + .012, .045 * k + .001, .045, `background:linear-gradient(90deg,#f2b83a,#ffdf7a);border-radius:3px;z-index:13;pointer-events:none;${full ? `box-shadow:0 0 ${8 + 6 * Math.sin(now * 5)}px #ffcc55` : ""}`);
+    move(fan, genX - .045, genY + .008, .03, .03 * W / H, `background:conic-gradient(#9aa2a8 0 25%,#3a4046 0 50%,#9aa2a8 0 75%,#3a4046 0);border-radius:50%;z-index:13;pointer-events:none;transform:rotate(${run ? Math.round(now * 900) % 360 : 0}deg)`);
   };
 }
 
