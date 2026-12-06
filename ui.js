@@ -291,7 +291,7 @@ function water(i, quiet) {
 function harvest(i, quiet) {
   const s = own.story; if (plotState(s, i) !== 3) return;
   const k = s.plots[i] - 1, c = FARM.crops[k], n = c.yield[0] + Math.floor(Math.random() * (c.yield[1] - c.yield[0] + 1)), seed = 1 + (Math.random() < .5 ? 1 : 0);
-  s.items[c.item] += n; s.got[c.item] += n; s.seeds[k] = Math.min(250, s.seeds[k] + seed); s.plots[i] = 0; s.wet &= ~(1 << i); s.minute = Math.min(1430, s.minute + FARM.act);
+  s.items[c.item] += n; s.seeds[k] = Math.min(250, s.seeds[k] + seed); s.plots[i] = 0; s.wet &= ~(1 << i); s.minute = Math.min(1430, s.minute + FARM.act);
   farmFx.push({ i, kind: "crop", item: c.item, n, t: now });
   sfx("pulling-vegetable-from-soil-pop", .8); haptic("heavy");
   if (!quiet) toast(`收成 ${ITEMS[c.item]} ×${n}，還有 ${c.name}種子 ×${seed}`);
