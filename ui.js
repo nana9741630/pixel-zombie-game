@@ -387,8 +387,8 @@ function furnGo(s, i) { const [u, v] = furnUV(s, i); return [Math.max(0, Math.mi
 // 家具底座：畫面上家具圖下緣那一條（腳踩的地方），人的腳點進不去。地毯不擋
 function furnHit(s, u, v) { if (outside) return false; const [x, y] = floorXY(u, v);
   for (let i = 0; i < FURN.length; i++) { const f = FURN[i]; if (f.flat || !hasF(s, i)) continue; const r = furnRect(s, i);
-    const hx = r.w * .5, hy = r.w * W / H * .3, cy = r.fy - hy; // 斜角地板上的菱形底座（2:1）：圖寬就是底座寬
-    if (Math.abs(x - r.fx) / hx + Math.abs(y - cy) / hy < 1) return true; }
+    // 腳點落在家具圖下面八成的範圍裡就擋：前面走不進去，後面也鑽不過去（創作者：還是可以穿過去）
+    if (x > r.x + r.w * .08 && x < r.x + r.w * .92 && y > r.fy - r.h * .8 && y < r.fy + r.h * .02) return true; }
   return false; }
 let decorSel = -1;
 function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .42 * CAM.z]; } // 人物跟家具、車窗同比例：窗台約在胸口（創作者：不要像小人國）。上一版 .265
