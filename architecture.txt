@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 322,
-  "updatedAt": "2026-12-06T19:22:15.500Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；四台營地喪屍動力機器將工作插圖中的角色裁出，拆成上下半身依各自職務動態呈現。",
+  "basedOnSpecVersion": 327,
+  "updatedAt": "2026-12-06T19:27:06.055Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地四台喪屍動力機器的角色現在以四格逐格工作動作呈現，工作面板也放大預覽各槽位的動作與職務。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -28,8 +28,9 @@
     "art.js - ART 素材路徑供 ui.js 使用；outside 是 2880 方形營地底圖，outside4 四張依左上、右上、左下、右下覆蓋的高解析度分塊。",
     "art.js - vanExt 是完整房車外觀；vanShell 是近側牆與車尾門等外殼，ui.js 配合 vanIso 呈現車廂；三台隊友房車由 ui.js MATE_RV 放在分開的車位。",
     "art.js - zsaw、zpump、zline、zcompost 是喪屍動力機器底圖；sawArm、lineCrank、compDisc、compFront 是分離動畫零件。",
-    "art.js - zwSaw0/1/2、zwPump0、zwLine0/1/2、zwComp0/1 是從工作插圖裁出的喪屍角色；ui.js STATIONS 的 zw 設定其原圖裁切框、工作類型、朝向及吊肉鉤位置。",
-    "art.js - zwork8 跑步動作圖仍由 ui.js zworkAt 使用；車尾採集動畫以 ART.zrunBack、ART.meathook 等素材組成。"
+    "art.js - zwSaw0/1/2、zwPump0、zwLine0/1/2、zwComp0/1 是工作角色底圖；新增 zsSaw0/1/2、zsPump0、zsLine0/1/2、zsComp0/1 為各自四格逐格動作圖，ui.js 依槽位播放。",
+    "art.js - zwork8 跑步動作圖仍由 ui.js zworkAt 使用；車尾採集動畫以 ART.zrunBack、ART.meathook 等素材組成。",
+    "ui.js - STATIONS 的角色裁切資料及新增四格動作圖用於工作動畫與放大的槽位預覽；素材動作／工作種類須與槽位一致。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -44,7 +45,7 @@
     "story.js - campDay、campN:u8[4]、lootGot 保存營地日期、四個採集點今日使用次數及當日拾取位元；zUnlock、zSt:u8[4]、zAt:u32[4]、zBorn:u32[4] 保存喪屍勞動解鎖、各站綁定數、產出時間及工作起始時間。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及家具擺位，並繪製介面與場景。",
-    "ui.js - STATIONS 定義四台機器的站位、底圖、槽位、職務、acts、最大合作數及 zw 喪屍裁切／動作資料；zbTick 管角色上下半身動畫與肉鉤定位，MPART/mps 管機器零件；GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車。",
+    "ui.js - STATIONS 定義四台機器的站位、底圖、槽位、職務、acts、最大合作數及 zw 喪屍裁切／動作資料；zbTick 播放新增四格工作圖並隱藏舊拆半身層，工作面板逐槽放大預覽動作與職務；MPART/mps 管機器零件；GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拖看位置；winHide 是裝置本地車尾窗狀態。",
     "ui.js - 房車外觀與車尾跑步機、吊桿、肉、喪屍圖層由場景繪製流程定位及排序；自由駕駛時車尾裝置圖層跟隨車輛。"
   ],
@@ -59,7 +60,7 @@
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
     "ui.js 拉遠營地時讀 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，FAR 收起功能板，縮放／拖看不改旅人進度。",
     "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 呈現房車外觀；活捉喪屍時車尾以 ART.rearRig、ART.zrunBack、ART.meathook 組成裝置畫面，rope 繪短鏈。",
-    "STATIONS.slots[j] 與 zSt[i] 決定綁定角色位置；STATIONS.zw[j] 指定 art.js 裁切圖、原圖框、act、方向與吊肉鉤座標 → zbTick 將上下半身分層並按 run/push/crank/shovel/feed 動畫；水泵角色另隨 pumpAng 繞推桿移動。",
+    "STATIONS.slots[j] 與 zSt[i] 決定綁定角色位置；STATIONS.zw[j] 指定 art.js 裁切圖、原圖框、act、方向與吊肉鉤座標 → zbTick 以對應的 zs* 四格圖逐格播放工作動作，舊圖層在有逐格圖時隱藏；工作面板按槽位放大播放動作並標出 roles。",
     "STATIONS 的機器設定與 zSt/zAt/zBorn → mpTick 更新 MPART 機器零件、產出動畫及吊肉層次；每站槽位綁定及採集規則保持共用。"
   ],
   "behaviorFamilies": [
@@ -70,7 +71,7 @@
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄；路段與遭遇提供不同結算。",
-    "ui.js STATIONS - 四台營地喪屍動力設施共用綁定、產出及領取流程；每個槽位以獨立裁切的工作角色共用分身動畫，職務、插圖、朝向、機器及動作各異。"
+    "ui.js STATIONS - 四台營地喪屍動力設施共用綁定、產出及領取流程；各角色以自己的四格 zs* 工作圖逐格動畫並在面板放大預覽，職務、插圖、朝向、機器及動作各異。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -78,8 +79,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 各元素的裁切框和動作、方向、吊肉鉤座標對應其工作插圖，zbTick 依圖拆上下半身動畫。四站依序 saw、pump、line、compost，工作仍是 run/push、push、crank/feed/run、shovel/push；產量時間、上限、疲累及領取折算規則需保留。",
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與新增 zs* 四格動作圖依相同 zw 槽位鍵對應；zbTick 按 act 播放，run/push/crank/shovel/feed 的播放速率不同，面板預覽循環四格並顯示 roles。機器產量時間、上限、疲累及領取折算規則需保留。",
     "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 為透明背景；吊環約 (658,346)，吊鏈與喪屍定位及機台動畫圖層須配合底圖。"
   ],
-  "basedOnManifest": "674edde2d99f9174072f507f7b92be33b84eb2b7f62f4be48b9d0d874ab72b83"
+  "basedOnManifest": "f3522b3b0ce25f5fc62ca37c911ed92d5e5b1291fe008e10a08fbc83c192fbf6"
 }
