@@ -603,7 +603,7 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
-  if (!decor && !sub) { const zy = .3, zx = .03; // 拉遠也放左邊，不壓下排選單 button(zx, zy, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); button(zx, zy + .055, .11, .05, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); if (FAR) button(.16, zy, .3, .05, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .8); }
+  if (!decor && !sub) { const zy = .3, zx = .03; /* 拉遠也放左邊，不壓下排選單 */ button(zx, zy, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); button(zx, zy + .055, .11, .05, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); if (FAR) button(.16, zy, .3, .05, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .8); }
   if (STEPS[s0.step] !== "waking") button(.39, .13, .19, .05, "🚪 下車", () => goOut(), "hot", 210, .75);
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
