@@ -21,7 +21,7 @@ function wall(g, x0, z0, x1, z1, holes, top) {
 }
 export function mesh(m) {
   build(m, (g) => {
-    g.translate(0, -F, 0); // the box's middle is its foot + F: the size is 6.4 tall
+    g.scale(1 / 10.4, 1 / 6.4, 1 / 8.4); g.translate(0, -F, 0); // in meters from here; the box's middle is its foot + F: the size is 6.4 tall
     g.surface("brick", 2);
     const hw = W / 2, hd = D / 2;
     const full = () => 2 * F, broken = (s, e) => 2 * F - Math.max(0, (s + e) / 2 + 1) * .55; // the east end crumbles away
