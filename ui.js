@@ -322,11 +322,11 @@ function pinchTick() {
 // 手指在搖桿上時不算點地板或家具（創作者：沒點床卻去睡、靠近廚房就煮）
 function onStick() { return pointer.touch && Math.hypot(pointer.x - .219 * canvas.width, pointer.y - .863 * canvas.height) < Math.max(95, .26 * canvas.width); }
 // 自己判斷點擊：手指放開、沒拖動、不在搖桿上、不是兩指，才算點；點到最前面的家具，否則是地板
-let taps = [], tapFloor = null, tapS = null;
+let taps = [], tapFloor = null, tapS = null, btnT = -9; // btnT：剛按過按鈕的時間，這次放開不算點地板
 function tapTick() {
   const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
   if (pointer.down) {
-    const onBtn = btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
+    const onBtn = now - btnT < .7 || btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
     if (!tapS) tapS = { x: pointer.x, y: pointer.y, t: now, bad: onStick() || ps > 1 || onBtn };
     else if (onBtn) tapS.bad = true;
     else if (ps > 1 || Math.hypot(pointer.x - tapS.x, pointer.y - tapS.y) > 14) tapS.bad = true;
@@ -334,7 +334,7 @@ function tapTick() {
   }
   if (!tapS) return;
   const tp = tapS; tapS = null;
-  if (tp.bad || now - tp.t > .6) return;
+  if (tp.bad || now - tp.t > .6 || now - btnT < .7) return;
   const px = (tp.x - L) / W, py = (tp.y - T) / H, ox = -(CAM.cx - panCx) * CAM.z, oy = -(CAM.cy - panCy) * CAM.z;
   let hit = null, hz = -1;
   for (const [r, z, fn] of taps) { const x = r.x + ox, y = r.y + oy; if (px > x + r.w * .1 && px < x + r.w * .9 && py > y + r.h * .1 && py < y + r.h && z > hz) { hz = z; hit = fn; } }
@@ -2551,7 +2551,7 @@ export function step(dt) {
     if (me.builds) debugUI();
     frame();
   }
-  for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { fn(); break; } } // 最上面（最後畫的）先接
+  for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { btnT = now; fn(); break; } } // 最上面（最後畫的）先接
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
