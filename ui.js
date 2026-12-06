@@ -244,7 +244,7 @@ const SCENE = {
   alley() { // 抵達的那一刻：喪屍從巷底晃過來，小狗在紙箱裡發抖
     const back = bg(ART.alley);
     const glow = el(.1, .1, .35, .25, "background:radial-gradient(circle, rgba(255,170,70,.55), transparent 70%);z-index:2;pointer-events:none");
-    const dog = el(.73, .58, .22, .12, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:3`);
+    const dog = el(.7, .58, .2, .12, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:3`);
     const box = el(.72, .63, .28, .14, "z-index:4;background:linear-gradient(transparent 30%, rgba(120,85,50,.0))");
     const zs = [0, 1, 2].map(() => el(0, 0, .1, .1, "z-index:5"));
     const shade = el(0, 0, 1, 1, "z-index:6;pointer-events:none");
@@ -252,7 +252,7 @@ const SCENE = {
     upd = (dt) => {
       const t = now - t0;
       glow.style = pos(.08, .1, .38, .26) + `background:radial-gradient(circle, rgba(255,170,70,${Math.random() < .08 ? .1 : .55}), transparent 70%);z-index:2;pointer-events:none`;
-      move(dog, .74 + Math.sin(t * 40) * .004, .585, .22, .12, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:3`);
+      move(dog, .69 + Math.sin(t * 40) * .004, .585, .2, .12, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:3`);
       zs.forEach((b, i) => {
         const k = Math.min(1, Math.max(0, (t - i * .7) / 5.5)), e = 1 - (1 - k) * (1 - k);
         const x = .5 + (i - 1) * .04 + ((.38 + i * .2) - (.5 + (i - 1) * .04)) * e, y = .52 + (.86 - i * .03 - .52) * e, h = .07 + .2 * e;
@@ -293,7 +293,7 @@ const SCENE = {
   shop() {
     const s = own.story; bg(ART.shop);
     const glow = el(.25, .38, .24, .2, "z-index:2;pointer-events:none");
-    el(.6, .3, .36, .2, `${PORTRAIT[s.dog === 2 ? "ghostdog" : "dog"]()};z-index:3`);
+    el(.5, .3, .34, .2, `${PORTRAIT[s.dog === 2 ? "ghostdog" : "dog"]()};z-index:3`);
     upd = () => { glow.style = pos(.25, .38, .24, .2) + `z-index:2;pointer-events:none;background:radial-gradient(circle, rgba(90,190,255,${.35 + .25 * Math.sin(now * 3)}), transparent 65%)`; };
     const take = () => { s.serum = 1; sfx("glass-vial-clink-pickup", .8); toast("取得血清 ×1"); go("dossier"); };
     dialog("狗店長", s.dog === 2 ? "ghostdog" : "dog", LINES.shop + `\n（血清 60 金幣，你有 ${s.gold}）`, s.gold >= 60 ? [["買下（60 金幣）", () => { s.gold -= 60; take(); }]] : [["金幣不足 · 教學援助", take]]);
