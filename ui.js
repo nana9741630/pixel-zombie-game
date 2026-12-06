@@ -102,7 +102,7 @@ const CAMP_LIFE = [
 const NEIGH = [
   { at: [330, 445], col: 0, ic: "🪓", say: "劈柴" }, { at: [905, 430], col: 1, ic: "🍲", say: "煮晚餐" },
   { at: [1585, 1440], col: 2, ic: "👕", say: "晾衣服" }, { at: [1390, 2480], col: 3, ic: "💧", say: "澆菜" },
-  { at: [1250, 345], col: 2, ic: "👕", say: "收衣服" }, { at: [760, 2330], col: 0, ic: "🔧", say: "修車" },
+  { at: [1250, 345], col: 2, ic: "👕", say: "收衣服" }, { at: [700, 2330], col: 0, ic: "🪓", say: "劈柴" },
 ];
 
 // 夜裡鄰居營火一盞一盞亮起來（創作者說好）：由遠到近，每 1.4 秒點一盞，每盞「嚓」一聲。位置是圖上的鄰居營地、秒數是我的
@@ -132,7 +132,7 @@ function campLife(night) {
   const ky = VAN.s * R * CAM.z / OUTV, kx = VAN.s * CAM.z / OUTV;
   NEIGH.forEach((n, i) => {
     const [x, y] = OUT(...n.at); if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
-    const h = 210 * ky, w = h * H / W * .62;
+    const h = 300 * ky, w = h * H / W * 1;
     elP(x - w / 2, y - h, w, h, `z-index:${5 + Math.round(y * 100)};pointer-events:none;background:url(${ART.neighbors}) ${n.col * 33.333}% 0%/400% 200% no-repeat;filter:${night ? "brightness(.7) saturate(.8) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.45));animation:nb${i} ${.55 + i * .07}s steps(1) infinite;@keyframes nb${i}{0%{background-position:${n.col * 33.333}% 0%}50%{background-position:${n.col * 33.333}% 100%}}`);
     elP(x - .05, y - h - .036, .1, .03, `display:flex;align-items:center;justify-content:center;gap:2px;z-index:189;pointer-events:none;background:rgba(255,248,230,.9);border:1.5px solid #6b4423;border-radius:10px;font:800 ${fs(.5)} sans-serif;color:#4a2f1c;white-space:nowrap;animation:lb${i} 2.4s ${i * .37}s ease-in-out infinite;@keyframes lb${i}{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`, `${n.ic} ${n.say}`);
   });

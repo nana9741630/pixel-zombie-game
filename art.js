@@ -42,7 +42,7 @@ export const ART = {
   police: "cdn/value.ee391faea9509710ac6e9b6548dda6c9199ecd840e6ceec3d4dcdc64d2d8ab1c.webp",
   chef: "cdn/value.e3753fc0e618f8cdc24149005c81ecb12b02eb040616f748baf46a4abfe1f2e1.webp",
   engineer: "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp",
-  neighbors: "cdn/value.06b2f723586b3b3cd789e0c69c13d80f3c787bc7ed7318429eb0032ceb853953.png", // 鄰居 4x2（暫用未去背版，去背後換）
+  neighbors: "cdn/value.e836c81945553f4e80e3fb8cf07df70b2ec06734278702b0d25c0b854494bc20.png", // 鄰居 4x2 去背：欄＝劈柴／煮飯／晾衣／澆花，列＝兩格動作
   girl: "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp",
   roadside: "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png", // 雛形 roadside 公路圖集 4x3
   basement: "cdn/value.717e4c848f7c96c71b4fe9540e1563d7a3dba84e34b153c9fd16ec8ba882fb97.png", // 房車地下室：跑步機、吊肉、油泵、油桶（照房車畫風補畫）
