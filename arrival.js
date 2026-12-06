@@ -25,7 +25,7 @@ export function step(dt) {
   } else if (!fire) {
     if (heli && heli.at !== undefined) destroy(heli);
     // the blast: a flash, a fireball's light, the boom, the pieces
-    fire = spawn({ arrival: true, passable: true, at: [1, END[1], END[2] + 1, END[3]], "light/lamp": { intensity: 400, range: 60 }, color: [.8, .2, 50], size: [2, 2, 2], "fx/emit": { fire: 1, smoke: .6, lasts: 1.5 }, ends: time.now + 9 });
+    fire = spawn({ arrival: true, passable: true, at: [1, END[1], END[2] + 1, END[3]], "light/lamp": { intensity: 400, range: 60 }, color: [.8, .2, 50], size: [2, 2, 2], "fx/emit": { fire: 1, smoke: .1, lasts: .6 }, ends: time.now + 9 });
     import("lib/sound").then(({ sound }) => sound("cdn/sfx-huge-helicopter-crash-explosion-metal-debris.mp3", [1, END[1], END[2], END[3]], { gain: 1.2 }));
     haptic("heavy");
     for (let i = 0; i < 110; i++) {
