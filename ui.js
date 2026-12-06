@@ -526,7 +526,7 @@ function mapScene() {
   PLACES.forEach((p, i) => {
     const [x, y] = mapXY(p), here = i === s.here, done = p.kind !== "home" && (s.visited >> i) & 1, sel = i === pickPlace;
     const r = .06;
-    const b = el(Math.min(.8, x) - r, y - r * .5625 * W / W - .03, r * 2, .06, `display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:${sel ? 40 : 30};font:900 ${fs(1)} sans-serif;${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, "", true);
+    const b = el(Math.min(.8, x) - r, y - .045, r * 2, .1, `display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:${sel ? 40 : 30};font:900 ${fs(1)} sans-serif;${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, "", true);
     btns.push([b, () => { pickPlace = i; sfx("soft-paper-page-turn", .4); dirty = true; }]);
     el(Math.min(.8, x) - .11, y + .02, .22, .03, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.62)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
   });
