@@ -58,6 +58,16 @@ export const ART = {
   lineCrank: "cdn/value.fc32cc204681ca2c6cb44f6809bd1793d12990a87fd373902dc3097a43601f83.png", // 擰布機曲柄（原圖 1222,528 起，211x215），繞軸 (1232,552) 轉
   compDisc: "cdn/value.8f62678ed006c857e1fd5b483b100c8fd37b279e51109dbb49053a4d0a212fb1.png", // 堆肥滾桶輪輻（圓，壓回橢圓 rx140 ry205，中心 655,445）
   compFront: "cdn/value.f9f5c9953fda8e7d26ba52e8c4fbe7c48c2b79ab6f727618ac64fd724182bd70.png", // 堆肥滾桶前面的支架、軸心、推桿（585,192 起，710x577），蓋在轉的輪輻上
+  // 喪屍工作插圖挖出來的單隻（創作者：先畫他們在工作的插圖，再挖出來做動畫）。原插圖 sawwork/linework2/compwork2/pumpwork，框是原圖 1536x1024 的位置
+  zwSaw0: "cdn/value.43dc6a1b9d85623abbd33139e2a002ac52e94592b188e26f5afe30fc7db75bdd.png", // 轉輪裡跑
+  zwSaw1: "cdn/value.88592a400c672c3abe46f7d06fdffdb5c2e9f3fb2adf5917e9363afb0eadc5d8.png", // 小跑步機上跑
+  zwSaw2: "cdn/value.30e0c2b8f938725bfa28c307e9f369650179fdeb3eb12c578fcc15fb1561a859.png", // 推木頭下架
+  zwLine0: "cdn/value.f540cdb65361783b42a3aaf13a0e1c709eb15364dd8c601e14047b511d2179c1.png", // 跑步機上追肉
+  zwLine1: "cdn/value.8589ef18f7662cb5bed2d81d3039c205efaf25bc77237468a021b990732137f7.png", // 背對你把濕布塞進滾筒
+  zwLine2: "cdn/value.e17d37e91dfc0c110c2980c0fc64643480f250d65a245ecdf3acff48c5525432.png", // 握曲柄
+  zwComp0: "cdn/value.5035a8e4321e9e52d809588bbd418a854c996316857d4c6690e6d643ca8bde2a.png", // 拿鏟子剷堆肥
+  zwComp1: "cdn/value.d5a3fcfb1846c0028d9a6512a36eac15473a11b84a0690ad2f2505b63b24adfd.png", // 頂推桿
+  zwPump0: "cdn/value.73f89f9ae58ad43a5f392a370c699c8d425a3acf8e7d66f3900903a85950473a.png", // 推絞盤推桿
   zacts: "cdn/value.35bb30bcabea6e86140c5145fa86968359b579202866687710d7be4fed06cc3c.png", // 推桿列的直柱擦掉； 喪屍勞工 8x4 工作動作：列＝推桿／搖曲柄／剷料／餵布，欄＝八格（面向左）
   zwork8: "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png", // 喪屍勞工 8x4：列＝格子衫／吊帶褲／圍裙／帽T，欄＝八格跑步（面向左，伸手搆肉）
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
