@@ -552,9 +552,9 @@ const SCENE = {
 };
 
 // ---------- 地圖：松林地區 ----------
-const MAPY = .125, MAPH = .5625; // 地圖正方形，佔滿舞台寬
-const SY = .69, SH = .12;          // 下排：公路動畫
-const mapXY = (u, v) => [u, MAPY + v * MAPH];
+const MX = .01, MW = .84, MAPY = .125, MAPH = .84 * .5625; // 地圖正方形，讓出右側 Spawn 工具列
+const SY = .61, SH = .135;          // 下排：公路動畫
+const mapXY = (u, v) => [MX + u * MW, MAPY + v * MAPH];
 let pickPlace = -1, mapTrip = null, roadOff = 0;
 const spr = (f) => `background:url(${ART.roadside}) ${(f % 4) * 33.333}% ${Math.floor(f / 4) * 50}%/400% 300% no-repeat;image-rendering:pixelated;`;
 function crop(p, extra = "") { return el(0, 0, 1, 1, `background:url(${ART.map}) ${p.u * 100}% ${p.v * 100}%/330% auto no-repeat;image-rendering:pixelated;z-index:0;${extra}`); }
@@ -582,8 +582,8 @@ function mapScene() {
   const dest = mapTrip ? mapTrip.to : pickPlace >= 0 && pickPlace !== from ? pickPlace : -1;
   const path = dest >= 0 ? (mapTrip ? mapTrip.path : route(from, dest)) : null;
   el(0, 0, 1, 1, "background:linear-gradient(#5a3d26,#3a2618);z-index:0");
-  el(0, MAPY, 1, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
-  if (s.minute >= 960) el(0, MAPY, 1, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
+  el(MX, MAPY, MW, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
+  if (s.minute >= 960) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天快黑了：回停靠營地" : "點地圖上的地點，再按出發");
   el(.03, .13, .5, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}`);
   if (!mapTrip && s.fuel < 3 && s.items[12] > 0) button(.38, .127, .24, .04, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
@@ -596,8 +596,8 @@ function mapScene() {
     const [x, y] = mapXY(p.u, p.v), here = i === from, done = p.kind !== "home" && (s.visited >> i) & 1, sel = i === pickPlace;
     const r = .055, b = el(x - r, y - .045, r * 2, .07, `border-radius:50%;z-index:${sel ? 40 : 30};${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, undefined, true);
     btns.push([b, () => { if (mapTrip) return; pickPlace = i; sfx("soft-paper-page-turn", .4); dirty = true; }]);
-    const lx = Math.max(.01, Math.min(.77, x - .11));
-    el(lx, y + .022, .22, .028, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
+    const lx = Math.max(.01, Math.min(MX + MW - .2, x - .1));
+    el(lx, y + .02, .2, .026, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
   });
   const rvW = .1, rvH = rvW * W / H;
   const rv = el(0, 0, rvW, rvH, "");
@@ -628,33 +628,33 @@ function mapScene() {
   };
   drawRoad(0, false, 0);
   // 最下方：選到的地點
-  el(.03, .82, .94, .165, "background:#f1e2c2;border:4px solid #6b4423;border-radius:16px;z-index:200");
+  el(.03, .76, .84, .225, "background:#f1e2c2;border:4px solid #6b4423;border-radius:16px;z-index:200");
   if (mapTrip) {
     const p = PLACES[mapTrip.to];
-    el(.07, .835, .86, .045, `font:900 ${fs(1.1)} sans-serif;color:#3b2516;z-index:201`, `開往 ${p.name}`);
-    el(.07, .88, .86, .035, `font:700 ${fs(.78)} sans-serif;color:#6b4423;z-index:201`, `沿公路 ${mapTrip.min} 分　⛽ -${mapTrip.fuel}`);
-    button(.55, .918, .38, .055, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .8);
+    el(.07, .78, .76, .05, `font:900 ${fs(1.15)} sans-serif;color:#3b2516;z-index:201`, `開往 ${p.name}`);
+    el(.07, .835, .76, .04, `font:700 ${fs(.82)} sans-serif;color:#6b4423;z-index:201`, `沿公路 ${mapTrip.min} 分　⛽ -${mapTrip.fuel}`);
+    button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
-    el(.07, .84, .86, .08, `font:700 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地圖上的地點，看看那裡有什麼。`);
-    if (from !== 0) button(.5, .918, .43, .055, "◂ 回停靠營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .82);
+    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地圖上的地點，看看那裡有什麼。`);
+    if (from !== 0) button(.4, .9, .43, .065, "◂ 回停靠營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
   } else {
     const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
     const done = p.kind !== "home" && (s.visited >> pickPlace) & 1;
-    el(.07, .83, .55, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:201`, p.name);
-    el(.55, .835, .39, .03, `font:800 ${fs(.65)} sans-serif;color:#b8432c;z-index:201;text-align:right`, p.purpose);
-    el(.07, .868, .86, .045, `font:500 ${fs(.72)} sans-serif;color:#5b4330;line-height:1.35;z-index:201`, p.desc);
+    el(.07, .772, .5, .045, `font:900 ${fs(1.1)} sans-serif;color:#3b2516;z-index:201`, p.name);
+    el(.5, .778, .33, .03, `font:800 ${fs(.65)} sans-serif;color:#b8432c;z-index:201;text-align:right`, p.purpose);
+    el(.07, .818, .76, .05, `font:500 ${fs(.76)} sans-serif;color:#5b4330;line-height:1.35;z-index:201`, p.desc);
     const site = p.kind === "scav" ? SITES[p.site] : null;
     const cost = here ? "你就在這裡" : `🚐 ${min} 分　⛽ -${fuel}${site ? `\n搜刮 ${site.minutes} 分 ⚡-${site.energy}` : p.kind === "road" ? "\n戰鬥 ⚡-15" : ""}`;
-    el(.07, .915, .46, .06, `font:800 ${fs(.68)} sans-serif;color:#6b4423;z-index:201;line-height:1.35;white-space:pre-wrap`, done ? "今天已經去過了" : cost);
+    el(.07, .895, .37, .07, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:201;line-height:1.4;white-space:pre-wrap`, done ? "今天已經去過了" : cost);
     const late = !here && pickPlace !== 0 && s.minute >= 1020;
-    button(.55, .915, .38, .06, late ? "天黑了，回營地" : here ? (pickPlace === 0 ? "回房車 ▸" : "進入此處 ▸") : "出發 ▸", () => {
+    button(.45, .895, .38, .07, late ? "天黑了，回營地" : here ? (pickPlace === 0 ? "回房車 ▸" : "進入此處 ▸") : "出發 ▸", () => {
       if (mapTrip || late) return;
       if (here) { pickPlace = -1; if (p.kind === "home") go("dayhub"); else go("place"); return; }
       if (fuel > s.fuel) { toast(`燃油不夠（${s.fuel}/${fuel}）。去公路廢車找燃油罐，或在營地加油。`); return; }
       const path = route(from, pickPlace);
       s.fuel -= fuel; mapTrip = { t: 0, path, to: pickPlace, min, fuel, dur: 2.2 + pathLen(path) * 3 };
       sfx("old-van-engine-start-drive", .7); dirty = true;
-    }, late ? "main" : "hot", 210, .95);
+    }, late ? "main" : "hot", 210, 1);
   }
   upd = (dt) => {
     if (!mapTrip) { drawRoad(0, false, dt); return; }
