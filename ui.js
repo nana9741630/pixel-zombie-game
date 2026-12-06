@@ -504,12 +504,12 @@ function camper(goal, door, night) {
       const hh = HUMAN(), sw = Math.sin(now * 5) * .004 * CAM.z, f = Math.floor(now * 10) % 4,
         [ax, ay] = P(...F(.5, 1)), [bx, by] = P(...F(.5, 1.62)), [zx, zy0] = P(...F(.5 + Math.sin(now * 1.3) * .03, 1.9)), top = hh * 1.15, zy = zy0 - Math.abs(Math.sin(now * 10 * Math.PI / 2)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W;
-      move(outZ.pole, x0, y0, len, .005 * CAM.z, `z-index:${10 + Math.round(by * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:0 50%;transform:rotate(${Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3}deg)`);
+      move(outZ.pole, x0, y0, len, .005 * CAM.z, `z-index:146;pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:0 50%;transform:rotate(${Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3}deg)`);
       const ms = .03 * CAM.z, my = y1 + hh * .3;
-      move(outZ.meat, x1 - ms / 2 + sw, my, ms, ms * W / H * 1.2, `z-index:${12 + Math.round(zy * 100)};pointer-events:none;background:radial-gradient(circle at 40% 35%,#ffb3a0,#d2463a 50%,#7a2a22);border:2px solid #fff3d6;border-radius:42% 58% 50% 50% / 40% 40% 60% 60%;box-shadow:0 0 10px rgba(255,190,150,.85)`);
-      move(outZ.rope, x1 - .0012 * CAM.z + sw / 2, y1, .0024 * CAM.z, my - y1 + .004, `z-index:${11 + Math.round(zy * 100)};pointer-events:none;background:#d8c49a;transform-origin:50% 0;transform:rotate(${-sw * 900}deg)`);
-      move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:${9 + Math.round(zy * 100)};pointer-events:none;border-radius:50%;background:radial-gradient(rgba(220,190,140,.6),transparent 70%)`);
-      zrun2At(outZ.zb, zx, zy, hh / .9, 1, f, `z-index:${11 + Math.round(zy * 100)};filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
+      move(outZ.meat, x1 - ms / 2 + sw, my, ms, ms * W / H * 1.2, `z-index:148;pointer-events:none;background:radial-gradient(circle at 40% 35%,#ffb3a0,#d2463a 50%,#7a2a22);border:2px solid #fff3d6;border-radius:42% 58% 50% 50% / 40% 40% 60% 60%;box-shadow:0 0 10px rgba(255,190,150,.85)`);
+      move(outZ.rope, x1 - .0012 * CAM.z + sw / 2, y1, .0024 * CAM.z, my - y1 + .004, `z-index:147;pointer-events:none;background:#d8c49a;transform-origin:50% 0;transform:rotate(${-sw * 900}deg)`);
+      move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:144;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(220,190,140,.6),transparent 70%)`);
+      zrun2At(outZ.zb, zx, zy, hh / .9, 1, f, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
