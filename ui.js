@@ -95,7 +95,7 @@ function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近、跟著主角左右移（看不到車廂外緣太多），佈置時拉遠看整台、外面是素色底（創作者要求）
 // 遊玩：拉近 3.8 倍，鏡頭只沿車廂斜線滑（量圖算出的範圍：畫面四角永遠在車廂裡，看不到背景）；佈置：拉遠看整台，外面素色底
-const CAM = { z: 3.8, cx: .5, cy: .46 * R, follow: true };
+const CAM = { z: 4.4, cx: .5, cy: .46 * R, follow: true };
 const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
 // 特寫鏡頭跟著主角上下左右走，但畫面四邊不出車廂（牆頂線、近牆底線量自 vanIso）
 function camAt(cx) {
@@ -103,12 +103,15 @@ function camAt(cx) {
   cx = Math.max(.1 + hw, Math.min(.85 - hw, cx));
   const top = (x) => x < .468 ? .1686 - .2656 * (x - .0948) : .0695 + .2665 * (x - .468);
   const bot = (x) => x < .4152 ? .3119 + .3352 * (x - .0903) : .4208 - .284 * (x - .4152);
-  const lo = Math.max(top(cx - hw), top(cx + hw)) + hh + .01, hi = Math.min(bot(cx - hw), bot(cx + hw)) - hh - .01;
-  const cy = Math.max(lo, Math.min(Math.max(lo, hi), hy - .06));
+  const lim = (x) => [Math.max(top(x - hw), top(x + hw)) + hh + .005, Math.min(bot(x - hw), bot(x + hw)) - hh - .005];
+  // 走到角落時鏡頭停在最近一個上下都還在車廂裡的位置，不露白底
+  let best = cx, bd = 9; for (let i = 0; i <= 60; i++) { const x = .1 + hw + (.75 - 2 * hw) * i / 60, [l, h] = lim(x); if (l <= h && Math.abs(x - cx) < bd) { bd = Math.abs(x - cx); best = x; } }
+  cx = best; const [lo, hi] = lim(cx);
+  const cy = lo <= hi ? Math.max(lo, Math.min(hi, hy - .06)) : hi;
   return [cx, cy];
 }
 const DZ = { z: 1.05, cx: .47, cy: .25 }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
-function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 3.8; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
+function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 4.4; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
   const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && q.buttons);
