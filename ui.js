@@ -46,7 +46,7 @@ const BTN = {
   hot: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#fff7e6;background:#c8643c;border:3px solid #7a3218;border-radius:12px;box-shadow:0 4px 0 #7a3218;&:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3218}`,
   ghost: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;color:#f6ead2;background:rgba(40,28,20,.7);border:2px solid #c9a46a;border-radius:10px;&:active{background:rgba(120,80,40,.8)}`,
 };
-function button(x, y, w, h, label, fn, kind = "main", z = 420, k = 1) { const b = el(x, y, w, h, BTN[kind] + `z-index:${z};font-size:${fs(k)};font-family:sans-serif;line-height:1.2;padding:2px 6px`, label, true); btns.push([b, fn]); return b; }
+function button(x, y, w, h, label, fn, kind = "main", z = 420, k = 1) { const b = el(x, y, w, h, BTN[kind] + `z-index:${z};font-size:${fs(k)};font-family:sans-serif;line-height:1.2;padding:2px 6px`, label, true); b._r = [x, y, w, h]; btns.push([b, fn]); return b; }
 function bg(img, extra = "") { return el(0, 0, 1, 1, `background:url(${img}) center/cover no-repeat;z-index:0;image-rendering:pixelated;${extra}`); }
 function frame() { // 舞台外的邊
   const cw = canvas.width, ch = canvas.height;
@@ -326,7 +326,7 @@ let taps = [], tapFloor = null, tapS = null, btnT = -9; // btnT：剛按過按�
 function tapTick() {
   const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
   if (pointer.down) {
-    const onBtn = now - btnT < .7 || btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
+    const qx = (pointer.x - L) / W, qy = (pointer.y - T) / H, onBtn = btns.some(([b]) => b._r && b.style !== undefined && !/display:none/.test(b.style) && qx >= b._r[0] && qx <= b._r[0] + b._r[2] && qy >= b._r[1] && qy <= b._r[1] + b._r[3]) || now - btnT < .7 || btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
     if (!tapS) tapS = { x: pointer.x, y: pointer.y, t: now, bad: onStick() || ps > 1 || onBtn };
     else if (onBtn) tapS.bad = true;
     else if (ps > 1 || Math.hypot(pointer.x - tapS.x, pointer.y - tapS.y) > 14) tapS.bad = true;
