@@ -418,7 +418,7 @@ function camper(goal, door, night) {
   outZ = null;
   if (s0.machine === 1) { outZ = { rope: el(0, 0, .1, .1, ""), pole: el(0, 0, .1, .1, ""), meat: el(0, 0, .1, .1, ""), zb: el(0, 0, .1, .1, ""), dust: el(0, 0, .1, .1, "") }; } // 車尾外面：吊桿掛肉，喪屍在公路上追
   // 車尾窗可以收起來，不擋視線（創作者：可以收畫面）：收起只剩右上一顆小鈕
-  if (s0.machine === 1 && !decor && CAM.z >= 3.95 && winHide && !sub) button(.72, .265, .16, .045, "🚐 車尾", () => { winHide = false; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 230, .75);
+  if (s0.machine === 1 && !decor && CAM.z >= 3.95 && winHide && !sub) button(.58, .265, .24, .045, "🚐 車尾窗", () => { winHide = false; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 230, .75);
   if (s0.machine === 1 && !decor && CAM.z >= 3.95 && !winHide) { // 車尾窗往後看：公路往遠方收，吊桿從窗頂伸出去掛肉，喪屍正面朝你跑、伸手搆肉（創作者：要看到肉在牠前面）
     const X = .55, Y = .265, Wd = .3, Hd = .145; // 縮小（創作者：特寫車尾窗可以縮小）。上一版 .45/.255/.4/.19
     el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:16px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:url(${ART.rearWin}) center/cover no-repeat;${night ? "filter:brightness(.45) saturate(.7) hue-rotate(-15deg);" : ""}`);
