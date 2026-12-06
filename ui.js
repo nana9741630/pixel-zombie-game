@@ -642,6 +642,8 @@ function mapScene() {
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天黑了：開夜路小心，18:00 前回營地守夜" : "點地圖上的地點，再按出發");
   el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}　🧟 撞飛 ${s.kills}`);
   if (!mapTrip && s.fuel < 3 && s.items[12] > 0) button(.38, .127, .24, .04, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
+  // 返回：選了地點就取消選擇；沒選就回房車（在營地）或回到所在地點
+  if (!mapTrip) button(.76, .078, .21, .045, "◂ 返回", () => { if (pickPlace >= 0) { pickPlace = -1; dirty = true; return; } sfx("car-door-close-thunk", .5); if (from === 0) go("dayhub"); else go("place"); }, "ghost", 210, .8);
   // 路線：沿公路的虛線
   if (path) {
     const len = pathLen(path), n = Math.max(6, Math.round(len / .022));
@@ -734,6 +736,7 @@ function mapScene() {
     el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
     button(.07, .9, .4, .065, "🚐 自由駕駛", () => {  if (!s.fuel && !s.items[12]) { toast("沒油了：去公路廢車找燃油罐"); return; } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
     if (from !== 0) button(.5, .9, .33, .065, "◂ 回營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
+    else button(.5, .9, .33, .065, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go("dayhub"); }, "main", 210, .85);
   } else {
     const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
     const done = p.kind !== "home" && (s.visited >> pickPlace) & 1;
