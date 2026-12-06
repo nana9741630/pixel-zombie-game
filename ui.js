@@ -570,7 +570,7 @@ const SCENE = {
 const MX = .01, MW = .84, MAPY = .125, MAPH = .84 * .5625; // 地圖正方形，讓出右側 Spawn 工具列
 const SY = .61, SH = .135;          // 下排：公路動畫
 const mapXY = (u, v) => [MX + u * MW, MAPY + v * MAPH];
-let pickPlace = -1, mapTrip = null, roadOff = 0;
+let pickPlace = -1, mapTrip = null, roadOff = 0, ramB = null, ramRing = null;
 const spr = (f) => `background:url(${ART.roadside}) ${(f % 4) * 33.333}% ${Math.floor(f / 4) * 50}%/400% 300% no-repeat;image-rendering:pixelated;`;
 function crop(p, extra = "") { return el(0, 0, 1, 1, `background:url(${ART.map}) ${p.u * 100}% ${p.v * 100}%/330% auto no-repeat;image-rendering:pixelated;z-index:0;${extra}`); }
 function scav(s, i) { // 搜刮：照雛形 sites 的保底與機率
@@ -593,6 +593,7 @@ function itinerary(path, a, b) {
   return out.sort((x, y) => x.prog - y.prog);
 }
 function mapScene() {
+  ramB = null; ramRing = null;
   const s = own.story, from = s.here < PLACES.length ? s.here : 0;
   const dest = mapTrip ? mapTrip.to : pickPlace >= 0 && pickPlace !== from ? pickPlace : -1;
   const path = dest >= 0 ? (mapTrip ? mapTrip.path : route(from, dest)) : null;
@@ -600,7 +601,7 @@ function mapScene() {
   el(MX, MAPY, MW, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
   if (s.minute >= 960) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天快黑了：回停靠營地" : "點地圖上的地點，再按出發");
-  el(.03, .13, .5, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}`);
+  el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}　🧟 撞飛 ${s.kills}`);
   if (!mapTrip && s.fuel < 3 && s.items[12] > 0) button(.38, .127, .24, .04, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
   // 路線：沿公路的虛線
   if (path) {
@@ -614,6 +615,16 @@ function mapScene() {
     const lx = Math.max(.01, Math.min(MX + MW - .2, x - .1));
     el(lx, y + .02, .2, .026, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
   });
+  // 遊蕩屍群：公路上晃來晃去的紅色小群
+  const hz = HORDES.map((h, i) => ({ h, i, halo: el(0, 0, .1, .1, "display:none"), zs: Array.from({ length: h.n }, () => el(0, 0, .1, .1, "display:none")) }));
+  const drawHordes = () => {
+    for (const o of hz) {
+      if ((s.rammed >> o.i) & 1) { o.halo.style = "display:none"; for (const b of o.zs) b.style = "display:none"; continue; }
+      const [u, v] = hordeAt(o.h, now), [x, y] = mapXY(u, v), r = .05;
+      move(o.halo, x - r / 2, y - r * W / H * .7, r, r * W / H, `border-radius:50%;background:radial-gradient(circle,rgba(230,40,30,${.45 + .2 * Math.sin(now * 5 + o.i)}),transparent 70%);z-index:44;pointer-events:none`);
+      o.zs.forEach((b, j) => zombieAt(b, x + (j - (o.h.n - 1) / 2) * .014, y + (j % 2) * .006 + .008, .034, Math.floor(now * 5 + j) % 4, "z-index:45;filter:drop-shadow(0 1px 1px #000)"));
+    }
+  };
   const rvW = .1, rvH = rvW * W / H;
   const rv = el(0, 0, rvW, rvH, "");
   const placeRv = (u, v, left, bob) => { const [x, y] = mapXY(u, v); move(rv, x - rvW / 2, y - rvH * .85 - bob, rvW, rvH, spr(8) + `z-index:50;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));${left ? "transform:scaleX(-1);" : ""}`); };
@@ -625,6 +636,10 @@ function mapScene() {
   const lane = el(0, SY + SH * .78, 1, SH * .035, "");
   const evs = (path ? itinerary(path, from, dest) : [{ i: from, prog: 0 }]).map((e) => ({ ...e, b: el(0, 0, .1, .1, ""), tag: el(0, 0, .22, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.85);color:#fff3d6;border-radius:6px;font:800 ${fs(.55)} sans-serif;z-index:158;pointer-events:none`, PLACES[e.i].name) }));
   const car = el(0, 0, .1, .1, "");
+  const packs = (mapTrip ? mapTrip.enc : []).map((c) => Array.from({ length: c.n }, () => el(0, 0, .1, .1, "display:none")));
+  const warn = el(0, 0, .1, .1, "display:none");
+  const flash = el(0, SY, 1, SH, "display:none");
+  const packX = (c, k) => .3 + (c.q - k) * 2.4;
   const roadLabel = el(.02, SY + .006, .7, .026, `font:800 ${fs(.6)} sans-serif;color:#4a2f1c;z-index:160;pointer-events:none`, "");
   const drawRoad = (k, running, dt) => {
     if (running) roadOff += dt * .55;
@@ -637,7 +652,19 @@ function mapScene() {
       move(e.tag, x - .11, SY + SH * .7 - h - .004, .22, .026, `display:flex;align-items:center;justify-content:center;background:${e.i === dest ? "#c8643c" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:6px;font:800 ${fs(.55)} sans-serif;z-index:158;pointer-events:none;${x < -.15 || x > 1.15 ? "display:none;" : ""}`);
     }
     const ch = SH * .5, cw = ch * H / W, bob = running ? Math.abs(Math.sin(now * 14)) * .003 : 0;
-    move(car, .3 - cw / 2, SY + SH * .96 - ch - bob, cw, ch, spr(8) + "z-index:157;pointer-events:none;filter:drop-shadow(0 3px 1px rgba(0,0,0,.35))");
+    const shake = mapTrip && mapTrip.enc.some((c) => c.done === 2 && now < c.off) ? Math.sin(now * 50) * .004 : 0;
+    move(car, .3 - cw / 2 + shake, SY + SH * .96 - ch - bob, cw, ch, spr(8) + `z-index:157;pointer-events:none;filter:drop-shadow(0 3px 1px rgba(0,0,0,.35))${mapTrip && mapTrip.boost > 0 ? " drop-shadow(-10px 0 4px rgba(255,200,90,.8))" : ""}`);
+    let warnOn = false;
+    (mapTrip ? mapTrip.enc : []).forEach((c, ci) => packs[ci].forEach((b, j) => {
+      if (c.done === 1 || (c.done === 2 && now > c.off)) { b.style = "display:none"; return; }
+      const zh = SH * .62;
+      if (c.done === 2) { zombieAt(b, .26 + j * .035 + Math.sin(now * 30 + j) * .004, SY + SH * .9 - j * .01, zh * .9, Math.floor(now * 9 + j) % 4, "z-index:158;filter:brightness(.8) sepia(.5) hue-rotate(-30deg)"); return; }
+      const x = packX(c, k) + j * .055;
+      if (x < 1.2) warnOn = true;
+      zombieAt(b, x, SY + SH * .95 + (j % 2) * .006, zh, Math.floor(now * 6 + j) % 4, `z-index:156;transform:scaleX(-1);${x > 1.1 ? "display:none;" : ""}`);
+    }));
+    move(warn, .45, SY + SH * .08, .5, .03, warnOn ? `display:flex;align-items:center;justify-content:center;background:#b8282a;color:#fff;border-radius:8px;font:900 ${fs(.68)} sans-serif;z-index:161;pointer-events:none;opacity:${.7 + .3 * Math.sin(now * 12)}` : "display:none", );
+    warn.text = "❗ 前方屍群：按「加速撞」";
     const passing = evs.filter((e) => e.prog > k && e.prog < 1)[0];
     roadLabel.text = running ? `🚐 ${PLACES[from].name} → ${PLACES[dest].name}${passing ? `　途經 ${PLACES[passing.i].name}` : ""}` : `停靠：${PLACES[from].name}`;
   };
@@ -647,10 +674,15 @@ function mapScene() {
   if (mapTrip) {
     const p = PLACES[mapTrip.to];
     el(.07, .78, .76, .05, `font:900 ${fs(1.15)} sans-serif;color:#3b2516;z-index:201`, `開往 ${p.name}`);
-    el(.07, .835, .76, .04, `font:700 ${fs(.82)} sans-serif;color:#6b4423;z-index:201`, `沿公路 ${mapTrip.min} 分　⛽ -${mapTrip.fuel}`);
-    button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
+    if (!mapTrip.enc.length) el(.07, .835, .76, .04, `font:700 ${fs(.82)} sans-serif;color:#6b4423;z-index:201`, `沿公路 ${mapTrip.min} 分　⛽ -${mapTrip.fuel}`);
+    if (mapTrip.enc.length) {
+      el(.07, .835, .76, .04, `font:700 ${fs(.72)} sans-serif;color:#b8432c;z-index:201`, `路上有 ${mapTrip.enc.length} 群遊蕩感染者・撞上前按加速`);
+      ramRing = el(.05, .875, .42, .095, "display:none");
+      ramB = button(.07, .885, .38, .075, "🚐 加速撞！", () => { const T = mapTrip; if (!T || T.cd > 0) return; T.boost = .6; T.cd = 1.1; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 210, 1.05);
+      button(.5, .9, .33, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
+    } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
-    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地圖上的地點，看看那裡有什麼。`);
+    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地圖上的地點，看看那裡有什麼。\n🔴 紅色小群是遊蕩感染者：開車經過時撞飛牠們。`);
     if (from !== 0) button(.4, .9, .43, .065, "◂ 回停靠營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
   } else {
     const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
@@ -667,16 +699,57 @@ function mapScene() {
       if (here) { pickPlace = -1; if (p.kind === "home") go("dayhub"); else go("place"); return; }
       if (fuel > s.fuel) { toast(`燃油不夠（${s.fuel}/${fuel}）。去公路廢車找燃油罐，或在營地加油。`); return; }
       const path = route(from, pickPlace);
-      s.fuel -= fuel; mapTrip = { t: 0, path, to: pickPlace, min, fuel, dur: 2.2 + pathLen(path) * 3 };
+      const enc = [];
+      HORDES.forEach((h, i) => { if ((s.rammed >> i) & 1) return; const q = project(path, hordeAt(h, now)); if (q.d < .04 && q.prog > .06 && q.prog < .94) enc.push({ i, n: h.n, q: Math.max(.18, Math.min(.82, q.prog)), done: 0, off: 0 }); });
+      enc.sort((a, b) => a.q - b.q); for (let j = 1; j < enc.length; j++) enc[j].q = Math.max(enc[j].q, enc[j - 1].q + .12);
+      s.fuel -= fuel; mapTrip = { t: 0, path, to: pickPlace, min, fuel, dur: 2.2 + pathLen(path) * 3, enc, boost: 0, cd: 0 };
       sfx("old-van-engine-start-drive", .7); dirty = true;
     }, late ? "main" : "hot", 210, 1);
   }
+  const ease = (k) => k < .1 ? 5 * k * k : k > .9 ? 1 - 5 * (1 - k) * (1 - k) : k - .05;
+  const fly = [];
+  let flashT = 0, flashCol = "";
+  const resolve = (c) => {
+    s.rammed |= 1 << c.i;
+    if (mapTrip.boost > 0) {
+      c.done = 1; s.kills += c.n; s.gold += RAM.gold; s.items[1] += RAM.metal;
+      sfx("car-crash-heavy-thump-body-hit", .9); sfx("zombie-snarl-lunge", .5); haptic("heavy");
+      flashT = .25; flashCol = "rgba(255,250,230,.85)";
+      for (let j = 0; j < c.n; j++) fly.push({ b: el(0, 0, .1, .1, "display:none"), t: 0, vx: .1 + j * .14 + Math.random() * .08, rot: (j % 2 ? 1 : -1) * (500 + Math.random() * 400), f: j % 4 });
+      const boom = el(.18, SY - .03, .28, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:262;pointer-events:none;animation:bm .9s ease-out forwards;@keyframes bm{0%{transform:scale(.3)}25%{transform:scale(1.3)}100%{transform:translateY(-50px) scale(1);opacity:0}}`, "💥 撞飛！");
+      fly.push({ b: boom, t: 0, keep: true });
+      toast(`撞飛 ${c.n} 隻！🪙 +${RAM.gold}　金屬廢料 +${RAM.metal}`);
+    } else {
+      c.done = 2; c.off = now + 2.6; s.minute = Math.min(1070, s.minute + RAM.slowMin); s.energy = Math.max(0, s.energy - RAM.slowEnergy);
+      sfx("zombie-hands-slapping-on-metal-van", .9); sfx("zombie-low-raspy-groan", .6); haptic("heavy");
+      flashT = .5; flashCol = "rgba(200,20,20,.5)";
+      toast(`沒加速，被屍群扒住車身！拖慢 ${RAM.slowMin} 分・⚡-${RAM.slowEnergy}`);
+    }
+  };
+  const stepFx = (dt) => {
+    flashT = Math.max(0, flashT - dt);
+    flash.style = flashT > 0 ? pos(0, SY, 1, SH) + `background:${flashCol};opacity:${flashT * 3};z-index:159;pointer-events:none` : "display:none";
+    for (let i = fly.length - 1; i >= 0; i--) {
+      const f = fly[i]; f.t += dt;
+      if (f.keep) { if (f.t > 1) { destroy(f.b); fly.splice(i, 1); } continue; }
+      const T = 1.2, q = f.t / T, arc = Math.sin(Math.PI * Math.min(1, q)), h = .05 + .24 * arc, x = .3 + f.vx * q * 2.2, y = SY + SH * .9 - .5 * arc;
+      zombieAt(f.b, x, y + h * .5, h, f.f, `z-index:261;transform:rotate(${Math.round(f.rot * q)}deg);opacity:${q > .8 ? (1 - q) * 5 : 1};filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))`);
+      if (q >= 1) { destroy(f.b); fly.splice(i, 1); }
+    }
+  };
   upd = (dt) => {
+    drawHordes(); stepFx(dt);
     if (!mapTrip) { drawRoad(0, false, dt); return; }
-    mapTrip.t += dt / mapTrip.dur; const k = Math.min(1, mapTrip.t), e = k < .1 ? 5 * k * k : k > .9 ? 1 - 5 * (1 - k) * (1 - k) : k - .05;
-    const [u, v, dx] = along(mapTrip.path, e);
+    const TR = mapTrip; TR.boost = Math.max(0, TR.boost - dt); TR.cd = Math.max(0, TR.cd - dt);
+    const e0 = ease(Math.min(1, TR.t)), near = TR.enc.some((c) => !c.done && packX(c, e0) < 1.25);
+    let rate = near ? .3 : 1; if (TR.boost > 0) rate = near ? 1.5 : 2.2; if (TR.enc.some((c) => c.done === 2 && now < c.off)) rate *= .6;
+    TR.t += dt * rate / TR.dur; const k = Math.min(1, TR.t), e = ease(k);
+    for (const c of TR.enc) if (!c.done && packX(c, e) <= .37) resolve(c);
+    if (ramB) ramB.text = TR.boost > 0 ? "💨 衝啊！" : near ? "🚐 加速撞！❗" : "🚐 加速撞";
+    if (ramRing) ramRing.style = near && TR.boost <= 0 ? pos(.05, .875, .42, .095) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
+    const [u, v, dx] = along(TR.path, e);
     placeRv(u, v, dx < -.0005, Math.abs(Math.sin(now * 14)) * .004);
-    drawRoad(e, k < 1, dt * (k < .1 || k > .9 ? .5 : 1));
+    drawRoad(e, k < 1, dt * rate * (k < .1 || k > .9 ? .5 : 1));
     if (k >= 1) { const to = mapTrip.to, min = mapTrip.min; mapTrip = null; s.here = to; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6); if (PLACES[to].kind === "home") go("dayhub"); else go("place"); }
   };
 }
