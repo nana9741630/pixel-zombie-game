@@ -150,7 +150,7 @@ function camper(goal, door, night) {
   // 車尾小窗（遊玩時固定在左邊）：看出去是公路，吊桿掛著肉，活捉的感染者在後面追（創作者：要清楚）
   winZ = null;
   if (s0.machine === 1 && !decor) {
-    const X = .03, Y = .2, Wd = .36, Hd = .15;
+    const X = .03, Y = .31, Wd = .38, Hd = .16;
     el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:14px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 55%" : "#f0a878,#f6c88a 55%"},#6f8f4a 55%,#6f8f4a 64%,#6c665f 64%);`);
     el(X + .01, Y + Hd * .79, Wd - .02, Hd * .05, `z-index:206;pointer-events:none;background:repeating-linear-gradient(90deg,#f6ead2 0 14px,transparent 14px 34px);animation:rd .35s linear infinite;@keyframes rd{from{background-position:0 0}to{background-position:34px 0}}`);
     el(X + Wd * .62, Y + Hd * .16, Wd * .38, .006, "z-index:207;pointer-events:none;background:#5b3a22;border-radius:3px");
