@@ -425,12 +425,12 @@ function camper(goal, door, night) {
     const quadAt = (u0, v0, du, dv, dy, style) => { const [ox, oy] = P(...F(u0, v0)), a = FA[0] * du * CAM.z * W / 100, b = FA[1] * du * CAM.z * H / 100, c = FB[0] * dv * CAM.z * W / 100, d = FB[1] * dv * CAM.z * H / 100;
       elP(ox, oy + dy, .1, .1, `width:100px;height:100px;pointer-events:none;transform-origin:0 0;transform:matrix(${a},${b},${c},${d},0,0);${style}`); };
     const th = .006 * CAM.z, dk = night ? "filter:brightness(.7);" : "";
-    quadAt(.475, 1.0, .05, .98, 0, `z-index:141;background:linear-gradient(90deg,#2a1a10,#8a5a32 35%,#b07a44 50%,#8a5a32 65%,#2a1a10);border-radius:4px;${dk}`); // 拖桿：車尾正中一根，貼地接到輸送帶
-    quadAt(.39, 1.96, .22, .42, th, `z-index:142;background:#2a1d14;border-radius:10px;${dk}`); // 底座厚度
-    quadAt(.39, 1.96, .22, .42, 0, `z-index:143;background:#6b4423;border-radius:10px;box-shadow:inset 0 0 0 5px #8a5a32,inset 0 0 0 8px #3b2516;${dk}`); // 木框：長邊順著車身
-    quadAt(.415, 2.02, .17, .3, 0, `z-index:143;border-radius:4px;background:repeating-linear-gradient(0deg,#3a3633 0 6px,#5c564f 6px 10px);background-size:100% 10px;animation:tread .3s linear infinite;@keyframes tread{from{background-position:0 0}to{background-position:0 10px}};${dk}`); // 帶子往車尾外轉
-    quadAt(.405, 1.98, .19, .04, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(90deg,#c9a46a 0 8px,#6b4423 8px 16px);${dk}`); // 前滾輪
-    quadAt(.405, 2.32, .19, .04, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(90deg,#c9a46a 0 8px,#6b4423 8px 16px);${dk}`); // 後滾輪
+    quadAt(.475, 1.3, .05, .4, 0, `z-index:141;background:linear-gradient(90deg,#2a1a10,#8a5a32 35%,#b07a44 50%,#8a5a32 65%,#2a1a10);border-radius:4px;${dk}`); // 拖桿：車尾正中一根，貼地接到輸送帶
+    quadAt(.39, 1.68, .22, .42, th, `z-index:142;background:#2a1d14;border-radius:10px;${dk}`); // 底座厚度
+    quadAt(.39, 1.68, .22, .42, 0, `z-index:143;background:#6b4423;border-radius:10px;box-shadow:inset 0 0 0 5px #8a5a32,inset 0 0 0 8px #3b2516;${dk}`); // 木框：長邊順著車身
+    quadAt(.415, 1.74, .17, .3, 0, `z-index:143;border-radius:4px;background:repeating-linear-gradient(0deg,#3a3633 0 6px,#5c564f 6px 10px);background-size:100% 10px;animation:tread .3s linear infinite;@keyframes tread{from{background-position:0 0}to{background-position:0 10px}};${dk}`); // 帶子往車尾外轉
+    quadAt(.405, 1.70, .19, .04, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(90deg,#c9a46a 0 8px,#6b4423 8px 16px);${dk}`); // 前滾輪
+    quadAt(.405, 2.04, .19, .04, 0, `z-index:143;border-radius:50px;background:repeating-linear-gradient(90deg,#c9a46a 0 8px,#6b4423 8px 16px);${dk}`); // 後滾輪
   }
   // 車外近側的牆：拉近（2.6 倍以上）是實牆、看到車屁股；拉遠漸漸變半透明，看得到裡面的佈置（創作者要求）
   if (!decor && CAM.z < 3.95) { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048, op = Math.max(.3, Math.min(1, .3 + (CAM.z - 1.2) / 1 * .7));
@@ -528,7 +528,7 @@ function camper(goal, door, night) {
       zrun8At(winZ.zb, zx, zy, Hd * .74, 0, f, ph, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { // 拉遠：鐵吊桿從車尾伸出去，鉤子掛帶骨生肉；喪屍在肉後面，背影朝車子原地狂奔
       const hh = HUMAN(), cyc = now * 1.5, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2,
-        [ax, ay] = P(...F(.5, 1.45)), [bx, by] = P(...F(.5, 2.05)), [zx, zy0] = P(...F(.5, 2.2)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
+        [ax, ay] = P(...F(.5, 1.45)), [bx, by] = P(...F(.5, 1.76)), [zx, zy0] = P(...F(.5, 1.9)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W, ang = Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3;
       move(outZ.pole, x0, y0 - .006 * CAM.z, len, .012 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#e3c18a,#a0723f 45%,#5b3a22);border:2px solid #3b2516;border-radius:6px;box-shadow:0 4px 3px rgba(0,0,0,.45);transform-origin:0 50%;transform:rotate(${ang}deg)`);
       const mh = hh * .62, mw = mh * .66 * H / W;
@@ -537,7 +537,7 @@ function camper(goal, door, night) {
       const sx0 = ax, sy0 = ay - hh * .35, sx1 = x0 + (x1 - x0) * .5, sy1 = y0 + (y1 - y0) * .5, sl = Math.hypot((sx1 - sx0) * W, (sy1 - sy0) * H) / W;
       move(outZ.rope, sx0, sy0, sl, .005 * CAM.z, `z-index:145;pointer-events:none;background:linear-gradient(180deg,#8d969c,#3f454a);border-radius:2px;transform-origin:0 50%;transform:rotate(${Math.atan2((sy1 - sy0) * H, (sx1 - sx0) * W) * 57.3}deg)`);
       move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:144;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(30,20,10,.45),rgba(220,190,140,.35) 45%,transparent 72%)`);
-      zrun8At(outZ.zb, zx, zy, hh * 1.05, 1, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); } // 背影朝右上（車頭方向）追肉（創作者：看車子朝哪、喪屍朝哪）
+      zisoAt(outZ.zb, zx, zy, hh * 1.05, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); } // 背影朝右上（車頭方向）追肉（創作者：看車子朝哪、喪屍朝哪）
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
@@ -1427,6 +1427,8 @@ const PICK = ["", "police", "chef", "engineer"];
 // 拉遠的車尾喪屍：側面（勞工圖第一列，同一個格子衫喪屍）翻成面朝右上的車子，肉就在牠臉前（創作者：跑的方向不對）
 function zworkAt(b, x, y, h, f, ph, extra = "") { const w = h * H / W, bob = -Math.abs(Math.sin(ph)) * 3, lean = 4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
   move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 400% no-repeat;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:scaleX(-1) translateY(${bob.toFixed(1)}px) rotate(${(-lean).toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});${extra}`); }
+function zisoAt(b, x, y, h, f, ph, extra = "") { const w = h * .5 * H / W, bob = -Math.abs(Math.sin(ph)) * 3, sq = 1 + Math.abs(Math.cos(ph)) * .025; // 斜背影朝車頭跑
+  move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrunIso}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px) rotate(${(3 + Math.sin(ph * 2) * 1.5).toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});${extra}`); }
 function zrun8At(b, x, y, h, row, f, ph, extra = "") { const w = h * .5 * H / W, bob = -Math.abs(Math.sin(ph)) * 3, lean = Math.sin(ph * 2) * 1.5 + (row ? 0 : 3), sq = 1 + Math.abs(Math.cos(ph)) * .025;
   move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun8}) ${(f * 100 / 7).toFixed(3)}% ${row * 100}%/800% 200% no-repeat;pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});${extra}`); }
 function zrun2At(b, x, y, h, row, f, extra = "") { const w = h * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun2}) ${f * 33.333}% ${row * 100}%/400% 200% no-repeat;pointer-events:none;${extra}`); } // 格子 512 方形，腳在格底
