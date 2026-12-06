@@ -14,6 +14,7 @@ export function step(h, dt) {
   if (players.length === 0) { if (hz.armed || hz.wave) { for (const z of having("zombie")) destroy(z); hz.armed = false; hz.wave = 0; hz.left = 0; hz.won = 0; hz.next = 0; } return; }
   milestones(hz.won > 0);
   if (!hz.armed || hz.won > 0) return;
+  return; // 創作者要求：先不出新喪屍
   let alive = 0; for (const z of having("zombie")) alive++;
   if (hz.left === 0 && alive === 0) {
     if (hz.next === 0) { hz.next = time.now + (hz.wave === 0 ? 8 : 10); return; }
