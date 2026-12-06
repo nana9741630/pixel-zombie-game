@@ -125,9 +125,9 @@ function camper(goal, door, night) {
     for (const f of FURN) spot(f.box, f.lab, f.k === "plants" ? (ripe ? "🌱 可收成 ❗" : thirsty ? "🌱 要澆水 💧" : f.label) : f.label, f.k, f.k === "kitchen" || (f.k === "plants" && (ripe || thirsty)), false);
     // 地板艙門入口 2026-12-06 依創作者拿掉（車尾從「生活」選單進）
     // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-    { const rb = el(.33, .79, .34, .08, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
+    { const rb = el(.36, .655, .28, .07, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
       btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
-      el(.33, .812, .34, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
+      el(.36, .672, .28, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.6)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
   } else el(.2, .5, .6, .03, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.75);border-radius:8px;font:700 ${fs(.62)} sans-serif;color:#f6ead2;z-index:190;pointer-events:none`, "家具都在正面・按「⟲ 正面」");
   const hero = el(0, 0, .1, .1, "", undefined);
   const ab = el(0, 0, .1, .1, "z-index:-1"), az = el(0, 0, .1, .1, "z-index:-1", ""), adim = el(0, 0, 1, 1, "z-index:-1;pointer-events:none");
