@@ -1,1 +1,1 @@
-tools: [lib/land, lib/light, lib/sky, lib/geometry, follow]
+tools: [lib/land, lib/light, lib/sky, lib/geometry, follow, gun, lib/physics, lib/sound]

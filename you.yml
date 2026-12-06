@@ -3,6 +3,7 @@ you:
   per: player
   avatar: {}
   walk: {}
+  gun: {}
   camera/fade: 0
   motion/move: {}
   physics/body: { shape: capsule, kinematic: true, upright: true, layer: 31, mask: 0x7fffffff }
