@@ -1870,7 +1870,9 @@ const MINI = {
       T.push({ gx: 5, gy: 3, z: 3 });
       T.forEach((t) => { t.alive = true; });
       m.tiles = T;
-      const types = shuffle([...k, ...k]), left = T.map((t, i) => i);
+      // 越後面的天數種類越多（第 1 日 6 種 → 第 7 日起 12 種，我的數字），一樣 16 組
+      const pool = [...k, 1, 9, 10, 11].filter((v, i, a) => a.indexOf(v) === i), nk = Math.min(12, 5 + s.day);
+      const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: 16 }, (_, i) => kinds[i % nk])), left = T.map((t, i) => i);
       for (const ty of types) for (let n = 0; n < 3; n++) {
         const free = left.filter((i) => !left.some((j) => T[j].z > T[i].z && Math.abs(T[j].gx - T[i].gx) < 2 && Math.abs(T[j].gy - T[i].gy) < 2));
         const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; left.splice(left.indexOf(pick), 1);
@@ -1881,7 +1883,7 @@ const MINI = {
     draw(m, s) {
       miniFrame("對對碰：點最上層的，三個一樣就消掉", ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
-      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 櫃子還有 ${left} 個　湊齊 ${m.found.length} 組`);
+      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組　難度 ${Math.min(12, 5 + s.day) - 5}`);
       const X0 = .03, Y0 = .21, tw = .14, th = tw * W / H * 1.18;
       el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       m.tiles.forEach((t, i) => {
