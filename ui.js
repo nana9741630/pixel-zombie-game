@@ -850,7 +850,7 @@ function chaseScene() {
   const boostB = button(.555, .715, .3, .13, "💨 衝撞", () => { if (R.gas > .08) { sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); } }, "hot", 220, 1.1);
   const gasBar = el(.585, .855, .24, .008, "");
   boostB.style += ";border-radius:50%;";
-  el(.41, .965, .56, .025, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:center`, "◀ ▶ 換道・按住「衝撞」才撞得飛");
+  el(.41, .965, .56, .025, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:center`, "按住「衝撞」左右滑也能換道・單手就能開");
   const fly = []; let flashT = 0, flashCol = "", comboN = 0, comboT = 0;
   const yOf = (z) => CH.hor + (1 - CH.hor) * CH.zNear / z;
   const hwOf = (z) => CH.hw * CH.zNear / z;
@@ -881,6 +881,8 @@ function chaseScene() {
     const steer = Math.max(-1, Math.min(1, (R.lane * LW - R.px) * 3));
     // 衝撞：按住一直衝，油條 3 秒用完，放開 2.5 秒回滿（我的數字）
     const hold = boostB.press && boostB.press.held;
+    // 單手：按住衝撞往左右滑就換道（每滑 0.12 畫面寬一道，我的數字）
+    if (hold) { if (R.hx === undefined) R.hx = pointer.x; else if (Math.abs(pointer.x - R.hx) > W * .12) { shift(pointer.x > R.hx ? 1 : -1); R.hx = pointer.x; } } else R.hx = undefined;
     if (hold && R.gas > 0) { R.gas = Math.max(0, R.gas - dt / 3); R.boost = .12; if (R.gas === 0) { sfx("old-van-engine-sputter-stall", .4); } } else if (!hold) R.gas = Math.min(1, R.gas + dt / 2.5);
     R.boost = Math.max(0, R.boost - dt); R.cd = 0; R.slow = Math.max(0, R.slow - dt); comboT = Math.max(0, comboT - dt);
     const off = false;
