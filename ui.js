@@ -116,6 +116,8 @@ const STATIONS = [
   { k: "line", n: "晾衣架", ic: "🧵", item: 2, at: [1686, 1300], ring: [1640, 1450], me: [1600, 1420], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3" },
   { k: "compost", n: "堆肥桶", ic: "🌱", item: -1, at: [955, 2420], ring: [990, 2530], me: [1100, 2520], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3" },
 ];
+// 採集點吊桿尾端的鉤子位置（外景圖量的，舊座標）：top 鉤子頂、h 到肉底（創作者：吊肉太陽春，要真實）
+const RIGS = [{ i: 0, at: [776, 1824], h: 112 }, { i: 1, at: [1856, 1773], h: 108 }, { i: 3, at: [1137, 2247], h: 132 }];
 const GATHER = { energy: 6, minutes: 30, perDay: 2 }; // 自己動手：一次 ⚡6、30 分、每點每天 2 次（我的數字）
 const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產 1、最多存 4、做滿 3 天累垮變堆肥（我的數字）
 // 營地小驚喜：每天亮 3 個，點了撿東西（創作者：外面也有物資可以搜刮）。位置是我的
@@ -189,6 +191,12 @@ function campThings(night) {
     const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
     if (z) { const zb = el(0, 0, .1, .1, ""); zbs.push([zb, i]); }
   });
+  // 吊桿上的鐵鏈鉤生肉，蓋住圖上的舊肉，慢慢晃
+  RIGS.forEach((g, j) => {
+    const [x, y] = OUT(...g.at); if (!vis(x, y)) return;
+    const hh2 = g.h * 1.25 * kx * R, ww = g.h * 1.25 * .667 * kx;
+    elP(x - ww / 2, y, ww, hh2, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;transform-origin:50% 0;animation:rig${j} ${2.2 + j * .3}s ease-in-out infinite alternate;@keyframes rig${j}{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}};filter:${dim}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+  });
   // 小驚喜：亮晶晶的點
   LOOT.forEach((at, i) => {
     if (!lootOn(s, i) || ((s.lootGot >> i) & 1)) return;
@@ -210,8 +218,10 @@ function zbTick() {
   for (const [b, i] of zbs) { if (b.style === undefined) continue;
     const s = own.story, st = STATIONS[i], worn = zWorn(s, i), a = now * (worn ? .25 : .9) + i * 1.7, R0 = 95;
     const [x, y] = OUT(st.ring[0] + Math.cos(a) * R0, st.ring[1] + Math.sin(a) * R0 * .5), h = HUMAN(), w = h * H / W;
-    const right = -Math.sin(a) > 0, f = Math.floor(now * (worn ? 2 : 6) + i) % 2;
-    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork}) ${i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;transform-origin:50% 100%;transform:${right ? "scaleX(-1)" : ""}${worn ? " rotate(6deg)" : ` translateY(${-Math.abs(Math.sin(now * 6)) * 3}px)`};filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+    const right = -Math.sin(a) > 0, cyc = now * (worn ? .5 : 1.5) + i * .23, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2;
+    const bob = worn ? 0 : -Math.abs(Math.sin(ph)) * 3, lean = worn ? 8 : -4 + Math.sin(ph * 2) * 1.5, sq = 1 + Math.abs(Math.cos(ph)) * .025;
+    // 八格跑步＋每步一顛、前傾（創作者：勞動喪屍也要精緻）
+    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(i * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${right ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
   }
 }
 let gathB = null;

@@ -49,6 +49,7 @@ export const ART = {
   rvChef: "cdn/value.b2f40b22614cddb1c7eb3c05c5a9c1deebf0346466439b1786237031efdd98ee.png", // 廚師的房車：餐車、條紋遮棚、小黑板、煙囪
   rvEng: "cdn/value.a3608326276917b415d6cf7d30f45fe8e7ed3f7150829c59367c0b0c13c9c2ca.png", // 工程師的房車：太陽能板、天線、風車、絞盤
   zwork: "cdn/value.0e8e873e9d28cff5d2381e768035a272e5cac357c5c09f072da33d89c2550598.png", // 喪屍勞工 4x2 去背：欄＝格子衫／吊帶褲／圍裙／帽T，列＝兩格走路（面向左）
+  zwork8: "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png", // 喪屍勞工 8x4：列＝格子衫／吊帶褲／圍裙／帽T，欄＝八格跑步（面向左，伸手搆肉）
   zrun2: "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png", // 車尾喪屍 4x2：上排面向鏡頭跑（車尾窗看出去）、下排背影往右上跑（拉遠看），欄＝四格
   zrun8: "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png", // 車尾喪屍 8x2：上排面向鏡頭伸手搆肉跑、下排背影，欄＝八格跑步（創作者：動畫做精緻）
   meathook: "cdn/value.e3fe049dffa1fb56e71b2763e55c90e4c0dfc981ccf8402e5cd218832e756604.png", // 鐵鏈＋S 鉤掛帶骨生豬腿（創作者：掛肉太陽春，要真實）
