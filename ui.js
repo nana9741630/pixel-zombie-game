@@ -115,13 +115,13 @@ const MATE_RV = [ // 三台各隔開一個車身寬，不再互相壓到（創�
 const STATIONS = [
   { k: "saw", n: "砍柴機", ic: "🪵", item: 0, at: [100, 2130], me: [420, 2160], verb: "劈柴", snd: "cdn/sfx-axe-chopping-wood-log.mp3", img: "zsaw", w: 720, max: 3,
     // 合作：一隻在大轉輪裡追肉（轉輪帶凸輪舉斧頭砸木樁）、一隻踩小跑步機把木頭送上砧板、一隻在木頭架旁追肉推木頭下滑（我的設計）
-    slots: [[450, 640, 0, 330, 380], [660, 760, 0, 560, 560], [1210, 780, 0, 1100, 470]], roles: ["踩轉輪舉斧頭", "踩跑步機送木頭", "推木頭下架"] },
+    slots: [[450, 640, 0, 330, 380], [660, 760, 0, 560, 560], [1210, 780, 0, 1100, 470]], roles: ["踩轉輪舉斧頭", "踩跑步機送木頭", "推木頭下架"], acts: ["run", "run", "push"] },
   { k: "pump", n: "絞盤水泵", ic: "💧", item: 7, at: [1760, 2080], me: [1470, 2120], verb: "壓水", snd: "cdn/sfx-hand-water-pump-squeak-splash.mp3", img: "zpump", w: 600, max: 2,
-    slots: [[250, 690, 0, 160, 470], [1010, 380, 1, 1110, 160]], roles: ["推左邊推桿", "推右邊推桿"] },
+    slots: [[250, 690, 0, 160, 470], [1010, 380, 1, 1110, 160]], roles: ["推左邊推桿", "推右邊推桿"], acts: ["push", "push"] },
   { k: "line", n: "擰布機", ic: "🧵", item: 2, at: [1840, 1520], me: [1560, 1540], verb: "擰布", snd: "cdn/sfx-wet-cloth-wringing-drip.mp3", img: "zline", w: 600, max: 3,
-    slots: [[420, 560, 1, 600, 200], [1440, 820, 0, 1330, 560], [880, 900, 1, 990, 640]], roles: ["踩跑步機轉滾筒", "搖曲柄", "把濕布餵進滾筒"] },
+    slots: [[420, 560, 1, 600, 200], [1440, 820, 0, 1330, 560], [880, 900, 1, 990, 640]], roles: ["踩跑步機轉滾筒", "搖曲柄", "把濕布餵進滾筒"], acts: ["run", "crank", "feed"] },
   { k: "compost", n: "堆肥滾桶", ic: "🌱", item: -1, at: [800, 2600], me: [1120, 2620], verb: "翻堆肥", snd: "cdn/sfx-shovel-digging-dirt-compost.mp3", img: "zcompost", w: 640, max: 2,
-    slots: [[1230, 640, 0, 1250, 240], [330, 820, 1, 470, 560]], roles: ["推桿翻滾桶", "剷料進桶"] },
+    slots: [[1230, 640, 0, 1250, 240], [330, 820, 1, 470, 560]], roles: ["推桿翻滾桶", "剷料進桶"], acts: ["push", "shovel"] },
 ];
 // 採集點吊桿尾端的鉤子位置（外景圖量的，舊座標）：top 鉤子頂、h 到肉底（創作者：吊肉太陽春，要真實）
 const RIGS = []; // 舊圖上的吊肉桿跟著舊機關擦掉了，肉改由每台機器的位子畫
@@ -244,7 +244,11 @@ function zbTick() {
     const zz = 5 + Math.round(ay * 100) + (zBack ? -2 : 3);
     if (mb && mb.style !== undefined) { const mH = h * .42, mW = mH * .667 * H / W, sw = Math.sin(now * 2.3 + j) * 6;
       move(mb, L + mx0 / 1536 * mw - mW / 2, T + my0 / 1024 * mh, mW, mH, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${zz - 1};pointer-events:none;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); }
-    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(((i + j) % 4) * 100 / 3).toFixed(3)}%/800% 400% no-repeat;z-index:${zz};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${face ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+    // 每個位置照自己的工作動（創作者：其他工作臺上的喪屍動作不應該一樣）：跑帶子／轉輪的跑，推桿的推，曲柄的搖，剷料的剷，餵布的餵
+    const act = (st.acts && st.acts[j]) || "run", AROW = { push: 0, crank: 1, shovel: 2, feed: 3 };
+    const bg = act === "run" ? `url(${ART.zwork8}) ${(f * 100 / 7).toFixed(3)}% ${(((i + j) % 4) * 100 / 3).toFixed(3)}%/800% 400%` : `url(${ART.zacts}) ${(f * 100 / 7).toFixed(3)}% ${(AROW[act] * 100 / 3).toFixed(3)}%/800% 400%`;
+    const lean2 = act === "run" ? lean : act === "push" ? (worn ? 8 : -2 + Math.sin(ph * 2) * 1) : (worn ? 6 : 0);
+    move(b, x - w / 2, y - h, w, h, `background:${bg} no-repeat;z-index:${zz};pointer-events:none;image-rendering:pixelated;transform-origin:50% 100%;transform:${face ? "scaleX(-1) " : ""}translateY(${bob.toFixed(1)}px) rotate(${lean2.toFixed(2)}deg) scale(${(2 - sq).toFixed(3)},${sq.toFixed(3)});filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
   }
 }
 // 機台會動的零件（我的設計）：砍柴機斧頭槓桿被凸輪抬起再砸下、水泵兩根推桿繞圈、擰布機曲柄轉、堆肥滾桶輪輻轉，各帶木屑／水花／土屑
