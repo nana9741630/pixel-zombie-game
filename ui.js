@@ -1740,6 +1740,19 @@ export function step(dt) {
 // 一天各一次（played 位元，睡覺重置）；急救針每次用掉一個急救包。獎勵數字是我的。
 let mini = null;
 const CAB_STEPS = 12; // 整理櫃子的步數上限（我的數字：最多要 9 步，留 3 步犯錯）
+// 對對碰的難度與天氣（我的數字）。天氣每天一種，由天數決定，大家同一天看到的一樣
+const FLIP_DIFF = [
+  { name: "簡單", kinds: 6, mult: .5, clear: 10, desc: "每兩組 1 個物資・清空 +10 金幣" },
+  { name: "普通", kinds: 9, mult: 1, clear: 25, desc: "每組 1 個物資・清空 +25 金幣" },
+  { name: "困難", kinds: 12, mult: 1.5, clear: 50, desc: "每組 1.5 個物資・清空 +50 金幣" },
+];
+const WEATHER = [
+  { id: "sun", name: "晴天", icon: "☀️", tip: "看得清楚：送你 1 次「↩ 撤回」，放錯可以拿回來。" },
+  { id: "rain", name: "雨天", icon: "🌧", tip: "雨水接得到：下面多 1 格（8 格），湊到就多一瓶飲用水。" },
+  { id: "fog", name: "起霧", icon: "🌫", tip: "霧很濃：被壓住的看不見是什麼。湊齊 4 組以上 +10 金幣。" },
+  { id: "wind", name: "大風", icon: "🌬", tip: "風把櫃子吹得亂七八糟：送你 1 次「🌪 洗牌」。" },
+];
+const weatherOf = (s) => WEATHER[(s.day * 7 + 2) % 4];
 const MINI_BIT = { jab: 1, m2048: 2, flip: 4, zuma: 8, cab: 16 };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function startMini(kind, free) {
@@ -1858,10 +1871,13 @@ const MINI = {
     },
     finish(m, s) { const mx = Math.max(...m.g), t = grant(s, [[1, Math.max(0, mx - 3)], [12, mx >= 6 ? 1 : 0]], mx >= 7 ? 30 : 0, 0, 30); sfx("victory-fanfare-short-brass", .5); return { title: `做出了 ${PART[mx]} ${PARTN[mx]}！`, text: `得分 ${m.score}\n${mx < 4 ? "再合大一點，做出電池才有零件拿。" : "發電機轉得更順了。"}\n${t}` }; },
   },
-  // ---- 對對碰：雜貨店後面的櫃子，物資疊好幾層。點最上層的放進下面 7 格，三個一樣就消掉；7 格塞滿就收工 ----
-  // 擺法：先倒著「拆」一次盤面決定花色，所以一定有解（我的做法）。48 塊、8 種各 6 塊（我的數字）
+  // ---- 對對碰：雜貨店後面的櫃子，物資疊好幾層。點最上層的放進下面的格子，三個一樣就消掉；格子塞滿就收工 ----
+  // 開局先選難度；今天的天氣給加成或道具（FLIP_DIFF／WEATHER，我的數字）。擺法倒著拆盤面決定花色，一定有解
   flip: {
-    init(m, s) {
+    init(m, s) { m.phase = "pick"; m.free = !(s.played & 4) ? false : true; },
+    setup(m, s, d) {
+      const D = FLIP_DIFF[d], w = weatherOf(s);
+      m.phase = "play"; m.diff = d; m.w = w; m.cap = w.id === "rain" ? 8 : 7; m.undo = w.id === "sun" ? 1 : 0; m.mix = w.id === "wind" ? 1 : 0; m.fog = w.id === "fog";
       const k = [7, 3, 6, 2, 8, 4, 0, 12]; if (s.day === 3) k[2] = 1; if (s.day === 5) k[4] = 10;
       const T = [];
       for (let y = 0; y < 4; y++) for (let x = 0; x < 6; x++) T.push({ gx: x * 2, gy: y * 2, z: 0 });
@@ -1870,62 +1886,96 @@ const MINI = {
       T.push({ gx: 5, gy: 3, z: 3 });
       T.forEach((t) => { t.alive = true; });
       m.tiles = T;
-      // 越後面的天數種類越多（第 1 日 6 種 → 第 7 日起 12 種，我的數字），一樣 16 組
-      const pool = [...k, 1, 9, 10, 11].filter((v, i, a) => a.indexOf(v) === i), nk = Math.min(12, 5 + s.day);
+      const pool = [...k, 1, 9, 10, 11].filter((v, i, a) => a.indexOf(v) === i), nk = Math.min(pool.length, D.kinds);
       const kinds = pool.slice(0, nk), types = shuffle(Array.from({ length: 16 }, (_, i) => kinds[i % nk])), left = T.map((t, i) => i);
       for (const ty of types) for (let n = 0; n < 3; n++) {
         const free = left.filter((i) => !left.some((j) => T[j].z > T[i].z && Math.abs(T[j].gx - T[i].gx) < 2 && Math.abs(T[j].gy - T[i].gy) < 2));
         const pick = free[Math.floor(Math.random() * free.length)]; T[pick].it = ty; left.splice(left.indexOf(pick), 1);
       }
-      m.tray = []; m.found = []; m.last = -1; m.pop = 0; m.combo = 0;
+      m.tray = []; m.found = []; m.pop = 0; m.combo = 0; m.lastTile = -1;
+      sfx("wooden-drawer-slide-open", .6);
     },
     covered(m, i) { const t = m.tiles[i]; return m.tiles.some((o) => o.alive && o.z > t.z && Math.abs(o.gx - t.gx) < 2 && Math.abs(o.gy - t.gy) < 2); },
     draw(m, s) {
-      miniFrame("對對碰：點最上層的，三個一樣就消掉", ART.store);
+      if (m.phase === "pick") return MINI.flip.drawPick(m, s);
+      miniFrame(`對對碰・${FLIP_DIFF[m.diff].name}・${m.w.icon}${m.w.name}`, ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
-      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.85)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組　難度 ${Math.min(12, 5 + s.day) - 5}`);
+      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組`);
       const X0 = .03, Y0 = .21, tw = .14, th = tw * W / H * 1.18;
       el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       m.tiles.forEach((t, i) => {
         if (!t.alive) return;
         const cov = MINI.flip.covered(m, i), x = X0 + t.gx * tw / 2 - t.z * .004, y = Y0 + t.gy * th / 2 - t.z * .006, z = 20 + t.z * 10;
-        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? "#8a8478" : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
+        const b = el(x, y, tw - .006, th - .006, `z-index:${z};border-radius:10px;background:${cov ? (m.fog ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, !cov);
         if (!cov) btns.push([b, () => MINI.flip.tap(m, s, i)]);
-        const iw = (tw - .006) * .78; el(x + (tw - .006 - iw) / 2, y + (th - .006 - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
+        const iw = (tw - .006) * .78;
+        if (cov && m.fog) el(x, y, tw - .006, th - .006, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.3)} sans-serif;color:#c8ced4;z-index:${z + 1};pointer-events:none`, "?");
+        else el(x + (tw - .006 - iw) / 2, y + (th - .006 - iw * W / H) / 2 - .003, iw, iw * W / H, icoStyle(t.it) + `z-index:${z + 1};pointer-events:none;${cov ? "filter:grayscale(.85) brightness(.55);opacity:.8;" : ""}`);
       });
-      // 下面 7 格
-      const ty = Y0 + th * 4 + .04, sw = .84 / 7;
+      if (m.fog) el(X0 - .015, Y0 - .012, tw * 6 + .03, th * 4 + .03, "background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(200,210,220,.35));z-index:58;pointer-events:none;border-radius:14px");
+      const ty = Y0 + th * 4 + .04, sw = .84 / m.cap;
       el(.03, ty - .008, .84, sw * W / H + .016, "background:rgba(40,27,18,.88);border:3px solid #c9a46a;border-radius:12px;z-index:60");
-      for (let k = 0; k < 7; k++) {
-        const x = .035 + k * sw, it = m.tray[k], warn = m.tray.length >= 5;
+      for (let k = 0; k < m.cap; k++) {
+        const x = .035 + k * sw, it = m.tray[k], warn = m.tray.length >= m.cap - 2;
         el(x, ty, sw - .01, (sw - .01) * W / H, `z-index:61;border-radius:8px;background:${it === undefined ? (warn ? "rgba(200,70,50,.25)" : "rgba(255,240,210,.1)") : "#fff8e6"};border:2px solid ${it === undefined ? "rgba(201,164,106,.4)" : "#8a6a3e"};pointer-events:none`);
         if (it !== undefined) el(x + .008, ty + .008 * W / H, sw - .026, (sw - .026) * W / H, icoStyle(it) + `z-index:62;pointer-events:none;${k === m.lastSlot ? "animation:tin .2s ease-out both;@keyframes tin{from{transform:scale(.3) translateY(-30px)}to{transform:none}}" : ""}`);
       }
       if (m.pop && now - m.pop < .9) el(.1, ty - .07, .7, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.4)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 14px #ff8a30;z-index:70;pointer-events:none;animation:mpop .4s both`, m.combo > 1 ? `連消 ×${m.combo}！` : "消掉三個！");
-      el(.04, ty + sw * W / H + .03, .82, .06, `font:600 ${fs(.68)} sans-serif;color:#e9d6ae;text-align:center;line-height:1.5;z-index:205;white-space:pre-wrap`, "灰色的被壓住了，先拿上面的。\n7 格塞滿就只能帶著湊齊的回去。");
+      const by = ty + sw * W / H + .03;
+      if (m.w.id === "sun") button(.06, by, .38, .058, `↩ 撤回（${m.undo}）`, () => MINI.flip.doUndo(m), m.undo && m.lastTile >= 0 ? "hot" : "main", 220, .8);
+      if (m.w.id === "wind") button(.06, by, .38, .058, `🌪 洗牌（${m.mix}）`, () => MINI.flip.doMix(m), m.mix ? "hot" : "main", 220, .8);
+      el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `${m.w.icon} ${m.w.tip}\n灰色的被壓住，先拿上面的。`);
       if (m.pop && now - m.pop < .9) upd = () => { if (now - m.pop >= .9) dirty = true; };
     },
+    drawPick(m, s) {
+      const w = weatherOf(s);
+      miniFrame("對對碰：先選難度", ART.store);
+      el(.06, .15, .8, .14, "background:rgba(40,27,18,.88);border:2px solid #c9a46a;border-radius:14px;z-index:205");
+      el(.09, .16, .74, .045, `font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:206`, `今天的天氣：${w.icon} ${w.name}`);
+      el(.09, .21, .74, .07, `font:600 ${fs(.78)} sans-serif;color:#f6ead2;line-height:1.5;z-index:206;white-space:pre-wrap`, w.tip);
+      FLIP_DIFF.forEach((d, i) => {
+        const y = .32 + i * .15;
+        const b = el(.06, y, .8, .13, `z-index:210;border-radius:14px;background:${["#e3f2cf", "#fff0cc", "#ffd9cc"][i]};border:3px solid ${["#5b9a5a", "#c9a46a", "#b8432c"][i]};box-shadow:0 5px 0 ${["#3f6e3e", "#8a6a3e", "#7a3218"][i]};&:active{transform:translateY(4px);box-shadow:0 1px 0 #6b4423}`, undefined, true);
+        btns.push([b, () => { MINI.flip.setup(m, s, i); dirty = true; }]);
+        el(.1, y + .015, .7, .045, `font:900 ${fs(1.2)} sans-serif;color:#3b2516;z-index:211;pointer-events:none`, `${["🟢", "🟡", "🔴"][i]} ${d.name}`);
+        el(.1, y + .065, .72, .05, `font:700 ${fs(.72)} sans-serif;color:#5b4330;z-index:211;pointer-events:none;line-height:1.4;white-space:pre-wrap`, `${d.kinds} 種物資混在一起\n獎勵：${d.desc}`);
+      });
+    },
     tap(m, s, i) {
-      if (m.res || m.tray.length >= 7) return;
+      if (m.res || m.tray.length >= m.cap) return;
       const t = m.tiles[i]; if (!t.alive || MINI.flip.covered(m, i)) return;
       t.alive = false; sfx("wooden-drawer-slide-open", .45); haptic("soft");
       let at = m.tray.lastIndexOf(t.it); at = at < 0 ? m.tray.length : at + 1;
-      m.tray.splice(at, 0, t.it); m.lastSlot = at;
+      m.tray.splice(at, 0, t.it); m.lastSlot = at; m.lastTile = i;
       if (m.tray.filter((x) => x === t.it).length === 3) {
-        m.tray = m.tray.filter((x) => x !== t.it); m.found.push(t.it); m.lastSlot = -1;
+        m.tray = m.tray.filter((x) => x !== t.it); m.found.push(t.it); m.lastSlot = -1; m.lastTile = -1;
         m.combo = now - m.pop < 2.5 ? m.combo + 1 : 1; m.pop = now;
         sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy");
       }
       if (!m.tiles.some((q) => q.alive)) m.res = MINI.flip.finish(m, s);
-      else if (m.tray.length >= 7) { sfx("sad-low-horn-defeat", .5); m.res = MINI.flip.finish(m, s); }
+      else if (m.tray.length >= m.cap) { sfx("sad-low-horn-defeat", .5); m.res = MINI.flip.finish(m, s); }
       dirty = true;
     },
-    finish(m, s) {
-      const c = {}; for (const it of m.found) c[it] = (c[it] || 0) + 1;
-      const all = !m.tiles.some((q) => q.alive);
-      const t = grant(s, Object.entries(c).map(([k, n]) => [+k, Math.ceil(n / 2)]), all ? 20 : 0, 0, 20);
+    doUndo(m) { // 晴天道具：剛放進去的那個回到櫃子
+      if (m.res || !m.undo || m.lastTile < 0) { sfx("soft-error-buzz", .4); return; }
+      const t = m.tiles[m.lastTile], k = m.tray.lastIndexOf(t.it); if (k < 0) return;
+      m.tray.splice(k, 1); t.alive = true; m.undo--; m.lastTile = -1; m.lastSlot = -1; sfx("quick-whoosh-swing", .5); dirty = true;
+    },
+    doMix(m) { // 大風道具：櫃子裡剩下的全部重新洗過
+      if (m.res || !m.mix) { sfx("soft-error-buzz", .4); return; }
+      const alive = m.tiles.filter((t) => t.alive), its = shuffle(alive.map((t) => t.it)); alive.forEach((t, k) => { t.it = its[k]; });
+      m.mix--; m.lastTile = -1; sfx("rummaging-through-wooden-crate", .6); haptic("soft"); dirty = true;
+    },
+    finish(m, s, quit) {
+      if (m.phase === "pick") { if (!m.free) s.played &= ~4; return { title: "先不翻了", text: "櫃子還在，今天想翻再回來。" }; }
+      const D = FLIP_DIFF[m.diff], c = {}; for (const it of m.found) c[it] = (c[it] || 0) + 1;
+      const all = !m.tiles.some((q) => q.alive), extra = [];
+      if (m.w.id === "rain" && m.found.length) extra.push([7, 1]);
+      const items = Object.entries(c).map(([k, n]) => [+k, Math.ceil(n * D.mult)]).concat(extra);
+      const gold = (all ? D.clear : 0) + (m.w.id === "fog" && m.found.length >= 4 ? 10 : 0);
+      const t = grant(s, items, gold, 0, 20);
       if (all) sfx("victory-fanfare-short-brass", .6);
-      return { title: all ? "整個櫃子清空了！" : m.found.length ? `湊齊 ${m.found.length} 組` : "格子塞滿了……", text: `${all ? "最底下還壓著一個零錢罐。" : "櫃子裡還有東西，下次再來。"}\n${t}` };
+      return { title: all ? `${D.name}・整個櫃子清空了！` : m.found.length ? `湊齊 ${m.found.length} 組` : "格子塞滿了……", text: `${all ? "最底下還壓著一個零錢罐。" : "櫃子裡還有東西，下次再來。"}\n${t}` };
     },
   },
   // ---- 祖瑪：居民據點的院子，感染者排成一串沿小路擠向門口，射同色的三個連起來就消掉 ----
