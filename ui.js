@@ -91,6 +91,26 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 const R = 9 / 16;
 const FL = [.4884, .3893 * R], FA = [.3322, .1666 * R], FB = [-.309, .1547 * R]; // 量自接近正方形的挑高 vanIso（地板 2:1 跟家具同斜角，創作者：長寬不要差太多）
 const VAN = { x: .0507, y: -.008 * R, s: .9 }; // 底圖在舞台上的左上角與大小：縮到人物腰部就到窗台、牆約人物 3 倍高（創作者：人要看得出窗外，不是變哈比人）
+// 車外營地圖（art.js outside，1920×2880）：圖上車廂量起來在 (538.7, 954.7)、寬 793.6px，跟 vanIso 對齊
+const OUTW = 1920, OUTH = 2880, OUTV = 793.6, OUTX = 538.7, OUTY = 954.7;
+function OUT(px, py) { return P(VAN.x + (px - OUTX) * VAN.s / OUTV, VAN.y + (py - OUTY) * VAN.s * R / OUTV); }
+// 鄰居營地（圖上的位置）：火堆冒煙、各自在忙的小泡泡。只是背景，點不到
+const CAMP_LIFE = [
+  { at: [745, 400], smoke: true, ic: "🍲", say: "煮晚餐" }, { at: [600, 420], ic: "🪵", say: "劈柴" },
+  { at: [1460, 330], ic: "👕", say: "晾衣服" }, { at: [1560, 380], smoke: true, ic: "🔥", say: "顧火" },
+  { at: [985, 2390], ic: "🔧", say: "修引擎" }, { at: [1180, 2420], ic: "💧", say: "澆菜" },
+  { at: [1490, 2700], ic: "🐕", say: "跟狗玩" }, { at: [1251, 1810], smoke: true, glow: true },
+];
+function campLife(night) {
+  const k = CAM.z * VAN.s / OUTV * W; // 圖上 1px 是幾個畫面 px
+  CAMP_LIFE.forEach((c, i) => {
+    const [x, y] = OUT(...c.at);
+    if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
+    if (c.glow) elP(x - .06 * CAM.z, y - .03 * CAM.z, .12 * CAM.z, .06 * CAM.z, `z-index:1;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(255,170,70,${night ? .6 : .35}),transparent 70%);animation:cg${i} .7s ease-in-out infinite alternate;@keyframes cg${i}{from{opacity:.6}to{opacity:1}}`);
+    if (c.smoke) for (let j = 0; j < 3; j++) elP(x - .01 * CAM.z, y - .02 * CAM.z, .02 * CAM.z, .02 * CAM.z * W / H, `z-index:1;pointer-events:none;border-radius:50%;background:rgba(220,210,200,.5);filter:blur(${Math.max(1, k * 6)}px);opacity:0;animation:sm${i} 3.6s ${j * 1.2}s ease-out infinite;@keyframes sm${i}{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.7}100%{transform:translate(${k * 30}px,-${k * 160}px) scale(2.4);opacity:0}}`);
+    if (c.ic) elP(x - .045, y - .05 - .02 * CAM.z, .09, .032, `display:flex;align-items:center;justify-content:center;gap:2px;z-index:6;pointer-events:none;background:rgba(255,248,230,.88);border:1.5px solid #6b4423;border-radius:10px;font:800 ${fs(.5)} sans-serif;color:#4a2f1c;white-space:nowrap;animation:lb${i} 2.4s ${i * .37}s ease-in-out infinite;@keyframes lb${i}{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`, `${c.ic} ${c.say}`);
+  });
+}
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近、跟著主角左右移（看不到車廂外緣太多），佈置時拉遠看整台、外面是素色底（創作者要求）
