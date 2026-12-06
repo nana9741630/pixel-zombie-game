@@ -103,6 +103,7 @@ function clampUV(u, v) {
   return [u, v];
 }
 function camper(goal, door, night) {
+  if (sub === "cook") return kitchenScene(goal, night);
   const tint = night ? "filter:brightness(.55) saturate(.7) hue-rotate(200deg);" : "";
   el(0, 0, 1, 1, `background:url(${view ? ART.room180 : ART.roomFurn}) center ${view ? "64%" : "center"}/cover no-repeat;z-index:0;${tint}`);
   const floor = el(0, .45, 1, .55, "z-index:1", undefined, true);
@@ -142,7 +143,7 @@ function camper(goal, door, night) {
   }
   if (sub === "rvs") rvsPanel();
   if (sub === "status") statusPanel();
-  if (sub === "cook") cookPanel(); else { cook = null; cookTick = null; }
+  cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     if (cookTick) cookTick(dt);
@@ -218,38 +219,53 @@ function act(k) {
 let cook = null, cookTick = null;
 const cookPos = (t, sp) => { const p = ((t * sp) % 2 + 2) % 2; return p <= 1 ? p : 2 - p; };
 const cookQuality = (sc) => sc >= COOK.perfect ? "完美火候" : sc >= COOK.good ? "香氣十足" : "家常滋味";
+// 小廚房場景：點廚房整個畫面換成廚具區近景，在爐子前直接煮（不跳視窗）
+function kitchenScene(goal, night) {
+  const tint = night ? "filter:brightness(.6) saturate(.75) hue-rotate(200deg);" : "";
+  el(0, 0, 1, 1, `background:url(${ART.kitchenScene}) center/cover no-repeat;z-index:0;${tint}`);
+  el(0, .5, 1, .5, "background:linear-gradient(rgba(30,20,12,0),rgba(30,20,12,.55) 18%,rgba(30,20,12,.7));z-index:1;pointer-events:none");
+  hud(goal);
+  button(.03, .13, .3, .05, "◂ 回房間", () => { sub = ""; cook = null; cookTick = null; sfx("wooden-floor-creak-soft", .4); dirty = true; }, "ghost", 210, .85);
+  cookPanel();
+  el(0, 0, 1, 1, "background:#1b1410;z-index:960;pointer-events:none;animation:kin .45s ease-out both;@keyframes kin{from{opacity:1}to{opacity:0}}");
+  upd = (dt) => { if (cookTick) cookTick(dt); };
+}
+const KSTOVE = { x: .5, y: .43 }; // 畫裡爐火的位置（火焰、蒸氣跟著它）
 function cookPanel() {
   const s = own.story, soup = 5;
-  overlay("🍲 小廚房 · 火候料理");
-  const fire = cook && cook.phase === "play";
-  el(.3, .2, .4, .16, `background:url(${ART.kitchen}) center bottom/contain no-repeat;image-rendering:pixelated;z-index:320`);
-  const flame = el(.42, .335, .16, .035, "");
-  const steam = el(.43, .19, .14, .05, "");
+  const card = (y, h) => el(.05, y, .9, h, "background:rgba(241,226,194,.95);border:3px solid #6b4423;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:310");
+  const flame = el(KSTOVE.x - .09, KSTOVE.y, .18, .04, "");
+  const steam = el(KSTOVE.x - .08, KSTOVE.y - .12, .16, .06, "");
+  const glowFire = (strong) => { move(flame, KSTOVE.x - .09, KSTOVE.y, .18, .04, `background:radial-gradient(ellipse at 50% 100%,#fff0a0,#ff8a30 45%,transparent 70%);z-index:20;pointer-events:none;opacity:${strong ? 1 : .55};transform:scaleY(${1 + .35 * Math.sin(now * 18)})`); move(steam, KSTOVE.x - .08, KSTOVE.y - .13 - .01 * Math.sin(now * 2), .16, .06, `background:radial-gradient(ellipse,rgba(255,255,255,.6),transparent 70%);z-index:20;pointer-events:none;opacity:${strong ? .5 + .3 * Math.sin(now * 3) : .2}`); };
   if (!cook || cook.phase === "pick") {
     cook = { phase: "pick" };
-    el(.09, .38, .82, .035, `font:800 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, `材料：蘿蔔 ×${s.items[3]}　飲用水 ×${s.items[7]}　熱湯 ×${s.items[soup]}`);
+    card(.53, .44);
+    el(.09, .545, .82, .035, `font:900 ${fs(1)} sans-serif;color:#4a2f1c;z-index:320`, "🍲 今天煮什麼？");
+    el(.09, .585, .82, .03, `font:800 ${fs(.75)} sans-serif;color:#6b4423;z-index:320`, `蘿蔔 ×${s.items[3]}　飲用水 ×${s.items[7]}　熱湯 ×${s.items[soup]}`);
     COOK.recipes.forEach((r, i) => {
       const ok = r.need.every(([it, n]) => s.items[it] >= n);
-      button(.09, .425 + i * .075, .82, .065, `${r.name}（${r.need.map(([it, n]) => ITEMS[it] + "×" + n).join("＋")}）${ok ? "" : " 🔒"}`, () => {
+      button(.09, .625 + i * .068, .82, .058, `${r.name}（${r.need.map(([it, n]) => ITEMS[it] + "×" + n).join("＋")}）${ok ? "" : " 🔒"}`, () => {
         if (!ok) { sfx("soft-error-buzz", .5); toast("材料不夠：去村東菜園收蘿蔔，或用「練習」試試"); return; }
         cook = { phase: "play", recipe: i, practice: false, t: 0, scores: [], fb: "指針進到亮色區中間，按「🔥 掌握火候」" }; sfx("stove-gas-burner-ignite-click", .7); dirty = true;
       }, ok ? "hot" : "main", 330, .8);
     });
-    button(.09, .425 + COOK.recipes.length * .075, .82, .065, "🔥 練習（不用材料，也不出湯）", () => { cook = { phase: "play", recipe: 0, practice: true, t: 0, scores: [], fb: "練習：抓三次火候看看" }; sfx("stove-gas-burner-ignite-click", .7); dirty = true; }, "main", 330, .8);
-    const yE = .425 + (COOK.recipes.length + 1) * .075 + .015;
-    button(.09, yE, .82, .065, s.items[soup] > 0 ? `🥣 喝一碗熱湯 ⚡+${COOK.eat}（有 ${s.items[soup]} 碗）` : "🥣 還沒有熱湯", () => {
+    const y1 = .625 + COOK.recipes.length * .068;
+    button(.09, y1, .82, .058, "🔥 練習（不用材料，也不出湯）", () => { cook = { phase: "play", recipe: 0, practice: true, t: 0, scores: [], fb: "練習：抓三次火候看看" }; sfx("stove-gas-burner-ignite-click", .7); dirty = true; }, "main", 330, .8);
+    button(.09, y1 + .068, .82, .058, s.items[soup] > 0 ? `🥣 喝一碗熱湯 ⚡+${COOK.eat}（有 ${s.items[soup]} 碗）` : "🥣 還沒有熱湯", () => {
       if (s.items[soup] <= 0) return; s.items[soup] -= 1; s.energy = Math.min(100, s.energy + COOK.eat); s.minute = Math.min(1430, s.minute + 10);
       sfx("slurping-hot-soup-from-spoon", .7); toast(`熱湯下肚，暖到指尖 · ⚡ +${COOK.eat}`); dirty = true;
     }, "main", 330, .8);
-    el(.09, yE + .08, .82, .07, `font:500 ${fs(.68)} sans-serif;color:#7a6a55;line-height:1.45;z-index:320;white-space:pre-wrap`, `三段火候：下鍋、慢燉、收火。平均 ${COOK.perfect} 分以上完美火候，煮出 2 碗。\n蘿蔔湯多加了水，多一碗。煮一次 ${COOK.minutes} 分鐘。`);
+    el(.09, y1 + .135, .82, .05, `font:500 ${fs(.64)} sans-serif;color:#7a6a55;line-height:1.4;z-index:320;white-space:pre-wrap`, `三段火候：下鍋、慢燉、收火。平均 ${COOK.perfect} 分以上煮出 2 碗，蘿蔔湯多一碗。煮一次 ${COOK.minutes} 分鐘。`);
+    cookTick = () => { if (flame.style !== undefined) glowFire(false); };
   } else if (cook.phase === "play") {
     const c = cook, stp = () => COOK.steps[Math.min(2, c.scores.length)];
-    const label = el(.09, .385, .82, .04, `display:flex;justify-content:space-between;font:900 ${fs(1)} sans-serif;color:#3b2516;z-index:320`, "");
-    el(.09, .435, .82, .055, "background:linear-gradient(90deg,#4a6aa0,#e0b050 50%,#c8402a);border:3px solid #6b4423;border-radius:10px;z-index:320");
+    card(.53, .44);
+    const label = el(.09, .545, .82, .04, `display:flex;justify-content:space-between;font:900 ${fs(1)} sans-serif;color:#3b2516;z-index:320`, "");
+    el(.09, .595, .82, .055, "background:linear-gradient(90deg,#4a6aa0,#e0b050 50%,#c8402a);border:3px solid #6b4423;border-radius:10px;z-index:320");
     const zone = el(0, 0, .1, .1, ""), mid = el(0, 0, .1, .1, ""), ptr = el(0, 0, .1, .1, "");
-    const chips = [0, 1, 2].map((i) => el(.12 + i * .26, .51, .24, .045, `display:flex;align-items:center;justify-content:center;background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;font:800 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, c.scores[i] === undefined ? "—" : `${c.scores[i]} 分`));
-    const fb = el(.09, .57, .82, .06, `display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(.82)} sans-serif;color:#b8432c;z-index:320`, c.fb);
-    button(.15, .65, .7, .1, "🔥 掌握火候", () => {
+    [0, 1, 2].forEach((i) => el(.12 + i * .26, .665, .24, .042, `display:flex;align-items:center;justify-content:center;background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;font:800 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, c.scores[i] === undefined ? "—" : `${c.scores[i]} 分`));
+    el(.09, .715, .82, .05, `display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(.8)} sans-serif;color:#b8432c;z-index:320`, c.fb);
+    button(.15, .775, .7, .09, "🔥 掌握火候", () => {
       const st = stp(), p = cookPos(c.t, st.speed), sc = Math.max(0, Math.min(100, Math.round(100 - Math.abs(p - st.center) / COOK.tol * 100)));
       c.scores.push(sc); c.t = 0; haptic(sc >= 85 ? "heavy" : "soft");
       sfx(sc >= 85 ? "sizzling-pan-frying-burst" : "soup-bubbling-pot-stir", .7);
@@ -263,25 +279,26 @@ function cookPanel() {
       }
       dirty = true;
     }, "hot", 330, 1.3);
-    button(.3, .77, .4, .055, "取消，保留材料", () => { cook = null; dirty = true; }, "main", 330, .8);
+    button(.3, .88, .4, .05, "取消，保留材料", () => { cook = null; dirty = true; }, "main", 330, .78);
     cookTick = (dt) => {
       if (label.style === undefined || cook !== c) return;
       c.t += dt; const st = stp(), p = cookPos(c.t, st.speed);
       label.text = `${st.name}　${c.scores.length + 1} / 3`;
-      move(zone, .095 + .81 * Math.max(0, st.center - COOK.tol), .44, .81 * (Math.min(1, st.center + COOK.tol) - Math.max(0, st.center - COOK.tol)), .045, "background:rgba(170,255,200,.55);border-radius:6px;box-shadow:0 0 12px #8fffc0;z-index:321;pointer-events:none");
-      move(mid, .095 + .81 * st.center - .002, .44, .004, .045, "background:#fff;z-index:322;pointer-events:none");
-      move(ptr, .095 + .81 * p - .012, .425, .024, .075, "background:#3b2516;border:2px solid #fff3d6;border-radius:6px;z-index:323;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.5)");
-      move(flame, .42, .335, .16, .035, `background:radial-gradient(ellipse at 50% 100%,#fff0a0,#ff8a30 45%,transparent 70%);z-index:321;pointer-events:none;transform:scaleY(${1 + .35 * Math.sin(now * 18)})`);
-      move(steam, .43, .17 - .01 * Math.sin(now * 2), .14, .05, `background:radial-gradient(ellipse,rgba(255,255,255,.6),transparent 70%);z-index:321;pointer-events:none;opacity:${.5 + .3 * Math.sin(now * 3)}`);
+      move(zone, .095 + .81 * Math.max(0, st.center - COOK.tol), .6, .81 * (Math.min(1, st.center + COOK.tol) - Math.max(0, st.center - COOK.tol)), .045, "background:rgba(170,255,200,.55);border-radius:6px;box-shadow:0 0 12px #8fffc0;z-index:321;pointer-events:none");
+      move(mid, .095 + .81 * st.center - .002, .6, .004, .045, "background:#fff;z-index:322;pointer-events:none");
+      move(ptr, .095 + .81 * p - .012, .585, .024, .075, "background:#3b2516;border:2px solid #fff3d6;border-radius:6px;z-index:323;pointer-events:none;box-shadow:0 2px 4px rgba(0,0,0,.5)");
+      glowFire(true);
     };
   } else {
     const c = cook;
-    el(.09, .39, .82, .06, `font:900 ${fs(1.5)} sans-serif;color:${c.avg >= COOK.perfect ? "#c0405a" : "#b8432c"};text-align:center;z-index:320;animation:pop .5s both;@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}`, `${cookQuality(c.avg)}！`);
-    el(.09, .46, .82, .04, `font:800 ${fs(.9)} sans-serif;color:#4a2f1c;text-align:center;z-index:320`, `${c.scores.join("・")} → 平均 ${c.avg} 分`);
-    if (!c.practice) el(.38, .51, .1, .1 * W / H, `background:url(${ART.items}) ${(soup % 4) * 33.333}% ${Math.floor(soup / 4) * 33.333}%/400% 400% no-repeat;z-index:321;animation:pop .5s .2s both`);
-    el(.5, .53, .4, .05, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, c.practice ? "（練習，不出湯）" : `熱湯 +${c.bowls}`);
-    el(.09, .63, .82, .05, `font:500 ${fs(.78)} sans-serif;color:#7a6a55;text-align:center;z-index:320`, c.practice ? "抓到手感了，就用真材料煮一鍋吧。" : `${c.name}煮好了，香味飄滿整台房車。`);
-    button(.25, .7, .5, .07, "收下 ▸", () => { cook = null; dirty = true; }, "hot", 330, 1);
+    card(.53, .44);
+    el(.09, .555, .82, .06, `font:900 ${fs(1.5)} sans-serif;color:${c.avg >= COOK.perfect ? "#c0405a" : "#b8432c"};text-align:center;z-index:320;animation:pop .5s both;@keyframes pop{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.15)}100%{transform:none;opacity:1}}`, `${cookQuality(c.avg)}！`);
+    el(.09, .625, .82, .04, `font:800 ${fs(.9)} sans-serif;color:#4a2f1c;text-align:center;z-index:320`, `${c.scores.join("・")} → 平均 ${c.avg} 分`);
+    if (!c.practice) el(.38, .675, .1, .1 * W / H, `background:url(${ART.items}) ${(soup % 4) * 33.333}% ${Math.floor(soup / 4) * 33.333}%/400% 400% no-repeat;z-index:321;animation:pop .5s .2s both`);
+    el(.5, .69, .4, .05, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, c.practice ? "（練習，不出湯）" : `熱湯 +${c.bowls}`);
+    el(.09, .77, .82, .05, `font:500 ${fs(.78)} sans-serif;color:#7a6a55;text-align:center;z-index:320`, c.practice ? "抓到手感了，就用真材料煮一鍋吧。" : `${c.name}煮好了，香味飄滿整台房車。`);
+    button(.25, .84, .5, .07, "收下 ▸", () => { cook = null; dirty = true; }, "hot", 330, 1);
+    cookTick = () => { if (flame.style !== undefined) glowFire(false); };
   }
 }
 // ---------- 好感 ----------
