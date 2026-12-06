@@ -478,13 +478,13 @@ function camper(goal, door, night) {
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
     if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
       move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
-      zombieAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
+      zrunAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
     if (outZ && outZ.zb.style !== undefined) { const k = .42 * CAM.z, bob = Math.sin(now * 9) * .02,
         [px0, py0] = P(...F(.5, 1.06)), [px1, py1] = P(...F(.45, 1.36)), [zx, zy] = P(...F(.45 + Math.sin(now * 1.3) * .06, 1.62 + Math.sin(now * 2.1) * .03)), ph = .2 * k;
       move(outZ.pole, Math.min(px0, px1), py1 - ph, Math.abs(px1 - px0) + .004, .006 * CAM.z, `z-index:${10 + Math.round(py1 * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:100% 50%;transform:rotate(${Math.atan2((py1 - py0) * H, (px0 - px1) * W) * 57.3}deg)`);
       move(outZ.meat, px1 - .02 * CAM.z, py1 - ph + .006 * CAM.z + bob * k, .04 * CAM.z, .04 * CAM.z * W / H, `z-index:${11 + Math.round(py1 * 100)};pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 10px rgba(255,180,150,.8)`);
       move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:${9 + Math.round(zy * 100)};pointer-events:none;border-radius:50%;background:radial-gradient(rgba(200,170,120,.55),transparent 70%)`);
-      zombieAt(outZ.zb, zx, zy - Math.abs(Math.sin(now * 12)) * .003 * CAM.z, .24 * k, Math.floor(now * 12) % 4, `z-index:${10 + Math.round(zy * 100)};transform:scaleX(-1);filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
+      zrunAt(outZ.zb, zx, zy - Math.abs(Math.sin(now * 12)) * .003 * CAM.z, .24 * k, Math.floor(now * 12) % 4, `z-index:${10 + Math.round(zy * 100)};filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
@@ -2492,6 +2492,7 @@ function debugUI() {
     ["❤ 隊友好感 +10", () => { for (let c = 0; c < 3; c++) s.bond[c] = Math.min(100, s.bond[c] + 10); }],
     ["👥 三位隊友都救回", () => { for (let c = 0; c < 3; c++) s.cards[c] = Math.max(1, s.cards[c]); }],
     ["🏠 隊友都搬進房車", () => { for (let c = 0; c < 3; c++) s.cards[c] = Math.max(1, s.cards[c]); s.invited = 7; }],
+    ["🧟 開放喪屍勞動（後續劇情）", () => { s.zUnlock = !s.zUnlock; }],
     ["🪢 給一隻活捉的", () => { if (!s.machine) s.caught = 1; }],
     ["✅ 車尾汽油好了", () => { if (s.machine === 1 || s.caught) { s.caught = 0; s.machine = 2; } }],
     ["🧟 屍群重新出現", () => { s.rammed = 0; }],
