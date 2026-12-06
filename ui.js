@@ -365,11 +365,11 @@ function stationPanel(i) {
   } else {
     { // 放大看牠們在做什麼：每隻一格，逐格動作＋職務名（我的版面）
       const n = Math.min(s.zSt[i], st.zw.length), cw = .84 / n;
-      el(.06, .075, .88, .215, "background:linear-gradient(#3b5a3a,#2a3f28);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+      el(.06, .02, .88, .27, "background:linear-gradient(#3b5a3a,#2a3f28);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
       for (let j = 0; j < n; j++) {
         const [key, , , , , act] = st.zw[j], sheet = ART[key.replace("zw", "zs")], sec = { run: .5, push: 1.25, crank: .9, shovel: 1.55, feed: 1.65 }[act] || 1;
-        const ch = .16, cwid = Math.min(cw * .9, ch * (720 / 1024) * H / W), cx = .08 + cw * j + (cw - cwid) / 2;
-        if (sheet) el(cx, .085, cwid, ch, `background:url(${sheet}) 0 0/400% 100% no-repeat;z-index:302;pointer-events:none;${zWorn(s, i) ? "filter:saturate(.4) brightness(.8);" : ""}animation:zsa${i}${j} ${sec}s steps(4) infinite;@keyframes zsa${i}${j}{from{background-position:0% 0}to{background-position:133.333% 0}}`);
+        const ch = .215, cwid = Math.min(cw * .9, ch * (720 / 1024) * H / W), cx = .08 + cw * j + (cw - cwid) / 2;
+        if (sheet) el(cx, .03, cwid, ch, `background:url(${sheet}) 0 0/400% 100% no-repeat;z-index:302;pointer-events:none;${zWorn(s, i) ? "filter:saturate(.4) brightness(.8);" : ""}animation:zsa${i}${j} ${sec}s steps(4) infinite;@keyframes zsa${i}${j}{from{background-position:0% 0}to{background-position:133.333% 0}}`);
         el(.08 + cw * j, .248, cw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:303;white-space:nowrap`, st.roles[j]);
       }
     }
