@@ -141,7 +141,7 @@ function tapTick() {
   const px = (tp.x - L) / W, py = (tp.y - T) / H, ox = -(CAM.cx - panCx) * CAM.z, oy = -(CAM.cy - panCy) * CAM.z;
   let hit = null, hz = -1;
   for (const [r, z, fn] of taps) { const x = r.x + ox, y = r.y + oy; if (px > x + r.w * .1 && px < x + r.w * .9 && py > y + r.h * .1 && py < y + r.h && z > hz) { hz = z; hit = fn; } }
-  if (hit) hit(); else if (tapFloor) { const sx = pointer.x, sy = pointer.y; pointer.x = tp.x; pointer.y = tp.y; tapFloor(); pointer.x = sx; pointer.y = sy; }
+  if (hit) hit(); else if (tapFloor) tapFloor(px, py);
 }
 function camGoal() { const [x] = F(heroU, heroV); return x; }
 function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
@@ -189,7 +189,7 @@ function camper(goal, door, night) {
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   // 地板和家具不放按壓層：按壓層會蓋住引擎的搖桿，手指推不到（創作者：走路卡住）。點擊改由 tapTick 自己判斷
   taps = []; tapS = null;
-  tapFloor = (() => { const px = (pointer.x - L) / W, py = (pointer.y - T) / H, [u, v] = unP(px, py);
+  tapFloor = ((px, py) => { const [u, v] = unP(px, py);
     if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; });
   // 車尾綁著活喪屍（machine 1）：從車尾後門的窗看得到牠在公路上追著吊肉跑
