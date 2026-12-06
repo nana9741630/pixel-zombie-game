@@ -32,12 +32,15 @@ function fit() { const cw = canvas.width, ch = canvas.height; H = Math.min(ch, c
 function pos(x, y, w, h) { return `position:absolute;left:${px(L + x * W)};top:${px(T + y * H)};width:${px(w * W)};height:${px(h * H)};`; }
 // z-index 200 以上是介面：右邊讓出 Spawn 的工具列
 const rail = (x, style) => { const m = /z-index:(\d+)/.exec(style); return m && +m[1] >= 200 && +m[1] < 900 ? `max-width:calc(100vw - env(safe-area-inset-right) - ${px(L + x * W)});` : ""; };
+// 拉遠看營地時，功能板（z 205～229）收起來，不擋房車和營地（創作者：功能板會把房車擋住）；按「🔍 回到特寫」回來
+let FAR = false;
+const farHide = (style) => { if (!FAR) return ""; const m = /z-index:(\d+)/.exec(style); return m && +m[1] >= 205 && +m[1] < 230 ? ";display:none" : ""; };
 function el(x, y, w, h, style = "", text, press) {
-  const b = spawn({ style: pos(x, y, w, h) + rail(x, style) + style, ...(text !== undefined ? { text } : {}), ...(press ? { press: {} } : {}) });
+  const b = spawn({ style: pos(x, y, w, h) + rail(x, style) + style + farHide(style), ...(text !== undefined ? { text } : {}), ...(press ? { press: {} } : {}) });
   els.push(b); return b;
 }
 function move(b, x, y, w, h, style) { b.style = pos(x, y, w, h) + style; }
-function clear() { for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
+function clear() { FAR = false; for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
 const BTN = {
   main: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#4a2f1c;background:#f3e3c3;border:3px solid #6b4423;border-radius:12px;box-shadow:0 4px 0 #6b4423;&:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4423}`,
   hot: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#fff7e6;background:#c8643c;border:3px solid #7a3218;border-radius:12px;box-shadow:0 4px 0 #7a3218;&:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3218}`,
@@ -300,7 +303,7 @@ function camAt(cx) {
   return [cx, cy];
 }
 const DZ = { z: 1.05, cx: .47, cy: .25 }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
-const PZ = { z: 4.4 }; // 遊玩特寫也能兩指縮放（創作者：我縮放不了），範圍內不露車廂外
+const PZ = { z: 4.4 }; const PZMIN = .3; // 地圖變大，可以拉更遠 // 遊玩特寫也能兩指縮放（創作者：我縮放不了），範圍內不露車廂外
 function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : PZ.z; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
@@ -309,7 +312,7 @@ function pinchTick() {
   const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
   if (!pinch) { pinch = { d, mx, my }; decorSel = -1; return; } // 兩指時放掉剛點到的家具
   const k = d / Math.max(1, pinch.d);
-  if (sub !== "decor") { PZ.z = Math.max(.6, Math.min(7, PZ.z * k)); pinch = { d, mx, my }; if (Math.abs(k - 1) > .002) dirty = true; return; }
+  if (sub !== "decor") { PZ.z = Math.max(PZMIN, Math.min(7, PZ.z * k)); pinch = { d, mx, my }; if (Math.abs(k - 1) > .002) dirty = true; return; }
   DZ.z = Math.max(.6, Math.min(3.2, DZ.z * k));
   DZ.cx = Math.max(.1, Math.min(.95, DZ.cx - (mx - pinch.mx) / W / DZ.z));
   DZ.cy = Math.max(.1 * R, Math.min(.9 * R, DZ.cy - (my - pinch.my) / H / DZ.z));
@@ -375,7 +378,7 @@ function camper(goal, door, night) {
   view = 0;
   const lookF = (LOOKS[own.story.look] || LOOKS[0]).filter;
   const s0 = own.story, decor = sub === "decor";
-  camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
+  camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
   { const [ox, oy] = OUT(0, 0); elP(ox, oy, OUTW * CAM.z * VAN.s / OUTV, OUTH * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
   zbs = []; gathB = null; taps = [];
@@ -463,7 +466,7 @@ function camper(goal, door, night) {
     const ready = crew.some((c) => !((s0.invited >> c) & 1) && Math.floor(s0.bond[c] / 10) >= BOND.invite);
     button(.03, .13, .34, .045, `🚐 隊友房車${ready ? " ❗" : ""}`, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }, ready ? "hot" : "ghost", 210, .75);
   }
-  if (!decor && !sub) { button(.03, .3, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 212, 1.2); button(.03, .355, .11, .05, "－", () => { PZ.z = Math.max(.6, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 212, 1.2); if (PZ.z < 3.95) button(.03, .41, .26, .045, "🔍 回到特寫", () => { PZ.z = 4.4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 212, .7); }
+  if (!decor && !sub) { const zy = FAR ? .82 : .3; button(.03, zy, .11, .05, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); button(.03, zy + .055, .11, .05, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; }, "main", 232, 1.2); if (FAR) button(.16, zy + .025, .3, .055, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .8); }
   if (STEPS[s0.step] !== "waking") button(.39, .13, .19, .05, "🚪 下車", () => goOut(), "hot", 210, .75);
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
