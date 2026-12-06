@@ -1,30 +1,30 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 126,
-  "updatedAt": "2026-12-06T11:47:11.491Z",
-  "summary": "暮光小鎮 is a per-player zombie-survival story with scavenging, companions, travel, farming, night defense and minigames. world.yml runs lib/sound, ui and rewards in order; ui.js owns gameplay and the player-local interface, using story.js for traveler state/data and art.js for artwork.",
+  "basedOnSpecVersion": 135,
+  "updatedAt": "2026-12-06T13:02:24.414Z",
+  "summary": "暮光小鎮是 per-player 的喪屍生存故事，包含探索、同伴、據點生活、夜間守備與小遊戲。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作 traveler.story 並繪製介面，story.js 提供持久資料，art.js 提供美術素材。",
   "scriptPaths": [],
   "places": [
-    "Map place 1 (story.js PLACES[0]) - 停靠營地/home; camper, inventory/management and rest interactions in ui.js.",
-    "Map place 2 (PLACES[1]) - 松林村/street; market and village interactions in ui.js.",
-    "Map place 3 (PLACES[2]) - 村東菜園/farm; harvest interaction in ui.js, with farm data in story.js FARM.",
-    "Map place 4 (PLACES[3]) - 居民據點/outpost; neighbor visit and yard-defense Zuma minigame in ui.js.",
-    "Map place 5 (PLACES[4]) - 村外公路/explore; zombie fights and capture in ui.js.",
-    "Map place 6 (PLACES[5]) - 林間補給點/woods; scavenging in ui.js, loot definition in story.js SITES.",
-    "Map place 7 (PLACES[6]) - 廢棄雜貨店/store; scavenging and layered triple-match minigame in ui.js, loot in story.js SITES.",
-    "Map place 8 (PLACES[7]) - 公路廢車/roadside; scavenging and vehicle route interactions in ui.js, loot in story.js SITES."
+    "Map place 1 (story.js PLACES[0]) - 停靠營地/home；ui.js 的房車、物資管理與休息互動。",
+    "Map place 2 (PLACES[1]) - 松林村/street；市集與村莊互動。",
+    "Map place 3 (PLACES[2]) - 村東菜園/farm；收成互動，作物資料在 story.js FARM。",
+    "Map place 4 (PLACES[3]) - 居民據點/outpost；拜訪鄰居與庭院防守小遊戲。",
+    "Map place 5 (PLACES[4]) - 村外公路/explore；感染者戰鬥與活捉選擇。",
+    "Map place 6 (PLACES[5]) - 林間補給點/woods；按 story.js SITES 搜刮。",
+    "Map place 7 (PLACES[6]) - 廢棄雜貨店/store；搜刮與翻牌小遊戲。",
+    "Map place 8 (PLACES[7]) - 公路廢車/roadside；搜刮與車輛路線互動。"
   ],
   "roots": [
-    "world.yml - tool order [lib/sound, ui, rewards]; ui.js writes traveler outcomes before rewards.js checks them.",
-    "traveler.yml - data file makes one traveler per player with story: {}; each player's progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler, runs narrative/game scenes and draws the player-facing interface.",
-    "art.js - exports ART, imported by ui.js for story, camper, map, road, combat and minigame artwork.",
-    "world.config.yaml - game name, description and won/lost achievement definitions."
+    "world.yml - tools 順序 [lib/sound, ui, rewards]；ui.js 先寫旅人結果，rewards.js 再檢查。",
+    "traveler.yml - traveler.story 以 per: player 建立並保存每位玩家的進度。",
+    "ui.js - 唯一遊戲工具 step；選取自己的 traveler，執行劇情、遊戲場景及玩家介面。",
+    "art.js - exports ART，由 ui.js 讀取劇情、房車、地圖、道路、戰鬥及小遊戲素材。",
+    "world.config.yaml - 遊戲名稱、描述及 won/lost 成就定義。"
   ],
   "shared": [
-    "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
-    "story.js - traveler schema/starts and progression, inventory, cards, sites, night, map/route, encounter, cooking and farming data; imported by ui.js.",
-    "art.js - ART artwork paths and image references used by ui.js; ART.hero4 is the 4×4 protagonist sheet (rows front/back/left/right, columns walk frames), with updated white eye highlights on the side-facing rows."
+    "lib/sound - ui.js 匯入，用於音樂與劇情、遊戲音效。",
+    "story.js - traveler schema/starts 與劇情、物品、卡牌、地點、夜戰、路線、遭遇、料理、農作和任務資料；ui.js 匯入。",
+    "art.js - exports ART 素材路徑供 ui.js 使用；roomFurn 是窗外黃昏公路的房車畫面，hero4 是四方向行走圖（列為正面／背面／左／右，欄為步行格）。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -34,45 +34,47 @@
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema owns each player's progression and resources, including travel, combat, companions, farm state, daily minigame played bits and social interaction counts.",
-    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat/machine, cooking, farming and minigame rewards; draws all player-facing scenes and panels.",
-    "ui.js - local mini state drives jab, m2048, flip, zuma and cab; startMini handles eligibility/costs, minigame handlers draw and resolve games, and grant applies rewards.",
-    "ui.js - transient mateSt/pie/socialQ run invited companions' camper routines and interaction menu; movement/reactions are local, while bond and social counts are written to own.story.",
-    "art.js - ART owns artwork paths and image references used by ui.js; hero4 supplies the protagonist's directional walk frames.",
-    "rewards.js - writes story.sentWon/story.sentLost once per traveler and spawns milestone.js things; milestone.js defines name, done, error and the server-side achievement job."
+    "story.js - traveler.story schema 擁有每位玩家的進度與資源，包括旅行、戰鬥、同伴、農作、每日小遊戲及社交計數；任務狀態為 qDay、qk、qn、qd、qo、qOpen。",
+    "ui.js - 寫 story 進度、選擇、資源、旅行、羈絆、卡牌／編隊、戰鬥、料理、農作、小遊戲與懸賞領取狀態，並繪製所有玩家場景及面板。",
+    "ui.js - local 小遊戲狀態處理 jab、m2048、flip、zuma、cab；mateSt/pie/socialQ 是同伴的暫態活動與互動選單，bond/social 寫回 own.story。",
+    "ui.js - questTag/questBoard 呈現每日與長期懸賞；qSync/qInc 追蹤每日進度，qClaim 發放獎勵並設定領取位元。",
+    "art.js - ART 擁有 ui.js 使用的美術路徑；hero4 提供主角方向行走格。",
+    "rewards.js - 依 story.sentWon/story.sentLost 產生 milestone.js 事項；milestone.js 定義 name、done、error 與伺服器成就工作。"
   ],
   "flows": [
-    "traveler.yml makes per-player traveler.story → story.js supplies its schema/starts → ui.js selects the traveler whose player === me and works on its persistent state.",
-    "ui.js reads/writes story.step → indexes story.js STEPS to choose scenes; scene actions advance progression.",
-    "ui.js imports ART from art.js → draws narrative, camper, map, travel, combat, farming and minigame artwork; camper uses ART.hero4 for protagonist direction/walk frames.",
-    "ui.js imports story.js data/helpers → runs progression, resources, travel, combat, cooking, farming and minigames.",
-    "story.js PLACES/route data → ui.js renders the map and runs trips; story.here/visited feed location and visit status.",
-    "ui.js writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
-    "ui.js mapScene selects a destination and creates mapTrip → chaseScene resolves route encounters; completion writes story.here/minute and updates mill timing.",
-    "Camper kitchen/plants selections → kitchenScene/cookPanel or farmScene read story.js cooking/farm data and update story items, plots, seeds and minute.",
-    "Inventory/supplies interfaces → startMini('jab'/'cab'); vehicle-tail → startMini('m2048'); store search → startMini('flip'); outpost → startMini('zuma'); minigame handlers grant outcomes to own.story.",
-    "Invited companions in camper → mateTick/pickDo move transient mateSt among favored activities and draw idle/thought states; clicking opens piePanel, then arrival triggers doSocial, which writes story.bond and story.social.",
-    "story.played bits gate daily m2048/flip/zuma/cab and reset at next day; flip difficulty and jab first-aid-kit costs are handled in startMini.",
-    "ui.js writes story.sentWon/story.sentLost → later rewards.js tool step spawns milestone.js things → milestone.js server job awards configured achievement."
+    "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的 traveler 並操作其持久狀態。",
+    "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；場景互動推進流程。",
+    "ui.js 匯入 art.js 的 ART → 繪製劇情、房車、地圖、旅行、戰鬥、農作及小遊戲；房車走路動畫取 ART.hero4。",
+    "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、農作及小遊戲。",
+    "story.js PLACES/路線資料 → ui.js 繪製地圖及旅程；story.here/visited 提供所在位置與拜訪狀態。",
+    "ui.js 寫 story.items、gold、energy、got、visited、fuel → 搜刮、收成、市集、道路獎勵與補油更新個人資源。",
+    "ui.js mapScene 選目的地並建立 mapTrip → chaseScene 結算路上遭遇；結束後寫 story.here/minute 並更新旅程時間。",
+    "房車廚房／種植架選擇 → kitchenScene/cookPanel 或 farmScene 讀 story.js 料理／農作資料並更新物品、菜圃、種子與 minute。",
+    "物品／補給介面 → startMini('jab'/'cab')；車尾、雜貨店、據點分別啟動 m2048、flip、zuma；小遊戲處理器將結果發給 own.story。",
+    "受邀同伴在房車 → mateTick/pickDo 移動暫態 mateSt 並顯示活動；點擊 piePanel，抵達後 doSocial 寫 story.bond/story.social。",
+    "story.played 位元控制每日小遊戲並於睡眠／新日重置；story.social 記錄每日各同伴互動並於睡眠重置。",
+    "ui.js 的搜刮、收成、料理操作呼叫 qInc；qSync 依 story.day 設定 qDay、qk 並清每日 qn/qd；questBoard 的 qClaim 寫 qd/qo 並發獎勵。",
+    "ui.js 寫 story.sentWon/story.sentLost → 後續 rewards.js step 產生 milestone.js thing → milestone.js 伺服器工作授予設定成就。"
   ],
   "behaviorFamilies": [
-    "story.js CARDS - recruited/lane members share card management; roles differ in power, skill, rarity and weight.",
-    "story.js SITES and PLACES - stops share scavenging/travel flows with distinct time, energy, items and place kinds.",
-    "story.js KINDS - night enemies share wave simulation but vary hp, speed, damage and tint; kindOf(day, i) adds later enemy types.",
-    "story.js bond data and ui.js bondPanel/rvsPanel - police, chef and engineer share heart/talk/gift/invite behavior but differ in gifts/dialogue; hearts boost their lane tower.",
-    "ui.js camper mate routines - invited police, chef and engineer share autonomous walk/idle/thought and pie-menu social interactions; favored activities/dialogue vary by person and gains are capped per person per day.",
-    "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows warning and waives energy loss, road fights allow groups and capture-or-loot.",
-    "story.js horde data and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across lanes and resolves boosted collisions.",
-    "ui.js MINI - five minigames share miniScene/result/reward handling: jab, m2048, layered triple-match flip, Zuma and cabinet sorting."
+    "story.js CARDS - 招募與編隊成員共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
+    "story.js SITES/PLACES - 地點共用搜刮與旅行流程，時間、體力、物品及地點種類不同。",
+    "story.js KINDS - 夜戰敵人共用波次模擬，血量、速度、傷害、色調不同；kindOf(day, i) 加入後期種類。",
+    "story.js 羈絆資料與 ui.js bondPanel/rvsPanel - 警察、廚師、工程師共用好感、聊天、送禮及邀請流程，喜好禮物與對話不同；好感加成本路防線。",
+    "ui.js 同伴 mate routines - 受邀同伴共用房車走動、閒置、想法及圓形互動選單，偏好活動和個別反應不同；現有互動含讚美、跳舞、鬼故事等。",
+    "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
+    "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄，chaseScene 將敵人放入車道並結算加成碰撞。",
+    "ui.js MINI - 五種小遊戲共用 miniScene/result/reward 流程：jab、m2048、分層翻牌 flip、Zuma、cabinet sorting。",
+    "ui.js QDAY/QGOAL - 每日任務與長期目標共用進度、可領／已領顯示及獎勵板；各項目目標、進度來源與獎勵不同。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
-    "Keep world.yml tool order [lib/sound, ui, rewards]: ui.js writes story outcomes before rewards.js checks them.",
-    "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose player === me, not share story between players.",
-    "story.js ITEMS order indexes items/got and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
-    "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes map location, here, visited bits, road endpoints and roadside frames; keep indices aligned.",
-    "story.played is a u8 bitfield for daily minigames; daily bits reset at sleep/next-day. story.social stores one daily interaction count per companion and resets at sleep.",
-    "Camper layout/interaction coordinates must stay aligned across room furniture, hatch and floor positions; hero4 rows encode front/back/left/right while columns animate walking."
+    "保持 world.yml tools 順序 [lib/sound, ui, rewards]：ui.js 先寫結果，rewards.js 後檢查。",
+    "traveler.yml 的進度是 per-player；ui.js 必須選 player === me 的 thing，不可共用 story。",
+    "story.js ITEMS 順序索引 items/got 與 SITES；CARDS 順序索引 cards/shards/pick，lane/card 引用為一基底。",
+    "story.js STEPS 是持久化數字 story.step，不可重排既有項目；PLACES 順序索引地圖位置、here、visited、道路端點及路邊畫面，須保持一致。",
+    "story.qn 索引依序是每日搜刮、收成、料理；qDay/qk/qn/qd 在日變更時同步重置每日進度與領取位元，qo 是長期目標領取位元。",
+    "story.played 是 u8 每日小遊戲位元，story.social 每日同伴互動數於睡眠重置；房車家具、艙門與地板互動座標需互相對齊，hero4 列仍是正面／背面／左／右。"
   ],
-  "basedOnManifest": "76dbbe226ab3164f09b2f61add12c30fd6bb9f81ac3b38c9e80dc97e879c1a0d"
+  "basedOnManifest": "5c86411e0b4077a44cbb0334bd2bcdd4cea6ef0730a859068faac1e9ff2bf8bd"
 }
