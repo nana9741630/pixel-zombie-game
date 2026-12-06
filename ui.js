@@ -798,7 +798,7 @@ const DOCK = [
   }, () => false],
   ["shop", 4, "商城", null, () => freeReady(own.story)],
 ];
-const DK = { x: .42, y: .868, w: .55, h: .122 }; // 右移，讓開左下搖桿（創作者：壓到滑桿）
+const DK = { x: .2, y: .868, w: .6, h: .122 }; // 搖桿拿掉了，背包列回到正中間（創作者：房車和營地都點哪走哪）
 function dock() {
   const n = DOCK.length, cw = DK.w / n;
   // 皮革背帶：深褐皮、車縫線、兩頭銅扣
