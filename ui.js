@@ -96,6 +96,7 @@ const FL = [.4884, .3893 * R], FA = [.3322, .1666 * R], FB = [-.309, .1547 * R];
 const VAN = { x: .0507, y: -.008 * R, s: .9 }; // 底圖在舞台上的左上角與大小：縮到人物腰部就到窗台、牆約人物 3 倍高（創作者：人要看得出窗外，不是變哈比人）
 // 車外營地圖（art.js outside，1920×2880）：圖上車廂量起來在 (538.7, 954.7)、寬 793.6px，跟 vanIso 對齊
 const OUTW = 1920, OUTH = 2880, OUTV = 860, OUTX = 479, OUTY = 900; // 像素外景：車殼量起來比上一張短，車廂放大 1.08 倍疊上（上一版 793.6／538.7／954.7）
+const MAP = { x: -960, y: -480, w: 3840, h: 3840 }; // 大地圖在舊座標（上面那些點位）裡的範圍：圖 2880px = 舊座標 3840
 function OUT(px, py) { return P(VAN.x + (px - OUTX) * VAN.s / OUTV, VAN.y + (py - OUTY) * VAN.s * R / OUTV); }
 // 鄰居營地（圖上的位置）：火堆冒煙、各自在忙的小泡泡。只是背景，點不到
 const CAMP_LIFE = [{ at: [1250, 1826], smoke: true, glow: true }];
@@ -286,7 +287,7 @@ function camAt(cx) {
   if (CAM.z < 3.95) { // 拉遠：不鎖在車廂裡，越遠越往整台車中間靠，看得到外面的公路（創作者：佈置完也要看整台）
     const t = Math.max(0, (CAM.z - .6) / 3.35), [gx, hy] = F(heroU, heroV);
     let x = .5 + (gx - .5) * t + PAN.x, y = .25 + (hy - .06 - .25) * t + PAN.y; // 拖拉看外面（創作者：外面也要能到處看）
-    const k = VAN.s / OUTV, x0 = VAN.x - OUTX * k, x1 = VAN.x + (OUTW - OUTX) * k, y0 = VAN.y - OUTY * k * R, y1 = VAN.y + (OUTH - OUTY) * k * R, hw = .5 / CAM.z, hh = .5 / CAM.z;
+    const k = VAN.s / OUTV, x0 = VAN.x + (MAP.x - OUTX) * k, x1 = VAN.x + (MAP.x + MAP.w - OUTX) * k, y0 = VAN.y + (MAP.y - OUTY) * k * R, y1 = VAN.y + (MAP.y + MAP.h - OUTY) * k * R, hw = .5 / CAM.z, hh = .5 / CAM.z;
     const cl = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
     const nx = cl(x, x0 + hw, x1 - hw), ny = cl(y, y0 + hh, y1 - hh); PAN.x += nx - x; PAN.y += ny - y;
     return [nx, ny];
@@ -380,7 +381,7 @@ function camper(goal, door, night) {
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
-  { const [ox, oy] = OUT(0, 0); elP(ox, oy, OUTW * CAM.z * VAN.s / OUTV, OUTH * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
+  { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
   zbs = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
@@ -394,14 +395,15 @@ function camper(goal, door, night) {
   winZ = null;
   outZ = null;
   if (s0.machine === 1) { outZ = { pole: el(0, 0, .1, .1, ""), meat: el(0, 0, .1, .1, ""), zb: el(0, 0, .1, .1, ""), dust: el(0, 0, .1, .1, "") }; } // 車尾外面：吊桿掛肉，喪屍在公路上追
-  if (s0.machine === 1 && !decor && CAM.z >= 3.95) {
-    const X = .03, Y = .31, Wd = .38, Hd = .16;
-    el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:14px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 55%" : "#f0a878,#f6c88a 55%"},#6f8f4a 55%,#6f8f4a 64%,#6c665f 64%);`);
-    el(X + .01, Y + Hd * .79, Wd - .02, Hd * .05, `z-index:206;pointer-events:none;background:repeating-linear-gradient(90deg,#f6ead2 0 14px,transparent 14px 34px);animation:rd .35s linear infinite;@keyframes rd{from{background-position:0 0}to{background-position:34px 0}}`);
-    el(X + Wd * .62, Y + Hd * .16, Wd * .38, .006, "z-index:207;pointer-events:none;background:#5b3a22;border-radius:3px");
-    const meat = el(0, 0, .1, .1, ""), zb = el(0, 0, .1, .1, "");
-    el(X + .012, Y + .006, Wd, .03, `z-index:209;pointer-events:none;font:900 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000`, "🚐 車尾：追肉中");
-    winZ = { X, Y, Wd, Hd, meat, zb };
+  if (s0.machine === 1 && !decor && CAM.z >= 3.95) { // 車尾窗往後看：公路往遠方收，吊桿從窗頂伸出去掛肉，喪屍正面朝你跑、伸手搆肉（創作者：要看到肉在牠前面）
+    const X = .45, Y = .255, Wd = .4, Hd = .19;
+    el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:16px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 42%" : "#f0a878,#f6c88a 42%"},#7d8f4a 42%,#6f7f40);`);
+    el(X, Y + Hd * .42, Wd, Hd * .58, `z-index:206;pointer-events:none;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:#5f5a55`);
+    el(X, Y + Hd * .42, Wd, Hd * .58, `z-index:206;pointer-events:none;clip-path:polygon(49.4% 0,50.6% 0,53% 100%,47% 100%);background:repeating-linear-gradient(180deg,#f2d36a 0 10px,transparent 10px 24px);animation:rdv .3s linear infinite;@keyframes rdv{from{background-position:0 0}to{background-position:0 24px}}`);
+    el(X + Wd * .495, Y, .007, Hd * .3, "z-index:209;pointer-events:none;background:#5b3a22;border-radius:3px");
+    const zb = el(0, 0, .1, .1, ""), meat = el(0, 0, .1, .1, ""), rope = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "");
+    el(X + .012, Y + .006, Wd, .03, `z-index:211;pointer-events:none;font:900 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000`, "🚐 車尾窗：牠在追肉");
+    winZ = { X, Y, Wd, Hd, meat, zb, rope, dust };
   }
   // 家具：每件一張圖，照腳下的 y 排前後；點了走過去用（佈置模式：點了拿起）
   const ripe = [0, 1, 2, 3].some((i) => plotState(s0, i) === 3), thirsty = [0, 1, 2, 3].some((i) => plotState(s0, i) === 1);
@@ -486,15 +488,21 @@ function camper(goal, door, night) {
       if (pointer.down && ps <= 1 && (dragS || !onStick())) { if (dragS) { PAN.x -= (pointer.x - dragS.x) / W / CAM.z; PAN.y -= (pointer.y - dragS.y) / H / CAM.z; } dragS = { x: pointer.x, y: pointer.y }; } else dragS = null;
     } else dragS = null;
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
-    if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
-      move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
-      zrunAt(winZ.zb, X + Wd * .34 + Math.sin(now * 2.1) * .015, Y + Hd * .92 - Math.abs(Math.sin(now * 12)) * .006, Hd * .78, Math.floor(now * 12) % 4, `z-index:207;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
-    if (outZ && outZ.zb.style !== undefined) { const k = .42 * CAM.z, bob = Math.sin(now * 9) * .02,
-        [px0, py0] = P(...F(.5, 1.06)), [px1, py1] = P(...F(.45, 1.36)), [zx, zy] = P(...F(.45 + Math.sin(now * 1.3) * .06, 1.62 + Math.sin(now * 2.1) * .03)), ph = .2 * k;
-      move(outZ.pole, Math.min(px0, px1), py1 - ph, Math.abs(px1 - px0) + .004, .006 * CAM.z, `z-index:${10 + Math.round(py1 * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:100% 50%;transform:rotate(${Math.atan2((py1 - py0) * H, (px0 - px1) * W) * 57.3}deg)`);
-      move(outZ.meat, px1 - .02 * CAM.z, py1 - ph + .006 * CAM.z + bob * k, .04 * CAM.z, .04 * CAM.z * W / H, `z-index:${11 + Math.round(py1 * 100)};pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 10px rgba(255,180,150,.8)`);
-      move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:${9 + Math.round(zy * 100)};pointer-events:none;border-radius:50%;background:radial-gradient(rgba(200,170,120,.55),transparent 70%)`);
-      zrunAt(outZ.zb, zx, zy - Math.abs(Math.sin(now * 12)) * .003 * CAM.z, .24 * k, Math.floor(now * 12) % 4, `z-index:${10 + Math.round(zy * 100)};filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
+    if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 5) * .012, f = Math.floor(now * 10) % 4, cx = X + Wd * .5,
+        mx = cx + sw, my = Y + Hd * .3, zx = cx + Math.sin(now * 1.7) * .02, zy = Y + Hd * .98 - Math.abs(Math.sin(now * 10 * Math.PI / 2)) * .006;
+      move(winZ.rope, cx - .0015, Y + Hd * .3 - .001, .003, Hd * .02 + .002, "z-index:209;pointer-events:none;display:none");
+      move(winZ.meat, mx - .03, my, .06, .06 * W / H, `z-index:210;pointer-events:none;background:radial-gradient(circle at 40% 35%,#ffb3a0,#d2463a 50%,#7a2a22);border:2.5px solid #fff3d6;border-radius:42% 58% 50% 50% / 40% 40% 60% 60%;box-shadow:0 0 10px rgba(255,190,150,.9);transform:rotate(${sw * 900}deg)`);
+      move(winZ.dust, zx - .05, zy - .012, .1, .02, "z-index:207;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(220,190,140,.6),transparent 70%)");
+      zrun2At(winZ.zb, zx, zy, Hd * .78, 0, f, `z-index:208;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.5))`); }
+    if (outZ && outZ.zb.style !== undefined) { // 拉遠：吊桿從車尾門頂伸出去，肉吊在桿尾；喪屍在肉後面，背影朝車子（右上）原地狂奔
+      const hh = HUMAN(), sw = Math.sin(now * 5) * .004 * CAM.z, f = Math.floor(now * 10) % 4,
+        [ax, ay] = P(...F(.5, 1)), [bx, by] = P(...F(.5, 1.34)), [zx, zy0] = P(...F(.5 + Math.sin(now * 1.3) * .03, 1.52)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(now * 10 * Math.PI / 2)) * .004 * CAM.z;
+      const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W;
+      move(outZ.pole, x0, y0, len, .005 * CAM.z, `z-index:${10 + Math.round(by * 100)};pointer-events:none;background:#5b3a22;border-radius:3px;transform-origin:0 50%;transform:rotate(${Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3}deg)`);
+      const ms = .03 * CAM.z, my = y1 + hh * .3;
+      move(outZ.meat, x1 - ms / 2 + sw, my, ms, ms * W / H * 1.2, `z-index:${12 + Math.round(zy * 100)};pointer-events:none;background:radial-gradient(circle at 40% 35%,#ffb3a0,#d2463a 50%,#7a2a22);border:2px solid #fff3d6;border-radius:42% 58% 50% 50% / 40% 40% 60% 60%;box-shadow:0 0 10px rgba(255,190,150,.85);border-top:${hh * .3 * H}px solid transparent;background-clip:padding-box`);
+      move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:${9 + Math.round(zy * 100)};pointer-events:none;border-radius:50%;background:radial-gradient(rgba(220,190,140,.6),transparent 70%)`);
+      zrun2At(outZ.zb, zx, zy, hh / .9, 1, f, `z-index:${11 + Math.round(zy * 100)};filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
@@ -1380,6 +1388,7 @@ const LINES = {
   outcome: "日記角落留著一行潦草字：「別去那間藥局。」……是誰寫的？",
 };
 const PICK = ["", "police", "chef", "engineer"];
+function zrun2At(b, x, y, h, row, f, extra = "") { const w = h * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun2}) ${f * 33.333}% ${row * 100}%/400% 200% no-repeat;pointer-events:none;${extra}`); } // 格子 512 方形，腳在格底
 function zrunAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun}) ${f * 33.333}% 0%/400% 100% no-repeat;pointer-events:none;${extra}`); }
 function zombieAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zombie}) ${f * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;pointer-events:none;${extra}`); }
 
