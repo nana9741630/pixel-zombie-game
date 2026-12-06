@@ -87,9 +87,9 @@ function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), 
 // ---------- 房車（雙視角）----------
 const FURN = [
   { k: "bed", u: .25, v: .1, w: .46, ar: 370 / 325, label: "床" },
-  { k: "kitchen", u: .87, v: .2, w: .3, ar: 343 / 269, label: "小廚房" },
+  { k: "kitchen", u: .8, v: .2, w: .3, ar: 343 / 269, label: "小廚房" },
   { k: "plants", u: .12, v: .58, w: .32, ar: 363 / 332, label: "種植架" },
-  { k: "chair", u: .85, v: .62, w: .3, ar: 366 / 295, label: "藤椅・手帳" },
+  { k: "chair", u: .74, v: .64, w: .3, ar: 366 / 295, label: "藤椅・手帳" },
   { k: "basket", u: .55, v: .92, w: .2, ar: 252 / 225, label: "物資籃" },
 ];
 function floorXY(u, v) { if (view) { u = 1 - u; v = 1 - v; } return [.1 + .8 * u, .56 + .34 * v, .8 + .2 * v]; }
@@ -115,7 +115,7 @@ function camper(goal, door, night) {
     if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx; if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
     else if (pending) { const p = pending; pending = null; act(p); }
     walkT += dt;
-    const [x, y, k] = floorXY(heroU, heroV), h = .16 * k, w = h * H / W;
+    const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
     move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero}) ${col * 20}% 0%/600% 500% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${night ? "filter:brightness(.7) hue-rotate(200deg) saturate(.8);" : ""}filter:drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
@@ -461,7 +461,7 @@ function nightScene() {
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
   let base = NIGHT.base, clock = 0, supCd = 0, healT = 0, ended = 0, bannerUntil = 1.8, lost = false;
   const plan = [];
-  const order = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+  const order = [[0, 1, 2], [0, 0, 2], [2, 2, 1]]; // 第二、三波有一路連來兩隻：弩塔來不及，要補刀
   for (let w = 0; w < NIGHT.waves; w++) for (let i = 0; i < NIGHT.perWave; i++) plan.push({ t: 2.5 + w * 15 + i * 3.2, lane: order[w][i], wave: w + 1 });
   let wave = 0, next = 0; const zs = [], fx = [];
   banner.text = "第一夜 · 18:00"; sfx("distant-zombie-horde-moans", .7);
