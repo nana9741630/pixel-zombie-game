@@ -1770,7 +1770,7 @@ function mapScene() {
   const car = el(0, 0, .1, .1, "");
   const packs = (mapTrip ? mapTrip.enc : []).map((c) => Array.from({ length: c.n }, () => el(0, 0, .1, .1, "display:none")));
   const warn = el(0, 0, .1, .1, "display:none");
-  const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none");
+  const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none"); const belt = el(0, 0, .1, .1, "display:none"), hitch = el(0, 0, .1, .1, "display:none"); // 開車時車尾的跑步機跟著車走（創作者：停車固定、發動跟著走）
   const flash = el(0, SY, 1, SH, "display:none");
   const packX = (c, k) => .3 + (c.q - k) * 2.4;
   const roadLabel = el(.02, SY + .006, .7, .026, `font:800 ${fs(.6)} sans-serif;color:#4a2f1c;z-index:160;pointer-events:none`, "");
@@ -1794,8 +1794,10 @@ function mapScene() {
       const sw = Math.sin(now * (run ? 12 : 3)) * .006;
       move(meat, vx - .085 + sw, gy - ch * .55 - bob, .03, .03 * W / H, "background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border:2px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:158;pointer-events:none");
       const zh = SH * .6, zb = run ? Math.abs(Math.sin(now * 12)) * .006 : 0;
-      zombieAt(tail, vx - .13 + (run ? Math.sin(now * 2.3) * .01 : 0), gy - zb, zh, Math.floor(now * (run ? 12 : 4)) % 4, "z-index:157;transform:scaleX(-1)");
-    } else { rod.style = "display:none"; meat.style = "display:none"; tail.style = "display:none"; }
+      zombieAt(tail, vx - .13, gy - .006 - zb, zh, Math.floor(now * (run ? 12 : 4)) % 4, "z-index:157;transform:scaleX(-1)");
+      move(belt, vx - .175, gy - .012, .09, .014, `z-index:156;pointer-events:none;border-radius:6px;border:2px solid #8a5a2b;background:repeating-linear-gradient(90deg,#2b2f33 0 6px,#454b51 6px 9px);background-position:${(run ? -now * 60 : 0).toFixed(1)}px 0;box-shadow:0 3px 0 #6b4423,0 6px 3px rgba(0,0,0,.4)`);
+      move(hitch, vx - .085, gy - .01, .09, .005, "z-index:155;pointer-events:none;background:#4a4f55;border-radius:3px");
+    } else { belt.style = "display:none"; hitch.style = "display:none"; rod.style = "display:none"; meat.style = "display:none"; tail.style = "display:none"; }
     let warnOn = false;
     (mapTrip ? mapTrip.enc : []).forEach((c, ci) => (packs[ci] || []).forEach((b, j) => {
       if (c.done === 1 || (c.done === 2 && now > c.off)) { b.style = "display:none"; return; }
@@ -1923,7 +1925,7 @@ function chaseScene() {
   const pool = (n) => Array.from({ length: n }, () => el(0, 0, .1, .1, "display:none"));
   const tb = pool(R.trees.length), zb = pool(R.objs.length);
   const evs = itinerary(TR.path, from, dest).filter((e) => e.prog > 0).map((e) => ({ ...e, b: el(0, 0, .1, .1, "display:none"), tag: el(0, 0, .3, .03, "display:none", PLACES[e.i].name) }));
-  const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none");
+  const rod = el(0, 0, .1, .1, "display:none"), meat = el(0, 0, .1, .1, "display:none"), tail = el(0, 0, .1, .1, "display:none"); const belt = el(0, 0, .1, .1, "display:none"), hitch = el(0, 0, .1, .1, "display:none"); // 開車時車尾的跑步機跟著車走（創作者：停車固定、發動跟著走）
   const van = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "display:none");
   const flash = el(0, 0, 1, 1, "display:none"), speedL = el(0, 0, 1, 1, "display:none");
   if (lights) { el(.12, .05, .12, .12 * W / H, "background:radial-gradient(circle at 40% 40%,#fffbe6,#e9dfb8 55%,transparent 62%);z-index:1;pointer-events:none;filter:drop-shadow(0 0 12px #fff3c0)"); el(0, 0, 1, CH.hor - .06, "background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 45% 22%,#fff,transparent),radial-gradient(1px 1px at 85% 35%,#fff,transparent),radial-gradient(1px 1px at 33% 10%,#fff,transparent),radial-gradient(1.5px 1.5px at 60% 32%,#fff,transparent);z-index:1;pointer-events:none"); }
@@ -2041,7 +2043,9 @@ function chaseScene() {
       move(rod, .5 + .02, vy + vh * .55, .012, .1, "background:#5b3a22;border-radius:3px;z-index:902;pointer-events:none;transform:rotate(25deg);transform-origin:top");
       move(meat, .5 + .04 + sw, vy + vh * .55 + .085, .045, .045 * W / H, "background:radial-gradient(circle at 40% 40%,#e88a7a,#b8433a 60%,#7a2a22);border:2px solid #f3e3c3;border-radius:45% 55% 50% 50%;z-index:903;pointer-events:none");
       zombieAt(tail, .56 + sw * .5, 1.0 + Math.abs(Math.sin(now * 12)) * .006, .16, Math.floor(now * 12) % 4, "z-index:904;filter:brightness(.8)");
-    } else { rod.style = "display:none"; meat.style = "display:none"; tail.style = "display:none"; }
+      move(hitch, .555, vy + vh * .8, .01, .2, "z-index:902;pointer-events:none;background:linear-gradient(90deg,#2c3034,#8a9298,#2c3034);border-radius:3px");
+      move(belt, .45, .955, .22, .05, `z-index:903;pointer-events:none;border-radius:8px;border:3px solid #8a5a2b;background:repeating-linear-gradient(0deg,#2b2f33 0 7px,#454b51 7px 11px);background-position:0 ${(now * 90).toFixed(1)}px;box-shadow:0 5px 0 #6b4423`);
+    } else { belt.style = "display:none"; hitch.style = "display:none"; rod.style = "display:none"; meat.style = "display:none"; tail.style = "display:none"; }
     speedL.style = R.boost > 0 ? pos(0, 0, 1, 1) + "background:radial-gradient(ellipse at 50% 42%,transparent 45%,rgba(255,240,210,.35) 100%);z-index:160;pointer-events:none" : "display:none";
     flashT = Math.max(0, flashT - dt);
     flash.style = flashT > 0 ? pos(0, 0, 1, 1) + `background:${flashCol};opacity:${Math.min(1, flashT * 4)};z-index:930;pointer-events:none` : "display:none";
