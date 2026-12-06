@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 60,
-  "updatedAt": "2026-12-06T04:17:40.841Z",
+  "basedOnSpecVersion": 62,
+  "updatedAt": "2026-12-06T04:20:31.731Z",
   "summary": "暮光小鎮 is a phone-screen zombie-survival story with per-player persistent traveler progress, scavenging, road travel, companion bonds and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js renders and runs the game locally, using story.js for progression and simulation data and art.js for artwork.",
   "scriptPaths": [],
   "places": [],
   "roots": [
     "world.yml - tool order is lib/sound, ui, rewards; ui.js writes traveler outcomes before rewards.js checks them.",
     "traveler.yml - makes one traveler per player with story: {}; progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, road encounters, basement, free driving and night defense.",
+    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, road encounters, basement, free driving and night defense; morning offers a start-today action and due-rescue days can open the map.",
     "art.js - exports ART, imported by ui.js for locally drawn story, camper, map, road, zombie and basement artwork."
   ],
   "shared": [
@@ -25,13 +25,14 @@
   ],
   "ownership": [
     "story.js - traveler.story schema owns each player's persistent progression/resources, including `rammed`, cumulative `kills` and `invited`; DRIVE configures free-driving encounters and costs.",
-    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat lesson, caught-zombie/machine state and road-horde state; free driving also updates `kills`, `gold`, `items`, `energy`, `fuel`, `minute` and `here`; draws device-local screens.",
+    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall, combat lesson, caught-zombie/machine state and road-horde state; free driving also updates `kills`, `gold`, `items`, `energy`, `fuel`, `minute` and related story fields.",
     "rewards.js - writes `story.sentWon` and `story.sentLost` once per traveler and spawns the matching milestone thing.",
     "milestone.js - milestone property fields `name`, `done`, `error`; server-side achievement job."
   ],
   "flows": [
     "traveler.yml makes per-player `traveler.story` → story.js supplies its schema/starts → ui.js selects the traveler whose `player === me` and works on its persistent state.",
     "ui.js reads/writes `story.step` → indexes story.js STEPS to choose scenes; scene actions advance progression, including the `drive` scene.",
+    "ui.js morning scene sets `story.read = true` and goes to `dayhub` from its start-today button → dayhub begins that day's activities.",
     "ui.js imports ART from art.js → draws narrative, camper, map, road, combat, basement and free-driving artwork locally.",
     "ui.js imports story.js items, cards, sites, night/kind, places, route, market, bond, MILL, BRAWL, HORDES, RAM and DRIVE → runs game systems.",
     "story.js PLACES and ROADS → route/trip helpers calculate road paths, travel time/fuel and van/itinerary positions in ui.js.",
@@ -59,8 +60,8 @@
     "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose `player === me`, not share story between players.",
     "story.js ITEMS order indexes `items`/`got` arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric `story.step`; append rather than reorder existing steps. PLACES order indexes `here`, visited bits, ROADS endpoints and ROADSIDE frames; keep indices aligned.",
-    "Road travel uses normalized map coordinates and the weighted-by-length story.js ROADS graph; tripMinutes/tripFuel, horde road indices and ui.js van/itinerary animations depend on that geometry. `rammed` is a per-day bitmask; free-driving separately uses normalized map coordinates and positions its van/zombies on ART.map.",
+    "Morning's start-today action sets `story.read` and enters `dayhub`; keep this transition distinct from opening the diary. On due-rescue days, the camper's map button is available before minute 1020.",
     "Keep `lesson` bits (1 combat lesson, 2 first fuel claim, 4 basement intro), `invited` bits (0 police, 1 chef, 2 engineer), and machine states (0 empty, 1 running, 2 ready) aligned with ui.js; treadmill timing uses persisted day/minute fields."
   ],
-  "basedOnManifest": "c0602f42eed8ad01d6e013a83178de0afe04c2a754da04e96b85cf062289aab5"
+  "basedOnManifest": "891115dfe02b5f9b2100f8625b25cbb3b57474548c5f328cf58dfb278ba8fc6e"
 }
