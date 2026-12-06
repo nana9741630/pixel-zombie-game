@@ -412,9 +412,7 @@ function camper(goal, door, night) {
   if (s0.machine === 1) { outZ = { rope: el(0, 0, .1, .1, ""), pole: el(0, 0, .1, .1, ""), meat: el(0, 0, .1, .1, ""), zb: el(0, 0, .1, .1, ""), dust: el(0, 0, .1, .1, "") }; } // 車尾外面：吊桿掛肉，喪屍在公路上追
   if (s0.machine === 1 && !decor && CAM.z >= 3.95) { // 車尾窗往後看：公路往遠方收，吊桿從窗頂伸出去掛肉，喪屍正面朝你跑、伸手搆肉（創作者：要看到肉在牠前面）
     const X = .45, Y = .255, Wd = .4, Hd = .19;
-    el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:16px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:linear-gradient(${night ? "#141634,#2a2244 42%" : "#f0a878,#f6c88a 42%"},#7d8f4a 42%,#6f7f40);`);
-    el(X, Y + Hd * .42, Wd, Hd * .58, `z-index:206;pointer-events:none;clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);background:#5f5a55`);
-    el(X, Y + Hd * .42, Wd, Hd * .58, `z-index:206;pointer-events:none;clip-path:polygon(49.4% 0,50.6% 0,53% 100%,47% 100%);background:repeating-linear-gradient(180deg,#f2d36a 0 10px,transparent 10px 24px);animation:rdv .3s linear infinite;@keyframes rdv{from{background-position:0 0}to{background-position:0 24px}}`);
+    el(X, Y, Wd, Hd, `z-index:205;pointer-events:none;border-radius:16px;overflow:hidden;border:4px solid #6b4423;box-shadow:inset 0 0 0 3px #c9a46a,0 4px 10px rgba(0,0,0,.5);background:url(${ART.rearWin}) center/cover no-repeat;${night ? "filter:brightness(.45) saturate(.7) hue-rotate(-15deg);" : ""}`);
     el(X + Wd * .495, Y, .007, Hd * .3, "z-index:209;pointer-events:none;background:#5b3a22;border-radius:3px");
     const zb = el(0, 0, .1, .1, ""), meat = el(0, 0, .1, .1, ""), rope = el(0, 0, .1, .1, ""), dust = el(0, 0, .1, .1, "");
     el(X + .012, Y + .006, Wd, .03, `z-index:211;pointer-events:none;font:900 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000`, "🚐 車尾窗：牠在追肉");
@@ -519,9 +517,9 @@ function camper(goal, door, night) {
       let [ax, ay] = P(...F(.5, 1.45)); ay -= hh * .7;
       const rl = ax - 840 * kx, rt = ay - 80 * s;
       move(outZ.pole, rl, rt, 1120 * kx, 1280 * s, `z-index:146;pointer-events:none;background:url(${ART.rearRig}) center/100% 100% no-repeat;filter:${dk}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
-      // 喪屍跟人一樣高（創作者：比例錯了）：圖格 688 高裡身體只佔 155～515，照身體高度放大；腳踩在帶子中線
-      const fx = rl + 575 * kx, fy = rt + 835 * s, hz = hh * 688 / 360, wz = hz * 256 / 688 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
-      move(outZ.zb, fx - wz / 2, fy - hz * 515 / 688, wz, hz, `z-index:148;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+      // 喪屍跟人一樣高（創作者：比例錯了）：圖格 520 高裡身體佔 70～475，照身體高度放大；腳踩在帶子中線
+      const fx = rl + 575 * kx, fy = rt + 835 * s, hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
+      move(outZ.zb, fx - wz / 2, fy - hz * 475 / 520, wz, hz, `z-index:148;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
       // 肉吊在桿尾、帶子正上方，就在喪屍臉前面（創作者：肉在哪裡）
       const mh = 250 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6;
       move(outZ.meat, rl + 655 * kx - mw / 2, rt + 175 * s, mw, mh, `z-index:147;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);

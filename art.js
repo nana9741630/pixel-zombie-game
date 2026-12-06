@@ -54,7 +54,8 @@ export const ART = {
   zrun8: "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png", // 車尾喪屍 8x2：上排面向鏡頭伸手搆肉跑、下排背影，欄＝八格跑步（創作者：動畫做精緻）
   zrunIso: "cdn/value.8eca3187ffbfe06e3904739924d6c3a93eaa11deefd81dc7891a2bb5cbe25e22.png", // 車尾喪屍 8x1：等角斜背影朝右上（車頭方向）跑（創作者：喪屍要跟車子同方向）
   rearRig: "cdn/value.d5a482dd51d961b2e57c105ea5f2f345db99b4fbe060d14ab468b49f518dcba1.png", // 輸送帶改短、底下四顆輪子（創作者：太長、要輪子不是木樁）。上一版 6f8e09…。車尾整組（從同畫風整車插圖挖出來）：焊在車尾的吊桿、鐵鍊掛肉、拖在車後的輸送帶。1120x1280，吊桿焊點在 (840,80)、喪屍腳在 (520,880)
-  zrunBack: "cdn/value.7e4ee223a6ac0d242f9c3235905e11d76a3b56db2dbf46a035d4bb36394ff437.png", // 車尾喪屍 8x1（每格 256x688）：斜背影朝右上（車頭）跑，從同一張插圖照出來
+  zrunBack: "cdn/value.c61b72f3c5cd8faae2a64aa2427faf12f7c38729ae202b6dda9e81c2d4e5c5ca.png", // 每格加寬到 360x520，手不再被切掉（創作者：手被截斷）。身體 70～475。上一版 7e4ee2…（256x688）。車尾喪屍 8x1：斜背影朝右上（車頭）跑，從同一張插圖照出來
+  rearWin: "cdn/value.643e1d763c51ee2a61eb293ba7a824fb31dcdafcf67db2224985d62d04c13e31.png", // 車尾窗看出去的黃昏公路，跟營地同畫風（創作者：背景畫風還沒改）
   meathook: "cdn/value.684d0e82bf4f57c1530ffc69f16fd58cb594d5bcb1d3bd8d70c3156c99675887.png", // 可愛像素帶骨肉掛小鐵鉤，跟人物同畫風、不見血（創作者：肉太血腥，要可愛像素）。上一版寫實生肉 e3fe04…
   zrun: "cdn/value.124cda00a59a65b4157d6eada3aed28fb1f0c5e728af96bc004fc0835e93e1e1.png", // 車尾喪屍跑步 4 格（面向右）
   heroGather: "cdn/value.7550dd780f8f17e4e528c463f01a1ae8bde43747315c834adc380e84a55530a0.png", // 主角採集 4x2：欄＝劈柴／壓水／擰布／翻堆肥，列＝兩格
