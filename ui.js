@@ -518,14 +518,14 @@ function camper(goal, door, night) {
       const hh = HUMAN(), cyc = now * 1.5, f = Math.floor(cyc * 8) % 8, ph = cyc * Math.PI * 2, sw = Math.sin(now * 2.6) * 7 + Math.sin(now * 7.1) * 2,
         [ax, ay] = P(...F(.5, 1.5)), [bx, by] = P(...F(.5, 2.15)), [zx, zy0] = P(...F(.5 + Math.sin(now * .9) * .02, 2.28)), top = hh * 1.25, zy = zy0 - Math.abs(Math.sin(ph)) * .004 * CAM.z;
       const x0 = ax, y0 = ay - top, x1 = bx, y1 = by - top, len = Math.hypot((x1 - x0) * W, (y1 - y0) * H) / W, ang = Math.atan2((y1 - y0) * H, (x1 - x0) * W) * 57.3;
-      move(outZ.pole, x0, y0, len, .007 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#a9b2b8,#5a6168 55%,#2c3034);border-radius:3px;box-shadow:0 3px 3px rgba(0,0,0,.4);transform-origin:0 50%;transform:rotate(${ang}deg)`);
+      move(outZ.pole, x0, y0 - .006 * CAM.z, len, .012 * CAM.z, `z-index:146;pointer-events:none;background:linear-gradient(180deg,#e3c18a,#a0723f 45%,#5b3a22);border:2px solid #3b2516;border-radius:6px;box-shadow:0 4px 3px rgba(0,0,0,.45);transform-origin:0 50%;transform:rotate(${ang}deg)`);
       const mh = hh * .62, mw = mh * .66 * H / W;
       move(outZ.meat, x1 - mw / 2, y1, mw, mh, `z-index:148;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 3px rgba(0,0,0,.5))`);
       // 斜撐：從車尾保險桿撐到吊桿中段，像真的焊上去的支架
       const sx0 = ax, sy0 = ay - hh * .35, sx1 = x0 + (x1 - x0) * .5, sy1 = y0 + (y1 - y0) * .5, sl = Math.hypot((sx1 - sx0) * W, (sy1 - sy0) * H) / W;
       move(outZ.rope, sx0, sy0, sl, .005 * CAM.z, `z-index:145;pointer-events:none;background:linear-gradient(180deg,#8d969c,#3f454a);border-radius:2px;transform-origin:0 50%;transform:rotate(${Math.atan2((sy1 - sy0) * H, (sx1 - sx0) * W) * 57.3}deg)`);
       move(outZ.dust, zx - .03 * CAM.z, zy - .008 * CAM.z, .06 * CAM.z, .016 * CAM.z, `z-index:144;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(30,20,10,.45),rgba(220,190,140,.35) 45%,transparent 72%)`);
-      zworkAt(outZ.zb, zx, zy, hh, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); }
+      zrun8At(outZ.zb, zx, zy, hh * 1.05, 1, f, ph, `z-index:147;filter:${night ? "brightness(.75) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.5))`); } // 背影朝右上（車頭方向）追肉（創作者：看車子朝哪、喪屍朝哪）
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
