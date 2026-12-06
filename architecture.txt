@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 182,
-  "updatedAt": "2026-12-06T14:48:15.047Z",
-  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 讀 story.js 的資料、操作旅人並繪製遊戲，art.js 提供素材。房車可存放各自的家具擺位，商城含家具、種籽、升級、好感道具與內裝外觀。",
+  "basedOnSpecVersion": 191,
+  "updatedAt": "2026-12-06T15:34:22.042Z",
+  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製介面，story.js 提供進度 schema 與遊戲資料，art.js 提供素材；房車使用挑高底圖與可自訂家具擺位。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -19,13 +19,13 @@
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
     "ui.js - 唯一遊戲工具 step；找出自己的 traveler，執行劇情、場景、介面及持久狀態更新。",
     "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
-    "art.js - exports ART，供 ui.js 繪製房車、地圖、人物、戰鬥及小遊戲。",
+    "art.js - exports ART，供 ui.js 使用房車底圖、家具與 deco 擺飾等素材。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
   ],
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是房車底圖，家具與 deco0–deco3 是分件家具和擺飾。"
+    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是挑高房車底圖，furnBed/furnKitchen/furnChair/furnBasket/furnPlants 與 deco0–deco3 是分件家具及擺飾圖。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -39,9 +39,9 @@
     "story.js - furn:u8[10]、furnOn:bool 保存五件基本家具的位置與自訂狀態；decoOwn:u8、deco:u8[8] 保存商城擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級道具、好感道具數及車廂外觀索引。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店購買及房車家具擺位，並繪製玩家介面與場景。",
-    "ui.js - local FURN 定義五件基本家具與四件商城擺飾的素材、預設地板座標及點擊行為；furnUV/furnPut 將擺位存入旅人欄位。",
-    "ui.js - CAM、F/Finv、P 與 floorXY 將房車斜向地板座標映射到畫面；裝飾模式可選家具、放置、還原預設位置。",
-    "art.js - ART 擁有 UI 使用的素材路徑，包括 vanIso、家具及 deco 擺飾圖。",
+    "ui.js - local FURN 定義五件基本家具與四件商城擺飾的素材、尺寸、預設地板座標及點擊行為；furnUV/furnPut 將擺位存入旅人欄位。",
+    "ui.js - CAM、F/Finv、P/unP 與 floorXY 將房車斜向地板座標映射到畫面；裝飾模式支援選取、格線對齊放置、縮放拖曳及還原預設位置。",
+    "art.js - ART 擁有 UI 使用的素材路徑，包括挑高 vanIso、分件家具及 deco 擺飾圖。",
     "rewards.js - 依旅人 sentWon/sentLost 建立 milestone.js 成就事項；milestone.js 定義伺服器成就工作。"
   ],
   "flows": [
@@ -52,8 +52,8 @@
     "story.js PLACES/路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態。",
     "ui.js shopPanel 依商城資料顯示分類 → 購買更新 story.gold、decoOwn、seeds、upg 或 gifts。",
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；購得後 me.owns 供 LOOKS 判斷，選用時寫 story.look。",
-    "ui.js camper 讀 story.furn/furnOn → 繪製基本家具位置；裝飾模式點家具再點地板 → furnPut 寫 story.furn/furnOn。",
-    "ui.js camper 讀 story.decoOwn/deco → 顯示擁有的擺飾並套用已保存位置；購買更新所有權，佈置時 furnPut 寫擺位。",
+    "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具、已擁有擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
+    "ui.js 裝飾鏡頭讀取 pointers → pinchTick 調整 DZ 縮放與鏡頭中心；camSet 在遊玩鏡頭與佈置鏡頭間切換。",
     "ui.js mapScene 點地圖地名選目的地並建立 mapTrip → chaseScene 結算遭遇；完成後更新 story.here/minute 與旅程資源。",
     "床／藤椅／小廚房互動 → ACTS 動畫播放 → 動畫完成後才進入睡覺、手帳或廚房行為；晚間床先由 sleepAsk 確認。",
     "world.yml 先跑 ui.js → rewards.js 讀 sentWon/sentLost 並建立 milestone.js 成就事項。"
@@ -74,8 +74,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "房車座標由 vanIso 的圖比例經 R、F/Finv 和 CAM 映射；家具腳下點及 floorXY 對齊同一地板，furn 的 10 個 u8 值是五組 [u,v]×255。",
-    "床互動先經 sleepAsk 確認再播放動畫；煮菜平均分低於 30 時材料照扣但不產湯，路上單隻感染者扒車不扣體力、屍群仍會扣。"
+    "房車座標由 vanIso 圖上的 FL/FA/FB 經 F/Finv、CAM 與 P/unP 映射；挑高底圖的 VAN 尺寸與地板斜角需一併校準，furn 的 10 個 u8 值仍是五組 [u,v]×255。",
+    "佈置模式的兩指縮放/拖曳改變 DZ，放置點依 GRID=[8,18] 吸附；遊玩鏡頭則沿 CAMLINE 跟隨主角。床互動先經 sleepAsk 確認再播放動畫。"
   ],
-  "basedOnManifest": "d9b2addbf974fb3c5c3a1e8bf6c0b4f697b3ba496567c06af0478a01810c6131"
+  "basedOnManifest": "670524daf7987c3a608188cd693927267dca997dd5d04c06da26fa5573eb3827"
 }
