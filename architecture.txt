@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 224,
-  "updatedAt": "2026-12-06T16:52:50.466Z",
-  "summary": "暮光小鎮是以每位玩家自己的 traveler.story 驅動的喪屍生存故事，包含房車生活、探索、同伴與守夜。world.yml 依序執行 lib/sound、ui、rewards；ui.js 操作旅人狀態並繪製場景，story.js 提供進度與遊戲資料，art.js 提供素材。拉遠房車視角時，外景車旁可見多位進行劈柴、煮飯、晾衣及澆花等動作的動畫鄰居，夜間營火仍逐盞點亮並播放音效。",
+  "basedOnSpecVersion": 232,
+  "updatedAt": "2026-12-06T17:14:38.702Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜；拉遠視角可拖看像素風營地，並操作隊友房車、每日拾取與採集點。world.yml 依序執行 lib/sound、ui、rewards；ui.js 更新旅人進度並繪製遊戲，story.js 提供狀態與內容資料，art.js 提供素材。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -19,13 +19,13 @@
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
     "ui.js - 唯一遊戲工具 step；找出自己的 traveler，執行劇情、場景、介面及持久狀態更新。",
     "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
-    "art.js - exports ART，供 ui.js 使用房車底圖、家具、deco、營地外景及鄰居圖集。",
+    "art.js - exports ART，供 ui.js 使用房車、營地、角色、家具與採集動畫素材。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
   ],
   "shared": [
-    "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效；營地夜間逐盞點火時也由 ui.js 呼叫 sfx 播放點火聲。",
+    "lib/sound - ui.js 匯入，播放音樂、劇情與遊戲音效；營地夜間逐盞點火及自己採集時也由 ui.js 播放音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；vanIso 是車廂，outside 是含房車外殼、車頭、輪子、遮陽棚與營地的黃昏外景，neighbors 是 4x2 鄰居動作圖集，家具與 deco 各有素材。"
+    "art.js - ART 素材路徑供 ui.js 使用；outside 是像素風營地底圖，vanIso 是車廂，另有隊友房車、主角採集、喪屍勞工與車尾跑步圖集。"
   ],
   "notableExports": [
     "story.js - STEPS, schema, starts, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
@@ -36,27 +36,27 @@
   ],
   "ownership": [
     "story.js - traveler.story schema：每位玩家的劇情、資源、旅行、戰鬥、同伴、農作與每日狀態；任務欄位含 qDay、qk、qn、qd、qo、qOpen。",
-    "story.js - furn:u8[10]、furnOn:bool 保存五件基本家具的位置與自訂狀態；decoOwn:u8、deco:u8[8] 保存商城擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級道具、好感道具數及車廂外觀索引。",
+    "story.js - furn:u8[10]、furnOn:bool 保存五件基本家具的位置與自訂狀態；decoOwn:u8、deco:u8[8] 保存商城擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級道具數、好感道具數及車廂外觀索引。",
+    "story.js - campDay、campN:u8[4]、lootGot 保存營地日期、四個採集點今日使用次數及當日拾取位元；zUnlock、zSt:u8[4]、zAt:u32[4]、zBorn:u32[4] 保存喪屍勞動解鎖、各點綁屍及產出／工作起始時間。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
-    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店購買及房車家具擺位，並繪製玩家介面與場景。",
-    "ui.js - local FURN 定義家具與商城擺飾素材、尺寸、預設地板座標及點擊行為；furnUV/furnPut 將擺位存入旅人欄位。",
-    "ui.js - CAM、F/Finv 與 floorXY 將房車地板座標映射到畫面；CAM 控制特寫／拉遠視角，DZ 為佈置鏡頭。",
-    "ui.js - taps/tapFloor/tapTick 判斷房車家具及地板點擊；家具按深度選最前命中，無家具命中才走向地板。",
-    "ui.js - OUT/OUTW/OUTH/OUTV/OUTX/OUTY 對齊 outside 外景與 vanIso；NEIGH 以外景座標、ART.neighbors 圖集及動畫標籤繪製不可點擊的營地鄰居，CAMP_LIFE/CAMP_FIRES 繪製營地背景與夜間營火。"
+    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、農作、小遊戲、商店及房車家具擺位，並繪製介面與場景。",
+    "ui.js - local STATIONS/GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車；campThings、stationPanel、lootTake 繪製互動並寫回 own.story。",
+    "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；CAM 控制特寫／拉遠視角，DZ 為佈置鏡頭，PAN 保存拉遠時的拖看位置。",
+    "ui.js - taps/tapFloor/tapTick 判斷房車家具、地板及營地物件點擊；家具按深度選最前命中，無家具命中才走向地板。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
     "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；互動推進故事流程。",
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
-    "ui.js 匯入 art.js ART → 繪製房車底圖、家具與擺飾、車外營地、公路、地圖、旅行、戰鬥、農作及小遊戲。",
+    "ui.js 匯入 art.js ART → 繪製房車底圖與家具、像素營地、隊友房車及角色、採集點／拾取、地圖、戰鬥、農作與小遊戲。",
     "story.js PLACES/路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態。",
     "ui.js shopPanel 依商城資料顯示分類 → 購買更新 story.gold、decoOwn、seeds、upg 或 gifts。",
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；購得後 me.owns 供 LOOKS 判斷，選用時寫 story.look。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製並套用家具及擺飾位置；裝飾模式點選再放置，snap 對齊 GRID 格子後 furnPut 寫擺位。",
-    "ui.js 裝飾鏡頭讀取 pointers → pinchTick 調整 DZ 縮放與鏡頭中心；＋／－按鈕縮放；camSet 在遊玩鏡頭與佈置鏡頭間切換。",
-    "ui.js pinchTick 在非子場景的遊玩狀態讀取兩指 pointer → 調整 PZ.z（0.6 至 7）；CAM.z 小於 3.95 時顯示整車外景並呼叫 campLife，較近時限制在房車內。",
-    "ui.js OUT 以 VAN 和外景車廂量測常數換算 outside 的位置尺寸 → outside 外景車殼與 vanIso 車廂疊合；NEIGH 座標以 OUT 放置鄰居動畫，CAMP_LIFE、CAMP_FIRES 的座標亦由 OUT 映射，背景不可點擊。",
-    "ui.js campLife(night) 顯示拉遠視角的營地 → NEIGH 依 ART.neighbors 的 4x2 圖集欄位切換兩格動作並顯示各自活動標籤；夜間 campFires 依 CAMP_FIRES 逐盞呈現火焰／光暈動畫，每步 firesTick(night) 推進 1.4 秒點火節奏並用 sfx 播放點火聲，白天重設計時。"
+    "ui.js 拉遠營地時讀取一指 pointer → dragS/PAN 移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景，zoom/pan 不改旅人進度。",
+    "ui.js campThings 讀 story.cards/invited → 有救回的隊友才顯示對應 ART 房車，未同住者顯示在車旁；點房車開 rvs，點隊友開 bond。",
+    "ui.js campReset 讀 story.day 並重設每日 campN、lootGot；LOOT/lootOn 決定當日亮起的拾取點，點亮物寫 story.lootGot 並增加 story.items、gold 或 seeds。",
+    "ui.js stationPanel/gatherTick 寫 story.energy、minute、campN 與採集所得；story.zUnlock 開啟綁屍操作後，zSt/zAt/zBorn 按 story.js absMin 計算產量／累垮，領取回寫 items/seeds。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -74,8 +74,8 @@
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
     "story.js ITEMS、CARDS、PLACES 都以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需維持一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "ui.js 房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；外景圖尺寸與 OUT 的車廂框座標需和 vanIso 疊合，家具尺寸、地板高度、背景裁切與相機邊界也需一併校準。",
-    "房車 furn 的 10 個 u8 值是五組 [u,v]×255，GRID=[11,10]；遊玩鏡頭預設 PZ.z=4.4、縮放限 .6–7（3.95 以下為拉遠整車／車外視圖），佈置 DZ.z 限 .6–3.2；tapTick 維持搖桿／多指排除、家具深度命中與地板點擊。NEIGH 位置按外景圖座標經 OUT 映射，需與 ART.neighbors 4x2 圖集（欄為人物、列為兩格動作）及 CAMP_FIRES 座標對齊；營火每 1.4 秒逐盞點亮，白天重設 firesTick。"
+    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 彼此量測耦合；外景 OUTX/OUTY/OUTV 定位車廂疊圖，外景尺寸、車廂框與家具／鏡頭邊界需一併校準。",
+    "營地採集點 STATIONS 順序必須對應 campN/zSt/zAt/zBorn 的四格及 heroGather/zwork 圖集欄；OUT 的像素座標需和外景對齊，HUMAN() 共用主角、隊友、喪屍身高尺，story.zAt/zBorn 以 absMin 分鐘計時。"
   ],
-  "basedOnManifest": "1d817653f10201c3d7ceb96c320876894bece23e9e6286aeb9b88c6a0c56e6d9"
+  "basedOnManifest": "da565092b65f59b93e2dfb034a4f3c46174db4e74e9a0739f70093203acf771e"
 }
