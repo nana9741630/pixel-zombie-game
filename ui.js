@@ -845,12 +845,12 @@ function chaseScene() {
   const warn = el(.2, .3, .6, .04, "display:none", "❗ 前方屍群：換到牠那道按「💨 衝撞」");
   const ring = el(.53, .835, .44, .12, "display:none");
   const shift = (d) => { const nl = Math.max(-1, Math.min(1, R.lane + d)); if (nl === R.lane) { haptic("soft"); return; } R.lane = nl; sfx("quick-whoosh-swing", .45); haptic("soft"); };
-  const lB = button(.42, .875, .17, .09, "◀", () => shift(-1), "main", 220, 1.6);
-  const rB = button(.79, .875, .17, .09, "▶", () => shift(1), "main", 220, 1.6);
-  const boostB = button(.555, .715, .3, .13, "💨 衝撞", () => { if (R.gas > .08) { sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); } }, "hot", 220, 1.1);
-  const gasBar = el(.585, .855, .24, .008, "");
+  const lB = button(.55, .875, .19, .085, "◀", () => shift(-1), "main", 220, 1.6);
+  const rB = button(.77, .875, .19, .085, "▶", () => shift(1), "main", 220, 1.6);
+  const boostB = button(.58, .725, .27, .12, "💨 衝撞", () => { if (R.gas > .08) { sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); } }, "hot", 220, 1.1);
+  const gasBar = el(.6, .853, .23, .008, "");
   boostB.style += ";border-radius:50%;";
-  el(.41, .965, .56, .025, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:center`, "按住「衝撞」左右滑也能換道・單手就能開");
+  el(.3, .965, .67, .025, `font:700 ${fs(.6)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none;text-align:right`, "右手一指：◀ ▶ 換道・按住衝撞，也能左右小滑");
   const fly = []; let flashT = 0, flashCol = "", comboN = 0, comboT = 0;
   const yOf = (z) => CH.hor + (1 - CH.hor) * CH.zNear / z;
   const hwOf = (z) => CH.hw * CH.zNear / z;
@@ -882,7 +882,7 @@ function chaseScene() {
     // 衝撞：按住一直衝，油條 3 秒用完，放開 2.5 秒回滿（我的數字）
     const hold = boostB.press && boostB.press.held;
     // 單手：按住衝撞往左右滑就換道（每滑 0.12 畫面寬一道，我的數字）
-    if (hold) { if (R.hx === undefined) R.hx = pointer.x; else if (Math.abs(pointer.x - R.hx) > W * .12) { shift(pointer.x > R.hx ? 1 : -1); R.hx = pointer.x; } } else R.hx = undefined;
+    if (hold) { if (R.hx === undefined) R.hx = pointer.x; else if (Math.abs(pointer.x - R.hx) > W * .07) { shift(pointer.x > R.hx ? 1 : -1); R.hx = pointer.x; } } else R.hx = undefined;
     if (hold && R.gas > 0) { R.gas = Math.max(0, R.gas - dt / 3); R.boost = .12; if (R.gas === 0) { sfx("old-van-engine-sputter-stall", .4); } } else if (!hold) R.gas = Math.min(1, R.gas + dt / 2.5);
     R.boost = Math.max(0, R.boost - dt); R.cd = 0; R.slow = Math.max(0, R.slow - dt); comboT = Math.max(0, comboT - dt);
     const off = false;
@@ -959,9 +959,9 @@ function chaseScene() {
     move(combo, .1, .23, .8, .08, comboT > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(comboN > 2 ? 2.3 : 1.8)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:950;pointer-events:none;opacity:${Math.min(1, comboT * 2)}` : "display:none");
     combo.text = comboN > 1 ? `💥 連撞 ×${comboN}！` : "💥 撞飛！";
     move(warn, .2, .3, .6, .04, near && R.boost <= 0 ? `display:flex;align-items:center;justify-content:center;background:#b8282a;color:#fff;border-radius:8px;font:900 ${fs(.7)} sans-serif;z-index:951;pointer-events:none;opacity:${.7 + .3 * Math.sin(now * 12)}` : "display:none");
-    ring.style = near && R.boost <= 0 && R.gas > .08 ? pos(.54, .705, .33, .15) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
+    ring.style = near && R.boost <= 0 && R.gas > .08 ? pos(.565, .715, .3, .14) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
     boostB.text = R.boost > 0 ? "💨 衝啊！" : R.gas < .08 ? "💨 回氣中" : "💨 按住衝";
-    gasBar.style = pos(.585, .855, .24 * R.gas, .008) + `background:${R.gas < .25 ? "#ff6a3a" : "#ffd27a"};border-radius:4px;z-index:230;pointer-events:none;box-shadow:0 0 4px rgba(0,0,0,.5)`;
+    gasBar.style = pos(.6, .853, .23 * R.gas, .008) + `background:${R.gas < .25 ? "#ff6a3a" : "#ffd27a"};border-radius:4px;z-index:230;pointer-events:none;box-shadow:0 0 4px rgba(0,0,0,.5)`;
     barFill.style = pos(.055, .139, .89 * k, .014) + "background:linear-gradient(90deg,#ffd27a,#c8643c);border-radius:6px;z-index:206;pointer-events:none";
     info.text = `🚐 → ${PLACES[dest].name}　🧟 這趟 ${R.hits}　⚡${s.energy}`;
     if (k >= 1 || R.skip) {
