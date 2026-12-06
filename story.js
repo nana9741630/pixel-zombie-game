@@ -47,18 +47,71 @@ export const nightCount = (d) => 9 + Math.min(9, Math.floor(d / 2) * 3);
 // 地圖：雛形 content/sites.js 的 TRAVEL_PLACES + TRAVEL_SEARCHES，畫在 pine-region-chibi 上（u, v 是圖上的比例位置）
 // kind: home 回房車 / scav 搜刮（site 是 SITES 的序號）/ farm 收成 / market 市集 / outpost 探訪 / road 村外戰鬥
 export const PLACES = [
-  { id: "home", name: "停靠營地", u: .15, v: .5, kind: "home", purpose: "房車・倉庫・休息", desc: "林邊停著房車，營火旁搭著帳篷。" },
-  { id: "street", name: "松林村", u: .48, v: .47, kind: "market", purpose: "居民・市集", desc: "木屋圍著石板廣場，巷道通往各家門口。" },
-  { id: "farm", name: "村東菜園", u: .49, v: .17, kind: "farm", purpose: "種植・收成", desc: "紅色穀倉前，一畦畦蔬菜種在木柵欄裡。" },
-  { id: "outpost", name: "居民據點", u: .8, v: .5, kind: "outpost", purpose: "探訪・關係互動", desc: "兩座木屋和房車，共用一個有圍籬的院子。" },
-  { id: "explore", name: "村外公路", u: .84, v: .85, kind: "road", purpose: "探索・感染者戰鬥", desc: "龜裂的南行公路延伸過舊木路牌。" },
-  { id: "woods", name: "林間補給點", u: .15, v: .17, kind: "scav", site: 2, purpose: "木材・草藥", desc: "松林裡的小木屋前，堆著剛鋸下的原木。" },
-  { id: "store", name: "廢棄雜貨店", u: .82, v: .2, kind: "scav", site: 0, purpose: "食物・飲水", desc: "褪色遮雨棚下的老雜貨店，門前散放木箱。" },
-  { id: "roadside", name: "公路廢車", u: .38, v: .82, kind: "scav", site: 1, purpose: "金屬・燃油", desc: "鏽蝕廢車停在鐵絲網與半塌棚屋旁。" },
+  { id: "home", name: "停靠營地", u: 0.2000, v: 0.5188, kind: "home", purpose: "房車・倉庫・休息", desc: "林邊停著房車，營火旁搭著帳篷。" },
+  { id: "street", name: "松林村", u: 0.3125, v: 0.5188, kind: "market", purpose: "居民・市集", desc: "木屋圍著石板廣場，巷道通往各家門口。" },
+  { id: "farm", name: "村東菜園", u: 0.4750, v: 0.3187, kind: "farm", purpose: "種植・收成", desc: "紅色穀倉前，一畦畦蔬菜種在木柵欄裡。" },
+  { id: "outpost", name: "居民據點", u: 0.6750, v: 0.5625, kind: "outpost", purpose: "探訪・關係互動", desc: "兩座木屋和房車，共用一個有圍籬的院子。" },
+  { id: "explore", name: "村外公路", u: 0.7875, v: 0.9000, kind: "road", purpose: "探索・感染者戰鬥", desc: "龜裂的南行公路延伸過舊木路牌。" },
+  { id: "woods", name: "林間補給點", u: 0.1875, v: 0.2500, kind: "scav", site: 2, purpose: "木材・草藥", desc: "松林裡的小木屋前，堆著剛鋸下的原木。" },
+  { id: "store", name: "廢棄雜貨店", u: 0.7500, v: 0.3125, kind: "scav", site: 0, purpose: "食物・飲水", desc: "褪色遮雨棚下的老雜貨店，門前散放木箱。" },
+  { id: "roadside", name: "公路廢車", u: 0.4875, v: 0.9000, kind: "scav", site: 1, purpose: "金屬・燃油", desc: "鏽蝕廢車停在鐵絲網與半塌棚屋旁。" },
 ];
-// 路程：每 0.1 圖寬 12 分鐘＋10 分鐘上下車（我的換算）；燃油：每 0.35 圖寬 1 格，起始 6 格（雛形 travelDistanceUnit 的換算）
-export const tripMinutes = (a, b) => Math.round((10 + 120 * Math.hypot(a.u - b.u, a.v - b.v)) / 5) * 5;
-export const tripFuel = (a, b) => Math.max(1, Math.round(Math.hypot(a.u - b.u, a.v - b.v) / .35));
+// 公路：雛形 content/sites.js 的 PAINTED_ROAD_VIAS（1600 格的圖上座標），車只能沿這些路走
+const V = (a) => a.map(([x, y]) => [x / 1600, y / 1600]);
+export const ROADS = [
+  [0, 1, V([[362, 914], [444, 914]])],
+  [1, 2, V([[505, 628], [556, 587], [618, 587], [638, 567], [730, 567], [760, 536]])],
+  [1, 3, V([[485, 852], [495, 1016], [505, 1056], [546, 1097], [1005, 1097], [1067, 1046], [1067, 914]])],
+  [1, 6, V([[505, 628], [556, 587], [801, 587], [822, 567], [1107, 567], [1169, 505]])],
+  [0, 7, V([[362, 914], [281, 975], [270, 1107], [291, 1169], [322, 1199], [322, 1250], [352, 1281], [352, 1342], [373, 1373], [434, 1424], [740, 1424], [760, 1444]])],
+  [7, 4, V([[832, 1424], [1250, 1424]])],
+  [1, 5, V([[475, 791], [475, 638], [311, 464]])],
+];
+export const pathLen = (path) => { let n = 0; for (let i = 1; i < path.length; i++) n += Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]); return n; };
+// 最短的公路路線（點的清單，u v）
+export function route(a, b) {
+  const at = (i) => [PLACES[i].u, PLACES[i].v];
+  if (a === b) return [at(a), at(b)];
+  const dist = { [a]: 0 }, paths = { [a]: [at(a)] }, done = {};
+  for (;;) {
+    let id = -1; for (const k in dist) if (!done[k] && (id < 0 || dist[k] < dist[id])) id = +k;
+    if (id < 0) return [at(a), at(b)];
+    if (id === b) return paths[id];
+    done[id] = true;
+    for (const [x, y, via] of ROADS) {
+      if (x !== id && y !== id) continue;
+      const other = x === id ? y : x, seg = x === id ? [at(x), ...via, at(y)] : [at(y), ...via.slice().reverse(), at(x)];
+      const c = dist[id] + pathLen(seg);
+      if (dist[other] === undefined || c < dist[other]) { dist[other] = c; paths[other] = [...paths[id], ...seg.slice(1)]; }
+    }
+  }
+}
+// 一點投到路線上：progress 0～1、離路多遠
+export function project(path, p) {
+  const total = pathLen(path); let best = { d: 1e9, prog: 0 }, run = 0;
+  for (let i = 1; i < path.length; i++) {
+    const [ax, ay] = path[i - 1], [bx, by] = path[i], dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1e-9;
+    const t = Math.max(0, Math.min(1, ((p[0] - ax) * dx + (p[1] - ay) * dy) / l2)), d = Math.hypot(ax + dx * t - p[0], ay + dy * t - p[1]), seg = Math.sqrt(l2);
+    if (d < best.d) best = { d, prog: (run + seg * t) / (total || 1) };
+    run += seg;
+  }
+  return best;
+}
+// 沿路線走到 k（0～1）的位置與方向
+export function along(path, k) {
+  let left = Math.max(0, Math.min(1, k)) * pathLen(path);
+  for (let i = 1; i < path.length; i++) {
+    const [ax, ay] = path[i - 1], [bx, by] = path[i], seg = Math.hypot(bx - ax, by - ay);
+    if (left <= seg || i === path.length - 1) { const q = seg ? Math.min(1, left / seg) : 0; return [ax + (bx - ax) * q, ay + (by - ay) * q, bx - ax]; }
+    left -= seg;
+  }
+  return [path[0][0], path[0][1], 0];
+}
+// 路程：沿公路每 0.1 圖寬 12 分鐘＋10 分鐘上下車；燃油每 0.35 圖寬 1 格（我的換算）
+export const tripMinutes = (a, b) => Math.round((10 + 120 * pathLen(route(a, b))) / 5) * 5;
+export const tripFuel = (a, b) => Math.max(1, Math.round(pathLen(route(a, b)) / .35));
+// 公路動畫：每個地點在路邊圖集（雛形 roadside atlas 4x3）的格號
+export const ROADSIDE = [3, 4, 1, 5, 7, 0, 2, 6];
 // 市集：雛形 REBIRTH_MARKET（罐頭 10、繃帶 20、木材 8）＋飲用水 6（我的）；第 3 日罐頭 ×3、第 5 日繃帶 ×3；賣價一半
 export const MARKET = [[6, 10], [8, 20], [0, 8], [7, 6], [12, 15]];
 export const price = (item, base, day) => base * ((item === 6 && day === 3) || (item === 8 && day === 5) ? 3 : 1);
