@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 81,
-  "updatedAt": "2026-12-06T04:54:56.326Z",
-  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js renders and runs gameplay, using story.js for progression and simulation data and art.js for artwork.",
+  "basedOnSpecVersion": 86,
+  "updatedAt": "2026-12-06T04:58:42.887Z",
+  "summary": "暮光小鎮 is a portrait-screen zombie-survival story with per-player persistent traveler progress, scavenging, companions, travel and night defense. world.yml runs lib/sound, ui and rewards in order; ui.js runs gameplay and draws each player's interface, using story.js for progression and game data and art.js for artwork.",
   "scriptPaths": [],
   "places": [],
   "roots": [
-    "world.yml - tool order is lib/sound, ui, rewards; ui.js writes traveler outcomes before rewards.js checks them.",
-    "traveler.yml - makes one traveler per player with story: {}; progress persists across visits.",
-    "ui.js - sole gameplay tool (step); selects the player's traveler and renders story, camper, map, travel, encounters, vehicle-tail/mill and night defense.",
+    "world.yml - tool order is [lib/sound, ui, rewards]; ui.js writes traveler outcomes before rewards.js checks them.",
+    "traveler.yml - data file makes one traveler per player with story: {}; progress persists across visits.",
+    "ui.js - sole gameplay tool (step); selects the player's traveler, runs scenes and draws camper, map, travel, encounters, vehicle-tail/mill, night defense and the screen interface.",
     "art.js - exports ART, imported by ui.js for locally drawn story, camper, map, road, zombie and basement artwork."
   ],
   "shared": [
     "lib/sound - imported by ui.js for music and story/gameplay sound effects.",
-    "story.js - owns traveler schema/starts and progression, inventory, cards, sites, night, place/route and encounter data; ui.js imports these.",
+    "story.js - property traveler.story schema/starts and progression, inventory, cards, sites, night, place/route and encounter data; ui.js imports it.",
     "art.js - exports ART, imported by ui.js for backgrounds, characters, camper/furniture, cards, zombies, map/road and basement images."
   ],
   "notableExports": [
-    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE",
+    "story.js - schema, starts, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES",
     "ui.js - step",
     "rewards.js - step",
     "art.js - ART",
     "milestone.js - server, job, schema"
   ],
   "ownership": [
-    "story.js - traveler.story schema owns each player's persistent progression/resources, including travel, combat and companion state.",
-    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall and combat/machine state; draws the player's screens.",
-    "ui.js - mapScene and placeScene manage destination selection and navigation; map return clears a pending place selection first, otherwise returns to the camper or current place.",
+    "story.js - traveler.story schema owns each player's persistent progression and resources, including travel, combat and companion state.",
+    "ui.js - writes story progression, choices, resources, travel, bonds, cards/lanes, wall and combat/machine state; draws the player's screens and navigation panels.",
+    "ui.js - dock and topMap provide screen navigation; statusPanel reads story day/time, energy, gold, fuel, tickets, cards, wall, kills, caught and machine.",
     "rewards.js - writes story.sentWon and story.sentLost once per traveler and spawns the matching milestone thing.",
     "milestone.js - milestone property fields name, done, error; server-side achievement job."
   ],
@@ -35,14 +35,14 @@
     "ui.js reads/writes story.step → indexes story.js STEPS to choose scenes; scene actions advance progression.",
     "ui.js morning scene sets story.read = true and enters dayhub from its start-today action → dayhub begins that day's activities.",
     "ui.js imports ART from art.js → draws narrative, camper, map, road, combat, basement and driving artwork locally.",
-    "ui.js imports story.js STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES, route/trip helpers, MARKET, BOND, MILL, BRAWL, HORDES, RAM and DRIVE → runs game systems.",
-    "story.js PLACES and road/route data → route helpers calculate paths, travel time/fuel and itinerary positions in ui.js.",
+    "ui.js imports story.js STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, PLACES and helpers → runs story and game systems.",
+    "story.js PLACES and route data → ui.js uses place and travel data to render the map and run trips.",
     "ui.js reads story.here and story.visited → mapScene shows place/visit status; placeScene dispatches by place kind/site.",
     "ui.js reads/writes story.items, gold, energy, got, visited and fuel → scavenging, harvest, market, road rewards and refueling update per-player resources.",
     "ui.js mapScene selects a destination and creates mapTrip with route and horde encounters → chaseScene renders the rear-view road and resolves groups; completion writes story.here/minute and updates mill timing.",
-    "ui.js map ◂ 返回 clears pickPlace when a destination is selected; with none selected, it returns to dayhub from camp or to the current place otherwise.",
+    "ui.js dock menu → opens statusPanel, rvs, diary, bag, supplies or map; life actions gate management and outings by story step/day, while topMap provides a persistent map entry on dayhub, prep and morning.",
     "ui.js brawl/roadFight uses combat data → taps damage enemies and timely defense counters; road fights resolve to loot or story.caught for capture; capture/machine state feeds the fuel cycle.",
-    "rewards.js reads traveler outcomes after ui.js → writes sentWon/sentLost and spawns milestone.js achievement things."
+    "rewards.js reads traveler outcomes after ui.js → writes sentWon and sentLost and spawns milestone.js achievement things."
   ],
   "behaviorFamilies": [
     "story.js CARDS - recruited/lane members share card management; roles differ in power, skill, rarity and weight.",
@@ -52,7 +52,7 @@
     "ui.js brawl - tutorial and road zombies share tap-to-hit/defend-counter behavior; tutorial slows the warning and waives energy loss, while road fights allow multiple enemies and capture-or-loot.",
     "story.js horde data and ui.js mapScene/chaseScene - route encounters share pack placement and rammed tracking; chaseScene places enemies across lanes and resolves boosted collisions.",
     "story.js mill data and ui.js basementScene/vehicle-tail - one captured zombie runs after bait while machine state distinguishes empty, producing and ready, yielding one fuel can per run.",
-    "story.js drive data and ui.js driveScene - free-driving zombies wander and approach the van; speed determines whether collision knocks them away for rewards or they damage energy."
+    "ui.js dock - people, decor, story and life categories share the bottom navigation; each opens context actions, with life options varying by story step/day."
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -60,7 +60,7 @@
     "Traveler progress is per-player in traveler.yml; ui.js must select the thing whose player === me, not share story between players.",
     "story.js ITEMS order indexes items/got arrays and SITES data; CARDS order indexes cards/shards/pick and lane references (lane/card references are one-based).",
     "story.js STEPS is persisted as numeric story.step; append rather than reorder existing steps. PLACES order indexes here, visited bits, road endpoints and roadside frames; keep indices aligned.",
-    "Map return first cancels a selected destination (pickPlace >= 0); otherwise from === 0 returns to dayhub and other origins return to place."
+    "The dock occupies the lower-right screen, leaving the lower-left joystick clear; topMap is placed at the upper right on dayhub, prep and morning."
   ],
-  "basedOnManifest": "79538eb7f5e4811a2dc6b581a170b724bdaf95a3048328e041810a4334526c04"
+  "basedOnManifest": "c5c55805e97fbd881d243f90b203eb46170c63b7e3ac05f27848e1253fd77fd1"
 }
