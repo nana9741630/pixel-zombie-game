@@ -1,0 +1,9 @@
+# home.yml: THE DOORWAY HOME, to the den this game was asked for in. The den sees this game from where it stands, and whoever
+# walks in there comes out of it toward its +z. portal/rift draws it as a tear.
+home:
+  portal/game: "@braveplanet3f3ae/den"
+  at: [1, 4, 1.55, 2.2]
+  rotation: [0, 3.46334, 0]
+  size: [2.4, 3.1, 0.3]
+  color: [0.74, 0.13, 290]
+  portal/rift: 1
