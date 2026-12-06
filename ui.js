@@ -519,9 +519,13 @@ function camper(goal, door, night) {
       let [ax, ay] = P(...F(.5, 1.45)); ay -= hh * .7;
       const rl = ax - 840 * kx, rt = ay - 80 * s;
       move(outZ.pole, rl, rt, 1120 * kx, 1280 * s, `z-index:146;pointer-events:none;background:url(${ART.rearRig}) center/100% 100% no-repeat;filter:${dk}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
-      const fx = rl + 610 * kx, fy = rt + 850 * s, hz = 490 * s * 688 / 630, wz = hz * 256 / 688 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
-      move(outZ.zb, fx - wz / 2, fy - hz * 650 / 688, wz, hz, `z-index:147;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
-      for (const k of ["meat", "rope", "dust"]) if (outZ[k].style !== undefined && outZ[k]._off !== 1) { move(outZ[k], 0, 0, 0, 0, "display:none"); outZ[k]._off = 1; } }
+      // 喪屍跟人一樣高（創作者：比例錯了）：圖格 688 高裡身體只佔 155～515，照身體高度放大；腳踩在帶子中線
+      const fx = rl + 575 * kx, fy = rt + 835 * s, hz = hh * 688 / 360, wz = hz * 256 / 688 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
+      move(outZ.zb, fx - wz / 2, fy - hz * 515 / 688, wz, hz, `z-index:148;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+      // 肉吊在桿尾、帶子正上方，就在喪屍臉前面（創作者：肉在哪裡）
+      const mh = 250 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6;
+      move(outZ.meat, rl + 655 * kx - mw / 2, rt + 175 * s, mw, mh, `z-index:147;pointer-events:none;background:url(${ART.meathook}) center top/contain no-repeat;transform-origin:50% 0;transform:rotate(${sw.toFixed(2)}deg);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+      for (const k of ["rope", "dust"]) if (outZ[k].style !== undefined && outZ[k]._off !== 1) { move(outZ[k], 0, 0, 0, 0, "display:none"); outZ[k]._off = 1; } }
     if (!actAnim) tapTick();
     if (CAM.follow) panTo(CAM.cx + (camGoal() - CAM.cx) * Math.min(1, dt * 3));
     for (const m of mates) mateTick(m, dt);
