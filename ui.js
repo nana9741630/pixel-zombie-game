@@ -529,7 +529,7 @@ function camper(goal, door, night) {
       const rl = ax - 840 * kx, rt = ay - 80 * s;
       move(outZ.pole, rl + 16 * kx, rt - 277 * s, 1024 * kx, 1536 * s, `z-index:146;pointer-events:none;background:url(${ART.rearRig}) center/100% 100% no-repeat;filter:${dk}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
       // 喪屍跟人一樣高（創作者：比例錯了）：圖格 520 高裡身體佔 70～475，照身體高度放大；腳踩在帶子中線
-      const fx = rl + 427 * kx, fy = rt + 765 * s, /* 站在帶子後段、朝車頭跑 */ /* 往帶子後段退一點，肉跟喪屍分開看得到（創作者：喪屍後退一點）。上一版 575／835 */ hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
+      const fx = rl + 488 * kx, fy = rt + 798 * s, /* 腳踩在帶子中線後段（圖格裡腳偏左 48），肉在牠前上方（創作者：沒在輸送帶上，歪掉了） */ /* 往帶子後段退一點，肉跟喪屍分開看得到（創作者：喪屍後退一點）。上一版 575／835 */ hz = hh * 520 / 405, wz = hz * 360 / 520 * H / W, bob = -Math.abs(Math.sin(ph)) * 3;
       move(outZ.zb, fx - wz / 2, fy - hz * 475 / 520, wz, hz, `z-index:151;pointer-events:none;background:url(${ART.zrunBack}) ${(f * 100 / 7).toFixed(3)}% 0%/800% 100% no-repeat;transform-origin:50% 100%;transform:translateY(${bob.toFixed(1)}px);filter:${dk}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
       // 肉吊在桿尾、帶子正上方，就在喪屍臉前面（創作者：肉在哪裡）
       const mh = 320 * s, mw = mh * .667 * H / W, sw = Math.sin(now * 2.4) * 6; // 放大，拉遠也看得出是肉（創作者：肉被擋住，看不出牠在做什麼）
