@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 341,
-  "updatedAt": "2026-12-06T19:39:46.281Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；房車內外改為點地移動，背包導航列置中。",
+  "basedOnSpecVersion": 343,
+  "updatedAt": "2026-12-06T19:40:11.994Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；房車內外點地移動，置中背包列的手帳分類收納據點管理。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -17,7 +17,7 @@
   "roots": [
     "world.yml - tools 順序 [lib/sound, ui, rewards]；ui.js 先寫結果，rewards.js 後檢查成就。",
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
-    "ui.js - 唯一遊戲工具 step；選自己的 traveler，執行劇情、場景、介面及持久狀態更新；房車內外點擊地面移動，背包列置中。",
+    "ui.js - 唯一遊戲工具 step；選自己的 traveler，執行劇情、場景、介面及持久狀態更新；房車內外點擊地面移動，背包列置中，據點管理在手帳分類。",
     "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
     "art.js - exports ART，提供 ui.js 場景使用的房車、營地、角色、家具與互動素材。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
@@ -29,7 +29,7 @@
     "art.js - vanExt 是完整房車外觀；vanShell 是近側牆與車尾門等外殼，ui.js 配合 vanIso 呈現車廂；三台隊友房車由 ui.js MATE_RV 放在分開的車位。",
     "art.js - zsaw、zpump、zline、zcompost 是喪屍動力機器底圖；sawArm、lineCrank、compDisc、compFront 是分離動畫零件。",
     "art.js - zwSaw0/1/2、zwPump0、zwLine0/1/2、zwComp0/1 是工作角色底圖；zsSaw0/1/2、zsPump0、zsLine0/1/2、zsComp0/1 是各自四格逐格動作圖，ui.js 依槽位播放。",
-    "art.js - zwork8 跑步動作圖由 ui.js zworkAt 使用；車尾採集動畫以 ART.zrunBack、ART.meathook 等素材組成；menuIcons 是出門／夥伴／手帳／房車／商城五個手繪圖示圖集，ui.js DOCK 依索引裁切顯示。",
+    "art.js - zwork8 跑步動作圖由 ui.js zworkAt 使用；車尾採集動畫以 ART.zrunBack、ART.meathook 等素材組成；menuIcons 是五個背包列手繪圖示圖集，ui.js DOCK 依索引裁切顯示。",
     "ui.js - STATIONS 的角色裁切資料及四格動作圖用於工作動畫與放大的槽位預覽；素材動作／工作種類須與槽位一致。"
   ],
   "notableExports": [
@@ -47,7 +47,7 @@
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商店及家具擺位，並繪製介面與場景。",
     "ui.js - STATIONS 定義四台機器的站位、底圖、槽位、職務、acts、最大合作數及 zw 喪屍裁切／動作資料；zbTick 播放四格工作圖並隱藏舊拆半身層；MPART/mps 管機器零件；GATHER/ZWORK、LOOT/LOOT_GIFTS、MATE_RV 定義營地採集、拾取、喪屍勞動與隊友房車。",
     "ui.js - CAM、F/Finv、floorXY 與 OUT 將房車地板／像素外景座標映射到畫面；MAP 限定外景可拖看範圍，CAM 控制特寫／拉遠，DZ 為佈置鏡頭，PAN 保存拖看位置；winHide 是裝置本地車尾窗狀態。",
-    "ui.js - DOCK/dock 以 dockOpen 顯示置中皮革背包列的五類導航與羊皮紙子選單；noStick/ringTick 隱藏搖桿，房車內外皆以點地移動。"
+    "ui.js - DOCK/dock 以 dockOpen 顯示置中皮革背包列五類導航及羊皮紙子選單；手帳分類含任務、旅行手帳、據點管理、手札；房車分類含佈置、背包、急救針。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -55,7 +55,7 @@
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
     "ui.js 匯入 art.js ART → 繪製房車家具、營地、隊友房車與角色、採集點／拾取、地圖、戰鬥、農作及小遊戲；outside4 與 outside 底圖疊合呈現營地外景。",
     "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態。",
-    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車分組功能或開商城；子項目再導向地圖、rvs、quests、diary、supplies、bag 等介面。",
+    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車分組功能或開商城；手帳子項含任務、diary、據點管理（prep 時開 supplies、dayhub 時 go(\"prep\")，其他時提示白天／整備開放）及手札；其他子項導向地圖、rvs、quests、supplies、bag 等介面。",
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；me.owns 供 LOOKS 判斷，選用時寫 story.look；shopPanel 以商城資料顯示分類並更新 story.gold、decoOwn、seeds、upg 或 gifts。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
     "ui.js 拉遠營地時讀 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景；點擊地面移動，背包列固定於置中的 DK 區域。",
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同 zw 槽位鍵對應；zbTick 按 act 播放，run/push/crank/shovel/feed 的播放速率不同，面板預覽循環四格並顯示 roles。機器產量時間、上限、疲累及領取折算規則需保留。",
-    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 為透明背景；吊環約 (658,346)，吊鏈與喪屍定位及機台動畫圖層須配合底圖；拉遠拖曳界限與置中 DK 背包列位置需協調；房車與營地皆以點地移動並停用搖桿，noStick/ringTick 仍須管理控制半徑的隱藏／恢復。ui.js LAYOUT 版本字串變更會觸發即時重畫。"
+    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 須與 2880 方形 outside 及 OUTV/OUTX/OUTY 一致，outside4 依 2×2、50.05% 覆蓋。車尾 ART.rearRig 為透明背景；吊環約 (658,346)，吊鏈與喪屍定位及機台動畫圖層須配合底圖；拉遠拖曳界限與置中 DK 背包列位置需協調；房車與營地皆以點地移動並停用搖桿，noStick/ringTick 仍須管理控制。"
   ],
-  "basedOnManifest": "db5aa6d919605c5fd27dbb0c0f3a928157b11ffdc28bbc7a8997346856920e64"
+  "basedOnManifest": "3981499824533e01020f720fde5b569508a63feda160ed4037ba52187cdb2ba5"
 }
