@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, MARKET, price } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, MARKET, price, BOND } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -107,10 +107,20 @@ function camper(goal, door, night) {
   const s0 = own.story;
   let pet = null;
   if (s0.day >= 2 && s0.dog) { pet = el(0, 0, .1, .1, "", undefined, true); btns.push([pet, () => { sfx(s0.dog === 2 ? "soft-ghostly-whoosh" : "small-dog-happy-bark", .6); toast(s0.dog === 2 ? "鬼狗飄在窗邊，假裝沒看見你。……尾巴輕輕晃了一下。" : "小狗店長搖著尾巴，把你的鞋叼到門口。"); }]); }
+  const SPOT = [[.46, .3], [.95, .5], [.3, .9]];
+  [0, 1, 2].forEach((c) => {
+    if (!s0.cards[c] || STEPS[s0.step] === "waking") return;
+    const [x, y, k] = floorXY(SPOT[c][0], SPOT[c][1]), h = .19 * k, w = h * .8 * H / W;
+    const b = el(x - w / 2, y - h, w, h, `background:url(${ART[PICK[c + 1]]}) center bottom/contain no-repeat;z-index:${10 + Math.round(y * 100)};${night ? "filter:brightness(.65) hue-rotate(200deg) saturate(.7);" : ""}&:active{filter:brightness(1.2)}`, undefined, true);
+    btns.push([b, () => { sub = "bond" + c; sfx("soft-paper-page-turn", .4); dirty = true; }]);
+    const hearts = Math.floor(s0.bond[c] / 10), fresh = !((s0.talked >> c) & 1);
+    el(x - .08, y - h - .028, .16, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.8);border-radius:8px;font:800 ${fs(.6)} sans-serif;color:#ffb3c0;z-index:${11 + Math.round(y * 100)};pointer-events:none`, `${fresh ? "💬 " : ""}♥${hearts}`);
+  });
   if (night) el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.18), rgba(10,14,40,.45));z-index:150;pointer-events:none");
   button(.76, .078, .21, .045, view ? "⟲ 正面" : "⟲ 對向", () => { view = 1 - view; dirty = true; }, "ghost", 210, .8);
   hud(goal);
   if (door) button(.55, .9, .42, .07, door[0], door[1], "hot", 220, 1);
+  if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; goU = Math.max(0, Math.min(1, heroU + sr * k * .12)); goV = Math.max(.25, Math.min(1, heroV - sf * k * .12)); pending = null; }
@@ -135,11 +145,51 @@ function act(k) {
     else toast("蘿蔔湯：蘿蔔 ×2 ＋ 飲水 ×1，材料不夠。");
   }
   else if (k === "bed") {
-    if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
+    if (n === "evening") { sfx("soft-blanket-rustle-sigh", .7); s.energy = Math.min(100, s.energy + 30); if (s.day >= 5) { go("chapter2end"); return; } s.day += 1; s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.talked = 0; s.gifted = 0; s.here = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; go(s.day === 2 ? "day2" : "morning"); }
     else toast(n === "prep" || n === "dayhub" ? "還不能睡，今晚得守夜。" : "才剛醒來，先看看手帳吧。");
   }
   else if (k === "plants") toast("種植架：四個空土盆。明天再播種吧。");
 }
+// ---------- 好感 ----------
+const BOND_TALK = {
+  police: ["「巡邏時看到你家那隻狗在追蝴蝶。……我沒笑，是真的很可愛。」", "「以前當警察，每天都在等下班。現在每天都在等天亮。」", "「你做飯的時候會哼歌，你知道嗎？」"],
+  chef: ["「我在想今晚煮什麼。你有想吃的嗎？」", "「妹妹小時候只吃煎蛋，我就學了十幾種煎蛋。」", "「刀要常磨，人也是。……你今天休息夠了嗎？」"],
+  engineer: ["「弩塔的齒輪我又調了一下，你等著看今晚。」", "「我弟說長大要蓋一台會飛的房車。……我們先讓它會跑吧。」", "「這把扳手給你拿著。不是禮物，是借你。」"],
+};
+const BOND_STORY = {
+  police: ["3 顆心・「其實我記得你。在那天之前，你每天早上都會跟我說早安。」", "6 顆心・「我以前覺得保護別人是工作。現在……我只是不想再失去任何人。」", "8 顆心・「一路走到這裡，我發現自己最想回去的地方，是有你在的房車。」"],
+  chef: ["3 顆心・「謝謝你沒問我為什麼一直找妹妹。……我只是還沒準備好說。」", "6 顆心・「那天我們吵架，她跑出門。我最後跟她說的話，是『隨便你』。」", "8 顆心・「以後每頓飯，我都會多留一份給你。這是我的承諾。」"],
+  engineer: ["3 顆心・「我畫的圖紙，有一半是我弟塗的。我捨不得擦掉。」", "6 顆心・「你知道嗎，我第一次覺得修東西不是為了逃避。」", "8 顆心・「這輛房車，我會讓它帶我們去任何地方。……你、我，大家一起。」"],
+};
+function bondPanel(c) {
+  const s = own.story, id = PICK[c + 1], name = CARDS[c].name, b = s.bond[c], hearts = Math.floor(b / 10);
+  overlay(`${name} · 好感`);
+  el(.09, .2, .3, .26, `background:url(${ART[id]}) center bottom/contain no-repeat;z-index:320`);
+  el(.42, .21, .5, .035, `font:900 ${fs(1)} sans-serif;color:#c0405a;z-index:320;letter-spacing:1px`, "♥".repeat(hearts) + "♡".repeat(10 - hearts));
+  el(.42, .25, .5, .03, `font:700 ${fs(.7)} sans-serif;color:#7a6a55;z-index:320`, `好感 ${b}/100・守夜戰力 +${Math.round(hearts * BOND.perHeart * 100)}%`);
+  el(.42, .29, .5, .03, `font:700 ${fs(.7)} sans-serif;color:#7a6a55;z-index:320`, `喜歡：${ITEMS[BOND.likes[c]]}`);
+  const say = el(.42, .33, .49, .14, `font:500 ${fs(.8)} sans-serif;color:#3b2516;line-height:1.45;z-index:320;white-space:pre-wrap`, (s.talked >> c) & 1 ? "（今天已經聊過了）" : "點「聊聊」和他說說話。");
+  const gain = (n) => { const before = Math.floor(s.bond[c] / 10); s.bond[c] = Math.min(100, s.bond[c] + n); const after = Math.floor(s.bond[c] / 10); if (after > before) { sfx("magical-card-reveal-sparkle-chime", .6); const st = after >= 8 && before < 8 ? 2 : after >= 6 && before < 6 ? 1 : after >= 3 && before < 3 ? 0 : -1; toast(st >= 0 ? `♥ ${after} 顆心！有段心事想跟你說` : `♥ ${after} 顆心`); if (st >= 0) { story = BOND_STORY[id][st]; } } };
+  let story = null;
+  button(.09, .49, .4, .06, (s.talked >> c) & 1 ? "今天聊過了" : "💬 聊聊（+5）", () => {
+    if ((s.talked >> c) & 1) return; s.talked |= 1 << c; gain(BOND.talk); s.minute += 10;
+    lastLine = story || BOND_TALK[id][(s.day + c) % 3]; sfx("soft-paper-page-turn", .5); dirty = true;
+  }, (s.talked >> c) & 1 ? "main" : "hot", 330, .85);
+  el(.09, .57, .82, .035, `font:800 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, (s.gifted >> c) & 1 ? "今天送過禮了" : "送一樣東西（每天一次）");
+  if (!((s.gifted >> c) & 1)) {
+    let k = 0;
+    for (let i = 0; i < 13 && k < 8; i++) if (s.items[i] > 0) {
+      const x = .09 + (k % 4) * .205, y = .615 + Math.floor(k / 4) * .095, like = i === BOND.likes[c];
+      const g = el(x, y, .19, .085, `background:${like ? "#ffe3ea" : "#fff8e6"};border:2px solid ${like ? "#d0607a" : "#c9a46a"};border-radius:10px;z-index:320;&:active{filter:brightness(1.1)}`, undefined, true);
+      el(x + .05, y + .004, .09, .09 * W / H, `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:321;pointer-events:none`);
+      el(x, y + .057, .19, .025, `font:700 ${fs(.6)} sans-serif;color:#4a2f1c;text-align:center;z-index:321;pointer-events:none`, `${like ? "♥ " : ""}${ITEMS[i]} ×${s.items[i]}`);
+      btns.push([g, () => { s.items[i] -= 1; s.gifted |= 1 << c; gain(like ? BOND.like : BOND.gift); lastLine = story || (like ? `「${ITEMS[i]}！你怎麼知道我喜歡這個？」` : "「謝謝，我會好好用的。」"); sfx(like ? "magical-card-reveal-sparkle-chime" : "soft-paper-page-turn", .5); dirty = true; }]);
+      k++;
+    }
+  }
+  if (lastLine && lastFor === c) say.text = lastLine; else { lastLine = ""; lastFor = c; }
+}
+let lastLine = "", lastFor = -1;
 // 房車上的小窗：手帳、背包、據點管理
 function overlay(title) {
   el(0, 0, 1, 1, "background:rgba(10,8,6,.55);z-index:300");
@@ -493,6 +543,7 @@ const SCENE = {
     button(.25, .66, .5, .05, "從序章重新開始", () => {
       Object.assign(s, { step: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0 });
       for (let j = 0; j < 9; j++) s.shards[j] = 0;
+      for (let j = 0; j < 3; j++) s.bond[j] = 15; s.talked = 0; s.gifted = 0; s.visited = 0; s.here = 0; s.fuel = 6;
       const st = [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1]; for (let j = 0; j < 13; j++) { s.items[j] = st[j]; s.got[j] = 0; } for (let j = 0; j < 9; j++) s.cards[j] = 0; for (let j = 0; j < 3; j++) s.lanes[j] = 0;
       t0 = now; dirty = true;
     }, "ghost", 420, .8);
@@ -694,7 +745,7 @@ function nightScene() {
       let best = null; for (const z of zs) if (z.lane === tw.l && z.hp > 0 && z.y > .18 && (!best || z.y > best.y)) best = z;
       if (!best) continue;
       tw.cd = 1;
-      const dmg = NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0);
+      const dmg = (NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0)) * (tw.c >= 0 && tw.c < 3 ? 1 + Math.floor(s.bond[tw.c] / 10) * BOND.perHeart : 1);
       best.hp -= dmg; best.flash = .12;
       if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0) z.hp -= dmg * NIGHT.splash;
       fx.push({ b: el(0, 0, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none"), t: 0, bolt: true, x0: laneX(tw.l, .72), y0: .72, x1: laneX(tw.l, best.y), y1: best.y - .05 });

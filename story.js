@@ -6,10 +6,10 @@ export const schema = {
   items: "u16[13]", got: "u16[13]", site: "u8",
   tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8",
   target: "u8", read: "bool", scav: "bool", wall: "u8", shards: "u8[9]", sentWon: "bool", sentLost: "bool",
-  here: "u8", visited: "u8", fuel: "u8",
+  here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
-export const starts = { fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
+export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
 // 物資：items.webp 4x4 的格序
 export const ITEMS = ["木材", "金屬廢料", "布料", "蘿蔔", "藥草", "蔬菜熱湯", "罐頭食品", "飲用水", "繃帶", "急救包", "求生小刀", "鐵管", "燃油罐"];
 // 卡牌：content/cards.js
@@ -62,3 +62,6 @@ export const tripFuel = (a, b) => Math.max(1, Math.round(Math.hypot(a.u - b.u, a
 // 市集：雛形 REBIRTH_MARKET（罐頭 10、繃帶 20、木材 8）＋飲用水 6（我的）；第 3 日罐頭 ×3、第 5 日繃帶 ×3；賣價一半
 export const MARKET = [[6, 10], [8, 20], [0, 8], [7, 6], [12, 15]];
 export const price = (item, base, day) => base * ((item === 6 && day === 3) || (item === 8 && day === 5) ? 3 : 1);
+// 好感：雛形 relationships.js（0～100，十顆心，起始 15）。聊天 +5、送喜歡的東西 +10、其他東西 +3，每天各一次（我的數字）
+// 每顆心讓他守的那路弩塔 +4%（我的）
+export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1] }; // 警察愛罐頭、廚師愛蘿蔔、工程師愛金屬廢料
