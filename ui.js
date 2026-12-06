@@ -125,7 +125,7 @@ const LOOT = [[1180, 2180], [240, 2330], [1540, 2660], [300, 1000], [860, 640], 
 const LOOT_GIFTS = [[0, 2, "木材 ×2"], [1, 1, "金屬廢料 ×1"], [6, 1, "罐頭食品 ×1"], [7, 1, "飲用水 ×1"], [8, 1, "繃帶 ×1"], [-1, 15, "金幣 +15"], [-2, 1, "蘿蔔種子 ×1"]];
 const lootOn = (s, i) => ((i * 5 + s.day * 3) % 8) < 3;
 function campReset(s) { if (s.campDay === s.day) return; s.campDay = s.day; for (let i = 0; i < 4; i++) s.campN[i] = 0; s.lootGot = 0; }
-function zMade(s, i) { return s.zSt[i] ? Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every)) : 0; }
+function zMade(s, i) { return s.zSt[i] ? Math.max(0, Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every))) : 0; }
 const zWorn = (s, i) => s.zSt[i] && absMin(s) - s.zBorn[i] >= ZWORK.life;
 let gath = null; // 正在自己採：{ i, t0 }
 const PAN = { x: 0, y: 0 }; let dragS = null;
