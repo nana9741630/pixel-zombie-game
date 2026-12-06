@@ -98,14 +98,14 @@ function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] 
 const CAM = { z: 3.8, cx: .5, cy: .46 * R, follow: true };
 const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx 在 x0～x1，中心 y = y0 + k(cx - x0)
 function camAt(cx) { cx = Math.max(CAMLINE.x0, Math.min(CAMLINE.x1, cx)); return [cx, (CAMLINE.y0 + CAMLINE.k * (cx - CAMLINE.x0)) * R - .0375 / CAM.z]; }
-const DZ = { z: .85, cx: .53, cy: .44 * R }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
+const DZ = { z: .95, cx: .53, cy: .45 * R }; // 佈置鏡頭：兩指縮放、拖曳（創作者要求）
 function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? DZ.z : 3.8; if (decor) { CAM.cx = DZ.cx; CAM.cy = DZ.cy; } else [CAM.cx, CAM.cy] = camAt(camGoal()); }
 let pinch = null;
 function pinchTick() {
-  const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && q.down);
+  const ts = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && q.buttons);
   if (ts.length < 2) { pinch = null; return; }
   const [a, b] = ts, d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-  if (!pinch) { pinch = { d, mx, my }; return; }
+  if (!pinch) { pinch = { d, mx, my }; decorSel = -1; return; } // 兩指時放掉剛點到的家具
   const k = d / Math.max(1, pinch.d);
   DZ.z = Math.max(.6, Math.min(3.2, DZ.z * k));
   DZ.cx = Math.max(.1, Math.min(.95, DZ.cx - (mx - pinch.mx) / W / DZ.z));
