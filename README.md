@@ -1,5 +1,17 @@
 # 暮光小鎮 · Afterlight Haven
 
+## 最新交付與手機下載（2026-12-06）
+
+**目前完整工作分支是 `prototype/rv-two-view`。** 本分支包含先前完成的核心重整、模組、資料表、房車佈置、三格存檔、工作室搬移、卡牌原型與床／地下室修復。下方較早的日期段落保留為歷史；最新狀態以 [本次交付總覽](docs/current-delivery.md) 為準。
+
+- [手機修復版 f7864c1（第一章卡牌、床與地下室入口）](downloads/twilight-camper-fix-f7864c1.html)
+- [全部手機下載與操作方式](downloads/README.md)
+- [原始統合架構規格](docs/unified-architecture-spec.md)／[已完成與未完成項目](docs/current-delivery.md)
+
+手機點開 HTML 的 GitHub 頁面後，選「Download raw file／下載原始檔」，下載後用 Chrome 開啟。GitHub 檔案頁顯示的是程式碼。
+
+**兩人戰鬥仍待確認來源，並未列為完成。** 目前第一章是固定三招原型；床與地下室修復已實測，紀錄在 [驗證資料](docs/verification/mobile-repair/README.md)。本次同步只上傳儲存庫，不發布網站，不改 `main`。
+
 一個繁體中文、像素風格的末日生活遊戲原型。原生 JavaScript 與 Canvas，無執行期套件依賴。
 
 目前已完成、待完成與延伸建議，請看 [進度與待辦清單](PROGRESS.md)。
@@ -56,11 +68,11 @@
 
 ## 協作者從這裡開始
 
-目前協作版本位於 `development/latest-prototype` 分支。請先讀 [進度與待辦清單](PROGRESS.md)，再參考 [設計紀錄](DESIGN.md)；舊設計與現況不同時，以進度清單和程式為準。
+目前完整工作版本位於 `prototype/rv-two-view` 分支；`development/latest-prototype` 是較早的協作版本。請先讀 [進度與待辦清單](PROGRESS.md)，再參考 [設計紀錄](DESIGN.md)；舊設計與現況不同時，以進度清單和程式為準。
 
 ```sh
 git fetch origin
-git switch development/latest-prototype
+git switch prototype/rv-two-view
 npm run check
 npm test
 npm start

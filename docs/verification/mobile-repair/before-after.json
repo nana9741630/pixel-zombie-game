@@ -1,0 +1,32 @@
+[
+  {
+    "file": "/workspace/artifacts/twilight-basement-02dcc45.html",
+    "tapTitle": "要休息嗎？",
+    "tapPositionChanged": false,
+    "dragDayChange": 0,
+    "dragMinuteChange": 0,
+    "dragStaminaChange": 0,
+    "dragRequestsConfirmation": true,
+    "hatchVisible": true
+  },
+  {
+    "file": "/workspace/artifacts/twilight-chapter1-cards-c4f1069.html",
+    "tapTitle": "休息到明早",
+    "tapPositionChanged": true,
+    "dragDayChange": 1,
+    "dragMinuteChange": 0,
+    "dragStaminaChange": 30,
+    "dragRequestsConfirmation": false,
+    "hatchVisible": false
+  },
+  {
+    "file": "/workspace/artifacts/repair-precheck/twilight-chapter1-cards-c4f1069.html",
+    "tapTitle": "要休息嗎？",
+    "tapPositionChanged": false,
+    "dragDayChange": 0,
+    "dragMinuteChange": 0,
+    "dragStaminaChange": 0,
+    "dragRequestsConfirmation": true,
+    "hatchVisible": true
+  }
+]

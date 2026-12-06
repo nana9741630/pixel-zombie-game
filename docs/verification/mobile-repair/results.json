@@ -1,0 +1,14 @@
+{
+  "viewport": "390x844",
+  "emptyFloorDragUnchanged": true,
+  "bed": {
+    "tapCancelNoSettlement": true,
+    "dragCancelRestoresPosition": true,
+    "noAnimationBeforeConfirm": true,
+    "tapAndDragConfirmExactlyOnce": true
+  },
+  "chapter1Locked": true,
+  "chapter2UnlockedRoundTrip": true,
+  "existingMachineAndReceiptsPreserved": true,
+  "formalSaveUntouched": true
+}

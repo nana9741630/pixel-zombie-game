@@ -1,0 +1,23 @@
+{
+  "sourceCommit": "f7864c1",
+  "files": [
+    {
+      "file": "twilight-basement-f7864c1.html",
+      "gameBuild": "f7864c1",
+      "bytes": 5242072,
+      "sha256": "226e75953278eedfc50c488819e7db61345418d5690437d4bd6db4c716ffc8e0"
+    },
+    {
+      "file": "twilight-camper-fix-f7864c1.html",
+      "gameBuild": "f7864c1",
+      "bytes": 5242080,
+      "sha256": "26651c6e0b3fb19af0cb9bb258314aaaa128425c8df7b84cc7bbebae0e592a5d"
+    },
+    {
+      "file": "twilight-four-view-f7864c1.html",
+      "gameBuild": "f7864c1",
+      "bytes": 8868827,
+      "sha256": "f2e932147e102a9d577130217f3cf1b3885ab54a37c90d0e78cb747766755b6f"
+    }
+  ]
+}
