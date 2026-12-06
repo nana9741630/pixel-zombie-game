@@ -92,21 +92,40 @@ const R = 9 / 16;
 const FL = [.4884, .3893 * R], FA = [.3322, .1666 * R], FB = [-.309, .1547 * R]; // 量自接近正方形的挑高 vanIso（地板 2:1 跟家具同斜角，創作者：長寬不要差太多）
 const VAN = { x: .0507, y: -.008 * R, s: .9 }; // 底圖在舞台上的左上角與大小：縮到人物腰部就到窗台、牆約人物 3 倍高（創作者：人要看得出窗外，不是變哈比人）
 // 車外營地圖（art.js outside，1920×2880）：圖上車廂量起來在 (538.7, 954.7)、寬 793.6px，跟 vanIso 對齊
-const OUTW = 1920, OUTH = 2880, OUTV = 793.6, OUTX = 538.7, OUTY = 954.7;
+const OUTW = 1920, OUTH = 2880, OUTV = 860, OUTX = 479, OUTY = 900; // 像素外景：車殼量起來比上一張短，車廂放大 1.08 倍疊上（上一版 793.6／538.7／954.7）
 function OUT(px, py) { return P(VAN.x + (px - OUTX) * VAN.s / OUTV, VAN.y + (py - OUTY) * VAN.s * R / OUTV); }
 // 鄰居營地（圖上的位置）：火堆冒煙、各自在忙的小泡泡。只是背景，點不到
-const CAMP_LIFE = [
-  { at: [1251, 1810], smoke: true, glow: true }, { at: [745, 400], smoke: true }, { at: [1560, 380], smoke: true },
+const CAMP_LIFE = [{ at: [1250, 1826], smoke: true, glow: true }];
+// 人的高度（畫面高的比例）：主角、隊友、喪屍同一個尺（創作者：都是人類，比例要一樣）
+const HUMAN = () => .084 * CAM.z;
+const IMGK = () => VAN.s * CAM.z / OUTV; // 外景圖 1px 是幾個舞台寬
+// 隊友的房車（創作者：在附近，樣貌照個性）：救回來才停進來；點了開「隊友房車」。位置是外景圖上的空車位，我的
+const MATE_RV = [
+  { c: 0, img: "rvPolice", at: [560, 400], w: 560, ar: 810 / 904, mate: [800, 430] },
+  { c: 1, img: "rvChef", at: [1560, 380], w: 560, ar: 930 / 925, mate: [1330, 400] },
+  { c: 2, img: "rvEng", at: [1090, 540], w: 520, ar: 955 / 871, mate: [1300, 560] },
 ];
-// 看得到的鄰居（創作者：我看不到其他人）：ART.neighbors 4x2，欄＝人、列＝兩格動作。站在各自車旁忙，點不到。位置是我的
-const NEIGH = [
-  { at: [330, 445], col: 0, ic: "🪓", say: "劈柴" }, { at: [905, 430], col: 1, ic: "🍲", say: "煮晚餐" }, { at: [560, 1800], col: 1, ic: "🍲", say: "燉湯" },
-  { at: [1585, 1440], col: 2, ic: "👕", say: "晾衣服" }, { at: [1390, 2480], col: 3, ic: "💧", say: "澆菜" },
-  { at: [1250, 345], col: 2, ic: "👕", say: "收衣服" }, { at: [700, 2330], col: 0, ic: "🪓", say: "劈柴" },
+// 採集點（前期自己點過去採，慢；喪屍勞動是後續劇情才開）：at 機關中心、ring 喪屍繞圈的圓心、me 主角站的位置。數字是我的
+const STATIONS = [
+  { k: "saw", n: "鋸木輪", ic: "🪵", item: 0, at: [351, 1855], ring: [470, 1990], me: [600, 2010], verb: "劈柴", sfx: "axe-chopping-wood-log" },
+  { k: "pump", n: "水泵", ic: "💧", item: 7, at: [1658, 1850], ring: [1658, 1940], me: [1560, 1960], verb: "壓水", sfx: "hand-water-pump-squeak-splash" },
+  { k: "line", n: "晾衣架", ic: "🧵", item: 2, at: [1686, 1300], ring: [1640, 1450], me: [1600, 1420], verb: "擰布", sfx: "wet-cloth-wringing-drip" },
+  { k: "compost", n: "堆肥桶", ic: "🌱", item: -1, at: [955, 2420], ring: [990, 2530], me: [1100, 2520], verb: "翻堆肥", sfx: "shovel-digging-dirt-compost" },
 ];
+const GATHER = { energy: 6, minutes: 30, perDay: 2 }; // 自己動手：一次 ⚡6、30 分、每點每天 2 次（我的數字）
+const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產 1、最多存 4、做滿 3 天累垮變堆肥（我的數字）
+// 營地小驚喜：每天亮 3 個，點了撿東西（創作者：外面也有物資可以搜刮）。位置是我的
+const LOOT = [[1180, 2180], [240, 2330], [1540, 2660], [300, 1000], [860, 640], [1720, 1640], [700, 2720], [1360, 1500]];
+const LOOT_GIFTS = [[0, 2, "木材 ×2"], [1, 1, "金屬廢料 ×1"], [6, 1, "罐頭食品 ×1"], [7, 1, "飲用水 ×1"], [8, 1, "繃帶 ×1"], [-1, 15, "金幣 +15"], [-2, 1, "蘿蔔種子 ×1"]];
+const lootOn = (s, i) => ((i * 5 + s.day * 3) % 8) < 3;
+function campReset(s) { if (s.campDay === s.day) return; s.campDay = s.day; for (let i = 0; i < 4; i++) s.campN[i] = 0; s.lootGot = 0; }
+function zMade(s, i) { return s.zSt[i] ? Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every)) : 0; }
+const zWorn = (s, i) => s.zSt[i] && absMin(s) - s.zBorn[i] >= ZWORK.life;
+let gath = null; // 正在自己採：{ i, t0 }
+const PAN = { x: 0, y: 0 }; let dragS = null;
 
 // 夜裡鄰居營火一盞一盞亮起來（創作者說好）：由遠到近，每 1.4 秒點一盞，每盞「嚓」一聲。位置是圖上的鄰居營地、秒數是我的
-const CAMP_FIRES = [[1560, 380], [745, 400], [1460, 300], [600, 440], [1180, 2420], [985, 2400], [1490, 2700], [1251, 1810]];
+const CAMP_FIRES = [[548, 309], [1574, 281], [1250, 1826]]; // 像素外景：兩個空車位的火圈＋自己的營火
 let nightT = -1, firesLit = 0;
 function campFires() {
   if (nightT < 0) nightT = now;
@@ -130,12 +149,7 @@ function campLife(night) {
   if (night) campFires(); else nightT = -1;
   const k = CAM.z * VAN.s / OUTV * W; // 圖上 1px 是幾個畫面 px
   const ky = VAN.s * R * CAM.z / OUTV, kx = VAN.s * CAM.z / OUTV;
-  NEIGH.forEach((n, i) => {
-    const [x, y] = OUT(...n.at); if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
-    const h = 300 * ky, w = h * H / W * 1;
-    elP(x - w / 2, y - h, w, h, `z-index:${5 + Math.round(y * 100)};pointer-events:none;background:url(${ART.neighbors}) ${n.col * 33.333}% 0%/400% 200% no-repeat;filter:${night ? "brightness(.7) saturate(.8) " : ""}drop-shadow(0 2px 2px rgba(0,0,0,.45));animation:nb${i} ${.55 + i * .07}s steps(1) infinite;@keyframes nb${i}{0%{background-position:${n.col * 33.333}% 0%}50%{background-position:${n.col * 33.333}% 100%}}`);
-    elP(x - .05, y - h - .036, .1, .03, `display:flex;align-items:center;justify-content:center;gap:2px;z-index:189;pointer-events:none;background:rgba(255,248,230,.9);border:1.5px solid #6b4423;border-radius:10px;font:800 ${fs(.5)} sans-serif;color:#4a2f1c;white-space:nowrap;animation:lb${i} 2.4s ${i * .37}s ease-in-out infinite;@keyframes lb${i}{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`, `${n.ic} ${n.say}`);
-  });
+  campThings(night);
   CAMP_LIFE.forEach((c, i) => {
     const [x, y] = OUT(...c.at);
     if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
@@ -143,6 +157,114 @@ function campLife(night) {
     if (c.smoke) for (let j = 0; j < 3; j++) elP(x - .01 * CAM.z, y - .02 * CAM.z, .02 * CAM.z, .02 * CAM.z * W / H, `z-index:1;pointer-events:none;border-radius:50%;background:rgba(220,210,200,.5);opacity:0;animation:sm${i} 3.6s ${j * 1.2}s ease-out infinite;@keyframes sm${i}{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:.7}100%{transform:translate(${k * 30}px,-${k * 160}px) scale(2.4);opacity:0}}`);
     if (c.ic) elP(x - .045, y - .05 - .02 * CAM.z, .09, .032, `display:flex;align-items:center;justify-content:center;gap:2px;z-index:6;pointer-events:none;background:rgba(255,248,230,.88);border:1.5px solid #6b4423;border-radius:10px;font:800 ${fs(.5)} sans-serif;color:#4a2f1c;white-space:nowrap;animation:lb${i} 2.4s ${i * .37}s ease-in-out infinite;@keyframes lb${i}{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`, `${c.ic} ${c.say}`);
   });
+}
+function campThings(night) {
+  const s = own.story, kx = IMGK(), hh = HUMAN(), dim = night ? "brightness(.7) saturate(.8) " : "";
+  campReset(s);
+  const vis = (x, y) => x > -.3 && x < 1.3 && y > -.3 && y < 1.3;
+  // 隊友房車＋站在車旁的隊友（同一個人的尺）
+  MATE_RV.forEach((r) => {
+    if (!s.cards[r.c]) return;
+    const [x, y] = OUT(...r.at); if (!vis(x, y)) return;
+    const w = r.w * kx, h = w * r.ar * W / H, z = 5 + Math.round(y * 100);
+    const rb = { x: x - w / 2, y: y - h, w, h };
+    elP(rb.x, rb.y, w, h, `background:url(${ART[r.img]}) center bottom/contain no-repeat;z-index:${z};pointer-events:none;filter:${dim}drop-shadow(0 6px 4px rgba(0,0,0,.4))`);
+    taps.push([rb, z, () => { sub = "rvs"; sfx("soft-paper-page-turn", .4); dirty = true; }]);
+    elP(x - .11, y + .004, .22, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.82);border-radius:8px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:189;pointer-events:none;white-space:nowrap`, `${CARDS[r.c].name}的房車`);
+    if ((s.invited >> r.c) & 1) return; // 搬來同住的在車裡
+    const [mx, my] = OUT(...r.mate), mh = hh * .95, mw = mh * .8 * H / W;
+    elP(mx - mw / 2, my - mh, mw, mh, `background:url(${ART[PICK[r.c + 1]]}) center bottom/contain no-repeat;z-index:${5 + Math.round(my * 100)};pointer-events:none;transform-origin:50% 100%;animation:mb${r.c} ${2 + r.c * .3}s ease-in-out infinite;@keyframes mb${r.c}{0%,100%{transform:scale(1,1)}50%{transform:scale(1.01,1.025)}};filter:${dim}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+    taps.push([{ x: mx - mw / 2, y: my - mh, w: mw, h: mh }, 6 + Math.round(my * 100), () => { sub = "bond" + r.c; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
+  });
+  // 採集點：牌子＋（開放後）繞圈追肉的喪屍
+  STATIONS.forEach((st, i) => {
+    const [x, y] = OUT(...st.at); if (!vis(x, y)) return;
+    const left = GATHER.perDay - s.campN[i], z = s.zSt[i], made = zMade(s, i), worn = zWorn(s, i);
+    const bw = .24, bh = .03, tag = z ? (worn ? `${st.ic} 累垮了 ♻` : made ? `${st.ic} ${st.n} ×${made} 可領` : `🧟 ${st.n}・工作中`) : `${st.ic} ${st.n}・${st.verb} ${left}/${GATHER.perDay}`;
+    elP(x - bw / 2, y - .02, bw, bh, `display:flex;align-items:center;justify-content:center;background:${z && (made || worn) ? "rgba(200,100,60,.94)" : left ? "rgba(40,27,18,.86)" : "rgba(90,80,70,.8)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap`, tag);
+    const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
+    if (z) { const zb = el(0, 0, .1, .1, ""); zbs.push([zb, i]); }
+  });
+  // 小驚喜：亮晶晶的點
+  LOOT.forEach((at, i) => {
+    if (!lootOn(s, i) || ((s.lootGot >> i) & 1)) return;
+    const [x, y] = OUT(...at); if (!vis(x, y)) return;
+    const r = .05;
+    elP(x - r / 2, y - r * W / H, r, r * W / H, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.25)};z-index:187;pointer-events:none;text-shadow:0 0 8px #fff3a0;animation:lt${i} 1.1s ease-in-out infinite alternate;@keyframes lt${i}{from{transform:scale(.8) rotate(-8deg);opacity:.75}to{transform:scale(1.15) rotate(8deg);opacity:1}}`, "✨");
+    const hr = .09; taps.push([{ x: x - hr / 2, y: y - hr * W / H, w: hr, h: hr * W / H }, 999, () => lootTake(i)]);
+  });
+}
+function lootTake(i) {
+  const s = own.story; if ((s.lootGot >> i) & 1) return;
+  s.lootGot |= 1 << i;
+  const [k, n, label] = LOOT_GIFTS[(s.day * 13 + i * 7) % LOOT_GIFTS.length];
+  if (k >= 0) s.items[k] += n; else if (k === -1) s.gold += n; else s.seeds[0] += n;
+  sfx("magical-card-reveal-sparkle-chime", .55); haptic("soft"); toast(`✨ 草叢裡翻到：${label}`); dirty = true;
+}
+let zbs = [];
+function zbTick() {
+  for (const [b, i] of zbs) { if (b.style === undefined) continue;
+    const s = own.story, st = STATIONS[i], worn = zWorn(s, i), a = now * (worn ? .25 : .9) + i * 1.7, R0 = 95;
+    const [x, y] = OUT(st.ring[0] + Math.cos(a) * R0, st.ring[1] + Math.sin(a) * R0 * .5), h = HUMAN(), w = h * H / W;
+    const right = -Math.sin(a) > 0, f = Math.floor(now * (worn ? 2 : 6) + i) % 2;
+    move(b, x - w / 2, y - h, w, h, `background:url(${ART.zwork}) ${i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;transform-origin:50% 100%;transform:${right ? "scaleX(-1)" : ""}${worn ? " rotate(6deg)" : ` translateY(${-Math.abs(Math.sin(now * 6)) * 3}px)`};filter:${worn ? "saturate(.4) brightness(.8) " : ""}drop-shadow(0 3px 2px rgba(0,0,0,.45))`);
+  }
+}
+let gathB = null;
+function gatherTick() {
+  if (!gath) { if (gathB && gathB.style !== undefined) move(gathB, 0, 0, 0, 0, "display:none"); return; }
+  const st = STATIONS[gath.i], t = now - gath.t0;
+  if (gathB && gathB.style !== undefined) {
+    const [x, y] = OUT(...st.me), h = HUMAN(), w = h * H / W, f = Math.floor(t / .32) % 2;
+    move(gathB, x - w / 2, y - h, w, h, `background:url(${ART.heroGather}) ${gath.i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+    if (f !== gath.f) { gath.f = f; if (f) sfx(st.sfx, .45); }
+  }
+  if (t > 2.6) { const s = own.story, i = gath.i; gath = null;
+    s.energy = Math.max(0, s.energy - GATHER.energy); s.minute = Math.min(1070, s.minute + GATHER.minutes); s.campN[i] += 1;
+    if (st.item >= 0) { s.items[st.item] += 1; toast(`${st.ic} ${ITEMS[st.item]} +1（今天還能${st.verb} ${GATHER.perDay - s.campN[i]} 次）`); }
+    else { const k = (s.day + i + s.campN[i]) % 3; s.seeds[k] += 1; toast(`🌱 翻出一顆${["蘿蔔", "藥草", "棉花"][k]}種子`); }
+    haptic("soft"); dirty = true; }
+}
+function stationPanel(i) {
+  const s = own.story, st = STATIONS[i], left = GATHER.perDay - s.campN[i];
+  const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.45);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
+  el(.06, .3, .88, .42, "background:rgba(40,27,18,.96);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+  el(.1, .315, .8, .05, `font:900 ${fs(1.05)} sans-serif;color:#ffd99a;z-index:302`, `${st.ic} ${st.n}`);
+  el(.1, .365, .8, .06, `font:600 ${fs(.68)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, st.item >= 0 ? `自己動手${st.verb}，一次拿到 1 份${ITEMS[st.item]}。` : "自己動手翻堆肥，有時翻出一顆種子。");
+  button(.1, .43, .8, .065, left > 0 ? `🙋 自己${st.verb}（⚡${GATHER.energy}・${GATHER.minutes} 分）今天 ${left}/${GATHER.perDay}` : `今天${st.verb}累了，明天再來`, () => {
+    if (left <= 0) { sfx("soft-error-buzz", .4); return toast("今天做夠了，睡一覺再來"); }
+    if (s.energy < GATHER.energy) { sfx("soft-error-buzz", .4); return toast("體力不夠了"); }
+    if (s.minute + GATHER.minutes > 1070) { sfx("soft-error-buzz", .4); return toast("天太黑了，明天再來"); }
+    sub = ""; gath = { i, t0: now, f: -1 }; dirty = true;
+  }, left > 0 ? "hot" : "main", 303, .78);
+  // 喪屍勞動：後續劇情才開放
+  const zy = .515;
+  if (!s.zUnlock) {
+    el(.1, zy, .8, .17, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・後續劇情解鎖\\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
+  } else if (!s.zSt[i]) {
+    const has = s.caught || s.machine === 1;
+    el(.1, zy, .8, .07, `font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, `🧟 綁一隻感染者上去：每 ${ZWORK.every / 60} 小時產 1 份，最多存 ${ZWORK.cap} 份，做滿 3 天會累垮。`);
+    button(.1, zy + .08, .8, .065, has ? "🪢 綁一隻感染者上去" : "沒有活捉的感染者：去村外公路抓", () => {
+      if (!has) { sfx("soft-error-buzz", .4); return; }
+      if (s.caught) s.caught = 0; else s.machine = 0;
+      const m = absMin(s); s.zSt[i] = 1; s.zAt[i] = m; s.zBorn[i] = m;
+      sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast(`牠盯著吊肉，開始繞著${st.n}跑！`); sub = ""; dirty = true;
+    }, has ? "hot" : "main", 303, .78);
+  } else {
+    const made = zMade(s, i), worn = zWorn(s, i), days = Math.max(0, ZWORK.life - (absMin(s) - s.zBorn[i])) / 1440;
+    el(.1, zy, .8, .05, `font:700 ${fs(.64)} sans-serif;color:#f6ead2;z-index:302`, worn ? "🧟 牠跑不動了。" : `🧟 工作中：存了 ${made}/${ZWORK.cap}・還能做 ${days.toFixed(1)} 天`);
+    button(.1, zy + .055, .39, .065, `領取 ×${made}`, () => {
+      if (!made) { sfx("soft-error-buzz", .4); return toast("還沒做出東西"); }
+      if (st.item >= 0) s.items[st.item] += made; else s.seeds[(s.day + i) % 3] += made;
+      s.zAt[i] += made * ZWORK.every; sfx("wooden-block-place-click", .6); toast(`${st.ic} 領了 ${made} 份`); dirty = true;
+    }, made ? "hot" : "main", 303, .8);
+    button(.51, zy + .055, .39, .065, worn ? "♻ 丟進堆肥（種子 +2）" : "♻ 提早放下來", () => {
+      if (made) { if (st.item >= 0) s.items[st.item] += made; else s.seeds[0] += made; }
+      s.zSt[i] = 0; if (worn) { s.seeds[(s.day + i) % 3] += 2; toast("堆肥桶多了一大坨……蘿蔔種子會長得很好。種子 +2"); } else toast("牠被解下來，拖回林子裡了");
+      sfx("shovel-digging-dirt-compost", .6); dirty = true;
+    }, "main", 303, .72);
+  }
+  button(.3, .645, .4, .055, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .8);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
@@ -153,8 +275,12 @@ const CAMLINE = { x0: .28, x1: .7, y0: .572, k: -.505 }; // 圖上比例：cx �
 // 特寫鏡頭跟著主角上下左右走，但畫面四邊不出車廂（牆頂線、近牆底線量自 vanIso）
 function camAt(cx) {
   if (CAM.z < 3.95) { // 拉遠：不鎖在車廂裡，越遠越往整台車中間靠，看得到外面的公路（創作者：佈置完也要看整台）
-    const t = Math.max(0, (CAM.z - .6) / 3.35), [, hy] = F(heroU, heroV);
-    return [.5 + (cx - .5) * t, .25 + (hy - .06 - .25) * t];
+    const t = Math.max(0, (CAM.z - .6) / 3.35), [gx, hy] = F(heroU, heroV);
+    let x = .5 + (gx - .5) * t + PAN.x, y = .25 + (hy - .06 - .25) * t + PAN.y; // 拖拉看外面（創作者：外面也要能到處看）
+    const k = VAN.s / OUTV, x0 = VAN.x - OUTX * k, x1 = VAN.x + (OUTW - OUTX) * k, y0 = VAN.y - OUTY * k * R, y1 = VAN.y + (OUTH - OUTY) * k * R, hw = .5 / CAM.z, hh = .5 / CAM.z;
+    const cl = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
+    const nx = cl(x, x0 + hw, x1 - hw), ny = cl(y, y0 + hh, y1 - hh); PAN.x += nx - x; PAN.y += ny - y;
+    return [nx, ny];
   }
   const hw = .5 / CAM.z, hh = .5 / CAM.z, [, hy] = F(heroU, heroV);
   cx = Math.max(.1 + hw, Math.min(.85 - hw, cx));
@@ -207,7 +333,7 @@ function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
 let pan = [], panCx = 0, panCy = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（位置是 panCx/panCy 時的）
 function elP(x, y, w, h, style, text, press) { const b = el(x, y, w, h, style, text, press); pan.push([b, x, y, w, h, style]); return b; }
-function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.cy + (ny0 - CAM.cy) * .2; if (Math.abs(nx - CAM.cx) < .0008 && Math.abs(ny - CAM.cy) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
+function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.z < 3.95 ? ny0 : CAM.cy + (ny0 - CAM.cy) * .2; if (Math.abs(nx - CAM.cx) < .0008 && Math.abs(ny - CAM.cy) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
 // 佈置格子：地板切成 GRID 格，放下時對齊格子中心
 const GRID = [11, 10];
 const snap = (u, v) => [Math.min(GRID[0] - 1, Math.floor(u * GRID[0])) / GRID[0] + .5 / GRID[0], Math.min(GRID[1] - 1, Math.floor(v * GRID[1])) / GRID[1] + .5 / GRID[1]];
@@ -246,10 +372,11 @@ function camper(goal, door, night) {
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy;
   el(0, 0, 1, 1, `background:#9a8a52;z-index:0;${night ? tint : ""}`);
   { const [ox, oy] = OUT(0, 0); elP(ox, oy, OUTW * CAM.z * VAN.s / OUTV, OUTH * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
-  if (CAM.z < 3.95) campLife(night); // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
+  zbs = []; gathB = null; taps = [];
+  if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y); elP(bx, by, CAM.z * VAN.s, CAM.z * R * VAN.s, `background:url(${ART.vanIso}) center/100% 100% no-repeat;z-index:0;${night ? tint : lookF ? `filter:${lookF};` : ""}`); }
   // 地板和家具不放按壓層：按壓層會蓋住引擎的搖桿，手指推不到（創作者：走路卡住）。點擊改由 tapTick 自己判斷
-  taps = []; tapS = null;
+  tapS = null;
   tapFloor = ((px, py) => { const [u, v] = unP(px, py);
     if (decor) { if (decorSel < 0) return; const [cu, cv] = snap(...clampUV(u, v)); furnPut(s0, decorSel, cu, cv); decorSel = -1; sfx("wooden-block-place-click", .6); haptic("soft"); dirty = true; return; }
     [goU, goV] = clampUV(u, v); pending = null; });
@@ -334,6 +461,7 @@ function camper(goal, door, night) {
   if (STEPS[s0.step] !== "waking" && !sub) questTag();
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
+  if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
   if (!sub) shopBtn();
@@ -342,7 +470,11 @@ function camper(goal, door, night) {
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     if (cookTick) cookTick(dt);
-    firesTick(night);
+    firesTick(night); zbTick(); gatherTick();
+    if (CAM.z < 3.95 && !sub && !actAnim) { // 一指拖拉看營地
+      const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
+      if (pointer.down && ps <= 1 && (dragS || !onStick())) { if (dragS) { PAN.x -= (pointer.x - dragS.x) / W / CAM.z; PAN.y -= (pointer.y - dragS.y) / H / CAM.z; } dragS = { x: pointer.x, y: pointer.y }; } else dragS = null;
+    } else dragS = null;
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
     if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
       move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
@@ -375,7 +507,7 @@ function camper(goal, door, night) {
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
     if (pet) { const gh = s0.dog === 2, pu = gh ? .45 + .25 * Math.sin(now * .4) : Math.max(0, Math.min(1, heroU - .12)), pv = gh ? .4 : Math.min(1, heroV + .06), [px2, py2, pk] = floorXY(pu, pv), ph = .09 * pk, pw = ph * H / W; move(pet, px2 - pw / 2, py2 - ph - (gh ? .03 + .01 * Math.sin(now * 2) : 0), pw, ph, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:${10 + Math.round(py2 * 100)};${gh ? "opacity:.55;filter:saturate(.3) brightness(1.4) hue-rotate(160deg);" : ""}`); }
-    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
+    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${gath ? "visibility:hidden;" : ""}transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
 
@@ -1238,6 +1370,7 @@ const LINES = {
   outcome: "日記角落留著一行潦草字：「別去那間藥局。」……是誰寫的？",
 };
 const PICK = ["", "police", "chef", "engineer"];
+function zrunAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zrun}) ${f * 33.333}% 0%/400% 100% no-repeat;pointer-events:none;${extra}`); }
 function zombieAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(b, x - w / 2, y - h, w, h, `background:url(${ART.zombie}) ${f * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;pointer-events:none;${extra}`); }
 
 function rescueDue(s) { if (s.day !== 3 && s.day !== 5) return 0; const missing = [1, 2, 3].filter((c) => !s.cards[c - 1]); if (missing.length === 0 || missing.length < (s.day === 3 ? 2 : 1)) return 0; return missing[0]; }
