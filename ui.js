@@ -2,7 +2,7 @@
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
 import { ART } from "./art.js";
-import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState } from "./story.js";
+import { STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState, SHOP, FREE, weekNo, weekEnds } from "./story.js";
 
 const I = (n) => STEPS.indexOf(n);
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
@@ -165,6 +165,8 @@ function camper(goal, door, night) {
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub === "tales") talesPanel();
+  if (sub === "shop") shopPanel();
+  if (!sub) shopBtn();
   if (sub === "status") statusPanel();
   cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
@@ -251,6 +253,8 @@ function campScene(goal, door, night) {
   if (sub === "status") statusPanel();
   if (sub === "rvs") rvsPanel();
   if (sub === "tales") talesPanel();
+  if (sub === "shop") shopPanel();
+  if (!sub) shopBtn();
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   const hero = el(0, 0, .1, .1, "");
   upd = (dt) => {
@@ -276,6 +280,7 @@ const DOCK = [
     const s = own.story, n = STEPS[s.step], out = n === "dayhub" || n === "prep" || n === "morning";
     return [["🧺 據點管理", () => { if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
       ["🎒 背包", () => { sub = "bag"; }],
+      ["🛒 營火商店", () => { sub = "shop"; }],
       [`💉 急救針（${s.items[9]}）`, () => startMini("jab")],
       ["🗺 出門走走", () => { if (!out) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
       ...(s.day >= MILL.unlockDay ? [["🚐 車尾", () => { [goU, goV] = HATCH.go; view = 0; pending = "hatch"; }]] : [])];
@@ -2003,6 +2008,7 @@ export function step(dt) {
   now += dt; fit();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
+  shopDeliver(s);
   if (seenLayout !== LAYOUT) { seenLayout = LAYOUT; dirty = true; } // 存檔後畫面立刻重畫
   if (s.step !== built || canvas.width !== bw || canvas.height !== bh || dirty) {
     const stepChanged = s.step !== built;
@@ -2017,6 +2023,61 @@ export function step(dt) {
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
+}
+
+// ---------- 營火商店：免費禮包每天領（遊戲日），付費禮包用 spoins（Spawn 收款、付給創作者）----------
+const freeReady = (s) => s.freeE !== s.day || s.freeS !== s.day;
+function shopBtn() { const r = freeReady(own.story); button(.72, .195, .25, .045, `🛒 商城${r ? " 🎁" : ""}`, () => { sub = "shop"; sfx("soft-paper-page-turn", .4); dirty = true; }, r ? "hot" : "ghost", 210, .75); }
+const fmtLeft = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `${d} 天 ${h} 時` : `${h} 時 ${m % 60} 分`; };
+function packText(p) { const a = []; if (p.gold) a.push(`🪙${p.gold}`); if (p.tickets) a.push(`🎟${p.tickets}`); if (p.energy) a.push(`⚡+${p.energy}`); for (const i in p.items || {}) a.push(`${ITEMS[i]}×${p.items[i]}`); if (p.seeds) a.push(`種子 ${p.seeds.join("/")}`); return a.join("　"); }
+function grant(s, p) {
+  if (p.gold) s.gold = Math.min(65000, s.gold + p.gold); if (p.tickets) s.tickets = Math.min(250, s.tickets + p.tickets);
+  if (p.energy) s.energy = Math.min(100, s.energy + p.energy);
+  for (const i in p.items || {}) s.items[+i] += p.items[i];
+  if (p.seeds) for (let k = 0; k < 3; k++) s.seeds[k] = Math.min(250, s.seeds[k] + p.seeds[k]);
+}
+let shopFx = 0, shopMsg = "";
+function shopPanel() {
+  const s = own.story, wk = weekNo();
+  overlay("🛒 營火商店");
+  el(.09, .195, .82, .03, `font:900 ${fs(.8)} sans-serif;color:#2f7a3a;z-index:320`, "🎁 免費禮包・每天都能領");
+  const free = [
+    { n: `⚡ 免費體力 +${FREE.energy}`, got: s.freeE === s.day, fn: () => { s.freeE = s.day; s.energy = Math.min(100, s.energy + FREE.energy); return `體力 +${FREE.energy}`; } },
+    { n: `🌱 免費種子 ${FREE.seeds.join("/")}`, got: s.freeS === s.day, fn: () => { s.freeS = s.day; for (let k = 0; k < 3; k++) s.seeds[k] = Math.min(250, s.seeds[k] + FREE.seeds[k]); return "蘿蔔、藥草、棉花種子收下了"; } },
+  ];
+  free.forEach((f, i) => {
+    const x = .09 + i * .415;
+    el(x, .23, .4, .1, `background:${f.got ? "#ece3cf" : "#e6f5d8"};border:2px solid ${f.got ? "#c9b48a" : "#5b9a5a"};border-radius:12px;z-index:320`);
+    el(x, .238, .4, .03, `text-align:center;font:800 ${fs(.7)} sans-serif;color:#3b2516;z-index:321`, f.n);
+    button(x + .05, .275, .3, .045, f.got ? "明天再來" : "免費領取", () => { if (f.got) return toast("今天領過了，睡一覺明天再來"); shopMsg = f.fn(); shopFx = now; sfx("magical-card-reveal-sparkle-chime", .7); haptic("heavy"); toast(`🎁 ${shopMsg}`); dirty = true; }, f.got ? "main" : "hot", 330, .78);
+  });
+  el(.09, .345, .55, .03, `font:900 ${fs(.8)} sans-serif;color:#c0405a;z-index:320`, "⏳ 本週限時");
+  const left = el(.5, .347, .41, .03, `text-align:right;font:800 ${fs(.68)} sans-serif;color:#c0405a;z-index:320`, "");
+  const owns = (me && Array.isArray(me.owns)) ? me.owns : [];
+  const card = (p, y, tag) => {
+    const i = SHOP.indexOf(p), sold = p.once && (owns.includes(p.k) || s.paid[i] > 0);
+    el(.09, y, .82, .1, `background:${p.limited !== undefined ? "linear-gradient(90deg,#fff0d8,#ffe0e6)" : "#fff8e6"};border:2px solid ${p.limited !== undefined ? "#d0607a" : "#c9a46a"};border-radius:12px;z-index:320`);
+    el(.11, y + .008, .5, .032, `font:900 ${fs(.82)} sans-serif;color:#3b2516;z-index:321;white-space:nowrap`, `${tag}${p.name}`);
+    el(.11, y + .042, .54, .05, `font:700 ${fs(.6)} sans-serif;color:#6b4423;line-height:1.35;z-index:321;white-space:pre-wrap`, `${packText(p)}\n${p.desc}`);
+    button(.66, y + .025, .23, .052, sold ? "已買過" : `💎 ${p.price}`, () => { if (sold) return; sfx("soft-pop-bubble-ui", .5); open(`spawn:buy/${p.k}`); }, sold ? "main" : "hot", 330, .85);
+  };
+  const lim = SHOP.filter((p) => p.limited === wk % 2);
+  lim.forEach((p, k) => card(p, .38 + k * .108, "🔥 "));
+  const y1 = .38 + lim.length * .108 + .01;
+  el(.09, y1, .82, .03, `font:900 ${fs(.8)} sans-serif;color:#4a2f1c;z-index:320`, "📦 補給包");
+  SHOP.filter((p) => p.limited === undefined).forEach((p, k) => card(p, y1 + .035 + k * .108, ""));
+  el(.09, .87, .82, .03, `text-align:center;font:600 ${fs(.55)} sans-serif;color:#7a6a55;z-index:320`, "💎 是 Spawn 的 spoins，買了東西會直接放進你的背包");
+  if (now - shopFx < 1.4) for (let i = 0; i < 8; i++) el(.2 + i * .08, .26, .05, .03, `z-index:340;pointer-events:none;font-size:${fs(1.3)};text-align:center;opacity:0;animation:sg 1.3s ${i * .06}s ease-out both;@keyframes sg{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1;transform:translateY(-20px) scale(1.2)}100%{transform:translateY(-90px) scale(.8);opacity:0}}`, ["✨", "🎁", "⭐", "🌱"][i % 4]);
+  const prev = upd;
+  upd = (dt) => { prev && prev(dt); if (left.style !== undefined) left.text = `剩 ${fmtLeft(weekEnds() - Date.now())}・下週換新`; };
+}
+// 付費到貨：me.owns 每買一次多一筆，比 paid 多出來的就發
+function shopDeliver(s) {
+  const owns = Array.isArray(me.owns) ? me.owns : null; if (!owns) return;
+  SHOP.forEach((p, i) => {
+    const n = Math.min(250, owns.filter((x) => x === p.k).length);
+    if (n > s.paid[i]) { for (let k = s.paid[i]; k < n; k++) grant(s, p); s.paid[i] = n; sfx("magical-card-reveal-sparkle-chime", .9); haptic("heavy"); toast(`🎉 ${p.name} 到貨！${packText(p)}`); shopFx = now; dirty = true; }
+  });
 }
 
 // ---------- 小遊戲：每個掛在一個系統上 ----------

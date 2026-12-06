@@ -21,6 +21,8 @@ export const schema = {
   social: "u8[3]",
   // 懸賞板：qDay 每日任務屬於哪一天、qk 當天開始時的 kills、qn 今天的 [搜刮, 收成, 料理] 次數、qd 今天領過的每日任務（位元）、qo 領過的長期目標（位元）、qOpen 左上任務小標展開
   qDay: "u8", qk: "u16", qn: "u8[3]", qd: "u8", qo: "u16", qOpen: "bool",
+  // 商城：paid 每個付費禮包已發過幾次（對照 me.owns）、freeE／freeS 免費體力／種子最後領的是第幾日
+  paid: "u8[8]", freeE: "u8", freeS: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
@@ -164,3 +166,16 @@ export const FARM = { init: [3, 2, 1], act: 5, crops: [
 export const absMin = (s) => (s.day - 1) * 1440 + s.minute;
 // 一盆的狀態：0 空、1 等澆水、2 長大中、3 可以收
 export function plotState(s, i) { if (!s.plots[i]) return 0; if (!((s.wet >> i) & 1)) return 1; return absMin(s) - s.sown[i] >= FARM.crops[s.plots[i] - 1].grow ? 3 : 2; }
+
+// 商城（我的設計與數字）：價格是 spoins，買了 Spawn 付給創作者。limited：限時，按週輪替（UTC 週一換），週號 % 2 決定這週賣哪個
+// items：{ 物資序號: 數量 }；seeds：[蘿蔔, 藥草, 棉花]
+export const SHOP = [
+  { k: "starter", name: "新手補給箱", price: 50, once: true, gold: 200, tickets: 3, items: { 9: 3, 12: 3 }, desc: "一個帳號只能買一次" },
+  { k: "campfire", name: "限時・營火禮包", price: 120, limited: 0, gold: 500, tickets: 5, seeds: [5, 5, 5], items: { 5: 3 }, desc: "金幣、招募券、三種種子、熱湯" },
+  { k: "roadking", name: "限時・公路王者包", price: 120, limited: 1, gold: 400, tickets: 3, items: { 12: 6, 1: 6, 9: 2 }, desc: "燃油罐、金屬廢料、急救包" },
+  { k: "energy", name: "體力補給", price: 20, energy: 100, items: { 5: 2 }, desc: "體力補滿＋熱湯兩碗" },
+  { k: "goldbag", name: "一袋金幣", price: 30, gold: 300, desc: "300 金幣" },
+];
+export const FREE = { energy: 30, seeds: [2, 1, 1] };
+export const weekNo = () => Math.floor((Date.now() / 86400000 + 3) / 7); // 以 UTC 週一為界
+export const weekEnds = () => (weekNo() + 1) * 7 * 86400000 - 3 * 86400000;

@@ -5,3 +5,9 @@ engine:
 achievements:
   won: { name: "守住第一夜", description: "第一次守住三路防線" }
   lost: { name: "防線被突破", description: "第一次讓喪屍突破防線" }
+sell:
+  starter: { name: "新手補給箱", price: 50, once: true }
+  campfire: { name: "限時・營火禮包", price: 120 }
+  roadking: { name: "限時・公路王者包", price: 120 }
+  energy: { name: "體力補給", price: 20 }
+  goldbag: { name: "一袋金幣", price: 30 }
