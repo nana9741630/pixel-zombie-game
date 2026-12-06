@@ -655,7 +655,7 @@ function mapScene() {
     const shake = mapTrip && mapTrip.enc.some((c) => c.done === 2 && now < c.off) ? Math.sin(now * 50) * .004 : 0;
     move(car, .3 - cw / 2 + shake, SY + SH * .96 - ch - bob, cw, ch, spr(8) + `z-index:157;pointer-events:none;filter:drop-shadow(0 3px 1px rgba(0,0,0,.35))${mapTrip && mapTrip.boost > 0 ? " drop-shadow(-10px 0 4px rgba(255,200,90,.8))" : ""}`);
     let warnOn = false;
-    (mapTrip ? mapTrip.enc : []).forEach((c, ci) => packs[ci].forEach((b, j) => {
+    (mapTrip ? mapTrip.enc : []).forEach((c, ci) => (packs[ci] || []).forEach((b, j) => {
       if (c.done === 1 || (c.done === 2 && now > c.off)) { b.style = "display:none"; return; }
       const zh = SH * .62;
       if (c.done === 2) { zombieAt(b, .26 + j * .035 + Math.sin(now * 30 + j) * .004, SY + SH * .9 - j * .01, zh * .9, Math.floor(now * 9 + j) % 4, "z-index:158;filter:brightness(.8) sepia(.5) hue-rotate(-30deg)"); return; }
@@ -678,7 +678,7 @@ function mapScene() {
     if (mapTrip.enc.length) {
       el(.07, .835, .76, .04, `font:700 ${fs(.72)} sans-serif;color:#b8432c;z-index:201`, `路上有 ${mapTrip.enc.length} 群遊蕩感染者・撞上前按加速`);
       ramRing = el(.05, .875, .42, .095, "display:none");
-      ramB = button(.07, .885, .38, .075, "🚐 加速撞！", () => { const T = mapTrip; if (!T || T.cd > 0) return; T.boost = .6; T.cd = 1.1; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 210, 1.05);
+      ramB = button(.07, .885, .38, .075, "🚐 加速撞！", () => { const T = mapTrip; if (!T || T.cd > 0) return; T.boost = .8; T.cd = .9; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 210, 1.05);
       button(.5, .9, .33, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
     } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
