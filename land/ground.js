@@ -3,7 +3,7 @@ import { noise2 } from "lib/noise";
 export const surfaces = {};
 function ease(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 // meters round where the world begins that the ground is level. A town, a track, a deck or a battle wants more: this one number
-const LEVEL = 8;
+const LEVEL = 70;
 // meters the ground stands at a place: the world begins on the crown of a hill, level for LEVEL meters; the field falls away from it into a hollow and rises again in swells, and far off the swells are hills and a range of mountains behind them: land, to walk to
 // east, south: where the place lies, x and z. The hills lie turned a little, so that the range is lowest where sun.yml's sun comes up
 // a crest is rounded by a tenth of a wave: a crease would ask every far cube for its finest form

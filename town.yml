@@ -1,0 +1,8 @@
+# The town: its landmark, the burnt brick house a dozen meters ahead of where a player wakes.
+ruin:
+  town/ruin: true
+  at: [1, 0, 0, -16]
+  size: [10.4, 6.4, 8.4]
+  rotation: [0, .18, 0]
+  color: [.5, .05, 40]
+  matter: brick
