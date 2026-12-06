@@ -15,6 +15,8 @@ export const schema = {
   invited: "u8",
   // 種田：plots 四個土盆種了什麼（0 空，1 起是 FARM.crops 的序號＋1）、sown 澆水開始長的時間（絕對分鐘）、wet 澆過水的盆（位元）、seeds 三種種子
   plots: "u8[4]", sown: "u32[4]", wet: "u8", seeds: "u8[3]", farmInit: "bool", seedDay: "u8",
+  // 小遊戲：今天玩過的（位元：1 打針 2 修發電機 4 翻櫃子 8 守院子 16 整理櫃子），睡覺重置
+  played: "u8",
 };
 // 起始：第 1 日 08:00、40 金幣（買不起 60 的血清 → 教學援助）、體力 80、應急包、一張教學招募券
 export const starts = { bond: [15, 15, 15], fuel: 6, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, items: [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1] };
