@@ -906,14 +906,14 @@ function basementScene() {
   button(.62, .84, .31, .07, "◂ 回樓上", () => { sfx("wooden-ladder-climb-steps", .6); go(upstairs || "dayhub"); }, "main", 320, .9);
   el(.07, .92, .86, .035, `font:700 ${fs(.7)} sans-serif;color:#c9b48a;z-index:301`, `🧺 燃油罐 ${s.items[12]}・⛽ 車裡燃油 ${s.fuel}　（地圖上燃油低於 3 可加油）`);
   if (!(s.lesson & 4)) {
-    dialog(name, who, `${name}掀開房車地板的艙門：「下面我改裝好了。木板加廢鐵做的跑步機，吊塊肉在前面——感染者會一直追。」\n「去村外公路打倒一隻，別打死，綁回來。牠跑一小時，就是一桶汽油。」`, [["懂了 ▸", () => { s.lesson |= 4; dirty = true; }]]);
+    dialog(name, who, `${name}掀開房車地板的艙門：「我改裝了跑步機，前面吊塊肉，感染者會一直追。」\n「去村外公路打倒一隻，別打死，綁回來。跑一小時就是一桶汽油。」`, [["懂了 ▸", () => { s.lesson |= 4; dirty = true; }]]);
   }
   let groan = 0;
   upd = (dt) => {
     lamp.style = pos(.62, .08, .34, .22) + `z-index:2;pointer-events:none;background:radial-gradient(circle at 60% 55%, rgba(255,180,80,${.28 + .06 * Math.sin(now * 7) + (Math.random() < .03 ? -.12 : 0)}), transparent 65%)`;
     if (s.machine) {
       const run = s.machine === 1, h = .2, w = h * .744 * H / W, bob = run ? Math.abs(Math.sin(now * 9)) * .008 : 0;
-      move(z, .31 - w / 2, .52 - h - bob, w, h, `background:url(${ART.zombie}) ${(run ? Math.floor(now * 9) % 4 : 0) * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;z-index:5;pointer-events:none;${run ? "" : "filter:brightness(.75);transform:rotate(-10deg) translateY(6px);"}`);
+      move(z, .3 - w / 2, .555 - h - bob, w, h, `background:url(${ART.zombie}) ${(run ? Math.floor(now * 9) % 4 : 0) * 33.333}% 0%/400% 100% no-repeat;image-rendering:pixelated;z-index:5;pointer-events:none;${run ? "" : "filter:brightness(.75);transform:rotate(-10deg) translateY(6px);"}`);
       belt.style = pos(.17, .43, .32, .16) + `z-index:3;pointer-events:none;${run ? `background:repeating-linear-gradient(160deg,transparent 0 14px,rgba(0,0,0,.25) 14px 18px);background-position:0 ${Math.round((now * 60) % 18)}px;opacity:.7;mix-blend-mode:multiply` : ""}`;
       const k = (now * 1.6) % 1;
       move(drip, .935, .36 + k * .1, .02, .02 * W / H * 1.4, run ? `background:#f2b83a;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;z-index:6;pointer-events:none;opacity:${1 - k * .6};box-shadow:0 0 6px #ffcc55` : "display:none");
