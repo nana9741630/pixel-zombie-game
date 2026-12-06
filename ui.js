@@ -382,6 +382,11 @@ function furnPut(s, i, u, v) { const f = FURN[i], a = Math.max(1, Math.round(u *
   s.furn[i * 2] = a; s.furn[i * 2 + 1] = b; }
 function furnRect(s, i) { const f = FURN[i], [u, v] = furnUV(s, i), w = f.w * CAM.z, h = w * f.ar * W / H, [bx, by] = F(u, v), [fx, fy0] = P(bx, by), fy = fy0 + (f.flat ? h / 2 : h * .14); return { x: fx - w / 2, y: fy - h, w, h, fx, fy, u, v }; }
 function furnGo(s, i) { const [u, v] = furnUV(s, i); return [Math.max(0, Math.min(1, u + (u > .5 ? -.28 : .28))), Math.max(0, Math.min(1, v))]; }
+// 家具底座：畫面上家具圖下緣那一條（腳踩的地方），人的腳點進不去。地毯不擋
+function furnHit(s, u, v) { if (outside) return false; const [x, y] = floorXY(u, v);
+  for (let i = 0; i < FURN.length; i++) { const f = FURN[i]; if (f.flat || !hasF(s, i)) continue; const r = furnRect(s, i);
+    if (x > r.x + r.w * .12 && x < r.x + r.w * .88 && y > r.fy - r.h * .38 && y < r.fy - r.h * .02) return true; }
+  return false; }
 let decorSel = -1;
 function floorXY(u, v) { if (outside) return [CAMP.x0 + CAMP.xw * u, CAMP.y0 + CAMP.yh * v, CAMP.k0 + CAMP.kv * v]; const [x, y] = P(...F(u, v)); return [x, y, .42 * CAM.z]; } // 人物跟家具、車窗同比例：窗台約在胸口（創作者：不要像小人國）。上一版 .265
 function clampUV(u, v) { return [Math.max(0, Math.min(1, u)), Math.max(0, Math.min(1, v))]; }
@@ -540,7 +545,12 @@ function camper(goal, door, night) {
       [goU, goV] = clampUV(nu, nv); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
     let walking = false;
-    if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx, sy = view ? -dy : dy; if (Math.abs(sy) > Math.abs(sx) * 1.2 && Math.abs(sy) > .002) face = sy > 0 ? 2 : 3; else if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
+    if (d > .005) { walking = true; const k = Math.min(1, sp / d); // 家具擋路：腳踩不進家具底座，撞到就沿著邊滑（創作者：特寫走路會穿過家具）
+      const nu = heroU + dx * k, nv = heroV + dy * k;
+      if (!furnHit(s0, nu, nv) || furnHit(s0, heroU, heroV)) { heroU = nu; heroV = nv; }
+      else if (!furnHit(s0, nu, heroV)) heroU = nu;
+      else if (!furnHit(s0, heroU, nv)) heroV = nv;
+      else { goU = heroU; goV = heroV; walking = false; if (pending) { const p = pending; pending = null; act(p); } } const sx = view ? -dx : dx, sy = view ? -dy : dy; if (Math.abs(sy) > Math.abs(sx) * 1.2 && Math.abs(sy) > .002) face = sy > 0 ? 2 : 3; else if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
     else if (pending) { const p = pending; pending = null; act(p); }
     walkT += dt;
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
@@ -624,7 +634,12 @@ function campScene(goal, door, night) {
     if (Math.abs(sr) + Math.abs(sf) > .15) { [goU, goV] = clampUV(heroU + sr * .12, heroV - sf * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .5 * dt;
     let walking = false;
-    if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; if (Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > .002) face = dy > 0 ? 2 : 3; else if (Math.abs(dx) > .002) face = dx < 0 ? 0 : 1; }
+    if (d > .005) { walking = true; const k = Math.min(1, sp / d); // 家具擋路：腳踩不進家具底座，撞到就沿著邊滑（創作者：特寫走路會穿過家具）
+      const nu = heroU + dx * k, nv = heroV + dy * k;
+      if (!furnHit(s0, nu, nv) || furnHit(s0, heroU, heroV)) { heroU = nu; heroV = nv; }
+      else if (!furnHit(s0, nu, heroV)) heroU = nu;
+      else if (!furnHit(s0, heroU, nv)) heroV = nv;
+      else { goU = heroU; goV = heroV; walking = false; if (pending) { const p = pending; pending = null; act(p); } } if (Math.abs(dy) > Math.abs(dx) * 1.2 && Math.abs(dy) > .002) face = dy > 0 ? 2 : 3; else if (Math.abs(dx) > .002) face = dx < 0 ? 0 : 1; }
     else if (pending) { const p = pending; pending = null; act(p); }
     walkT += dt;
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
