@@ -337,8 +337,10 @@ function animTick(hero, ab, az, adim, night) {
   if (a.k === "bed") move(adim, 0, 0, 1, 1, `z-index:160;pointer-events:none;background:rgba(8,10,30,${Math.min(.7, Math.max(0, (e - 1) / A.dur) * 1.2)})`);
   if (e >= A.dur) { actAnim = null; act(a.k, true); }
 }
-function act(k, played) {
+function act(k, played, sure) {
   const s = own.story, n = STEPS[s.step];
+  // 睡覺會過一天：先問（創作者：需要經過確認）
+  if (k === "bed" && n === "evening" && !played && !sure) { sub = "sleep"; pending = null; sfx("wooden-floor-creak-soft", .4); dirty = true; return; }
   if (!played && ACTS[k] && !outside && !view) {
     actAnim = { k, t: now }; [goU, goV] = [heroU, heroV]; pending = null;
     if (k === "bed") sfx("soft-blanket-rustle-sigh", .6); else if (k === "chair") sfx("soft-paper-page-turn", .6); else { sfx("soup-bubbling-pot-stir", .6); sfx("stove-gas-burner-ignite-click", .5); }
@@ -360,6 +362,13 @@ function act(k, played) {
     else { toast(n === "prep" || n === "dayhub" ? "躺了一下……還不能睡，今晚得守夜。" : "賴了一下床。才剛醒來，先看看手帳吧。"); dirty = true; }
   }
   else if (k === "plants") { sub = "farm"; farmSel = -1; sfx("digging-soil-small-trowel", .5); dirty = true; }
+}
+// 睡前確認：睡了就是下一天（體力 +30、每日的東西重置）
+function sleepAsk() {
+  const s = own.story;
+  el(0, 0, 1, 1, "background:rgba(8,10,30,.45);z-index:395", undefined, true);
+  dialog("🛏 要睡了嗎？", null, `睡到第 ${s.day + 1} 日早上 08:00。\n體力 +30，搜刮、小遊戲、隊友互動都會重置。\n還有事沒做的話，可以先不睡。`,
+    [["💤 睡到明天", () => { sub = ""; dirty = true; act("bed", false, true); }], ["再等等", () => { sub = ""; sfx("wooden-floor-creak-soft", .4); dirty = true; }]]);
 }
 // ---------- 種植架：窗邊四個土盆（播種 → 澆水 → 睡一覺 → 收成）----------
 const POTS = [.17, .39, .615, .837], POT_Y = .47; // 畫裡土盆的中心 x 和土面 y
@@ -1240,7 +1249,7 @@ const SCENE = {
     const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "別去那間藥局。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
     show();
   },
-  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
+  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); },
   day2() {
     const s = own.story;
     el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0`);
