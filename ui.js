@@ -106,10 +106,10 @@ const CAMP_LIFE = [{ at: [1250, 1826], smoke: true, glow: true }];
 const HUMAN = () => .084 * CAM.z;
 const IMGK = () => VAN.s * CAM.z / OUTV; // 外景圖 1px 是幾個舞台寬
 // 隊友的房車（創作者：在附近，樣貌照個性）：救回來才停進來；點了開「隊友房車」。位置是外景圖上的空車位，我的
-const MATE_RV = [
-  { c: 0, img: "rvPolice", at: [560, 400], w: 560, ar: 810 / 904, mate: [800, 430] },
-  { c: 1, img: "rvChef", at: [1560, 380], w: 560, ar: 930 / 925, mate: [1330, 400] },
-  { c: 2, img: "rvEng", at: [1090, 540], w: 520, ar: 955 / 871, mate: [1300, 560] },
+const MATE_RV = [ // 三台各隔開一個車身寬，不再互相壓到（創作者：地圖物件重疊，拉開距離）
+  { c: 0, img: "rvPolice", at: [260, 430], w: 560, ar: 810 / 904, mate: [500, 520] },
+  { c: 1, img: "rvChef", at: [1700, 410], w: 560, ar: 930 / 925, mate: [1500, 500] },
+  { c: 2, img: "rvEng", at: [980, 470], w: 520, ar: 955 / 871, mate: [1230, 560] },
 ];
 // 採集點（前期自己點過去採，慢；喪屍勞動是後續劇情才開）：at 機關中心、ring 喪屍繞圈的圓心、me 主角站的位置。數字是我的
 const STATIONS = [
