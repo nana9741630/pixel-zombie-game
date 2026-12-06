@@ -93,10 +93,10 @@ const FL = [.695, .376 * R], FA = [.222, .11 * R], FB = [-.562, .272 * R];
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
 // 鏡頭：平常拉近、跟著主角左右移（看不到車廂外緣太多），佈置時拉遠看整台、外面是素色底（創作者要求）
-const CAM = { z: 1.7, cx: .5, cy: .485 * R, follow: true };
-function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? 1.12 : 1.7; CAM.cy = decor ? .5 * R : .485 * R; if (decor) CAM.cx = .54; else CAM.cx = camGoal(); }
-function camGoal() { const [x] = F(heroU, heroV); return Math.max(.31, Math.min(.69, x)); }
-function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
+const CAM = { z: 1.5, cx: .5, cy: .485 * R, follow: true };
+function camSet(decor) { CAM.follow = !decor; CAM.z = decor ? 1.12 : 1.5; CAM.cy = decor ? .5 * R : .485 * R; if (decor) CAM.cx = .54; else CAM.cx = camGoal(); }
+function camGoal() { const [x] = F(heroU, heroV); return Math.max(.313, Math.min(.693, x)); }
+function P(x, y) { return [(CAM.follow ? .44 : .5) + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]; }
 let pan = [], panCx = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（x 是 panCx 時的位置）
 function elP(x, y, w, h, style, text, press) { const b = el(x, y, w, h, style, text, press); pan.push([b, x, y, w, h, style]); return b; }
 function panTo(cx) { if (Math.abs(cx - panCx) < .0015) return; CAM.cx = cx; const dx = -(cx - panCx) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y, w, h, st); }
@@ -105,11 +105,11 @@ const FURN = [
   { k: "kitchen", img: "furnKitchen", w: .17, ar: 474 / 428, def: [.18, .2], label: "🍲 小廚房" },
   { k: "plants", img: "furnPlants", w: .15, ar: 433 / 421, def: [.18, .47], label: "🌱 種植架" },
   { k: "chair", img: "furnChair", w: .11, ar: 438 / 382, def: [.72, .14], label: "📖 藤椅" },
-  { k: "basket", img: "furnBasket", w: .075, ar: 408 / 345, def: [.8, .9], label: "🧺 物資籃" },
+  { k: "basket", img: "furnBasket", w: .075, ar: 408 / 345, def: [.86, .74], label: "🧺 物資籃" },
   // 商城買的擺飾（story.js DECO 的順序）：沒有用途，只能擺
-  { k: "rug", img: "deco0", w: .17, ar: 286 / 473, def: [.6, .5], label: "地毯", deco: 0, flat: true },
+  { k: "rug", img: "deco0", w: .17, ar: 286 / 473, def: [.5, .33], label: "地毯", deco: 0, flat: true },
   { k: "shelf", img: "deco1", w: .09, ar: 474 / 357, def: [.12, .95], label: "書櫃", deco: 1 },
-  { k: "plant", img: "deco2", w: .08, ar: 432 / 363, def: [.82, .66], label: "盆栽", deco: 2 },
+  { k: "plant", img: "deco2", w: .08, ar: 432 / 363, def: [.86, .95], label: "盆栽", deco: 2 },
   { k: "lamp", img: "deco3", w: .045, ar: 444 / 227, def: [.85, .34], label: "落地燈", deco: 3 },
 ];
 const HATCH = { go: [.5, .9] };
@@ -154,7 +154,7 @@ function camper(goal, door, night) {
     elP(lx - .1, r.fy + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:${sel ? "rgba(255,200,90,.95)" : call ? "rgba(200,100,60,.92)" : "rgba(40,27,18,.8)"};border-radius:8px;font:800 ${fs(.6)} sans-serif;color:${sel ? "#3b2516" : "#fff3d6"};z-index:190;pointer-events:none`, sel ? "✋ 點地板放下" : label);
   });
   // 研發器預留位（創作者：救回工程師後會配備）：先畫虛線空位，之後放機器
-  const [rx0, ry0] = P(...F(.62, .72)), rw = .12 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .025 * CAM.z;
+  const [rx0, ry0] = P(...F(.66, .48)), rw = .12 * CAM.z, rx = rx0 - rw / 2, ry = ry0 - .025 * CAM.z;
   if (!decor) { const rb = elP(rx, ry, rw, .05 * CAM.z, `z-index:4;border:3px dashed rgba(255,220,150,.75);border-radius:14px;background:rgba(255,220,150,.08);&:active{background:rgba(255,225,160,.22)}`, undefined, true);
     btns.push([rb, () => { sfx("wooden-block-place-click", .4); toast(s0.cards[2] ? "工程師說研發器還在組裝，這個位置留給它。" : "這裡留給研發器。救回工程師後，他會把它裝上來。"); }]);
     elP(rx, ry + .01 * CAM.z, rw, .035, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.58)} sans-serif;color:#ffe6b8;text-shadow:0 1px 3px #000;z-index:190;pointer-events:none;white-space:nowrap`, "⚙ 研發器・預留位"); }
