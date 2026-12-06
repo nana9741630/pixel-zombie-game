@@ -167,13 +167,13 @@ function camper(goal, door, night) {
     if (Math.abs(sr) + Math.abs(sf) > .15) { const k = view ? -1 : 1; [goU, goV] = clampUV(heroU + sr * k * .12, heroV - sf * k * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .55 * dt;
     let walking = false;
-    if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx; if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
+    if (d > .005) { walking = true; const k = Math.min(1, sp / d); heroU += dx * k; heroV += dy * k; const sx = view ? -dx : dx, sy = view ? -dy : dy; if (Math.abs(sy) > Math.abs(sx) * 1.2 && Math.abs(sy) > .002) face = sy > 0 ? 2 : 3; else if (Math.abs(sx) > .002) face = sx < 0 ? 0 : 1; }
     else if (pending) { const p = pending; pending = null; act(p); }
     walkT += dt;
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
     if (pet) { const gh = s0.dog === 2, pu = gh ? .45 + .25 * Math.sin(now * .4) : Math.max(0, Math.min(1, heroU - .12)), pv = gh ? .4 : Math.min(1, heroV + .06), [px2, py2, pk] = floorXY(pu, pv), ph = .09 * pk, pw = ph * H / W; move(pet, px2 - pw / 2, py2 - ph - (gh ? .03 + .01 * Math.sin(now * 2) : 0), pw, ph, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:${10 + Math.round(py2 * 100)};${gh ? "opacity:.55;filter:saturate(.3) brightness(1.4) hue-rotate(160deg);" : ""}`); }
-    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero}) ${col * 20}% 0%/600% 500% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
+    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
   };
 }
 // 下排選單（照雛形 player-navigation：人物、佈置、劇情、生活）
