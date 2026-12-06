@@ -101,7 +101,29 @@ const CAMP_LIFE = [
   { at: [985, 2390], ic: "🔧", say: "修引擎" }, { at: [1180, 2420], ic: "💧", say: "澆菜" },
   { at: [1490, 2700], ic: "🐕", say: "跟狗玩" }, { at: [1251, 1810], smoke: true, glow: true },
 ];
+// 夜裡鄰居營火一盞一盞亮起來（創作者說好）：由遠到近，每 1.4 秒點一盞，每盞「嚓」一聲。位置是圖上的鄰居營地、秒數是我的
+const CAMP_FIRES = [[1560, 380], [745, 400], [1460, 300], [600, 440], [1180, 2420], [985, 2400], [1490, 2700], [1251, 1810]];
+let nightT = -1, firesLit = 0;
+function campFires() {
+  if (nightT < 0) nightT = now;
+  const k = CAM.z * VAN.s / OUTV;
+  CAMP_FIRES.forEach((at, i) => {
+    const [x, y] = OUT(...at), d = Math.max(0, i * 1.4 - (now - nightT));
+    if (x < -.2 || x > 1.2 || y < -.2 || y > 1.2) return;
+    const gw = 260 * k, fw = 34 * k, fh = 54 * k * W / H;
+    elP(x - gw / 2, y - gw * W / H / 2, gw, gw * W / H, `z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(rgba(255,175,80,.55),rgba(255,140,50,.18) 40%,transparent 70%);opacity:0;mix-blend-mode:screen;animation:fon${i} .9s ${d}s ease-out forwards,ffl${i} .8s ${d + .9}s ease-in-out infinite alternate;@keyframes fon${i}{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.15)}100%{opacity:.9;transform:scale(1)}}@keyframes ffl${i}{from{opacity:.75}to{opacity:1}}`);
+    elP(x - fw / 2, y - fh, fw, fh, `z-index:3;pointer-events:none;clip-path:polygon(50% 0%,62% 25%,80% 45%,88% 68%,78% 90%,50% 100%,22% 90%,12% 68%,20% 45%,38% 25%);background:linear-gradient(0deg,#fff6c8 0 22%,#ffd23f 22% 50%,#ff8a1f 50% 76%,#e8441c 76%);transform-origin:50% 100%;opacity:0;animation:fpo${i} .5s ${d}s ease-out forwards,ftg${i} .3s ${d + .5}s ease-in-out infinite alternate;@keyframes fpo${i}{0%{opacity:0;transform:scale(.2)}70%{opacity:1;transform:scale(1.3)}100%{opacity:1;transform:scale(1)}}@keyframes ftg${i}{0%{transform:scale(.9,.8) skewX(-8deg)}100%{transform:scale(1.05,1.15) skewX(8deg)}}`);
+  });
+}
+function firesTick(night) {
+  if (!night) { nightT = -1; firesLit = 0; return; }
+  if (CAM.z >= 3.95 || sub === "decor" && false) return;
+  if (nightT < 0) return;
+  const n = Math.min(CAMP_FIRES.length, Math.floor((now - nightT) / 1.4) + 1);
+  if (n > firesLit) { firesLit = n; sfx("match-strike-small-campfire-catching-whoosh", .45); }
+}
 function campLife(night) {
+  if (night) campFires(); else nightT = -1;
   const k = CAM.z * VAN.s / OUTV * W; // 圖上 1px 是幾個畫面 px
   CAMP_LIFE.forEach((c, i) => {
     const [x, y] = OUT(...c.at);
@@ -309,6 +331,7 @@ function camper(goal, door, night) {
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
     if (cookTick) cookTick(dt);
+    firesTick(night);
     if (ripUntil && now > ripUntil) { ripUntil = 0; rip = ""; dirty = true; }
     if (winZ && winZ.zb.style !== undefined) { const { X, Y, Wd, Hd } = winZ, sw = Math.sin(now * 9) * .008, mx = X + Wd * .6 + sw, my = Y + Hd * .2;
       move(winZ.meat, mx - .025, my, .05, .05 * W / H, "z-index:208;pointer-events:none;background:radial-gradient(circle at 40% 35%,#f4a090,#c4473c 55%,#7a2a22);border:2px solid #fff3d6;border-radius:45% 55% 50% 50%;box-shadow:0 0 8px rgba(255,180,150,.7)");
