@@ -1,5 +1,5 @@
 {
-  "sourceCommit": "f7864c1",
+  "sourceCommit": "14596beb7d03b20a561627476194e79c1362fd61",
   "files": [
     {
       "file": "twilight-basement-f7864c1.html",
@@ -19,5 +19,7 @@
       "bytes": 8868827,
       "sha256": "f2e932147e102a9d577130217f3cf1b3885ab54a37c90d0e78cb747766755b6f"
     }
-  ]
+  ],
+  "originalSourceCommit": "f7864c1",
+  "gameBuild": "f7864c1"
 }

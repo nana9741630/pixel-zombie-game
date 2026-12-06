@@ -1,0 +1,25 @@
+{
+  "reason": "Use GitHub noreply identity for unpublished commits; code trees, messages and dates unchanged.",
+  "commits": [
+    {
+      "originalCommit": "42928a930fa20f298dd3b9b2677370a2a71fe87a",
+      "uploadedCommit": "d6fb961a4375741048a6b15bedceb0e0b8d2cccc",
+      "subject": "Add three save slots and title flow; isolate the unchanged studio"
+    },
+    {
+      "originalCommit": "c4f1069eac996797e8a8fcc8804da67c1f37c2e0",
+      "uploadedCommit": "ee07dec4dc97cdcbd41847f02a29c73b8a3b44ec",
+      "subject": "Add the required first-chapter fixed-card tutorial encounter"
+    },
+    {
+      "originalCommit": "f7864c12e51dfad2b50793553277c6967174a9fd",
+      "uploadedCommit": "14596beb7d03b20a561627476194e79c1362fd61",
+      "subject": "Fix camper rest confirmation and restore saved basement access"
+    },
+    {
+      "originalCommit": "620f353e1d8e274702cd7343348efe72cf620154",
+      "uploadedCommit": "e13917fce7b4e9badb0988053534a6a808169ca2",
+      "subject": "Collect completed work, mobile downloads and verification for GitHub"
+    }
+  ]
+}
