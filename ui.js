@@ -1916,7 +1916,7 @@ function itinerary(path, a, b) {
   const out = [];
   PLACES.forEach((p, i) => {
     if (i === a) out.push({ i, prog: 0 }); else if (i === b) out.push({ i, prog: 1 });
-    else { const q = project(path, [p.u, p.v]); if (q.d < .075 && q.prog > .025 && q.prog < .975) out.push({ i, prog: q.prog }); }
+    else if (p.kind !== "outpost") { const q = project(path, [p.u, p.v]); if (q.d < .075 && q.prog > .025 && q.prog < .975) out.push({ i, prog: q.prog }); }
   });
   return out.sort((x, y) => x.prog - y.prog);
 }
@@ -1940,6 +1940,7 @@ function mapScene() {
     for (let k = 0; k <= n; k++) { const [u, v] = along(path, k / n), [x, y] = mapXY(u, v), d = .014; el(x - d / 2, y - d * W / H / 2, d, d * W / H, `background:#ffd27a;border:2px solid #7a3218;border-radius:50%;z-index:25;pointer-events:none;box-shadow:0 0 6px rgba(255,200,90,.8)`); }
   }
   PLACES.forEach((p, i) => {
+    if (p.kind === "outpost") return; // 居民搬到營地地圖上了（創作者：不要另外的居民據點）
     const [x, y] = mapXY(p.u, p.v), here = i === from, done = p.kind !== "home" && (s.visited >> i) & 1, sel = i === pickPlace;
     const b = el(x - .105, y - .05, .21, .1, `border-radius:14px;z-index:${sel ? 40 : 30};${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, undefined, true);
     btns.push([b, () => { if (mapTrip) return; pickPlace = i; sfx("soft-paper-page-turn", .4); dirty = true; }]);
@@ -2577,7 +2578,7 @@ function driveScene() {
   let refuel = null;
   const toScr = (u, v, cu, cv) => [.5 + (u - cu) / ZW, VY + VH / 2 + (v - cv) / ZW * W / H];
   function park() {
-    let best = 0, bd = 9; PLACES.forEach((p, i) => { const d = Math.hypot(p.u - S.u, p.v - S.v); if (d < bd) { bd = d; best = i; } });
+    let best = 0, bd = 9; PLACES.forEach((p, i) => { if (p.kind === "outpost") return; const d = Math.hypot(p.u - S.u, p.v - S.v); if (d < bd) { bd = d; best = i; } });
     s.here = best; pickPlace = -1; drv = null; sfx("car-door-close-thunk", .6); toast(`停在${PLACES[best].name}附近・這趟撞飛 ${S.run} 隻`); go("map");
   }
   function hit(z, sp) {
@@ -2611,7 +2612,7 @@ function driveScene() {
     const cu = Math.max(ZW / 2, Math.min(1 - ZW / 2, S.u)), cv = Math.max(ZH / 2, Math.min(1 - ZH / 2, S.v)); S.cu = cu; S.cv = cv;
     const shake = flashT > 0 ? Math.sin(now * 60) * 4 : 0;
     view.style = pos(0, VY, 1, VH) + `background:url(${ART.map}) ${px((.5 - cu / ZW) * W + shake)} ${px(VH * H / 2 - cv / ZW * W)}/${px(W / ZW)} ${px(W / ZW)} no-repeat #3a5a2a;image-rendering:pixelated;z-index:1;border-top:3px solid #6b4423;border-bottom:3px solid #6b4423`;
-    PLACES.forEach((p, i) => { const [x, y] = toScr(p.u, p.v, cu, cv); move(marks[i], x - .1, y + .02, .2, .026, y < VY || y > VY + VH - .03 || x < -.1 || x > 1.1 ? "display:none" : `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.8);color:#fff3d6;border-radius:8px;font:800 ${fs(.58)} sans-serif;z-index:30;pointer-events:none`); });
+    PLACES.forEach((p, i) => { const [x, y] = toScr(p.u, p.v, cu, cv); move(marks[i], x - .1, y + .02, .2, .026, p.kind === "outpost" || y < VY || y > VY + VH - .03 || x < -.1 || x > 1.1 ? "display:none" : `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.8);color:#fff3d6;border-radius:8px;font:800 ${fs(.58)} sans-serif;z-index:30;pointer-events:none`); });
     // 胎痕
     skidT -= dt; if (sp > .05 && skidT <= 0) { skidT = .07; const b = skid[skidI++ % skid.length]; b.mu = S.u; b.mv = S.v + .006; b.age = 0; }
     for (const b of skid) { if (b.mu === undefined) continue; b.age += dt; const [x, y] = toScr(b.mu, b.mv, cu, cv); move(b, x - .01, y, .02, .02 * W / H * .5, b.age > 1 || y < VY || y > VY + VH ? "display:none" : `background:rgba(50,35,20,${.35 * (1 - b.age)});border-radius:50%;z-index:20;pointer-events:none`); }
