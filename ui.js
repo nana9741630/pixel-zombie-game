@@ -77,7 +77,8 @@ const PORTRAIT = {
 function dialog(speaker, who, text, choices) {
   const y = .7;
   el(.03, y, .94, .27, `background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:400`);
-  if (who && PORTRAIT[who]) el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
+  if (who && PORTRAIT[who]) { const pb = el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
+    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1].forEach((k) => { const f = avF(k, own.story.av[k]); if (f) el(.05, y - .1, .2, .12, `background:url(${ART.avL.faces[k]})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none;filter:${f}`); }); } }
   el(who ? .27 : .06, y - .035, .6, .04, `font:800 ${fs(.95)} sans-serif;color:#ffd99a;text-shadow:0 2px 4px #000;z-index:402`, speaker);
   const tb = el(.07, y + .025, .86, .14, `font:500 ${fs(1)} sans-serif;line-height:1.55;color:#f6ead2;z-index:402;white-space:pre-wrap`, "");
   types.push({ b: tb, full: text, t: 0 });
@@ -360,7 +361,7 @@ function gatherTick() {
   const st = STATIONS[gath.i], t = now - gath.t0;
   if (gathB && gathB.style !== undefined) {
     const [x, y] = OUT(...st.me), h = HUMAN(), w = h * H / W, f = Math.floor(t / .32) % 2;
-    move(gathB, x - w / 2, y - h, w, h, `background:url(${ART.heroGather}) ${gath.i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+    move(gathB, x - w / 2, y - h, w, h, `background:url(${ART.heroGather}) ${gath.i * 33.333}% ${f * 100}%/400% 200% no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))`); dress(gathB, "heroGather");
     if (f !== gath.f) { gath.f = f; if (f) gatherSnd(gath.i); }
   }
   if (t > 2.6) { const s = own.story, i = gath.i; gath = null;
@@ -450,6 +451,56 @@ function stationPanel(i) {
     }, "main", 303, .72);
   }
   button(.3, .645, .4, .055, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .8);
+}
+
+// ---------- 捏角色（創作者：自己捏角色外觀）：主角圖挖出頭髮／皮膚／外套／圍巾的灰階層，疊上去再染色。0 是原本的樣子；顏色是我的 ----------
+const AV = [
+  { n: "髮色", list: [["原本", "#6b3f2a", ""], ["烏黑", "#2a2428", "sepia(.4) saturate(.6) brightness(.5)"], ["淺金", "#e8c070", "sepia(1) saturate(2.2) hue-rotate(5deg) brightness(2.1)"], ["酒紅", "#9a2e2e", "sepia(1) saturate(4) hue-rotate(-35deg) brightness(1.15)"], ["櫻粉", "#f2a0bc", "sepia(1) saturate(2.6) hue-rotate(300deg) brightness(2)"], ["霧藍", "#5d7fb0", "sepia(1) saturate(2.4) hue-rotate(175deg) brightness(1.5)"], ["銀白", "#d9dbe2", "sepia(.15) brightness(2.3) contrast(.85)"], ["墨綠", "#3f6a48", "sepia(1) saturate(2) hue-rotate(80deg) brightness(1.1)"]] },
+  { n: "膚色", list: [["原本", "#f8c8ac", ""], ["白皙", "#fbe2d2", "sepia(.25) saturate(1.4) brightness(1)"], ["小麥", "#d9a275", "sepia(1) saturate(1.3) brightness(.86)"], ["蜜糖", "#b07650", "sepia(1) saturate(1.5) brightness(.68)"], ["深棕", "#7a4a32", "sepia(1) saturate(1.5) brightness(.48)"]] },
+  { n: "外套", list: [["原本", "#5a5a32", ""], ["磚紅", "#9a3a2a", "sepia(1) saturate(4) hue-rotate(-30deg) brightness(1.7)"], ["海軍藍", "#2e4a78", "sepia(1) saturate(3) hue-rotate(185deg) brightness(1.5)"], ["芥末黃", "#c49a2a", "sepia(1) saturate(3) hue-rotate(5deg) brightness(2.4)"], ["灰藍", "#6a7682", "sepia(.3) saturate(.8) hue-rotate(170deg) brightness(1.8)"], ["葡萄紫", "#5e3a72", "sepia(1) saturate(2.5) hue-rotate(240deg) brightness(1.5)"], ["炭黑", "#2c2a2a", "brightness(.9)"]] },
+  { n: "圍巾", list: [["原本", "#f0d8b8", ""], ["紅", "#d0463a", "sepia(1) saturate(5) hue-rotate(-35deg) brightness(.85)"], ["天藍", "#7ab4e0", "sepia(1) saturate(3) hue-rotate(170deg) brightness(.95)"], ["草綠", "#8ab858", "sepia(1) saturate(3) hue-rotate(50deg) brightness(.85)"], ["粉紅", "#f2a6c0", "sepia(1) saturate(2.4) hue-rotate(300deg) brightness(1)"], ["深灰", "#5a5a60", "brightness(.45)"]] },
+];
+const avF = (k, i) => (AV[k].list[i] || AV[k].list[0])[2];
+// 把主角的盒子（底圖是 ART[sheet]）照同樣位置疊上染色層；跟著 clear() 一起收掉
+function dress(b, sheet) {
+  if (!own || b.style === undefined) return;
+  const s = own.story, L4 = ART.avL[sheet], st = b.style || "";
+  if (!b._ov) b._ov = [0, 1, 2, 3].map(() => el(0, 0, 0, 0, "display:none"));
+  const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
+  const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
+  for (let k = 0; k < 4; k++) {
+    const o = b._ov[k]; if (o.style === undefined) continue;
+    const f = avF(k, s.av[k]);
+    if (!f || !L4 || !L4[k] || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
+    o._off = 0;
+    let ns = st.replace(/url\([^)]*\)/, `url(${L4[k]})`).replace(/filter:[^;]*;?/g, "").replace(/z-index:\d+/, `z-index:${z}`);
+    o.style = ns + `;pointer-events:none;filter:${f}${night}`;
+  }
+}
+let avDir = 0;
+function mirrorPanel() {
+  const s = own.story;
+  const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.55);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
+  el(.04, .1, .92, .76, "background:linear-gradient(#4a3424,#2e2018);border:3px solid #c9a46a;border-radius:18px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+  el(.08, .115, .84, .05, `font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:302;text-align:center`, "🪞 車門上的小鏡子");
+  // 鏡框：木框、銀色鏡面，主角在裡面原地走
+  el(.27, .17, .46, .3, "background:radial-gradient(ellipse at 40% 30%,#eef3f6,#b9c6cf 60%,#8a98a2);border:7px solid #8a5a32;border-radius:50% 50% 14px 14px / 30% 30% 14px 14px;box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 4px 0 #5a3a20;z-index:302");
+  const row = [2, 0, 1, 3][avDir], hh = .27, ww = hh * H / W;
+  const pv = el(.5 - ww / 2, .185, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:303;pointer-events:none;animation:avw .62s steps(4) infinite;@keyframes avw{from{background-position-x:0%}to{background-position-x:133.333%}}`);
+  dress(pv, "hero4");
+  button(.12, .29, .1, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  button(.78, .29, .1, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  AV.forEach((g, k) => {
+    const y = .49 + k * .078, n = g.list.length, sw = Math.min(.085, .66 / n);
+    el(.07, y, .16, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
+    g.list.forEach(([name, col], i) => {
+      const on = s.av[k] === i;
+      const b = el(.24 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
+      btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); toast(`${g.n}：${name}`); dirty = true; }]);
+    });
+  });
+  button(.08, .8, .4, .05, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
+  button(.52, .8, .4, .05, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
@@ -674,6 +725,7 @@ function camper(goal, door, night) {
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
   if (sub === "status") statusPanel();
+  if (sub === "mirror") mirrorPanel();
   cook = null; cookTick = null;
   if (sub.startsWith("bond")) bondPanel(+sub.slice(4));
   upd = (dt) => {
@@ -732,7 +784,7 @@ function camper(goal, door, night) {
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
     const col = walking ? (face ? (Math.floor(walkT * 7) % 2 ? 3 : 5) : (Math.floor(walkT * 7) % 2 ? 0 : 2)) : (face ? 4 : 1);
     if (pet) { const gh = s0.dog === 2, pu = gh ? .45 + .25 * Math.sin(now * .4) : Math.max(0, Math.min(1, heroU - .12)), pv = gh ? .4 : Math.min(1, heroV + .06), [px2, py2, pk] = floorXY(pu, pv), ph = .09 * pk, pw = ph * H / W; move(pet, px2 - pw / 2, py2 - ph - (gh ? .03 + .01 * Math.sin(now * 2) : 0), pw, ph, `background:url(${ART.dog}) center bottom/contain no-repeat;z-index:${10 + Math.round(py2 * 100)};${gh ? "opacity:.55;filter:saturate(.3) brightness(1.4) hue-rotate(160deg);" : ""}`); }
-    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${gath ? "visibility:hidden;" : ""}transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
+    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};image-rendering:pixelated;pointer-events:none;${gath ? "visibility:hidden;" : ""}transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`); dress(hero, "hero4");
   };
 }
 
@@ -798,6 +850,7 @@ function campScene(goal, door, night) {
   if (!sub) dock();
   if (sub === "quests") questBoard();
   if (sub === "status") statusPanel();
+  if (sub === "mirror") mirrorPanel();
   if (sub === "rvs") rvsPanel();
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
@@ -818,7 +871,7 @@ function campScene(goal, door, night) {
     else if (pending) { const p = pending; pending = null; act(p); }
     walkT += dt;
     const [x, y, k] = floorXY(heroU, heroV), h = .2 * k, w = h * H / W;
-    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`);
+    move(hero, x - w / 2, y - h * .96, w, h, `background:url(${ART.hero4}) ${(walking ? Math.floor(walkT * 7) % 4 : 0) * 33.333}% ${[2, 3, 0, 1][face] * 33.333}%/400% 400% no-repeat;z-index:${10 + Math.round(y * 100) + 1};pointer-events:none;transform-origin:50% 100%;transform:${walking ? `translateY(${-Math.abs(Math.sin(walkT * 7)) * 2}px)` : `scale(${1 + .01 * Math.sin(now * 1.8)},${1 + .022 * Math.sin(now * 2.4)})`};filter:${night ? "brightness(.7) hue-rotate(200deg) saturate(.8) " : ""}drop-shadow(0 4px 2px rgba(0,0,0,.35))`); dress(hero, "hero4");
   };
 }
 // 背包列（創作者：選單太醜、要收納、同類放一起、符合畫風）：皮革背帶上五個手繪圖示，點了往上展開一張羊皮紙選單
@@ -848,6 +901,7 @@ const DOCK = [
   ["home", 3, "房車", () => {
     const s = own.story, n = STEPS[s.step];
     return [["🪴", "房車佈置", "搬家具、擺飾", () => { outside = false; sub = "decor"; decorSel = -1; }],
+      ["🪞", "鏡子・捏角色", "髮色、膚色、外套、圍巾", () => { sub = "mirror"; }],
       ["🎒", "背包", "看帶了什麼", () => { sub = "bag"; }],
       ["💉", `急救針（${s.items[9]}）`, "打針小遊戲", () => startMini("jab")],
       ["↺", "還原擺法", "家具搬回原位", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]];
@@ -908,7 +962,7 @@ function animTick(hero, ab, az, adim, night) {
   if (hero.style !== undefined) hero.style = "display:none";
   const h = A.w * CAM.z * W / H, f = A.row === 1 ? Math.min(3, Math.floor(e * A.fps)) : Math.floor(e * A.fps) % 4;
   const pop = Math.min(1, e / .25);
-  move(ab, A.x - A.w * CAM.z / 2, A.y - h, A.w * CAM.z, h, `background:url(${ART.heroActs}) ${f * 33.333}% ${A.row * 50}%/400% 300% no-repeat;z-index:${10 + Math.round(A.y * 100) + 1};pointer-events:none;opacity:${pop};transform:scale(${.9 + .1 * pop});transform-origin:50% 100%;filter:${night ? "brightness(.75) hue-rotate(200deg) saturate(.85) " : ""}drop-shadow(0 4px 3px rgba(0,0,0,.35))`);
+  move(ab, A.x - A.w * CAM.z / 2, A.y - h, A.w * CAM.z, h, `background:url(${ART.heroActs}) ${f * 33.333}% ${A.row * 50}%/400% 300% no-repeat;z-index:${10 + Math.round(A.y * 100) + 1};pointer-events:none;opacity:${pop};transform:scale(${.9 + .1 * pop});transform-origin:50% 100%;filter:${night ? "brightness(.75) hue-rotate(200deg) saturate(.85) " : ""}drop-shadow(0 4px 3px rgba(0,0,0,.35))`); dress(ab, "heroActs");
   const zy = A.y - h * .9 - (e * .03) % .05;
   move(az, A.x + A.w * .15, zy, .12, .05, `z-index:185;pointer-events:none;font-size:${fs(1.5)};opacity:${.5 + .5 * Math.sin(e * 5)};text-shadow:0 2px 4px rgba(0,0,0,.5)`);
   if (az.text !== A.z) az.text = A.z;
