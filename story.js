@@ -6,7 +6,7 @@ export const schema = {
   items: "u16[13]", got: "u16[13]", site: "u8",
   tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8",
   target: "u8", read: "bool", scav: "bool", wall: "u8", shards: "u8[9]", sentWon: "bool", sentLost: "bool",
-  here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
+  region: "u8", here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
   // 打怪教學／活捉：lesson 位元 1 打怪教學過了、2 第一桶汽油領過、4 看過地下室介紹；caught 帶在身上的感染者；machine 0 空 1 在跑 2 可領
   lesson: "u8", caught: "u8", machine: "u8", mstart: "u16", mday: "u8",
   // 遊蕩屍群：rammed 今天撞飛過的屍群（位元）、kills 一共撞飛幾隻
