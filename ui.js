@@ -1524,8 +1524,13 @@ function diary() {
   el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : `今日情報 ${dPage}／${n - 1}`);
   // 印章
   el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
+  if (dPage === 0) {
+    el(.19, .25, .5, .05, `z-index:312;pointer-events:none;font:900 ${fs(1.15)} ${SER};color:#3b2516`, t);
+    el(.19, .305, .6, .5, `z-index:312;pointer-events:none;font:500 ${fs(.8)} ${SER};color:#5b4330;white-space:pre-line;line-height:${px(H * .034)}`, d);
+  } else {
   el(.19, .34, .6, .12, `z-index:312;pointer-events:none;font:900 ${fs(1.45)} ${SER};color:#3b2516;line-height:1.35`, t);
   el(.19, .47, .6, .25, `z-index:312;pointer-events:none;font:500 ${fs(.98)} ${SER};color:#5b4330;white-space:pre-line;line-height:${px(H * .034)}`, d);
+  }
   // 頁角捲起
   el(.74, .8, .08, .08 * W / H * 1.0, `z-index:314;pointer-events:none;background:linear-gradient(135deg,transparent 50%,#e2cc9e 50%,#c9ad7a);border-radius:0 0 10px 0;box-shadow:-2px -2px 4px rgba(0,0,0,.15);${dPage < n - 1 ? "animation:curl 1.4s ease-in-out infinite;@keyframes curl{50%{transform:scale(1.25);transform-origin:100% 100%}}" : "opacity:.5"}`);
   // 翻頁點擊區
@@ -1652,6 +1657,22 @@ const storyDone = (s) => s.region === 0 ? ((s.chap & 1) !== 0 || (s.day >= 5 && 
 const sweptN = (s) => SWEEP.filter((i) => (s.swept >> i) & 1).length;
 const migReady = (s) => storyDone(s) && sweptN(s) >= SWEEP.length;
 function stationReady(s) { return migReady(s); }
+// 上路：隔天一早出發（換日、清當天的進度），再播車隊動畫
+function migGo(s) { s.step = I("morning"); s.day = Math.min(250, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; dirty = true; migStart(nextRegion(s)); }
+// 營火邊有人開口說該走了（創作者：要沉浸式，不要「做完就走」）。再待一天：今晚不再問
+let moveAskedDay = -1;
+const MOVE_ASK = {
+  police: "「公路那頭的動靜，一晚比一晚近。」他把警帽壓低。「這裡守得住，但守不久。明天一早，我們往前開吧。」",
+  chef: "「罐頭剩最後幾個了，菜園也挖得差不多。」她攪著鍋子，沒抬頭。「……明天上路好不好？我想看看下一個地方長什麼菜。」",
+  engineer: "「引擎我調好了，油也抽滿。」他把扳手插回腰間。「這裡能拆的都拆了。明天出發？」",
+  dog: "小狗店長叼著你的鞋子走到門口，放下，回頭看你，又看看公路。",
+};
+function moveAsk(s) {
+  if (!migReady(s) || moveAskedDay === s.day || sub) return;
+  const c = [s.pick - 1, 0, 1, 2].find((k) => k >= 0 && s.cards[k]), id = c === undefined ? "dog" : PICK[c + 1];
+  el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 70%, rgba(255,170,80,.25), rgba(10,8,20,.55));z-index:390;pointer-events:none");
+  dialog(c === undefined ? "小狗店長" : CARDS[c].name, c === undefined ? "dog" : id, MOVE_ASK[id], [["明天一早出發", () => { moveAskedDay = s.day; sfx("soft-paper-page-turn", .5); migGo(s); }], ["再待一天", () => { moveAskedDay = s.day; dirty = true; }]]);
+}
 // 本站日記（創作者：要沉浸式，不要清單感、不要「做完就走」）：主角用自己的話寫這一站，去過的地方是回憶，沒去過的是聽來的傳聞
 const SWEEP_MEM = {
   5: ["林子深處那間小木屋，門口的原木還留著新的斧痕。我們搬了一車木頭回來，屋裡的茶杯還擺在桌上，像主人剛出門。", "聽說林子深處有間小木屋，煙囪很久沒冒煙了。不知道還有沒有人。"],
@@ -1868,9 +1889,9 @@ const SCENE = {
     el(.08, .1, .84, .44, "background:rgba(241,226,194,.96);border:4px solid #6b4423;border-radius:16px;z-index:10");
     el(.1, .13, .8, .06, `font:900 ${fs(1.3)} sans-serif;color:#4a2f1c;text-align:center;z-index:11`, "第二章・共同生活　完");
     const owned = CARDS.filter((c, i) => s.cards[i] > 0).map((c, i) => c.name).join("、");
-    el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `守住了五個夜晚。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n把這裡剩下的地方搜刮完，車隊就要上路了。`);
+    el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `守住了五個夜晚。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n營火還在燒。大家都沒說話，但好像都在想同一件事。`);
     if (!(s.chap & 1)) { s.chap |= 1; }
-    button(.15, .62, .7, .065, migReady(s) ? `🚚 拔營，開往${REGIONS[nextRegion(s)].name} ▸` : `搜刮還差 ${SWEEP.length - sweptN(s)} 處，去收尾再走 ▸`, () => { if (migReady(s)) { s.step = I("morning"); s.day = Math.min(10, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; migStart(nextRegion(s)); } else { s.step = I("morning"); s.day = Math.min(10, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; go("dayhub"); } dirty = true; }, "hot", 420, 1);
+    button(.15, .62, .7, .065, "闔上手帳 ▸", () => { if (migReady(s)) { go("evening"); } else { s.step = I("morning"); s.day = Math.min(10, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; go("dayhub"); } dirty = true; }, "hot", 420, 1);
     button(.25, .47, .5, .055, "從序章重新開始", () => { s.step = I("day2"); dirty = true; }, "ghost", 420, .85);
   },
   report() {
@@ -1896,7 +1917,7 @@ const SCENE = {
     const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "別去那間藥局。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
     show();
   },
-  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); },
+  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); else moveAsk(own.story); },
   day2() {
     const s = own.story;
     el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0`);
