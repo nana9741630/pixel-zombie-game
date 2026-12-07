@@ -133,6 +133,11 @@ const STATIONS = [
     zw: [["zwComp0", 32, 208, 304, 400, "shovel", 1, -1, 0], ["zwComp1", 960, 208, 336, 416, "push", 1, 1270, 256]] }, // 第一隻就剷料
 ];
 // 採集點吊桿尾端的鉤子位置（外景圖量的，舊座標）：top 鉤子頂、h 到肉底（創作者：吊肉太陽春，要真實）
+const HOMESTEAD = [ // 地圖上居民木屋的位置（舊座標，量自 bigMap 上的木屋）
+  { at: [880, -1250], label: "🏠 居民木屋", r: 420 },
+  { at: [760, -1300], npc: 2 }, // 阿姨在晾衣服
+  { at: [1250, -1430], npc: 0 }, // 大叔在劈柴
+];
 const RIGS = []; // 舊圖上的吊肉桿跟著舊機關擦掉了，肉改由每台機器的位子畫
 const GATHER = { energy: 6, minutes: 30, perDay: 2 }; // 自己動手：一次 ⚡6、30 分、每點每天 2 次（我的數字）
 const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產 1、最多存 4、做滿 3 天累垮變堆肥（我的數字）
@@ -209,6 +214,17 @@ function campThings(night) {
     elP(x - bw / 2, y - .02, bw, bh, `display:flex;align-items:center;justify-content:center;background:${z && (made || worn) ? "rgba(200,100,60,.94)" : left ? "rgba(40,27,18,.86)" : "rgba(90,80,70,.8)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap`, tag);
     const hit = 220 * kx; taps.push([{ x: x - hit, y: y - hit * 1.2 * W / H, w: hit * 2, h: hit * 1.6 * W / H }, 4, () => { sub = "stn" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
     for (let j = 0; j < Math.min(z, st.slots.length); j++) zbs.push([el(0, 0, .1, .1, ""), i, j, el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")]);
+  });
+  // 居民木屋：直接在營地地圖上（創作者：不要另外的居民據點，拜訪、搜刮、守院子都在這張圖點）
+  HOMESTEAD.forEach((h, j) => {
+    const [x, y] = OUT(...h.at); if (!vis(x, y)) return;
+    if (h.npc !== undefined) {
+      const mh = hh * .95, mw = mh * .8 * H / W, f = h.npc;
+      elP(x - mw / 2, y - mh, mw, mh, `background:url(${ART.neighbors}) ${f * 33.333}% 0%/400% 200% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;animation:nb${j} .9s steps(1) infinite;@keyframes nb${j}{0%{background-position:${f * 33.333}% 0%}50%{background-position:${f * 33.333}% 100%}};filter:${dim}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
+      taps.push([{ x: x - mw / 2, y: y - mh, w: mw, h: mh }, 6 + Math.round(y * 100), () => { sub = "home"; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
+    }
+    if (h.label) { elP(x - .1, y + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.82);border-radius:8px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:189;pointer-events:none;white-space:nowrap`, h.label);
+      const hr = h.r * kx; taps.push([{ x: x - hr, y: y - hr * 1.4 * W / H, w: hr * 2, h: hr * 1.8 * W / H }, 4, () => { sub = "home"; sfx("soft-pop-bubble-ui", .4); dirty = true; }]); }
   });
   // 吊桿上的鐵鏈鉤生肉，蓋住圖上的舊肉，慢慢晃
   RIGS.forEach((g, j) => {
@@ -352,6 +368,28 @@ function gatherTick() {
     if (st.item >= 0) { s.items[st.item] += 1; toast(`${st.ic} ${ITEMS[st.item]} +1（今天還能${st.verb} ${GATHER.perDay - s.campN[i]} 次）`); }
     else { const k = (s.day + i + s.campN[i]) % 3; s.seeds[k] += 1; toast(`🌱 翻出一顆${["蘿蔔", "藥草", "棉花"][k]}種子`); }
     haptic("soft"); dirty = true; }
+}
+function homePanel() {
+  const s = own.story, visited = (s.visited >> 3) & 1, dug = s.played & 32, yard = s.played & 8;
+  const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.45);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
+  el(.06, .27, .88, .46, "background:rgba(40,27,18,.96);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+  el(.1, .285, .8, .05, `font:900 ${fs(1.05)} sans-serif;color:#ffd99a;z-index:302`, "🏠 居民木屋");
+  el(.1, .335, .8, .07, `font:600 ${fs(.66)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, s.day === 1 && !visited ? "兩間木屋和一台舊廂型車圍著小院子。晾衣繩旁的阿姨朝你招手。" : "阿姨在晾衣服，大叔在劈柴。圍籬外偶爾有感染者晃過去。");
+  const gift = s.day % 2 ? [7, 2] : [2, 2];
+  button(.1, .41, .8, .065, visited ? "👋 今天拜訪過了，明天再來" : "👋 拜訪阿姨（20 分）", () => {
+    if (visited) { sfx("soft-error-buzz", .4); return toast("阿姨在午睡，明天再來"); }
+    s.visited |= 1 << 3; s.items[gift[0]] += gift[1]; s.minute = Math.min(1070, s.minute + 20); sfx("soft-paper-page-turn", .5);
+    toast(s.day === 1 ? `「新來的？水要省著喝。」${ITEMS[gift[0]]} +${gift[1]}` : `「又是你呀，晚上關好門。」${ITEMS[gift[0]]} +${gift[1]}`); dirty = true;
+  }, visited ? "main" : "hot", 303, .78);
+  button(.1, .49, .8, .065, dug ? "📦 雜物今天翻過了" : "📦 翻木屋旁的雜物（⚡6・20 分）", () => {
+    if (dug) { sfx("soft-error-buzz", .4); return toast("今天翻過了，明天再來"); }
+    if (s.energy < 6) { sfx("soft-error-buzz", .4); return toast("體力不夠了"); }
+    const pool = [[0, 2], [2, 1], [6, 1], [7, 1], [1, 1]], a = pool[Math.floor(Math.random() * pool.length)], b = pool[Math.floor(Math.random() * pool.length)], g = 5 + Math.floor(Math.random() * 6);
+    s.played |= 32; s.energy -= 6; s.minute = Math.min(1070, s.minute + 20); s.items[a[0]] += a[1]; s.items[b[0]] += b[1]; s.gold += g;
+    sfx("rummaging-through-wooden-crate", .8); haptic("soft"); toast(`翻到：${ITEMS[a[0]]} +${a[1]}、${ITEMS[b[0]]} +${b[1]}、🪙 +${g}`); dirty = true;
+  }, dug ? "main" : "hot", 303, .78);
+  button(.1, .57, .8, .065, yard ? "🧟 院子今天守過了" : "🧟 幫忙守院子（⚡10）", () => { if (yard) { sfx("soft-error-buzz", .4); return toast("今天守過了"); } startMini("zuma"); }, yard ? "main" : "hot", 303, .78);
+  button(.3, .655, .4, .05, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .75);
 }
 function stationPanel(i) {
   const s = own.story, st = STATIONS[i], left = GATHER.perDay - s.campN[i];
@@ -632,6 +670,7 @@ function camper(goal, door, night) {
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
+  if (sub === "home") homePanel();
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
   if (sub === "status") statusPanel();
