@@ -1726,7 +1726,7 @@ const SCENE = {
     if (s.day >= MILL.unlockDay && !(s.lesson & 4)) { upstairs = "dayhub"; go("basement"); return; }
     if (due) camper(`16:00 手帳說的人會被咬：去救${CARDS[due - 1].name}`, ["16:00 救援 ▸", () => { s.target = due; go("rescue2"); }]);
     else if (s.minute < 1020) camper(millGoal(s) || (s.visited ? "還有時間再出門，或回物資籃整備今晚" : "打開地圖，出門走走"), [s.visited ? "今晚整備 ▸" : "直接整備 ▸", () => go("prep")]);
-    else camper("天黑了：可以開夜路出門，或回物資籃整備今晚", ["據點管理 ▸", () => go("prep")]);
+    else camper("天黑了：可以開夜路出門，或從背包列「手帳」→ 據點管理整備今晚", null);
     if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   map() { mapScene(); },
   fight1() { fightLesson(); },
@@ -1774,7 +1774,7 @@ const SCENE = {
     if (s.site === 0 && !(s.played & 4)) dialog(CARDS[s.pick - 1].name, who, "「櫃台後面還有一排上鎖的小櫃子……要不要翻翻看？」", [["🃏 翻後面的櫃子", () => startMini("flip")], ["下一步 ▸", next]]);
     else { dialog(CARDS[s.pick - 1].name, who, s.minute < 1020 ? "「收穫不錯。還有時間，可以再去別處看看。」" : "「這些夠撐今晚了。天快黑了，回去整備吧。」"); btns[btns.length - 1][1] = next; }
   },
-  prep() { camper("物資籃旁：據點管理（招募與編隊）", ["據點管理 ▸", () => { sub = "supplies"; dirty = true; }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
+  prep() { camper("整備今晚：背包列「手帳」→ 據點管理（招募與編隊）", null); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
   morning() { const s = own.story; camper(`第 ${s.day} 日早晨：翻手帳，或直接開始今天`, ["開始今天・🗺 ▸", () => { sub = ""; s.read = true; go("dayhub"); }]); if (sub === "diary") diary(); else if (sub === "bag") bag(); },
   rescue2() {
