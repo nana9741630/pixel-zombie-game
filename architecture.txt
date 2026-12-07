@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 352,
-  "updatedAt": "2026-12-07T03:06:40.567Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地外景現在以 outsideRing 延伸並淡入外圍松林。",
+  "basedOnSpecVersion": 354,
+  "updatedAt": "2026-12-07T03:13:19.207Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事並繪製場景，匯入 story.js 資料及 art.js 素材；營地外景由 outside4 高清分塊覆蓋 outside 底圖，拖曳視野限制在地圖內。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 素材路徑供 ui.js 使用；outside 是營地底圖，outside4 四張依左上、右上、左下、右下覆蓋的高解析度分塊，outsideRing 是包圍舊圖並延伸松林與公路的外圍圖。",
+    "art.js - ART 素材路徑供 ui.js 使用；outside 是營地底圖，outside4 四張依左上、右上、左下、右下覆蓋的高解析度分塊。",
     "art.js - vanExt 是完整房車外觀；vanShell 是近側牆與車尾門等外殼，ui.js 配合 vanIso 呈現車廂；三台隊友房車由 ui.js MATE_RV 放在分開的車位。",
     "art.js - zsaw、zpump、zline、zcompost 是喪屍動力機器底圖；sawArm、lineCrank、compDisc、compFront 是分離動畫零件。",
     "art.js - zwSaw0/1/2、zwPump0、zwLine0/1/2、zwComp0/1 是工作角色底圖；zsSaw0/1/2、zsPump0、zsLine0/1/2、zsComp0/1 是各自四格逐格動作圖，ui.js 依槽位播放。",
@@ -53,12 +53,12 @@
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
     "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；互動推進故事流程。",
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
-    "ui.js 匯入 art.js ART → 繪製房車家具、營地、隊友房車與角色、採集點／拾取、地圖、戰鬥、農作及小遊戲；outsideRing 在 outside4/outside 底圖外延伸營地外景並柔和融入松林。",
+    "ui.js 匯入 art.js ART → 繪製房車家具、營地、隊友房車與角色、採集點／拾取、地圖、戰鬥、農作及小遊戲；outside4 四張高清分塊覆蓋 outside 底圖繪製營地外景。",
     "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態。",
     "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車分組功能或開商城；據點管理入口僅在手帳分類，選取後依情境開 supplies 或轉到 prep；其他子項導向 map、rvs、quests、supplies、bag 等介面。",
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；me.owns 供 LOOKS 判斷，選用時寫 story.look；shopPanel 以商城資料顯示分類並更新 story.gold、decoOwn、seeds、upg 或 gifts。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
-    "ui.js 拉遠營地時讀 pointer → dragS/PAN 在 MAP 範圍內移動畫面中心；CAM.z < 3.95 時 campLife 繪製外景；點擊地面移動，背包列固定於置中的 DK 區域。",
+    "ui.js 拉遠營地時讀 pointer → dragS/PAN 移動畫面中心並夾限於高清地圖邊界；CAM.z < 3.95 時 campLife 繪製外景；點擊地面移動，背包列固定於置中的 DK 區域。",
     "ui.js camper 疊繪 ART.vanExt、ART.vanIso、ART.vanShell → 呈現房車外觀；活捉喪屍時車尾以 ART.rearRig、ART.zrunBack、ART.meathook 組成裝置畫面，rope 繪短鏈。",
     "STATIONS.slots[j] 與 zSt[i] 決定綁定角色位置；STATIONS.zw[j] 指定 art.js 裁切圖、原圖框、act、方向與吊肉鉤座標 → zbTick 以對應的 zs* 四格圖逐格播放工作動作，舊圖層在有逐格圖時隱藏；工作面板按槽位放大播放動作並標出 roles。",
     "STATIONS 的機器設定與 zSt/zAt/zBorn → mpTick 更新 MPART 機器零件、產出動畫及吊肉層次；每站槽位綁定及採集規則保持共用。"
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同 zw 槽位鍵對應；機器產量時間、上限、疲累及領取折算規則需保留。",
-    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 與 outside 尺寸及 OUTV/OUTX/OUTY 一致；outside4 依 2×2、50.05% 覆蓋，outsideRing 要置於底圖外並加寬淡入；車尾 ART.rearRig 透明且吊環、吊鏈與喪屍及機台動畫圖層須配合；拉遠拖曳界限與置中 DK 背包列位置需協調。"
+    "房車地板 FL/FA/FB、F/Finv、VAN 與 art.js vanIso/outside 量測耦合；MAP 與 outside 尺寸及 OUTV/OUTX/OUTY 一致；outside4 依 2×2、50.05% 覆蓋；拉遠時 PAN 拖曳中心需夾限於高清地圖邊界，避免露出地圖外或外圈；車尾 ART.rearRig 透明且吊環、吊鏈與喪屍及機台動畫圖層須配合；置中 DK 背包列位置需協調。"
   ],
-  "basedOnManifest": "a7e39f642524192f2dcb7a14ac5fe6787fd90707e909fff4ec8aae4431e1da40"
+  "basedOnManifest": "cfaaf5ae7bcbbec6864958f7753f9a298f2c1c7a34825c7bb213c83f4acd933a"
 }
