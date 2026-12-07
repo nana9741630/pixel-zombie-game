@@ -3057,6 +3057,7 @@ function migTick() {
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
+  if (avPv && avPv.style !== undefined && sub === "mirror") { const fr = Math.floor(now * 6.5) % 4; if (fr !== avPv._fr) { avPv._fr = fr; avPv.style = avPv.style.replace(/\) [\d.]+% /, `) ${fr * 33.333}% `); dress(avPv, "hero4"); } }
   applyRegion(own.story);
   now += dt; fit();
   ringTick();
