@@ -1781,7 +1781,7 @@ function farmerQuest(s, p, back) {
     toast("學會了！營地四台機器都能綁感染者工作・🪙 +30"); open(); }], ["◂ 回地圖", back]]);
   return dialog("老農", null, "「空手來的？」老農指指公路：「活的。打倒最後一隻時別下死手。」", [["去抓", back], ["先看看市集", open]]);
 }
-// 遷徙不照順序（創作者：不用按照順序）：出發時自己選下一站
+// 偵錯用：出發時自己選下一站（創作者：這是偵錯用的，遊玩時不需要）
 let migPick = false;
 function migChooser(s) {
   const opts = REGIONS.map((r, i) => i).filter((i) => i !== s.region);
@@ -1802,7 +1802,7 @@ const sweptN = (s) => SWEEP.filter((i) => (s.swept >> i) & 1).length;
 const migReady = (s) => storyDone(s) && sweptN(s) >= SWEEP.length;
 function stationReady(s) { return migReady(s); }
 // 上路：隔天一早出發（換日、清當天的進度），再播車隊動畫
-function migGo(s) { migChooser(s); }
+function migGo(s) { migGoTo(s, nextRegion(s)); } // 正常遊玩直接開往下一站；選站只在偵錯（創作者：選站是偵錯用的）
 function migGoTo(s, to) { s.step = I("morning"); s.day = Math.min(250, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; dirty = true; migStart(to); }
 // 營火邊有人開口說該走了（創作者：要沉浸式，不要「做完就走」）。再待一天：今晚不再問
 let moveAskedDay = -1;
@@ -2977,7 +2977,8 @@ function debugUI() {
     ["✅ 車尾汽油好了", () => { if (s.machine === 1 || s.caught) { s.caught = 0; s.machine = 2; } }],
     ["🧟 屍群重新出現", () => { s.rammed = 0; }],
     ["🚚 直接看遷徙動畫（開往下一張地圖）", () => { sub = ""; migStart(nextRegion(s)); }],
-    ["📜 本站主線＋搜刮完成（晚上隊友提議上路）", () => { s.chap |= 1; s.swept |= 224; }],
+    ["🗺 選站遷徙（偵錯）", () => { sub = ""; s.step = I("evening"); migChooser(s); }],
+    ["📜 本站主線＋搜刮完成（晚上隊友提議上路）", () => { s.chap |= s.region === 1 ? 4 : 1; s.swept |= 224; }],
     ["🗺 地點今天重置", () => { s.visited = 0; }],
     ["🪵 木材 +10", () => { s.items[0] += 10; }],
     ["🎟 招募券 +3", () => { s.tickets += 3; }],
