@@ -95,5 +95,7 @@ export const ART = {
   basement: "cdn/value.717e4c848f7c96c71b4fe9540e1563d7a3dba84e34b153c9fd16ec8ba882fb97.png", // 房車地下室：跑步機、吊肉、油泵、油桶（照房車畫風補畫）
   vanRear: "cdn/value.37e99d79448e823401eae35256165338e1764f396c4060a34cfc64d11678330e.png", // 房車背面（過地圖車後視角，照公路圖集畫風補畫）
   menuIcons: "cdn/value.41ea631b9c92a979e75e24070271301b57c264c5353217101e7629db95f33deb.png", // 背包列五個手繪圖示：出門／夥伴／手帳／房車／商城（創作者：按鈕要符合畫風）
+  chest0: "cdn/value.31fb469d9a6c7425022efc127e337f54eae5884411936b63b235ca40f3b54977.png", // 草叢裡半藏的小寶箱，從插圖挖出（創作者：驚喜用寶箱，有提示但不要太明顯）
+  chest1: "cdn/value.aba9ad78c7175aadcc55bbcfde822666d11dc9e430cdef426b41b596e53e09ce.png", // 同一個寶箱打開、透出金光，同框對齊 chest0
   map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
 };
