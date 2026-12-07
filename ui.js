@@ -482,7 +482,7 @@ function dress(b, sheet) {
 }
 let avDir = 0, avPv = null;
 // 照鏡子（創作者：不要倒影，直接看鏡子，在鏡子裡環狀轉）：畫面拉近對著全身鏡，鏡裡就是自己；左右滑或 ◀ ▶ 轉一圈
-const SPIN = [0, 1, 2, 3]; // 轉一圈：hero4 的四列依序轉（正面 → 側 → 背面 → 另一側）
+const SPIN = [0, 2, 1, 3]; // 轉一圈的順序：正面 → 左 → 背面 → 右（hero4 列：0 正面 1 背面 2 左 3 右）
 let avDrag = 0;
 function mirrorPanel() {
   const s = own.story, cw = canvas.width, ch = canvas.height;
@@ -3072,7 +3072,7 @@ function migTick() {
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
-  if (sub === "mirror") { if (pointer.down && pointer.y < canvas.height * .7) { avDrag += pointer.dx || 0; if (Math.abs(avDrag) > 45) { avDir = (avDir + (avDrag > 0 ? 1 : 3)) % 4; avDrag = 0; sfx("soft-pop-bubble-ui", .3); dirty = true; } } else avDrag = 0; } // 鏡前左右滑：轉一圈
+  if (sub === "mirror") { if (pointer.down && pointer.y < canvas.height * .7) { avDrag += pointer.dx || 0; if (avDrag !== 1e9 && Math.abs(avDrag) > 40) { avDir = (avDir + (avDrag > 0 ? 1 : 3)) % 4; avDrag = 1e9; sfx("soft-pop-bubble-ui", .3); dirty = true; } } else avDrag = 0; } // 鏡前左右滑：轉一圈
   applyRegion(own.story);
   now += dt; fit();
   ringTick();
