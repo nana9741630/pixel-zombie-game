@@ -482,7 +482,7 @@ function dress(b, sheet) {
 }
 let avDir = 0, avPv = null;
 // 照鏡子（創作者：不要倒影，直接看鏡子，在鏡子裡環狀轉）：畫面拉近對著全身鏡，鏡裡就是自己；左右滑或 ◀ ▶ 轉一圈
-const SPIN = [0, 2, 1, 3]; // 轉一圈的順序：正面 → 左 → 背面 → 右（hero4 列：0 正面 1 背面 2 左 3 右）
+const SPIN = [0, 1, 2, 3]; // 轉一圈：hero4 的四列依序轉（正面 → 側 → 背面 → 另一側）
 let avDrag = 0;
 function mirrorPanel() {
   const s = own.story, cw = canvas.width, ch = canvas.height;
