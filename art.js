@@ -41,6 +41,7 @@ export const ART = {
   hero: "cdn/value.b5240b49f4f3eafff4e82448c2f3234c19818797accf5b5369ed38e362bc53ee.webp",    // 6 欄 5 列側面走路
   hero4: "cdn/value.6d2f538038fce008e8387aa20b64958e47b7cd577e8a76cdbd1243332bffbf7d.png", // 每格留出腳下空間，背面腳不再被切（創作者：背面腳被裁切）。上一版 b527ac…。主角 4x4（左右側臉眼睛高光：小而柔，照正面畫法；上一版硬白點 37fbc7…；原 b55b5e…；正面背面照原本正面頭像；左右側臉重畫成大眼帶笑。上一版 94bc1c…）：列＝正面／背面／左／右，欄＝走路四格（同一個人、同一套衣服）
   // 捏角色的染色層（從主角圖挖出來的灰階：頭髮／皮膚／外套／圍巾），疊在原圖上再上色
+  mirrorBg: "cdn/value.0fbfd7cb21ceb16f4743f8da1222eba4367c7f4aef9db1d022b6d4012312ffa8.png", // 房車裡的全身鏡前（創作者：切換到「鏡子前」的背景）
   avL: {
     hero4: ["cdn/value.eee45d74a1f4dedfe8d1be81afacdc06a340ba50b5d9254012dd8442fccb89c0.png", "cdn/value.584d13a83cc510586df9272305157d9b9f3f8b520e0e3acc1472139a567c3eef.png", "cdn/value.e43b13c53043f2c075b640f487b0df00543f0e0ce68d6235528f8db546af0d14.png", "cdn/value.08b8f4bbd85a2ab0a1bb5462b9c2f9d4cf2c233e5ee7f8b4f183b43f4989c171.png"],
     heroActs: ["cdn/value.6761c839bee15e0ef75ce12ab47ce433d2989fa0723c94e5e94d1e34ddb3c766.png", "cdn/value.125d17d9934d610ac737ab3ae4059f01f7e1c7d8e7d20cb76a3dc4e064e9b9fd.png", "cdn/value.f832610dfbce775ed24e6660da8bfbf782588e3d89b9ec55751999d56be53c7e.png", "cdn/value.cc96c11544d988d2112b607ccfa0226efdbd1c86985104c39c2be013c7f7d331.png"],
