@@ -146,7 +146,7 @@ const LOOT = [[1180, 2180], [240, 2330], [1540, 2660], [300, 1000], [860, 640], 
 const LOOT_GIFTS = [[0, 2, "木材 ×2"], [1, 1, "金屬廢料 ×1"], [6, 1, "罐頭食品 ×1"], [7, 1, "飲用水 ×1"], [8, 1, "繃帶 ×1"], [-1, 15, "金幣 +15"], [-2, 1, "蘿蔔種子 ×1"]];
 // 樹林開墾（創作者：樹林區都可以花錢開墾成田，像荒地慢慢變農場）。位置是地圖上的松林、價錢是我的
 const LANDS = [[-1500, 1150], [-1700, 3300], [300, 3550], [2200, 3500], [3500, 2150], [3100, -1250]];
-const LAND = { w: 1000, clear: (n) => 30 + n * 25, clearE: 10, clearMin: 60, wood: 3, till: 20, tillE: 8, tillMin: 30, seed: 2, times: 3 };
+const LAND = { w: 1400, clear: (n) => 30 + n * 25, clearE: 10, clearMin: 60, wood: 3, till: 20, tillE: 8, tillMin: 30, seed: 2, times: 3 };
 const landStage = (s, i) => { const c = s.landCrop[i]; if (!c) return -1; const g = absMin(s) - s.landAt[i], T = FARM.crops[c - 1].grow; return g >= T ? 2 : g >= T / 2 ? 1 : 0; };
 let landFx = -1, landFxT = 0;
 const lootOn = (s, i) => ((i * 5 + s.day * 3) % 8) < 3;
