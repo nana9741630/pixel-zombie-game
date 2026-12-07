@@ -1523,7 +1523,7 @@ function diary() {
   el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
   el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : `今日情報 ${dPage}／${n - 1}`);
   // 印章
-  el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
+  if (dPage) el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
   if (dPage === 0) {
     el(.19, .25, .5, .05, `z-index:312;pointer-events:none;font:900 ${fs(1.15)} ${SER};color:#3b2516`, t);
     el(.19, .305, .6, .5, `z-index:312;pointer-events:none;font:500 ${fs(.8)} ${SER};color:#5b4330;white-space:pre-line;line-height:${px(H * .034)}`, d);
