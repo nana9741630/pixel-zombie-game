@@ -102,7 +102,7 @@ const FL = [.4884, .3893 * R], FA = [.3322, .1666 * R], FB = [-.309, .1547 * R];
 const VAN = { x: .0507, y: -.008 * R, s: .9 }; // 底圖在舞台上的左上角與大小：縮到人物腰部就到窗台、牆約人物 3 倍高（創作者：人要看得出窗外，不是變哈比人）
 // 車外營地圖（art.js outside，1920×2880）：圖上車廂量起來在 (538.7, 954.7)、寬 793.6px，跟 vanIso 對齊
 const OUTW = 1920, OUTH = 2880, OUTV = 860, OUTX = 479, OUTY = 900; // 像素外景：車殼量起來比上一張短，車廂放大 1.08 倍疊上（上一版 793.6／538.7／954.7）
-const MAP = { x: -960, y: -480, w: 3840, h: 3840 }; // 大地圖在舊座標（上面那些點位）裡的範圍：圖 2880px = 舊座標 3840
+const MAP = { x: -2880, y: -2400, w: 7680, h: 7680 }; // 地圖外擴一圈（創作者：地圖做大一點、不要擠）。上一版 { x: -960, y: -480, w: 3840 } // 大地圖在舊座標（上面那些點位）裡的範圍：圖 2880px = 舊座標 3840
 function OUT(px, py) { return P(VAN.x + (px - OUTX) * VAN.s / OUTV, VAN.y + (py - OUTY) * VAN.s * R / OUTV); }
 // 鄰居營地（圖上的位置）：火堆冒煙、各自在忙的小泡泡。只是背景，點不到
 const CAMP_LIFE = [{ at: [1250, 1826], smoke: true, glow: true }];
@@ -482,7 +482,10 @@ function P(x, y) { return [.5 + (x - CAM.cx) * CAM.z, .5 + (y - CAM.cy) * CAM.z]
 function unP(px, py) { return Finv(CAM.cx + (px - .5) / CAM.z, CAM.cy + (py - .5) / CAM.z); }
 let pan = [], panCx = 0, panCy = 0; // 跟著鏡頭平移的東西：[box, x, y, w, h, style]（位置是 panCx/panCy 時的）
 function elP(x, y, w, h, style, text, press) { const b = el(x, y, w, h, style, text, press); pan.push([b, x, y, w, h, style]); return b; }
-function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.z < 3.95 ? ny0 : CAM.cy + (ny0 - CAM.cy) * .2; if (Math.abs(nx - CAM.cx) < .0008 && Math.abs(ny - CAM.cy) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
+let mapTiles = [];
+function tileStyle(base, url, x, y, w, h) { return x + w > -.6 && x < 1.6 && y + h > -.6 && y < 1.6 ? `background:url(${url}) center/100% 100% no-repeat;${base}` : base; }
+function panTo(cx) { const [nx, ny0] = camAt(cx), ny = CAM.z < 3.95 ? ny0 : CAM.cy + (ny0 - CAM.cy) * .2; if (Math.abs(nx - CAM.cx) < .0008 && Math.abs(ny - CAM.cy) < .0008) return; CAM.cx = nx; CAM.cy = ny; const dx = -(nx - panCx) * CAM.z, dy = -(ny - panCy) * CAM.z; for (const t of mapTiles) { const [e, base, url] = t; e[5] = tileStyle(base, url, e[1] + dx, e[2] + dy, e[3], e[4]); }
+  for (const [b, x, y, w, h, st] of pan) if (b.style !== undefined) move(b, x + dx, y + dy, w, h, st); }
 // 佈置格子：地板切成 GRID 格，放下時對齊格子中心
 const GRID = [11, 10];
 const snap = (u, v) => [Math.min(GRID[0] - 1, Math.floor(u * GRID[0])) / GRID[0] + .5 / GRID[0], Math.min(GRID[1] - 1, Math.floor(v * GRID[1])) / GRID[1] + .5 / GRID[1]];
@@ -527,7 +530,8 @@ function camper(goal, door, night) {
   const s0 = own.story, decor = sub === "decor";
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:radial-gradient(circle at 20% 30%,#3c5a2c 0 6%,transparent 7%),radial-gradient(circle at 70% 20%,#34502a 0 7%,transparent 8%),radial-gradient(circle at 45% 60%,#3c5a2c 0 6%,transparent 7%),linear-gradient(#24361c,#3a4e28);background-size:120px 120px,140px 140px,100px 100px,100% 100%;z-index:0;${night ? tint : ""}`); // 地圖外是松林色，往上拉不露空白
-  { const [ox, oy] = OUT(MAP.x, MAP.y); elP(ox, oy, MAP.w * CAM.z * VAN.s / OUTV, MAP.h * CAM.z * R * VAN.s / OUTV, `background:url(${ART.outside4[0]}) 0 0/50.05% 50.05% no-repeat,url(${ART.outside4[1]}) 100% 0/50.05% 50.05% no-repeat,url(${ART.outside4[2]}) 0 100%/50.05% 50.05% no-repeat,url(${ART.outside4[3]}) 100% 100%/50.05% 50.05% no-repeat,url(${ART.outside}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 四塊兩倍解析度的外景，舊圖墊底 // 車外：停在公路邊的營地，房車車殼、車頭、輪子畫在這張圖上，車廂剛好疊在車殼裡（創作者：外觀要像一台車）
+  { const tw = MAP.w / 4, sw = tw * CAM.z * VAN.s / OUTV, sh = tw * CAM.z * R * VAN.s / OUTV; mapTiles = []; // 4x4 高清分塊：舊營地在中間，外圍一圈新松林、公路兩頭延伸、居民木屋（創作者：地圖做大、不要擠）；只載入畫面附近的塊
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const [ox, oy] = OUT(MAP.x + i * tw, MAP.y + j * tw), base = `z-index:0;${night ? tint : ""}`; elP(ox, oy, sw * 1.002, sh * 1.002, tileStyle(base, ART.bigMap[j * 4 + i], ox, oy, sw, sh)); mapTiles.push([pan[pan.length - 1], base, ART.bigMap[j * 4 + i]]); } }
   zbs = []; mps = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048; elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanExt}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車頭、底盤、輪子：跟車廂同一張圖接起來
