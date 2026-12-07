@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 419,
-  "updatedAt": "2026-12-07T16:37:08.234Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；另有金黃草原區域覆寫、遷徙流程，以及在房車鏡前換主角外觀的持久化自訂。",
+  "basedOnSpecVersion": 421,
+  "updatedAt": "2026-12-07T16:43:21.411Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；另有金黃草原區域覆寫、遷徙流程，以及在放大的鏡面中轉身換主角外觀的持久化自訂。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，另有 mirrorBg 與 avR 分部位重調色圖，供鏡前及角色外觀疊圖。avR/h4 的第五層眼睛依髮色選擇素材。",
+    "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，另有 mirrorBg 與 avR 分部位重調色圖，供放大鏡面畫面及角色外觀疊圖。avR/h4 的第五層眼睛依髮色選擇素材。",
     "art.js - map/mapGrass 與 siteBarn/siteGas/siteMill；ui.js 用於松林及金黃草原區域地圖、三個草原搜刮點。",
     "art.js - vanDrive、vanDriveUp、rvPoliceUp、rvChefUp、rvEngUp 與營地縮圖；ui.js 組成遷徙車隊動畫。",
     "art.js - vanExt、vanIso、vanShell 等房車素材，以及隊友房車、角色、家具與營地外景素材由 ui.js 組合繪製。",
@@ -60,7 +60,7 @@
     "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
     "草原市集互動且尚未完成 chap 時 → farmerQuest 要求活捉或已有 machine → 寫 chap/zUnlock、消耗 caught 或 machine 並給金幣；此章節狀態也供 storyDone 判斷。",
     "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 接受同伴提議後 migGo 開啟目的地選擇；migPickUI 選另一 REGIONS → migGoTo 換日、重置 visited/played 並呼叫 migStart(to)，遷徙動畫扣燃油與隊伍食物並清 swept。",
-    "ui.js 房車選單開啟 mirror → mirrorPanel 寫 own.story.av[k]；dress 讀各部位索引，以 ART.avR 的預調色層疊用於 hero4、heroActs、heroGather、faces；第五層眼睛沿用髮色索引，鏡子畫面同時繪出背影與鏡中倒影。",
+    "ui.js 房車選單開啟 mirror → mirrorPanel 依 own.story.av[k] 以 ART.avR 疊圖更新鏡中角色；SPIN 順序切換 hero4 的正面、左、背面、右，左右按鈕或滑動改 avDir，鏡面畫面放大並裁切顯示，不再繪出鏡外背影／倒影。",
     "ui.js brawl/故事結果寫旅人狀態 → rewards.js 在 world.yml 的後續工具步驟檢查並發放 won/lost 成就。"
   ],
   "behaviorFamilies": [
@@ -71,7 +71,7 @@
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄；路段與遭遇提供不同結算。",
-    "ui.js AV/dress 與 art.js avR - 主角動畫表及頭像共用外觀選項；髮色、膚色、外套、圍巾分別預調色疊圖，眼睛是第五層並沿用髮色索引。"
+    "ui.js AV/dress 與 art.js avR - 主角動畫表及頭像共用外觀選項；髮色、膚色、外套、圍巾分別預調色疊圖，眼睛是第五層並沿用髮色索引；mirrorPanel 在放大鏡面中以方向序列呈現角色。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "NOTES[日] 是 ui.js 內依現有 traveler.story 欄位即時計算的手帳呈現，不是持久化欄位；新增或改結果時須保持 day 與對應欄位條件相符。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，UI/art 的外觀層以相同部位索引對應，額外第五層眼睛取髮色索引；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，UI/art 的外觀層以相同部位索引對應，額外第五層眼睛取髮色索引；mirrorPanel 的 SPIN 方向順序為正面、左、背面、右，按鈕與滑動共用 avDir；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
   ],
-  "basedOnManifest": "b36fef828052da0989b8b579b33d9c6f425627116bd4f7c8a5bf8c086b9ad0a4"
+  "basedOnManifest": "878cb7bd67526be704171989bfae3b9dc3a8acdebe87e939a96dfbbbb0e97424"
 }
