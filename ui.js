@@ -490,27 +490,27 @@ function mirrorPanel() {
   const gx0 = mx(437), gx1 = mx(630), gy0 = my(212), gy1 = my(850);
   el(.06, .015, .88, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前");
   // 鏡中的自己：照鏡面大小放，腳底在鏡框下緣
-  const row = [2, 0, 1, 3][avDir], hh = Math.min((gy1 - gy0) * .98, .5), ww = hh * H / W, cx = (gx0 + gx1) / 2;
+  const row = [2, 0, 1, 3][avDir], hh = Math.min((gy1 - gy0) * .92, (gx1 - gx0) * 1.05 * W / H), ww = hh * H / W, cx = (gx0 + gx1) / 2; // 整個人收在鏡面裡
   const fr = Math.floor(now * 6.5) % 4;
-  const pv = el(cx - ww / 2, gy1 - hh, ww, hh, `background:url(${ART.hero4}) ${fr * 33.333}% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;filter:brightness(1.04) saturate(.95)`); pv._row = row; avPv = pv;
+  const pv = el(cx - ww / 2, gy1 - hh - .005, ww, hh, `background:url(${ART.hero4}) ${fr * 33.333}% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;filter:brightness(1.04) saturate(.95)`); pv._row = row; avPv = pv;
   dress(pv, "hero4");
   el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 35%,transparent 70%,rgba(255,255,255,.12));z-index:306;pointer-events:none;border-radius:6px");
   button(Math.max(.02, gx0 - .13), (gy0 + gy1) / 2 - .03, .11, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
-  button(Math.min(.87, gx1 + .02), (gy0 + gy1) / 2 - .03, .11, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  button(Math.min(.74, gx1 + .02), (gy0 + gy1) / 2 - .03, .11, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
   // 顏色盤：一塊木板放在地毯上
   const py = .6;
-  el(.03, py, .94, .37, "background:linear-gradient(rgba(74,52,36,.94),rgba(46,32,24,.96));border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 6px 16px rgba(0,0,0,.5)");
+  el(.03, py, .82, .37, "background:linear-gradient(rgba(74,52,36,.94),rgba(46,32,24,.96));border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 6px 16px rgba(0,0,0,.5)");
   AV.forEach((g, k) => {
-    const y = py + .025 + k * .065, n = g.list.length, sw = Math.min(.08, .66 / n);
-    el(.06, y, .16, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
+    const y = py + .025 + k * .065, n = g.list.length, sw = Math.min(.07, .6 / n - .006);
+    el(.06, y, .14, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
     g.list.forEach(([name, col], i) => {
       const on = s.av[k] === i;
-      const b = el(.23 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
+      const b = el(.2 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
       btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
     });
   });
-  button(.06, py + .29, .42, .055, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
-  button(.52, py + .29, .42, .055, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
+  button(.06, py + .29, .37, .055, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
+  button(.45, py + .29, .37, .055, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
