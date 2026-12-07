@@ -2872,6 +2872,8 @@ function debugUI() {
     ["🧟 給一隻活捉（綁上車尾）", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); toast("牠被綁上車尾，盯著那塊肉開始跑！"); }],
     ["✅ 車尾汽油好了", () => { if (s.machine === 1 || s.caught) { s.caught = 0; s.machine = 2; } }],
     ["🧟 屍群重新出現", () => { s.rammed = 0; }],
+    ["🚚 直接看遷徙動畫（開往下一張地圖）", () => { sub = ""; migStart(nextRegion(s)); }],
+    ["📜 本站主線＋搜刮完成（晚上隊友提議上路）", () => { s.chap |= 1; s.swept |= 224; }],
     ["🗺 地點今天重置", () => { s.visited = 0; }],
     ["🪵 木材 +10", () => { s.items[0] += 10; }],
     ["🎟 招募券 +3", () => { s.tickets += 3; }],
