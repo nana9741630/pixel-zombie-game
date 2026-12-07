@@ -841,9 +841,9 @@ const DOCK = [
   ["book", 2, "手帳", () => {
     const s = own.story, [d, g] = qList(s), ready = [...d, ...g].filter((x) => x.ok).length, dd = d.filter((x) => x.got).length;
     return [["📋", `任務懸賞板 ${dd}/${d.length}${ready ? " ❗" : ""}`, ready ? `${ready} 個可以領獎` : "每日任務、長期目標", () => { sub = "quests"; }],
-      ["📖", "旅行手帳", "今天的情報", () => { sub = "diary"; }],
+      ["📖", `旅行手帳${stationReady(s) ? " ❗" : ""}`, stationReady(s) ? "可以拔營出發了" : "本站進度、今天的情報", () => { sub = "diary"; }],
       ["🧺", "據點管理", "招募與編隊", () => { const n = STEPS[s.step]; if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
-      ["✉", "無署名手札", "夾在舊地圖裡的散頁", () => toast(s.day >= 4 ? "「別去那間藥局。」字跡又深了一點。" : "夾在舊地圖裡的散頁，字跡未乾，落款空白。")]];
+      ];
   }, () => { const [d, g] = qList(own.story); return [...d, ...g].some((x) => x.ok); }],
   ["home", 3, "房車", () => {
     const s = own.story, n = STEPS[s.step];
@@ -1503,7 +1503,7 @@ let dPage = 0, dDir = 0, dDay = -1;
 function diary() {
   const s = own.story;
   if (dDay !== s.day) { dDay = s.day; dPage = 0; dDir = 0; }
-  const cards = DIARY[Math.min(5, s.day)](s), n = cards.length;
+  const cards = [stationCard(s), ...DIARY[Math.min(5, s.day)](s), ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「別去那間藥局。」字跡又深了一點，落款空白。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
   dPage = Math.max(0, Math.min(n - 1, dPage));
   const turn = (d) => { const p = dPage + d; if (p < 0 || p >= n) { sfx("soft-error-buzz", .25); return; } dPage = p; dDir = d; sfx("soft-paper-page-turn", .7); haptic("soft"); dirty = true; };
   const SER = `"Noto Serif TC","Songti TC","PMingLiU",serif`;
@@ -1519,11 +1519,11 @@ function diary() {
   for (let k = 0; k < 9; k++) el(.062, .175 + k * .078, .055, .024, "z-index:332;pointer-events:none;border-radius:12px;border:3px solid #b9b2a4;border-left-color:#7d776c;border-bottom-color:#8d877b;background:transparent;box-shadow:1px 2px 2px rgba(0,0,0,.35)");
   // 紅色邊線
   el(.165, .135, .004, .745, "z-index:311;pointer-events:none;background:rgba(200,80,80,.45)");
-  const [c, col, t, d] = cards[dPage];
+  const [c, col, t, d, stampTx] = cards[dPage];
   el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
-  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, `今日情報 ${dPage + 1}／${n}`);
+  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? `本站進度・${REGIONS[s.region].name}` : `今日情報 ${dPage}／${n - 1}`);
   // 印章
-  el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, `可信 ${c}`);
+  el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
   el(.19, .34, .6, .12, `z-index:312;pointer-events:none;font:900 ${fs(1.45)} ${SER};color:#3b2516;line-height:1.35`, t);
   el(.19, .47, .6, .25, `z-index:312;pointer-events:none;font:500 ${fs(.98)} ${SER};color:#5b4330;line-height:${px(H * .034)}`, d);
   // 頁角捲起
@@ -1535,6 +1535,8 @@ function diary() {
   for (let k = 0; k < n; k++) el(.4525 - (n - 1) * .025 + k * .05 - .009, .842, .018, .018 * W / H, `z-index:321;pointer-events:none;border-radius:50%;background:${k === dPage ? "#8a5a32" : "rgba(138,90,50,.3)"}`);
   if (dPage < n - 1) el(.19, .805, .5, .03, `z-index:321;pointer-events:none;font:600 ${fs(.62)} ${SER};color:#a88a66`, "點右半頁翻下一頁 ▸");
   button(.72, .125, .11, .05, "✕", () => { sub = ""; dirty = true; }, "main", 340, 1);
+  if (dPage === 0 && stationReady(s)) button(.12, .925, .66, .06, `🚚 拔營，開往${REGIONS[nextRegion(s)].name} ▸`, () => { sub = ""; migStart(nextRegion(s)); }, "hot", 340, 1);
+  else if (dPage === 0 && !migReady(s)) el(.19, .76, .6, .04, `z-index:321;pointer-events:none;font:700 ${fs(.62)} ${SER};color:#b8432c`, "還差一點，等這站的事做完再走。");
   if (STEPS[s.step] === "camper") button(.12, .925, .66, .06, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 340, 1);
   if (STEPS[s.step] === "morning") button(.12, .925, .66, .06, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 340, 1);
   dDir = 0;
@@ -1645,6 +1647,26 @@ function zombieAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(
 
 function rescueDue(s) { if (s.day !== 3 && s.day !== 5) return 0; const missing = [1, 2, 3].filter((c) => !s.cards[c - 1]); if (missing.length === 0 || missing.length < (s.day === 3 ? 2 : 1)) return 0; return missing[0]; }
 const mainName = (s) => CARDS[s.pick - 1].name;
+// 一站一章（創作者：主線劇情走完、這個地方搜刮完，不論結果如何都要到下一張地圖）。進度寫在旅行手帳第一頁
+const SWEEP = [5, 6, 7]; // 要搜刮的地點：林間補給點、廢棄雜貨店、公路廢車（PLACES 序號）
+const nextRegion = (s) => (s.region + 1) % REGIONS.length;
+const storyDone = (s) => s.region === 0 ? ((s.chap & 1) !== 0 || (s.day >= 5 && STEPS[s.step] === "evening")) : true; // 金黃草原的主線還沒寫
+const sweptN = (s) => SWEEP.filter((i) => (s.swept >> i) & 1).length;
+const migReady = (s) => storyDone(s) && sweptN(s) >= SWEEP.length;
+function stationReady(s) { return migReady(s); }
+function stationCard(s) {
+  const food = s.items[3] + s.items[5] + s.items[6], crew = 1 + [0, 1, 2].filter((c) => s.cards[c]).length;
+  const tick = (ok) => ok ? "☑" : "☐";
+  const lines = [
+    `${tick(storyDone(s))} 主線：${s.region === 0 ? (storyDone(s) ? "五個夜晚都守住了" : `守到第 5 夜（今天第 ${s.day} 日）`) : "這裡的故事還沒開始"}`,
+    `${tick(sweptN(s) >= SWEEP.length)} 搜刮：${SWEEP.map((i) => ((s.swept >> i) & 1 ? "✓" : "・") + PLACES[i].name).join("　")}`,
+    `　帶走：燃油 ${s.fuel} 格／路上要 2 格`,
+    `　　　　食物 ${food} 份／車隊 ${crew} 人`,
+    "不管帶走多少，做完就得走。少了油或食物，路上會吃苦頭。",
+  ].join("\n");
+  const ok = migReady(s);
+  return ["", ok ? "#5b7a4a" : "#b8862c", ok ? `${REGIONS[s.region].name}：可以拔營了` : `${REGIONS[s.region].name}：還不能走`, lines, ok ? "拔營" : "本站"];
+}
 const DIARY = {
   1: () => [["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"], ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"]],
   2: () => [["高", "#b8432c", "今晚仍需留意防線", "數量比昨晚多。木材可以加固防線。"], ["中", "#b8862c", "車尾的吊肉桿裝好了", "活捉一隻感染者綁在車尾，牠追著肉跑就能幫你產汽油。"], ["低", "#5b7a4a", "第 3 日・超市被洗劫", "明天雜貨店的罐頭會被搬空。另一個人也會出事。"]],
@@ -1847,7 +1869,9 @@ const SCENE = {
     el(.08, .1, .84, .44, "background:rgba(241,226,194,.96);border:4px solid #6b4423;border-radius:16px;z-index:10");
     el(.1, .13, .8, .06, `font:900 ${fs(1.3)} sans-serif;color:#4a2f1c;text-align:center;z-index:11`, "第二章・共同生活　完");
     const owned = CARDS.filter((c, i) => s.cards[i] > 0).map((c, i) => c.name).join("、");
-    el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `守住了五個夜晚。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n第三章（第 6～10 日）待續……`);
+    el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `守住了五個夜晚。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n把這裡剩下的地方搜刮完，車隊就要上路了。`);
+    if (!(s.chap & 1)) { s.chap |= 1; }
+    button(.15, .62, .7, .065, migReady(s) ? `🚚 拔營，開往${REGIONS[nextRegion(s)].name} ▸` : `搜刮還差 ${SWEEP.length - sweptN(s)} 處，去收尾再走 ▸`, () => { if (migReady(s)) { s.step = I("morning"); s.day = Math.min(10, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; migStart(nextRegion(s)); } else { s.step = I("morning"); s.day = Math.min(10, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; go("dayhub"); } dirty = true; }, "hot", 420, 1);
     button(.25, .47, .5, .055, "從序章重新開始", () => { s.step = I("day2"); dirty = true; }, "ghost", 420, .85);
   },
   report() {
@@ -2280,7 +2304,7 @@ function placeScene() {
     const site = SITES[p.site];
     bg(ART[site.art]); hud(`${p.name}：搜刮一次`);
     if (done) { dialog(p.name, null, "這裡今天已經翻過了，明天再來。", [...(p.site === 0 && !(s.played & 4) ? [["🃏 翻後面的櫃子", () => startMini("flip")]] : []), ["◂ 回地圖", back]]); return; }
-    dialog(p.name, null, `${site.text}\n搜刮要 ${site.minutes} 分鐘、體力 ${site.energy}（你有 ${s.energy}）。`, [["開始搜刮", () => { if (s.energy < site.energy) { toast("體力不夠，先回房車煮湯或休息"); return; } s.visited |= bit; scav(s, p.site); sfx("rummaging-through-wooden-crate", .8); go("loot"); }], ["◂ 回地圖", back]]);
+    dialog(p.name, null, `${site.text}\n搜刮要 ${site.minutes} 分鐘、體力 ${site.energy}（你有 ${s.energy}）。`, [["開始搜刮", () => { if (s.energy < site.energy) { toast("體力不夠，先回房車煮湯或休息"); return; } s.visited |= bit; s.swept |= bit; scav(s, p.site); sfx("rummaging-through-wooden-crate", .8); go("loot"); }], ["◂ 回地圖", back]]);
     return;
   }
   crop(p, "filter:saturate(1.05)");
@@ -2835,7 +2859,13 @@ function migStart(dest) {
   const black = { style: `position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1410;z-index:40;opacity:0;pointer-events:none;animation:bk 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes bk{0%{opacity:0}40%{opacity:1}60%{opacity:1}100%{opacity:0}}` };
   const mid = { style: `position:absolute;left:0;top:44%;width:100%;text-align:center;color:#f0d8a8;font:800 ${px(Math.min(18, cw * .045))} sans-serif;z-index:45;opacity:0;animation:md 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes md{0%,25%{opacity:0}45%,60%{opacity:1}100%{opacity:0}}`, text: `沿著公路開了一整天……` };
   const skip = { style: `position:absolute;right:calc(env(safe-area-inset-right) + 64px);bottom:5%;padding:8px 16px;border-radius:12px;background:rgba(40,28,20,.75);border:2px solid #c9a46a;color:#f6ead2;font:800 ${px(15)} sans-serif;z-index:60`, text: "跳過 ▸", press: {} };
-  const kids = [sa, sb, black, mid, card(`🚐 拔營出發`, `車隊離開${REGIONS[from].name}${n > 1 ? `，${n - 1} 台隊友房車跟在後面` : ""}`, A.at, 3.4), card(`抵達${REGIONS[to].name}`, REGIONS[to].sub, B.at + 2.8, 3.4)];
+  // 路上的代價（我的數字）：油 2 格、每人 1 份食物（湯 > 罐頭 > 蘿蔔）；不夠也照走，扣體力
+  let toll = []; const crew = n;
+  if (s.fuel >= 2) { s.fuel -= 2; toll.push("燒掉燃油 2 格"); } else { s.fuel = 0; s.energy = Math.max(5, s.energy - 25); toll.push("油不夠，下車推了一段 ⚡-25"); }
+  let ate = 0; for (const it of [5, 6, 3]) while (ate < crew && s.items[it] > 0) { s.items[it] -= 1; ate++; }
+  if (ate < crew) { s.energy = Math.max(5, s.energy - 10 * (crew - ate)); toll.push(`少了 ${crew - ate} 份食物，大家餓著肚子 ⚡-${10 * (crew - ate)}`); } else toll.push(`吃掉 ${ate} 份食物`);
+  s.swept = 0;
+  const kids = [sa, sb, black, mid, card(`🚐 拔營出發`, `車隊離開${REGIONS[from].name}${n > 1 ? `，${n - 1} 台隊友房車跟在後面` : ""}`, A.at, 3.4), card(`抵達${REGIONS[to].name}`, `${REGIONS[to].sub}\n${toll.join('・')}`, B.at + 2.8, 3.4)];
   const root = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};overflow:hidden;z-index:2000;background:#1b1410`, children: kids });
   skip.style = skip.style.replace("position:absolute;", "position:absolute;z-index:2001;");
   mig = { root, t: now, end: END, skip: spawn(skip) };
