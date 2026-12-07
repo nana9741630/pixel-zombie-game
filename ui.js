@@ -1503,7 +1503,7 @@ let dPage = 0, dDir = 0, dDay = -1;
 function diary() {
   const s = own.story;
   if (dDay !== s.day) { dDay = s.day; dPage = 0; dDir = 0; }
-  const cards = [stationCard(s), ...DIARY[Math.min(5, s.day)](s), ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「別去那間藥局。」字跡又深了一點，落款空白。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
+  const cards = [stationCard(s), ["", "#2c4a7a", "今日情報", "", "", true], ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「別去那間藥局。」字跡又深了一點，落款空白。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
   dPage = Math.max(0, Math.min(n - 1, dPage));
   const turn = (d) => { const p = dPage + d; if (p < 0 || p >= n) { sfx("soft-error-buzz", .25); return; } dPage = p; dDir = d; sfx("soft-paper-page-turn", .7); haptic("soft"); dirty = true; };
   const SER = `"Noto Serif TC","Songti TC","PMingLiU",serif`;
@@ -1521,10 +1521,11 @@ function diary() {
   el(.165, .135, .004, .745, "z-index:311;pointer-events:none;background:rgba(200,80,80,.45)");
   const [c, col, t, d, stampTx] = cards[dPage];
   el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
-  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : `今日情報 ${dPage}／${n - 1}`);
+  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : cards[dPage][5] ? "今日情報" : "夾在頁間");
   // 印章
-  if (dPage) el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
-  if (dPage === 0) {
+  if (dPage && !cards[dPage][5]) el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
+  if (cards[dPage][5]) intelPage(s, SER);
+  else if (dPage === 0) {
     el(.19, .25, .5, .05, `z-index:312;pointer-events:none;font:900 ${fs(1.15)} ${SER};color:#3b2516`, t);
     el(.19, .305, .6, .5, `z-index:312;pointer-events:none;font:500 ${fs(.8)} ${SER};color:#5b4330;white-space:pre-line;line-height:${px(H * .034)}`, d);
   } else {
@@ -1543,6 +1544,27 @@ function diary() {
   if (STEPS[s.step] === "camper") button(.12, .925, .66, .06, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 340, 1);
   if (STEPS[s.step] === "morning") button(.12, .925, .66, .06, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 340, 1);
   dDir = 0;
+}
+// 今日情報一頁收完（創作者：不要分那麼多頁，過去的情報和今天記的用不同顏色）：今天的用深藍墨水，之前幾天的用褪色鉛筆
+function intelPage(s, SER) {
+  const lh = H * .034, today = DIARY[Math.min(5, s.day)](s);
+  const ink = "#1f3a6b", pencil = "#a8977c";
+  el(.19, .245, .6, .034, `z-index:312;pointer-events:none;font:900 ${fs(.72)} ${SER};color:${ink};letter-spacing:1px`, `✒ 今天記下的・第 ${s.day} 日`);
+  let y = .245 + .036;
+  today.forEach(([c, col, t, d]) => {
+    el(.19, y + .006, .016, .016 * W / H, `z-index:312;pointer-events:none;border-radius:50%;background:${col}`);
+    el(.215, y, .575, .034, `z-index:312;pointer-events:none;font:900 ${fs(.86)} ${SER};color:${ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, t);
+    el(.215, y + .032, .575, .068, `z-index:312;pointer-events:none;font:500 ${fs(.7)} ${SER};color:#2f4a78;line-height:${px(lh)};overflow:hidden`, d);
+    y += .104;
+  });
+  const past = [];
+  for (let d = Math.min(5, s.day - 1); d >= 1; d--) DIARY[d](s).forEach(([, , t]) => past.push(`第 ${d} 日・${t}`));
+  if (!past.length) return;
+  y += .008;
+  el(.19, y, .6, .002, `z-index:312;pointer-events:none;border-top:2px dashed ${pencil}`);
+  el(.19, y + .008, .6, .034, `z-index:312;pointer-events:none;font:800 ${fs(.68)} ${SER};color:${pencil};letter-spacing:1px`, "✎ 之前的情報");
+  const room = Math.max(0, Math.floor((.79 - (y + .044)) / .03));
+  el(.19, y + .044, .6, room * .03, `z-index:312;pointer-events:none;font:500 ${fs(.64)} ${SER};color:${pencil};line-height:${px(H * .03)};white-space:pre-line;overflow:hidden;font-style:italic`, past.slice(0, room).join("\n"));
 }
 function bag() {
   const s = own.story; overlay("背包");
