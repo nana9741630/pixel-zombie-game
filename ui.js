@@ -2829,10 +2829,10 @@ function migStart() {
   const black = { style: `position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1410;z-index:40;opacity:0;pointer-events:none;animation:bk 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes bk{0%{opacity:0}40%{opacity:1}60%{opacity:1}100%{opacity:0}}` };
   const mid = { style: `position:absolute;left:0;top:44%;width:100%;text-align:center;color:#f0d8a8;font:800 ${px(Math.min(18, cw * .045))} sans-serif;z-index:45;opacity:0;animation:md 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes md{0%,25%{opacity:0}45%,60%{opacity:1}100%{opacity:0}}`, text: `沿著公路開了一整天……` };
   const skip = { style: `position:absolute;right:calc(env(safe-area-inset-right) + 64px);bottom:5%;padding:8px 16px;border-radius:12px;background:rgba(40,28,20,.75);border:2px solid #c9a46a;color:#f6ead2;font:800 ${px(15)} sans-serif;z-index:60`, text: "跳過 ▸", press: {} };
-  const kids = [sa, sb, black, mid, card(`🚐 拔營出發`, `車隊離開${REGIONS[from]}${n > 1 ? `，${n - 1} 台隊友房車跟在後面` : ""}`, A.at, 3.4), card(`抵達${REGIONS[to]}`, to ? "土地是金黃色的，新的營地" : "又回到紅土松林", B.at + 2.8, 3.4), skip];
+  const kids = [sa, sb, black, mid, card(`🚐 拔營出發`, `車隊離開${REGIONS[from]}${n > 1 ? `，${n - 1} 台隊友房車跟在後面` : ""}`, A.at, 3.4), card(`抵達${REGIONS[to]}`, to ? "土地是金黃色的，新的營地" : "又回到紅土松林", B.at + 2.8, 3.4)];
   const root = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};overflow:hidden;z-index:2000;background:#1b1410`, children: kids });
-  mig = { root, t: now, end: END, skip: null };
-  for (const c of root.children || []) if (c.press) mig.skip = c;
+  skip.style = skip.style.replace("position:absolute;", "position:absolute;z-index:2001;");
+  mig = { root, t: now, end: END, skip: spawn(skip) };
   s.region = to; sub = ""; dockOpen = "";
   sfx("camper-van-engine-start-and-driving-away-on-road", .8);
   setTimeout(() => sfx("rv-convoy-tires-on-gravel-slowing-to-stop-brakes", .7), (B.at + 2.6) * 1000);
@@ -2842,7 +2842,7 @@ function migStart() {
 function migTick() {
   if (!mig) return;
   const skipped = mig.skip && mig.skip.press && mig.skip.press.pressed;
-  if (now - mig.t > mig.end || skipped) { if (mig.root.style !== undefined) destroy(mig.root); mig = null; dirty = true; toast(`車隊停好了・${REGIONS[own.story.region]}`); }
+  if (now - mig.t > mig.end || skipped) { if (mig.root.style !== undefined) destroy(mig.root); if (mig.skip.style !== undefined) destroy(mig.skip); mig = null; dirty = true; toast(`車隊停好了・${REGIONS[own.story.region]}`); }
 }
 
 export function step(dt) {
