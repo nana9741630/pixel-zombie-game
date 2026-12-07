@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 379,
-  "updatedAt": "2026-12-07T10:38:15.110Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜；松林與金黃草原共用營地及遷徙呈現。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材。",
+  "basedOnSpecVersion": 382,
+  "updatedAt": "2026-12-07T11:26:44.886Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜；旅行手帳統一呈現每日情報與本站遷徙進度。松林與金黃草原共用營地及遷徙呈現，ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -42,11 +42,11 @@
     "story.js - traveler.story schema：每位玩家的劇情、資源、旅行、戰鬥、同伴、農作與每日狀態；region 記錄目前區域，here/visited 記地點及拜訪狀態。",
     "story.js - furn:u8[10]、furnOn:bool 保存家具位置與狀態；decoOwn:u8、deco:u8[8] 保存商城擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級、好感道具及車廂外觀。",
     "story.js - campDay、campN:u8[4]、lootGot 保存營地日期、四個採集點今日次數及拾取位元；zUnlock、zSt:u8[4]、zAt:u32[4]、zBorn:u32[4] 保存喪屍勞動狀態。",
+    "story.js - swept:u8 記錄本站已搜刮的 PLACES 位元（遷徙時清零）；chap:u8 記錄完成的地圖主線章節位元。",
     "story.js - land:u8[6]、landCrop:u8[6]、landAt:u32[6] 是已移除開墾玩法留下的舊進度欄位，現 ui.js 不再使用。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商城、家具與 region，並繪製介面和場景。",
-    "ui.js - STATIONS 定義四台機器的站位、槽位、職務、動作與工作素材對應；另定義 GATHER/ZWORK、LOOT、MATE_RV、HOMESTEAD。",
-    "ui.js - CAM、F/Finv、floorXY 與 OUT 映射房車／外景座標；MAP 限定外景範圍，CAM 控制鏡頭，PAN 保存拖看位置；winHide 是裝置本地車尾窗狀態。"
+    "ui.js - STATIONS 定義四台機器的站位、槽位、職務、動作與工作素材對應；另定義 GATHER/ZWORK、LOOT、MATE_RV、HOMESTEAD；CAM/F/Finv/floorXY/OUT 映射房車與外景，MAP/PAN/CAM 控制外景及鏡頭，winHide 是本地車尾窗狀態。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -54,13 +54,13 @@
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
     "ui.js 匯入 art.js ART → 繪製房車家具、營地、同伴、採集點、地圖、戰鬥與小遊戲；營地地圖以 bigMap 或 bigMap2 的 4×4 列優先分塊繪製。",
     "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態；PLACES[3] 不作獨立地圖節點。",
-    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙項目依 REGIONS 產生其他區域目的地按鈕並呼叫 migStart(i)。",
-    "遷徙入口讀 story.region、story.cards → ui.js 以 REGIONS 的 mini/sub/dust 與 ART.vanDriveUp、隊友房車 *Up 素材播放朝右上行駛的車隊動畫；migStart(dest) 寫入目的地 region。",
+    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙目的地按鈕呼叫 migStart(i)。",
+    "ui.js diary 用 stationCard 讀 story.region、chap、swept、fuel、items、cards → 顯示本站主線／三處搜刮／車隊補給；stationReady/migReady 決定是否可拔營。",
+    "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且主線完成時 migReady 開放遷徙；story.js PLACES 名稱用於手帳清單。",
+    "ui.js chapter2end 設 story.chap 位元並檢查 migReady → 可直接 migStart，否則回白天收尾搜刮。",
+    "migStart 讀 story.region、story.cards 組成 ART 車隊遷徙動畫 → 扣燃油 2 格及每位車隊成員 1 份食物；不足時扣 story.energy，並將 story.swept 清零。",
     "營地繪圖讀 story.region → ui.js 選 ART.bigMap 或 ART.bigMap2 的分塊，呈現松林營地或金黃草原。",
-    "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；me.owns 供 LOOKS 判斷，選用時寫 story.look；shopPanel 更新 story.gold、decoOwn、seeds、upg 或 gifts。",
-    "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
-    "ui.js 拉遠營地時讀 pointer → dragS/PAN 移動畫面中心並夾限於大地圖邊界；mapTiles 隨 panTo 移動更新分塊；CAM.z < 3.95 時 campLife 繪製外景。",
-    "STATIONS.slots[j] 與 zSt[i] 決定綁定角色位置；STATIONS.zw[j] 指定 art.js 裁切圖與 zs* 四格動作 → zbTick 播放對應工作動作。"
+    "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；me.owns 供 LOOKS 判斷，選用時寫 story.look；shopPanel 更新 story.gold、decoOwn、seeds、upg 或 gifts。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
@@ -76,10 +76,10 @@
   "migrationNotes": [
     "保持 world.yml tools 順序 [lib/sound, ui, rewards]：ui.js 先寫結果，rewards.js 後檢查。",
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
-    "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用。",
+    "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同槽位鍵對應。",
-    "region 是 traveler.story 的區域索引；切換區域需有對應營地素材；遷徙所用 ART.vanDriveUp 與各隊友房車 *Up 圖需與 ui.js 車隊動畫的方向、位置及命名對齊。"
+    "遷徙門檻由 story.chap 主線位元與 swept 三處搜刮位元共同決定；遷徙扣 2 格油及每車隊成員 1 份食物，不足時扣體力，並清零 swept。",
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同槽位鍵對應。region 是 traveler.story 的區域索引，需與營地素材及遷徙所用 ART 車隊圖對齊。"
   ],
-  "basedOnManifest": "444652f040462146a19758a20051deb0a5744d4cb94d8e56ea144c4878d2acfa"
+  "basedOnManifest": "8ea09cc93bedfca75a9099d1cc2f432d5ba1848c60a7a2cf04e79e11d3025b44"
 }
