@@ -2816,12 +2816,12 @@ function migStart(dest) {
   const camAtX = (fx) => [clampX(cw / 2 - fx * k), clampY(ch * .52 - road(fx) * k)];
   const kf = (name, a, b, steps, f) => { let t = `@keyframes ${name}{`; for (let i = 0; i <= steps; i++) { const [x, y] = f(a + (b - a) * i / steps); t += `${(i / steps * 100).toFixed(2)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)}`; } return t + "}"; };
   const sceneBox = (img, sc, xs, xe, ease, delay, fadeIn) => {
-    const fs0 = xs + GAP * (n - 1) / 2, fe0 = xe + GAP * (n - 1) / 2;
+    const fs0 = xs - GAP * (n - 1) / 2, fe0 = xe - GAP * (n - 1) / 2;
     const kids = team.map((src, i) => {
-      const a = xs + i * GAP, b = xe + i * GAP, nm = `mv${sc}${i}`, dur = sc === "a" ? A.d : B.d;
-      const puffs = [0, 1, 2].map((j) => ({ style: `position:absolute;left:${px(vw * .62)};top:${px(vw * .66)};width:${px(vw * .22)};height:${px(vw * .16)};border-radius:50%;background:radial-gradient(rgba(${REGIONS[sc === "b" ? to : s.region].dust},.85),rgba(190,140,90,.35) 60%,transparent 72%);opacity:0;animation:pf${sc}${i} .9s ${delay + j * .3}s ease-out ${Math.ceil(dur / .9)};@keyframes pf${sc}${i}{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(${px(vw * .55)},${px(-vw * .18)}) scale(2.6)}}` }));
-      return { style: `position:absolute;left:0;top:0;width:${px(vw)};height:${px(vw)};z-index:${10 + (sc === "a" ? n - i : n - i)};animation:${nm} ${dur}s ${delay}s ${ease} both;${kf(nm, a, b, 12, (x) => [x * k - vw / 2, road(x) * k - vw * .86])}`,
-        children: [{ style: `position:absolute;left:0;top:0;width:100%;height:100%;background:url(${src}) center bottom/contain no-repeat;filter:drop-shadow(0 ${px(vw * .05)} ${px(vw * .03)} rgba(0,0,0,.45));transform:scaleX(-1);animation:bb${sc}${i} .22s ${delay}s ease-in-out ${Math.ceil(dur / .22)} alternate;@keyframes bb${sc}${i}{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(${px(-vw * .025)})}}` }, ...puffs] };
+      const a = xs - i * GAP, b = xe - i * GAP, nm = `mv${sc}${i}`, dur = sc === "a" ? A.d : B.d;
+      const puffs = [0, 1, 2].map((j) => ({ style: `position:absolute;left:${px(vw * .16)};top:${px(vw * .66)};width:${px(vw * .22)};height:${px(vw * .16)};border-radius:50%;background:radial-gradient(rgba(${REGIONS[sc === "b" ? to : s.region].dust},.85),rgba(190,140,90,.35) 60%,transparent 72%);opacity:0;animation:pf${sc}${i} .9s ${delay + j * .3}s ease-out ${Math.ceil(dur / .9)};@keyframes pf${sc}${i}{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(${px(-vw * .55)},${px(vw * .18)}) scale(2.6)}}` }));
+      return { style: `position:absolute;left:0;top:0;width:${px(vw)};height:${px(vw)};z-index:${10 + i};animation:${nm} ${dur}s ${delay}s ${ease} both;${kf(nm, a, b, 12, (x) => [x * k - vw / 2, road(x) * k - vw * .86])}`,
+        children: [{ style: `position:absolute;left:0;top:0;width:100%;height:100%;background:url(${src}) center bottom/contain no-repeat;filter:drop-shadow(0 ${px(vw * .05)} ${px(vw * .03)} rgba(0,0,0,.45));transform:none;animation:bb${sc}${i} .22s ${delay}s ease-in-out ${Math.ceil(dur / .22)} alternate;@keyframes bb${sc}${i}{from{transform:translateY(0)}to{transform:translateY(${px(-vw * .025)})}}` }, ...puffs] };
     });
     const cn = `cam${sc}`;
     return { style: `position:absolute;left:0;top:0;width:${px(Wd)};height:${px(Wd)};background:url(${img}) 0 0/100% 100% no-repeat;${fadeIn ? "opacity:0;" : ""}animation:${cn} ${sc === "a" ? A.d : B.d}s ${delay}s ${ease} both${fadeIn ? `,fi${sc} .6s ${delay - .5}s ease-out forwards` : ""};${kf(cn, fs0, fe0, 12, camAtX)}@keyframes fi${sc}{to{opacity:1}}`, children: kids };
@@ -2829,8 +2829,8 @@ function migStart(dest) {
   const from = s.region;
   const imgA = REGIONS[from].mini, imgB = REGIONS[to].mini;
   const lead = 760; // 營地前那段公路
-  const sa = sceneBox(imgA, "a", lead, -280 - GAP * (n - 1), "cubic-bezier(.45,0,.9,.6)", A.at, false);
-  const sb = sceneBox(imgB, "b", 1560, lead, "cubic-bezier(.15,.7,.3,1)", B.at, true);
+  const sa = sceneBox(imgA, "a", lead, 1720 + GAP * (n - 1), "cubic-bezier(.45,0,.9,.6)", A.at, false);
+  const sb = sceneBox(imgB, "b", -280, lead, "cubic-bezier(.15,.7,.3,1)", B.at, true);
   const card = (t, sub, at, len) => ({ style: `position:absolute;left:6%;top:9%;width:88%;padding:10px 8px;box-sizing:border-box;text-align:center;background:rgba(40,27,18,.88);border:2px solid #c9a46a;border-radius:14px;color:#fff3d6;font:900 ${px(Math.min(24, cw * .058))} sans-serif;z-index:50;opacity:0;animation:cd${at * 10 | 0} ${len}s ${at}s ease-in-out both;@keyframes cd${at * 10 | 0}{0%{opacity:0;transform:translateY(-12px)}12%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0}}`, text: t, children: sub ? [{ style: `display:block;margin-top:4px;font:700 ${px(Math.min(15, cw * .036))} sans-serif;color:#f0d8a8`, text: sub }] : [] });
   const black = { style: `position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1410;z-index:40;opacity:0;pointer-events:none;animation:bk 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes bk{0%{opacity:0}40%{opacity:1}60%{opacity:1}100%{opacity:0}}` };
   const mid = { style: `position:absolute;left:0;top:44%;width:100%;text-align:center;color:#f0d8a8;font:800 ${px(Math.min(18, cw * .045))} sans-serif;z-index:45;opacity:0;animation:md 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes md{0%,25%{opacity:0}45%,60%{opacity:1}100%{opacity:0}}`, text: `沿著公路開了一整天……` };
