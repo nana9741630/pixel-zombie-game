@@ -497,7 +497,7 @@ function mirrorPanel() {
     g.list.forEach(([name, col], i) => {
       const on = s.av[k] === i;
       const b = el(.24 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
-      btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); toast(`${g.n}：${name}`); dirty = true; }]);
+      btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
     });
   });
   button(.08, .8, .4, .05, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
