@@ -485,8 +485,7 @@ function mirrorPanel() {
   const s = own.story;
   // 站在房車裡的全身鏡前（創作者：切換到「鏡子前」的背景）；整頁蓋住，點哪裡都不會走路
   const sc = Math.max(W / 1024, H / 1536), ox = (W - 1024 * sc) / 2, oy = (H - 1536 * sc) / 2;
-  const bg = el(0, 0, 1, 1, "background:#2a2016;z-index:300", undefined, true); btns.push([bg, () => {}]);
-  el(ox / W, oy / H, 1024 * sc / W, 1536 * sc / H, `background:url(${ART.mirrorBg}) 0 0/100% 100% no-repeat;z-index:300;pointer-events:none`); // 圖照比例鋪滿，鏡面座標才對得上
+  const bg = el(0, 0, 1, 1, `background:#2a2016 url(${ART.mirrorBg}) ${px(ox)} ${px(oy)}/${px(1024 * sc)} ${px(1536 * sc)} no-repeat;z-index:300`, undefined, true); btns.push([bg, () => {}]); // 圖照比例鋪滿（用像素定位，右邊讓位也不會被壓扁），鏡面座標才對得上
   const mx = (px) => (ox + px * sc) / W, my = (py) => (oy + py * sc) / H;
   const gx0 = mx(437), gx1 = mx(630), gy0 = my(212), gy1 = my(850);
   el(.06, .015, .88, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前");
