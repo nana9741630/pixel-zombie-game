@@ -2808,7 +2808,7 @@ function migStart(dest) {
   if (mig) return;
   const s = own.story, to = dest ?? (s.region ? 0 : 1);
   if (to === s.region || !REGIONS[to]) return;
-  const cw = canvas.width, cw = canvas.width, ch = canvas.height;
+  const cw = canvas.width, ch = canvas.height;
   const Wd = Math.max(cw * 2.6, ch * 1.4), k = Wd / 1440, road = (x) => 951 - .404 * x; // 整張營地縮圖 1440 寬：公路從左下 (0,937) 斜到右上 (1440,355)
   const team = [ART.vanDrive, ...[0, 1, 2].filter((c) => s.cards[c]).map((c) => ART[MATE_RV.find((r) => r.c === c).img])], n = team.length, GAP = 150, vw = 118 * k;
   const A = { at: .4, d: 4.6 }, B = { at: 5.7, d: 4.4 }, END = 11.5;
