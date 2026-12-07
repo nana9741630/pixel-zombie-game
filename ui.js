@@ -78,7 +78,7 @@ function dialog(speaker, who, text, choices) {
   const y = .7;
   el(.03, y, .94, .27, `background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:400`);
   if (who && PORTRAIT[who]) { const pb = el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
-    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3].forEach((k) => { const u = avU("hf", k, own.story.av[k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
+    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3, 4].forEach((k) => { const u = avU("hf", k, own.story.av[k === 4 ? 0 : k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
   el(who ? .27 : .06, y - .035, .6, .04, `font:800 ${fs(.95)} sans-serif;color:#ffd99a;text-shadow:0 2px 4px #000;z-index:402`, speaker);
   const tb = el(.07, y + .025, .86, .14, `font:500 ${fs(1)} sans-serif;line-height:1.55;color:#f6ead2;z-index:402;white-space:pre-wrap`, "");
   types.push({ b: tb, full: text, t: 0 });
@@ -468,12 +468,12 @@ const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return 
 function dress(b, sheet) {
   if (!own || b.style === undefined) return;
   const s = own.story, st = b.style || "";
-  if (!b._ov) b._ov = [0, 1, 2, 3].map(() => el(0, 0, 0, 0, "display:none"));
+  if (!b._ov) b._ov = [0, 1, 2, 3, 4].map(() => el(0, 0, 0, 0, "display:none"));
   const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
   const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
-  for (let k = 0; k < 4; k++) {
-    const o = b._ov[k]; if (o.style === undefined) continue;
-    const u = avU(sheet, k, s.av[k]);
+  for (let k = 0; k < 5; k++) {
+    const o = b._ov[k]; if (!o || o.style === undefined) continue;
+    const u = avU(sheet, k, s.av[k === 4 ? 0 : k]); // 第 5 層是眼睛，跟著髮色（創作者：髮色跟眼睛會同步）
     if (!u || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
     o._off = 0;
     let ns = st.replace(/url\([^)]*\)/, `url(${u})`).replace(/filter:[^;]*;?/g, "").replace(/z-index:\d+/, `z-index:${z}`);
@@ -481,36 +481,46 @@ function dress(b, sheet) {
   }
 }
 let avDir = 0, avPv = null;
+// 照鏡子（創作者：照鏡子很難嗎）：自己背對畫面站在地毯上，鏡子裡是正面的倒影；◀ ▶ 轉身，倒影跟著轉。站著不走路，只輕輕呼吸
+const AVROW = [1, 2, 0, 3]; // 自己：背面、左、正面、右（hero4 列：0 正面 1 背面 2 左 3 右）
+const AVREF = [0, 2, 1, 3]; // 鏡中：前後對調，側面同方向
 function mirrorPanel() {
-  const s = own.story;
-  // 站在房車裡的全身鏡前（創作者：切換到「鏡子前」的背景）；整頁蓋住，點哪裡都不會走路
-  const sc = Math.max(W / 1024, H / 1536), ox = (W - 1024 * sc) / 2, oy = (H - 1536 * sc) / 2;
-  const bg = el(0, 0, 1, 1, `background:#2a2016 url(${ART.mirrorBg}) ${px(ox)} ${px(oy)}/${px(1024 * sc)} ${px(1536 * sc)} no-repeat;z-index:300`, undefined, true); btns.push([bg, () => {}]); // 圖照比例鋪滿（用像素定位，右邊讓位也不會被壓扁），鏡面座標才對得上
-  const mx = (px) => (ox + px * sc) / W, my = (py) => (oy + py * sc) / H;
-  const gx0 = mx(437), gx1 = mx(630), gy0 = my(212), gy1 = my(850);
-  el(.06, .015, .88, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前");
-  // 鏡中的自己：照鏡面大小放，腳底在鏡框下緣
-  const row = [2, 0, 1, 3][avDir], hh = Math.min((gy1 - gy0) * .95, (gx1 - gx0) * 2.1 * W / H), ww = hh * H / W, cx = (gx0 + gx1) / 2; // 整個人收在鏡面裡
-  const fr = Math.floor(now * 6.5) % 4;
-  const pv = el(cx - ww / 2, gy1 - hh - .005, ww, hh, `background:url(${ART.hero4}) ${fr * 33.333}% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;filter:brightness(1.04) saturate(.95)`); pv._row = row; avPv = pv;
-  dress(pv, "hero4");
-  el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 35%,transparent 70%,rgba(255,255,255,.12));z-index:306;pointer-events:none;border-radius:6px");
-  button(Math.max(.02, gx0 - .13), (gy0 + gy1) / 2 - .03, .11, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
-  button(Math.min(.74, gx1 + .02), (gy0 + gy1) / 2 - .03, .11, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
-  // 顏色盤：一塊木板放在地毯上
-  const py = .6;
-  el(.03, py, .82, .37, "background:linear-gradient(rgba(74,52,36,.94),rgba(46,32,24,.96));border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 6px 16px rgba(0,0,0,.5)");
+  const s = own.story, cw = canvas.width, ch = canvas.height;
+  // 整頁鋪滿螢幕（不受舞台寬或右邊工具列限制），後面的房車一點都不露
+  const sc = Math.max(cw / 1024, ch / 1536), ox = (cw - 1024 * sc) / 2, oy = (ch - 1536 * sc) / 2;
+  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:#2a2016 url(${ART.mirrorBg}) ${px(ox)} ${px(oy)}/${px(1024 * sc)} ${px(1536 * sc)} no-repeat;z-index:300;image-rendering:auto`, press: {} });
+  els.push(full); btns.push([full, () => {}]);
+  const mx = (p) => (ox + p * sc - L) / W, my = (p) => (oy + p * sc - T) / H; // 圖上像素 → 舞台比例
+  const gx0 = mx(437), gx1 = mx(630), gy0 = my(212), gy1 = my(850), gcx = (gx0 + gx1) / 2;
+  el(.06, .015, .7, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前");
+  const breath = "transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.012,1.022)}}";
+  // 鏡中的倒影：在鏡面裡、比自己小一點（離得比較遠），蓋一層玻璃反光；正背面左右相反
+  const rr = AVREF[avDir], flip = rr <= 1 ? "scaleX(-1) " : "";
+  const rh = (gy1 - gy0) * .62, rw = rh * H / W;
+  const ref = el(gcx - rw / 2 + .03, gy1 - rh - .02, rw, rh, `background:url(${ART.hero4}) 0% ${rr * 33.333}%/400% 400% no-repeat;z-index:304;pointer-events:none;filter:brightness(.92) saturate(.85) contrast(.95);clip-path:inset(0 0 0 0);transform-origin:50% 100%;transform:${flip}scale(1,1);animation:avrf 2.6s ease-in-out infinite;@keyframes avrf{0%,100%{transform:${flip}scale(1,1)}50%{transform:${flip}scale(1.012,1.022)}}`);
+  dress(ref, "hero4");
+  el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.28),transparent 30%,transparent 65%,rgba(255,255,255,.14) 80%,transparent 90%),rgba(170,200,220,.12);z-index:306;pointer-events:none;border-radius:8px");
+  // 自己：站在地毯上、鏡子前，看得到背影（腳底在色盤上緣）
+  const fr = AVROW[avDir], fh = .36, fw = fh * H / W, feet = .705;
+  const meB = el(gcx - fw / 2 - .1, feet - fh, fw, fh, `background:url(${ART.hero4}) 0% ${fr * 33.333}%/400% 400% no-repeat;z-index:307;pointer-events:none;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45));${breath}`);
+  dress(meB, "hero4"); avPv = null;
+  el(gcx - .22, feet - .02, .3, .03, "border-radius:50%;background:radial-gradient(rgba(0,0,0,.35),transparent 70%);z-index:306;pointer-events:none");
+  button(.03, .5, .12, .065, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
+  button(.7, .5, .12, .065, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
+  // 顏色盤：收在下方，不蓋住人
+  const py = .71;
+  el(.03, py, .82, .28, "background:linear-gradient(rgba(74,52,36,.95),rgba(46,32,24,.97));border:3px solid #c9a46a;border-radius:16px;z-index:310;box-shadow:0 -4px 14px rgba(0,0,0,.45)");
   AV.forEach((g, k) => {
-    const y = py + .025 + k * .065, n = g.list.length, sw = Math.min(.07, .6 / n - .006);
-    el(.06, y, .14, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
+    const y = py + .014 + k * .048, n = g.list.length, sw = Math.min(.068, .6 / n - .006);
+    el(.06, y, .14, sw * W / H, `display:flex;align-items:center;font:800 ${fs(.78)} sans-serif;color:#f6ead2;z-index:311`, k === 0 ? "髮色👁" : g.n);
     g.list.forEach(([name, col], i) => {
       const on = s.av[k] === i;
-      const b = el(.2 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
+      const b = el(.2 + i * (sw + .006), y, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:312;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
       btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
     });
   });
-  button(.06, py + .29, .37, .055, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
-  button(.45, py + .29, .37, .055, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
+  button(.06, py + .21, .37, .05, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 313, .8);
+  button(.45, py + .21, .37, .05, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 313, .85);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
