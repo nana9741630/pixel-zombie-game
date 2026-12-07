@@ -1,31 +1,32 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 392,
-  "updatedAt": "2026-12-07T14:02:25.257Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；手帳以逐日筆記對照前世記述與本次結果。",
+  "basedOnSpecVersion": 397,
+  "updatedAt": "2026-12-07T14:21:07.083Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；目前另有金黃草原區域覆寫、老農主線及可選目的地的遷徙流程。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
-    "Map place 2 (PLACES[1]) - 松林村/street；市集與村莊互動。",
-    "Map place 3 (PLACES[2]) - 村東菜園/farm；每日收成與 FARM 作物。",
+    "Map place 2 (PLACES[1]) - 松林村/street；市集與村莊互動，草原區域覆寫為草原農莊及老農主線。",
+    "Map place 3 (PLACES[2]) - 村東菜園/farm；每日收成與 FARM 作物，草原區域使用農莊麥田名稱。",
     "Map place 4 (PLACES[3]) - 居民據點/outpost；保留故事位置／visited 索引，但不作獨立地圖節點；木屋互動在營地地圖。",
-    "Map place 5 (PLACES[4]) - 村外公路/explore；感染者戰鬥及活捉選擇。",
-    "Map place 6 (PLACES[5]) - 林間補給點/woods；依 SITES 搜刮。",
-    "Map place 7 (PLACES[6]) - 廢棄雜貨店/store；搜刮與翻牌小遊戲。",
-    "Map place 8 (PLACES[7]) - 公路廢車/roadside；搜刮及車輛路線互動。"
+    "Map place 5 (PLACES[4]) - 村外公路/explore；感染者戰鬥及活捉選擇，草原區域改稱草原公路。",
+    "Map place 6 (PLACES[5]) - 林間補給點/woods；依 SITES 搜刮，草原區域改為紅穀倉。",
+    "Map place 7 (PLACES[6]) - 廢棄雜貨店/store；搜刮與翻牌小遊戲，草原區域改為路邊加油站。",
+    "Map place 8 (PLACES[7]) - 公路廢車/roadside；搜刮及車輛路線互動，草原區域改為風車屋。"
   ],
   "roots": [
     "world.yml - tools 順序 [lib/sound, ui, rewards]；ui.js 先寫結果，rewards.js 後檢查成就。",
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
     "ui.js - 唯一遊戲工具 step；選自己的 traveler，執行劇情、場景、介面及持久狀態更新。",
     "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
-    "art.js - exports ART，供 ui.js 使用房車、營地、角色、家具與遷徙素材。",
+    "art.js - exports ART，供 ui.js 使用房車、營地、角色、家具、區域地圖與遷徙素材。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
   ],
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
     "art.js - ART 素材供 ui.js 使用；bigMap 是 4×4 列優先營地圖，bigMap2 是金黃草原版；中間 2×2 為舊營地。",
+    "art.js - map/mapGrass 與 siteBarn/siteGas/siteMill；ui.js 用於松林及金黃草原的區域地圖、三個草原搜刮點。",
     "art.js - vanDrive、vanDriveUp、rvPoliceUp、rvChefUp、rvEngUp 與遷徙用營地縮圖；ui.js 匯入並組成車隊動畫。",
     "art.js - vanExt、vanIso、vanShell 等房車素材，以及隊友房車、角色、家具與營地外景素材由 ui.js 組合繪製。",
     "art.js - zsaw、zpump、zline、zcompost 是喪屍工作機器底圖；分離動畫零件及 zw*/zs* 工作角色素材配合工作槽位使用。",
@@ -45,7 +46,7 @@
     "story.js - swept:u8 記錄本站已搜刮的 PLACES 位元（遷徙時清零）；chap:u8 記錄完成的地圖主線章節位元。",
     "story.js - land:u8[6]、landCrop:u8[6]、landAt:u32[6] 是已移除開墾玩法留下的舊進度欄位，現 ui.js 不再使用。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
-    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商城、家具與 region，並繪製介面和場景。",
+    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商城、家具與 region，繪製故事場景及區域地圖；REGION_OVER 覆寫草原的 PLACES/SITES/map，farmerQuest 推進老農章節及 zUnlock。",
     "ui.js - STATIONS 定義四台機器的站位、槽位、職務、動作與工作素材對應；另定義 GATHER/ZWORK、LOOT、MATE_RV、HOMESTEAD；CAM/F/Finv/floorXY/OUT 映射房車與外景，MAP/PAN/CAM 控制外景及鏡頭，winHide 是本地車尾窗狀態。"
   ],
   "flows": [
@@ -53,18 +54,18 @@
     "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；互動推進故事流程。",
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
     "ui.js 匯入 art.js ART → 繪製房車家具、營地、同伴、採集點、地圖、戰鬥與小遊戲；營地地圖以 bigMap 或 bigMap2 的 4×4 列優先分塊繪製。",
-    "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態；PLACES[3] 不作獨立地圖節點。",
+    "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；applyRegion 以 BASE_P/BASE_S 為底套用 story.region 的 REGION_OVER；story.here/visited 記錄所在位置及拜訪狀態，PLACES[3] 不作獨立地圖節點。",
     "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙出門項目僅在 migReady(s) 時出現。",
-    "ui.js diary 的 stationCard 以 story.region、chap、swept、day 和 crew 寫成本站日記；SWEEP_MEM 依 swept 位元為已去地點寫回憶、未去地點寫傳聞。",
+    "ui.js diary 的 stationCard 以 story.region、chap、swept、day 和 crew 寫成本站日記；SWEEP_MEM 依 swept 位元為已去地點寫回憶、未去地點寫傳聞，草原另用 SWEEP_MEM1。",
     "ui.js intelPage 的 NOTES[日] 依 traveler.story 的 dog、pick、helped、won、caught、machine、zSt、cards、items、day 等狀態即時計算逐日筆記：本次改變則紅筆劃掉前世句並寫藍墨新結果，當天未定顯示待續，過去未改標示相同；不另存筆記狀態。",
-    "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立。",
-    "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 選優先同伴（沒有卡牌同伴則小狗店長）提議明早上路；接受呼叫 migGo，再待一天只記錄當日已問。",
-    "migGo 將 story.step 設為 morning、day 加一並重置 visited/played → 呼叫 migStart(nextRegion(s)) 開始車隊遷徙。",
-    "migStart 讀 story.region、story.cards 組成 ART 車隊遷徙動畫 → 扣燃油 2 格及每位車隊成員 1 份食物；不足時扣 story.energy，並將 story.swept 清零。"
+    "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
+    "草原市集互動且尚未完成 chap 時 → farmerQuest 要求活捉或已有 machine → 寫 chap/zUnlock、消耗 caught 或 machine 並給金幣；此章節狀態也供 storyDone 判斷。",
+    "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 選優先同伴（沒有卡牌同伴則小狗店長）提議上路；接受後 migGo 開啟目的地選擇，而非固定前往下一區。",
+    "migPickUI 讓玩家選不同於目前 region 的 REGIONS → migGoTo 換日、重置 visited/played 並呼叫 migStart(to)；遷徙動畫讀 region/cards、扣燃油與隊伍食物、不足時扣 energy，並清 swept。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異。",
-    "story.js SITES/PLACES - 地點共用搜刮與旅行流程；時間、體力、物品及用途不同。",
+    "story.js SITES/PLACES - 地點共用搜刮與旅行流程；ui.js 按 region 覆寫名稱、用途、描述及素材，不同站的物資和用途不同。",
     "story.js KINDS - 夜戰敵人共用波次模擬；血量、速度、傷害、色調與種類不同。",
     "story.js 羈絆資料與 ui.js bondPanel/rvsPanel - 警察、廚師、工程師共用聊天、送禮及邀請流程；喜好、對話與心事不同。",
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
@@ -79,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "NOTES[日] 是 ui.js 內依現有 traveler.story 欄位即時計算的手帳呈現，不是持久化欄位；新增或改結果時須保持 day 與對應欄位條件相符。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同槽位鍵對應。region 是 traveler.story 的區域索引，需與營地素材及遷徙所用 ART 車隊圖對齊。"
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同槽位鍵對應。region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材需對齊；遷徙選取目標不再等同 nextRegion(s)。"
   ],
-  "basedOnManifest": "0aa624f4070b35d1a18a7b4ea97f63102ab4e6ec1d0cde2d36bf061538664b19"
+  "basedOnManifest": "d758bab18fb61f6e6ca171fbe11439ae33bf807a83473dba8e4710eb3f5a76e9"
 }
