@@ -2012,7 +2012,7 @@ const SCENE = {
     const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "第一夜，防線被衝破。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
     show();
   },
-  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); else moveAsk(own.story); },
+  evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); else if (migPick) migPickUI(own.story); else moveAsk(own.story); },
   day2() {
     const s = own.story;
     el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0`);
@@ -3002,6 +3002,7 @@ function migTick() {
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
+  applyRegion(own.story);
   now += dt; fit();
   ringTick();
   const s = own.story;
