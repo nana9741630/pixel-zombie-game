@@ -217,7 +217,7 @@ function campThings(night) {
   });
   // 居民木屋：直接在營地地圖上（創作者：不要另外的居民據點，拜訪、搜刮、守院子都在這張圖點）
   HOMESTEAD.forEach((h, j) => {
-    const [x, y] = OUT(...h.at); if (!vis(x, y)) return;
+    const [x, y] = OUT(...h.at); // 不用 vis：拖過去不會重畫，木屋在畫面外也要先擺好
     if (h.npc !== undefined) {
       const mh = hh * .95, mw = mh * .8 * H / W, f = h.npc;
       elP(x - mw / 2, y - mh, mw, mh, `background:url(${ART.neighbors}) ${f * 33.333}% 0%/400% 200% no-repeat;z-index:${5 + Math.round(y * 100)};pointer-events:none;animation:nb${j} .9s steps(1) infinite;@keyframes nb${j}{0%{background-position:${f * 33.333}% 0%}50%{background-position:${f * 33.333}% 100%}};filter:${dim}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
