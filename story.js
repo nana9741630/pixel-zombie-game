@@ -29,6 +29,8 @@ export const schema = {
   furn: "u8[10]", furnOn: "bool",
   // 商城分類：decoOwn 買了的擺飾（位元）、deco 擺飾位置 [u, v]×4（都 0 用預設）、upg 升級道具數、gifts 好感道具數、look 用中的車廂內裝
   decoOwn: "u8", deco: "u8[8]", upg: "u8[4]", gifts: "u8[3]", look: "u8",
+  // 捏角色（創作者：自己捏角色外觀）：av = [髮色, 膚色, 外套, 圍巾]，0 是原本的樣子
+  av: "u8[4]",
   // 營地外景：campDay 今天的編號、campN 四個採集點今天自己動手幾次、lootGot 今天撿過的小驚喜（位元）
   // 喪屍勞動（後續劇情才開）：zUnlock 開了沒、zSt 採集點綁了感染者、zAt 這批開始的絕對分鐘、zBorn 綁上去的絕對分鐘
   // 樹林開墾（創作者：樹林區花錢開發成田）：land 每塊 0 樹林 1 砍完空地 2 田；landCrop 種了什麼（FARM 序號+1）；landAt 播種的絕對分鐘

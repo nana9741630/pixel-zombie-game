@@ -40,6 +40,13 @@ export const ART = {
   plants: "cdn/value.a1b096bdfb99ad428adf0046b0c3b1138e33a18574bd2f26bae00d6620b64c8f.webp",
   hero: "cdn/value.b5240b49f4f3eafff4e82448c2f3234c19818797accf5b5369ed38e362bc53ee.webp",    // 6 欄 5 列側面走路
   hero4: "cdn/value.6d2f538038fce008e8387aa20b64958e47b7cd577e8a76cdbd1243332bffbf7d.png", // 每格留出腳下空間，背面腳不再被切（創作者：背面腳被裁切）。上一版 b527ac…。主角 4x4（左右側臉眼睛高光：小而柔，照正面畫法；上一版硬白點 37fbc7…；原 b55b5e…；正面背面照原本正面頭像；左右側臉重畫成大眼帶笑。上一版 94bc1c…）：列＝正面／背面／左／右，欄＝走路四格（同一個人、同一套衣服）
+  // 捏角色的染色層（從主角圖挖出來的灰階：頭髮／皮膚／外套／圍巾），疊在原圖上再上色
+  avL: {
+    hero4: ["cdn/value.4507e632947ab3a7b5e4d4c58dde83e4aed89d846b59edb5beb5cdc4aa8147c0.png", "cdn/value.584d13a83cc510586df9272305157d9b9f3f8b520e0e3acc1472139a567c3eef.png", "cdn/value.9a52f8ed6830ebfe320416ee061858c45087ded8f920f27570b0fb8b824eab8a.png", "cdn/value.08b8f4bbd85a2ab0a1bb5462b9c2f9d4cf2c233e5ee7f8b4f183b43f4989c171.png"],
+    heroActs: ["cdn/value.6761c839bee15e0ef75ce12ab47ce433d2989fa0723c94e5e94d1e34ddb3c766.png", "cdn/value.125d17d9934d610ac737ab3ae4059f01f7e1c7d8e7d20cb76a3dc4e064e9b9fd.png", "cdn/value.f832610dfbce775ed24e6660da8bfbf782588e3d89b9ec55751999d56be53c7e.png", "cdn/value.cc96c11544d988d2112b607ccfa0226efdbd1c86985104c39c2be013c7f7d331.png"],
+    heroGather: ["cdn/value.2ba5fa81f2bf67855e6a6a5742532cb50490f51126a0269a6be2cebc96a89a28.png", "cdn/value.cfa1dd81fe39db74db2c4c6141d2fab396d5784753beac16088af3b5063a6c96.png", "cdn/value.5580725af07940e3e8dea44305bd6449e13a3f8832d6a84e218922d76d318d30.png", "cdn/value.94fe269bccd62684bc163209d36c7bfaae1c5e84f5bc4c9de53ad491c703cba9.png"],
+    faces: ["cdn/value.09847234bf48c50d411a6f24d4ab75736dbb715d55a5570a264cb92df95a8b05.png", "cdn/value.ebf212f8f7aa8296c74e32beb39f3cde0a3a7ed788d363718a4c192a4f70e735.png", "", ""],
+  },
   heroActs: "cdn/value.0fed5538ae35773b2022d5c09171bfe4fdeca7bf40c4ed043c9507540615d525.png", // 主角互動 4x3：列＝睡覺蓋被／坐著翻手帳／爐前攪鍋，欄＝四格
   faces: "cdn/value.4603261fafe6458de4517e34d7710e3e2553935e08c8f467b4462ceb2f5aeed7.webp",   // 6 欄 3 列表情
   dog: "cdn/value.a1c1b808e80e1e81e61deed3bf8ebb33e915fe82a398a8312725ed30567f5b48.webp",
