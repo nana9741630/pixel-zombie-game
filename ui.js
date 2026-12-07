@@ -569,7 +569,7 @@ function camper(goal, door, night) {
   camSet(decor); pan = []; panCx = CAM.cx; panCy = CAM.cy; FAR = !decor && CAM.z < 3.95;
   el(0, 0, 1, 1, `background:radial-gradient(circle at 20% 30%,#3c5a2c 0 6%,transparent 7%),radial-gradient(circle at 70% 20%,#34502a 0 7%,transparent 8%),radial-gradient(circle at 45% 60%,#3c5a2c 0 6%,transparent 7%),linear-gradient(#24361c,#3a4e28);background-size:120px 120px,140px 140px,100px 100px,100% 100%;z-index:0;${night ? tint : ""}`); // 地圖外是松林色，往上拉不露空白
   { const tw = MAP.w / 4, sw = tw * CAM.z * VAN.s / OUTV, sh = tw * CAM.z * R * VAN.s / OUTV; mapTiles = []; // 4x4 高清分塊：舊營地在中間，外圍一圈新松林、公路兩頭延伸、居民木屋（創作者：地圖做大、不要擠）；只載入畫面附近的塊
-    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const [ox, oy] = OUT(MAP.x + i * tw, MAP.y + j * tw), base = `z-index:0;${night ? tint : ""}`; elP(ox, oy, sw * 1.002, sh * 1.002, tileStyle(base, ART.bigMap[j * 4 + i], ox, oy, sw, sh)); mapTiles.push([pan[pan.length - 1], base, ART.bigMap[j * 4 + i]]); } }
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const [ox, oy] = OUT(MAP.x + i * tw, MAP.y + j * tw), base = `z-index:0;${night ? tint : ""}`; elP(ox, oy, sw * 1.002, sh * 1.002, tileStyle(base, (own.story.region ? ART.bigMap2 : ART.bigMap)[j * 4 + i], ox, oy, sw, sh)); mapTiles.push([pan[pan.length - 1], base, (own.story.region ? ART.bigMap2 : ART.bigMap)[j * 4 + i]]); } }
   zbs = []; mps = []; gathB = null; taps = [];
   if (CAM.z < 3.95) { campLife(night); gathB = el(0, 0, .1, .1, "display:none"); } // 拉遠才看得到：鄰居營地的人各忙各的（只看不能點）
   { const [bx, by] = P(VAN.x, VAN.y - 300 / 2048 * VAN.s * R), k = 2560 / 2048; elP(bx, by, CAM.z * VAN.s * k, CAM.z * R * VAN.s * k, `background:url(${ART.vanExt}) center/100% 100% no-repeat;z-index:0;${night ? tint : ""}`); } // 車頭、底盤、輪子：跟車廂同一張圖接起來
@@ -829,6 +829,7 @@ const DOCK = [
     const s = own.story, n = STEPS[s.step], ok = n === "dayhub" || n === "prep" || n === "morning";
     return [["🗺", "打開地圖", ok ? "選地點出發、自由駕駛" : n === "evening" ? "夜深了，明天再出門" : "先看看手帳吧", () => { if (!ok) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
       outside ? ["🚐", "回房車", "回車廂裡", () => goIn()] : ["🏕", "下車到營地", "看隊友、採集、撿東西", () => goOut()],
+      ["🚚", "遷徙", `車隊開往${REGIONS[s.region ? 0 : 1]}`, () => migStart()],
       ...(s.day >= MILL.unlockDay ? [["🧟", "車尾", "吊肉跑步機", () => { outside = false; view = 0; act("hatch"); }]] : [])];
   }, () => false],
   ["mates", 1, "夥伴", () => {
@@ -2795,6 +2796,55 @@ function debugUI() {
 
 // ---------- 每一步 ----------
 const LAYOUT = "menu-bag-2"; let seenLayout = 0;
+// ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
+// 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
+const REGIONS = ["松林營地", "金黃草原"];
+let mig = null;
+function migStart() {
+  if (mig) return;
+  const s = own.story, to = s.region ? 0 : 1, cw = canvas.width, ch = canvas.height;
+  const Wd = Math.max(cw * 2.6, ch * 1.4), k = Wd / 1440, road = (x) => 951 - .404 * x; // 整張營地縮圖 1440 寬：公路從左下 (0,937) 斜到右上 (1440,355)
+  const team = [ART.vanDrive, ...[0, 1, 2].filter((c) => s.cards[c]).map((c) => ART[MATE_RV.find((r) => r.c === c).img])], n = team.length, GAP = 150, vw = 118 * k;
+  const A = { at: .4, d: 4.6 }, B = { at: 5.7, d: 4.4 }, END = 11.5;
+  const clampX = (v) => Math.max(cw - Wd, Math.min(0, v)), clampY = (v) => Math.max(ch - Wd, Math.min(0, v));
+  const camAtX = (fx) => [clampX(cw / 2 - fx * k), clampY(ch * .52 - road(fx) * k)];
+  const kf = (name, a, b, steps, f) => { let t = `@keyframes ${name}{`; for (let i = 0; i <= steps; i++) { const [x, y] = f(a + (b - a) * i / steps); t += `${(i / steps * 100).toFixed(2)}%{transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)}`; } return t + "}"; };
+  const sceneBox = (img, sc, xs, xe, ease, delay, fadeIn) => {
+    const fs0 = xs + GAP * (n - 1) / 2, fe0 = xe + GAP * (n - 1) / 2;
+    const kids = team.map((src, i) => {
+      const a = xs + i * GAP, b = xe + i * GAP, nm = `mv${sc}${i}`, dur = sc === "a" ? A.d : B.d;
+      const puffs = [0, 1, 2].map((j) => ({ style: `position:absolute;left:${px(vw * .62)};top:${px(vw * .66)};width:${px(vw * .22)};height:${px(vw * .16)};border-radius:50%;background:radial-gradient(rgba(${to && sc === "b" ? "235,215,160" : "215,160,110"},.85),rgba(190,140,90,.35) 60%,transparent 72%);opacity:0;animation:pf${sc}${i} .9s ${delay + j * .3}s ease-out ${Math.ceil(dur / .9)};@keyframes pf${sc}${i}{0%{opacity:.9;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(${px(vw * .55)},${px(-vw * .18)}) scale(2.6)}}` }));
+      return { style: `position:absolute;left:0;top:0;width:${px(vw)};height:${px(vw)};z-index:${10 + (sc === "a" ? n - i : n - i)};animation:${nm} ${dur}s ${delay}s ${ease} both;${kf(nm, a, b, 12, (x) => [x * k - vw / 2, road(x) * k - vw * .86])}`,
+        children: [{ style: `position:absolute;left:0;top:0;width:100%;height:100%;background:url(${src}) center bottom/contain no-repeat;filter:drop-shadow(0 ${px(vw * .05)} ${px(vw * .03)} rgba(0,0,0,.45));transform:scaleX(-1);animation:bb${sc}${i} .22s ${delay}s ease-in-out ${Math.ceil(dur / .22)} alternate;@keyframes bb${sc}${i}{from{transform:scaleX(-1) translateY(0)}to{transform:scaleX(-1) translateY(${px(-vw * .025)})}}` }, ...puffs] };
+    });
+    const cn = `cam${sc}`;
+    return { style: `position:absolute;left:0;top:0;width:${px(Wd)};height:${px(Wd)};background:url(${img}) 0 0/100% 100% no-repeat;${fadeIn ? "opacity:0;" : ""}animation:${cn} ${sc === "a" ? A.d : B.d}s ${delay}s ${ease} both${fadeIn ? `,fi${sc} .6s ${delay - .5}s ease-out forwards` : ""};${kf(cn, fs0, fe0, 12, camAtX)}@keyframes fi${sc}{to{opacity:1}}`, children: kids };
+  };
+  const from = s.region;
+  const imgA = from ? ART.migMap2 : ART.migMap1, imgB = to ? ART.migMap2 : ART.migMap1;
+  const lead = 760; // 營地前那段公路
+  const sa = sceneBox(imgA, "a", lead, -280 - GAP * (n - 1), "cubic-bezier(.45,0,.9,.6)", A.at, false);
+  const sb = sceneBox(imgB, "b", 1560, lead, "cubic-bezier(.15,.7,.3,1)", B.at, true);
+  const card = (t, sub, at, len) => ({ style: `position:absolute;left:6%;top:9%;width:88%;padding:10px 8px;box-sizing:border-box;text-align:center;background:rgba(40,27,18,.88);border:2px solid #c9a46a;border-radius:14px;color:#fff3d6;font:900 ${px(Math.min(24, cw * .058))} sans-serif;z-index:50;opacity:0;animation:cd${at * 10 | 0} ${len}s ${at}s ease-in-out both;@keyframes cd${at * 10 | 0}{0%{opacity:0;transform:translateY(-12px)}12%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:0}}`, text: t, children: sub ? [{ style: `display:block;margin-top:4px;font:700 ${px(Math.min(15, cw * .036))} sans-serif;color:#f0d8a8`, text: sub }] : [] });
+  const black = { style: `position:absolute;left:0;top:0;width:100%;height:100%;background:#1b1410;z-index:40;opacity:0;pointer-events:none;animation:bk 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes bk{0%{opacity:0}40%{opacity:1}60%{opacity:1}100%{opacity:0}}` };
+  const mid = { style: `position:absolute;left:0;top:44%;width:100%;text-align:center;color:#f0d8a8;font:800 ${px(Math.min(18, cw * .045))} sans-serif;z-index:45;opacity:0;animation:md 1.4s ${A.at + A.d - .5}s ease-in-out both;@keyframes md{0%,25%{opacity:0}45%,60%{opacity:1}100%{opacity:0}}`, text: `沿著公路開了一整天……` };
+  const skip = { style: `position:absolute;right:calc(env(safe-area-inset-right) + 64px);bottom:5%;padding:8px 16px;border-radius:12px;background:rgba(40,28,20,.75);border:2px solid #c9a46a;color:#f6ead2;font:800 ${px(15)} sans-serif;z-index:60`, text: "跳過 ▸", press: {} };
+  const kids = [sa, sb, black, mid, card(`🚐 拔營出發`, `車隊離開${REGIONS[from]}${n > 1 ? `，${n - 1} 台隊友房車跟在後面` : ""}`, A.at, 3.4), card(`抵達${REGIONS[to]}`, to ? "土地是金黃色的，新的營地" : "又回到紅土松林", B.at + 2.8, 3.4), skip];
+  const root = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};overflow:hidden;z-index:2000;background:#1b1410`, children: kids });
+  mig = { root, t: now, end: END, skip: null };
+  for (const c of root.children || []) if (c.press) mig.skip = c;
+  s.region = to; sub = ""; dockOpen = "";
+  sfx("camper-van-engine-start-and-driving-away-on-road", .8);
+  setTimeout(() => sfx("rv-convoy-tires-on-gravel-slowing-to-stop-brakes", .7), (B.at + 2.6) * 1000);
+  setTimeout(() => sfx("friendly-van-horn-double-beep", .5), (B.at + 4.3) * 1000);
+  haptic("heavy");
+}
+function migTick() {
+  if (!mig) return;
+  const skipped = mig.skip && mig.skip.press && mig.skip.press.pressed;
+  if (now - mig.t > mig.end || skipped) { if (mig.root.style !== undefined) destroy(mig.root); mig = null; dirty = true; toast(`車隊停好了・${REGIONS[own.story.region]}`); }
+}
+
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
@@ -2817,6 +2867,7 @@ export function step(dt) {
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
+  migTick();
 }
 
 // ---------- 營火商店：免費禮包每天領（遊戲日），付費禮包用 spoins（Spawn 收款、付給創作者）----------
