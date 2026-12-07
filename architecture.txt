@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 415,
-  "updatedAt": "2026-12-07T16:32:12.920Z",
+  "basedOnSpecVersion": 419,
+  "updatedAt": "2026-12-07T16:37:08.234Z",
   "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；另有金黃草原區域覆寫、遷徙流程，以及在房車鏡前換主角外觀的持久化自訂。",
   "scriptPaths": [],
   "places": [
@@ -25,7 +25,7 @@
   "shared": [
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
-    "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，另有 mirrorBg 與 avR 的分部位重調色圖，供鏡前預覽及主角外觀疊圖。",
+    "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，另有 mirrorBg 與 avR 分部位重調色圖，供鏡前及角色外觀疊圖。avR/h4 的第五層眼睛依髮色選擇素材。",
     "art.js - map/mapGrass 與 siteBarn/siteGas/siteMill；ui.js 用於松林及金黃草原區域地圖、三個草原搜刮點。",
     "art.js - vanDrive、vanDriveUp、rvPoliceUp、rvChefUp、rvEngUp 與營地縮圖；ui.js 組成遷徙車隊動畫。",
     "art.js - vanExt、vanIso、vanShell 等房車素材，以及隊友房車、角色、家具與營地外景素材由 ui.js 組合繪製。",
@@ -53,14 +53,14 @@
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
     "ui.js 讀寫 story.step → 以 story.js STEPS 選場景；互動推進故事流程。",
     "ui.js 匯入 story.js 資料/helper 與 art.js ART → 執行玩法並繪製房車、營地、角色、地圖、戰鬥及小遊戲；營地地圖以 bigMap 或 bigMap2 分塊繪製。",
-    "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；applyRegion 以 BASE_P/BASE_S 套用 story.region 的 REGION_OVER；story.here/visited 記所在位置及拜訪狀態，PLACES[3] 不作獨立地圖節點。",
+    "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；applyRegion 以 story.region 的 REGION_OVER 覆寫 BASE_P/BASE_S；story.here/visited 記所在位置及拜訪狀態，PLACES[3] 不作獨立地圖節點。",
     "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙出門項目僅在 migReady(s) 時出現。",
     "ui.js diary 的 stationCard 以 story.region、chap、swept、day 和 crew 寫成本站日記；SWEEP_MEM 依 swept 位元為已去地點寫回憶、未去地點寫傳聞，草原另用 SWEEP_MEM1。",
     "ui.js intelPage 的 NOTES[日] 依 traveler.story 狀態即時計算逐日筆記：本次改變則劃除前世句並寫新結果，當天未定顯示待續；不另存筆記狀態。",
     "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
     "草原市集互動且尚未完成 chap 時 → farmerQuest 要求活捉或已有 machine → 寫 chap/zUnlock、消耗 caught 或 machine 並給金幣；此章節狀態也供 storyDone 判斷。",
     "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 接受同伴提議後 migGo 開啟目的地選擇；migPickUI 選另一 REGIONS → migGoTo 換日、重置 visited/played 並呼叫 migStart(to)，遷徙動畫扣燃油與隊伍食物並清 swept。",
-    "ui.js 房車選單開啟 mirror → mirrorPanel 寫 own.story.av[k]；dress 讀各部位索引，依 ART.avR 對 hero4、heroActs、heroGather、faces 疊用對應重調色素材，供鏡前預覽、走路／互動／採集及對話頭像。",
+    "ui.js 房車選單開啟 mirror → mirrorPanel 寫 own.story.av[k]；dress 讀各部位索引，以 ART.avR 的預調色層疊用於 hero4、heroActs、heroGather、faces；第五層眼睛沿用髮色索引，鏡子畫面同時繪出背影與鏡中倒影。",
     "ui.js brawl/故事結果寫旅人狀態 → rewards.js 在 world.yml 的後續工具步驟檢查並發放 won/lost 成就。"
   ],
   "behaviorFamilies": [
@@ -71,7 +71,7 @@
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄；路段與遭遇提供不同結算。",
-    "ui.js AV/dress 與 art.js avR - 主角動畫表及頭像共用外觀選項；髮色、膚色、外套、圍巾各自按索引換成對應素材，部位分層而不改眼睛。"
+    "ui.js AV/dress 與 art.js avR - 主角動畫表及頭像共用外觀選項；髮色、膚色、外套、圍巾分別預調色疊圖，眼睛是第五層並沿用髮色索引。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "NOTES[日] 是 ui.js 內依現有 traveler.story 欄位即時計算的手帳呈現，不是持久化欄位；新增或改結果時須保持 day 與對應欄位條件相符。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，ui.js 的 AV 與 art.js avR 各動畫表及 faces 色層需按同一部位鍵對齊；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，UI/art 的外觀層以相同部位索引對應，額外第五層眼睛取髮色索引；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
   ],
-  "basedOnManifest": "ea3eb22eb9f2e28fdf2f6797add75b56a3b8cfdf97734919a829a92158b275b9"
+  "basedOnManifest": "b36fef828052da0989b8b579b33d9c6f425627116bd4f7c8a5bf8c086b9ad0a4"
 }
