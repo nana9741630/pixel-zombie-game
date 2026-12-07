@@ -108,5 +108,9 @@ export const ART = {
   chest1: "cdn/value.aba9ad78c7175aadcc55bbcfde822666d11dc9e430cdef426b41b596e53e09ce.png", // 同一個寶箱打開、透出金光，同框對齊 chest0
   plotClear: "cdn/value.cd451c97cbb14fe45fb608b5f1c8352224eb32079e9a88616361ca6f2f3fd5cd.png", // 開墾：松林砍完的空地，樹樁＋木頭堆（創作者：樹林花錢開墾成田）
   plotField: "cdn/value.1e3c0de2ecadcf55ffcd2acb6295d6e20fd3d9dec040b295958253a5a042e083.png", // 開墾：翻好土、圍籬笆的田
-  map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
+  map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",
+  mapGrass: "cdn/value.939546d14f34e9f4f7881d4c081bd8e28b54ac82008bb21b18567a8b746326b9.png", // 金黃草原的區域地圖（穀倉、加油站、風車屋）
+  siteBarn: "cdn/value.e6cc6e74d61ff0628bba5148e286ad65e8a040c1541e3df21984613ffbd9ca86.png",
+  siteGas: "cdn/value.2730f171fddfffd1350c0374a6a5f8f64fd22cebdfe07c6f4e09859e65b428ef.png",
+  siteMill: "cdn/value.a229ef08546e710fea6fa254548f9d640b5fafda6da150c8fce76266c239be26.png",   // 雛形 region-map/pine-region-chibi
 };

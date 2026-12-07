@@ -1698,14 +1698,57 @@ function zombieAt(b, x, y, h, f, extra = "") { const w = h * .744 * H / W; move(
 function rescueDue(s) { if (s.day !== 3 && s.day !== 5) return 0; const missing = [1, 2, 3].filter((c) => !s.cards[c - 1]); if (missing.length === 0 || missing.length < (s.day === 3 ? 2 : 1)) return 0; return missing[0]; }
 const mainName = (s) => CARDS[s.pick - 1].name;
 // 一站一章（創作者：主線劇情走完、這個地方搜刮完，不論結果如何都要到下一張地圖）。進度寫在旅行手帳第一頁
+// 每張地圖自己的地點名字、搜刮點與區域地圖（創作者：每站有自己的主線和搜刮）。PLACES／SITES 依 story.region 換上這站的
+const BASE_P = PLACES.map((p) => ({ ...p })), BASE_S = SITES.map((x) => ({ ...x })), MAP0 = ART.map;
+const REGION_OVER = {
+  1: { map: ART.mapGrass,
+    places: { 0: { desc: "草原上的空地，風把車篷吹得鼓鼓的。" }, 1: { name: "草原農莊", purpose: "老農・推磨・市集", desc: "石磨轉個不停，老農坐在磨坊邊抽菸。" }, 2: { name: "農莊麥田", desc: "麥子高到腰，田邊種著蘿蔔。" }, 4: { name: "草原公路", desc: "筆直的公路穿過麥浪，感染者在路肩晃。" },
+      5: { name: "紅穀倉", purpose: "木材・布料", desc: "褪色的紅穀倉，門口堆著乾草。" }, 6: { name: "路邊加油站", purpose: "燃油・金屬", desc: "只剩一支油槍的加油站，招牌褪成白色。" }, 7: { name: "風車屋", purpose: "食物・種子", desc: "破掉的風車葉還在慢慢轉。" } },
+    sites: { 2: { name: "紅穀倉", art: "siteBarn", text: "乾草堆後面蓋著帆布的舊拖拉機，木箱和麻袋都還沒人翻過。" }, 0: { name: "路邊加油站", art: "siteGas", text: "油槍還滴得出幾滴，櫃台後面堆著機油罐。", sure: [[1, 2, 4], [7, 1, 2]], drops: [[12, .55, 1, 1], [6, .5, 1, 2], [8, .25, 1, 1]] }, 1: { name: "風車屋", art: "siteMill", text: "門口推車上還有半袋麵粉，閣樓上掛著一串串種子。", sure: [[6, 1, 3], [3, 2, 4]], drops: [[4, .6, 1, 2], [7, .6, 1, 2], [2, .4, 1, 2]] } } },
+};
+let regionNow = -1;
+function applyRegion(s) {
+  if (regionNow === s.region) return; regionNow = s.region;
+  const o = REGION_OVER[s.region] || {};
+  PLACES.forEach((p, i) => Object.assign(p, BASE_P[i], (o.places || {})[i] || {}));
+  SITES.forEach((x, i) => Object.assign(x, BASE_S[i], (o.sites || {})[i] || {}));
+  ART.map = o.map || MAP0; dirty = true;
+}
+// 草原主線：老農用喪屍推石磨。帶一隻活捉的感染者給他看 → 學會綁喪屍工作（營地四台機器解鎖）。chap 位元：2 見過老農、4 學會了
+let farmerSeen = -1;
+function farmerQuest(s, p, back) {
+  const has = s.caught || s.machine === 1, open = () => { farmerSeen = s.day * 16 + s.here; dirty = true; };
+  crop(p, "filter:saturate(1.05)"); el(0, 0, 1, 1, "background:linear-gradient(rgba(0,0,0,0) 40%, rgba(20,12,6,.6));z-index:1;pointer-events:none"); hud("主線：草原農莊的石磨");
+  if (!(s.chap & 2)) return dialog("老農", null, "磨坊邊，一隻被鐵鍊拴住的感染者推著石磨繞圈，眼睛一直盯著吊在前面的肉。\n老農吐了口菸：「別怕，牠只追肉。……想學？帶一隻活的來，我教你綁。」", [["我去抓一隻", () => { s.chap |= 2; sfx("soft-paper-page-turn", .5); toast("主線：去草原公路活捉一隻感染者，帶回農莊"); back(); }], ["先看看市集", () => { s.chap |= 2; open(); }]]);
+  if (has) return dialog("老農", null, "老農繞著你帶來的那隻走了一圈：「瘦是瘦了點，腿還有力。」\n他教你怎麼打繩結、肉要吊多高、多久要換一塊。", [["🪢 學綁法", () => {
+    if (s.caught) s.caught = 0; else s.machine = 0;
+    s.chap |= 4; s.zUnlock = true; s.gold += 30; sfx("chain-rattle-metal-clank", .8); haptic("heavy");
+    toast("學會了！營地四台機器都能綁感染者工作・🪙 +30"); open(); }], ["◂ 回地圖", back]]);
+  return dialog("老農", null, "「空手來的？」老農指指公路：「活的。打倒最後一隻時別下死手。」", [["去抓", back], ["先看看市集", open]]);
+}
+// 遷徙不照順序（創作者：不用按照順序）：出發時自己選下一站
+let migPick = false;
+function migChooser(s) {
+  const opts = REGIONS.map((r, i) => i).filter((i) => i !== s.region);
+  if (opts.length <= 1) { migGoTo(s, opts[0] ?? 0); return; }
+  migPick = true; dirty = true;
+}
+function migPickUI(s) {
+  el(0, 0, 1, 1, "background:rgba(10,8,6,.6);z-index:395");
+  el(.08, .22, .84, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:396;text-shadow:0 2px 4px #000`, "下一站，開去哪裡？");
+  REGIONS.forEach((r, i) => { if (i === s.region) return; const k = REGIONS.slice(0, i).filter((x, j) => j !== s.region).length;
+    button(.1, .3 + k * .1, .8, .085, `🚐 ${r.name}\n${r.sub}`, () => { migPick = false; migGoTo(s, i); }, "main", 420, .78); });
+  button(.3, .3 + (REGIONS.length - 1) * .1 + .02, .4, .055, "再想想", () => { migPick = false; dirty = true; }, "ghost", 420, .8);
+}
 const SWEEP = [5, 6, 7]; // 要搜刮的地點：林間補給點、廢棄雜貨店、公路廢車（PLACES 序號）
 const nextRegion = (s) => (s.region + 1) % REGIONS.length;
-const storyDone = (s) => s.region === 0 ? ((s.chap & 1) !== 0 || (s.day >= 5 && STEPS[s.step] === "evening")) : true; // 金黃草原的主線還沒寫
+const storyDone = (s) => s.region === 0 ? ((s.chap & 1) !== 0 || (s.day >= 5 && STEPS[s.step] === "evening")) : s.region === 1 ? (s.chap & 4) !== 0 : true; // 草原：學會老農的綁法
 const sweptN = (s) => SWEEP.filter((i) => (s.swept >> i) & 1).length;
 const migReady = (s) => storyDone(s) && sweptN(s) >= SWEEP.length;
 function stationReady(s) { return migReady(s); }
 // 上路：隔天一早出發（換日、清當天的進度），再播車隊動畫
-function migGo(s) { s.step = I("morning"); s.day = Math.min(250, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; dirty = true; migStart(nextRegion(s)); }
+function migGo(s) { migChooser(s); }
+function migGoTo(s, to) { s.step = I("morning"); s.day = Math.min(250, s.day + 1); s.minute = 480; s.visited = 0; s.played = 0; s.read = true; dirty = true; migStart(to); }
 // 營火邊有人開口說該走了（創作者：要沉浸式，不要「做完就走」）。再待一天：今晚不再問
 let moveAskedDay = -1;
 const MOVE_ASK = {
@@ -1726,11 +1769,16 @@ const SWEEP_MEM = {
   6: ["雜貨店的遮雨棚塌了一半。貨架後面還藏著幾個罐頭，收銀機裡塞著一張小孩的畫。", "村口那間雜貨店的門半掩著，誰也說不準裡面還剩什麼。"],
   7: ["公路邊那排廢車，油箱一台一台抽乾了。後座有只玩具熊，我沒拿，讓它繼續看著路。", "南邊公路停著一排廢車，風吹過的時候，車門會自己吱呀響。"],
 };
+const SWEEP_MEM1 = {
+  5: ["紅穀倉的乾草堆後面，蓋著一台帆布下的舊拖拉機。我們搬走了木箱，留下一個褪色的稻草人。", "聽說草原北邊有座紅穀倉，門一直開著，風吹進去會發出口哨聲。"],
+  6: ["加油站的油槍還滴得出油。牆上的日曆停在出事那一天，有人在上面畫了個圈。", "公路邊那間加油站，招牌已經褪成白色了。不知道地下油槽還剩多少。"],
+  7: ["風車屋閣樓掛著一串串種子。風車葉轉一圈，就有一隻麻雀飛出來。", "南邊山坡有間風車屋，聽說磨坊主人很早就走了，風車還在轉。"],
+};
 function stationCard(s) {
   const r = REGIONS[s.region].name, crew = [0, 1, 2].filter((c) => s.cards[c]).map((c) => CARDS[c].name);
   const story = s.region === 0 ? (storyDone(s) ? "五個夜晚都熬過來了。手帳最後一頁被撕掉，只剩半行：「這次，記得……」" : s.day >= 4 ? "外面的東西一晚比一晚多。手帳說，要撐到第五個夜晚。" : "房車停在林邊，營火燒得劈啪響。我還在想，那支血清為什麼是我的筆跡寫的。")
-    : "草原的風很大，吹得車篷一直響。這裡安靜得讓人不習慣。";
-  const places = SWEEP.map((i) => SWEEP_MEM[i][(s.swept >> i) & 1 ? 0 : 1]).join("\n");
+    : s.region === 1 ? ((s.chap & 4) ? "老農教會了我綁法。現在那些感染者不只是威脅，也是力氣。石磨轉一圈，我就想起車尾那一隻。" : (s.chap & 2) ? "農莊的老農用感染者推石磨。他說，帶一隻活的去，他就教我。" : "草原的風很大，吹得車篷一直響。聽說農莊那邊有座石磨，日夜都在轉。") : "這裡安靜得讓人不習慣。";
+  const places = SWEEP.map((i) => (s.region === 1 ? SWEEP_MEM1 : SWEEP_MEM)[i][(s.swept >> i) & 1 ? 0 : 1]).join("\n");
   const end = migReady(s) ? `\n${r}能給的，大概都給我們了。${crew.length ? crew[0] + "這兩天常盯著公路的盡頭看。" : ""}` : "";
   return ["", "#8a5a32", `${r}・第 ${s.day} 天`, `${story}\n${places}${end}`, "日記"];
 }
@@ -2379,8 +2427,8 @@ function placeScene() {
   hud(p.name);
   if (p.kind === "farm") {
     const crops = [[3, 2, 3], [4, 1, 1], [3, 1, 2]];
-    if (done) { dialog("村東菜園", null, "今天的菜已經收過了。土裡的蘿蔔還在長，明天再來。", [["◂ 回地圖", back]]); return; }
-    dialog("村東菜園", null, s.day === 1 ? "柵欄裡的蘿蔔剛冒出頭，有幾根已經可以拔了。村民說：「拔吧，大家分著吃。」" : "雨水讓菜長得很快。蘿蔔、藥草，挑熟的收。", [["收成（20 分）", () => {
+    if (done) { dialog(p.name, null, "今天的菜已經收過了。土裡的蘿蔔還在長，明天再來。", [["◂ 回地圖", back]]); return; }
+    dialog(p.name, null, s.day === 1 ? "柵欄裡的蘿蔔剛冒出頭，有幾根已經可以拔了。村民說：「拔吧，大家分著吃。」" : "雨水讓菜長得很快。蘿蔔、藥草，挑熟的收。", [["收成（20 分）", () => {
       s.visited |= bit; s.minute = Math.min(1070, s.minute + 20); for (let j = 0; j < 13; j++) s.got[j] = 0;
       for (const [it, a, z] of crops) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
       for (let j = 0; j < 13; j++) s.items[j] += s.got[j];
@@ -2395,9 +2443,10 @@ function placeScene() {
     dialog("鄰居阿姨", null, s.day === 1 ? "「新來的？房車停營地那邊對吧。拿去，水要省著喝。」她塞給你兩瓶水，又看了你很久：「……你好像不是第一次來。」" : `「又是你呀。」她笑著遞來${ITEMS[gift[0]]}。「晚上關好門，外面的東西越來越多了。」`, [["道謝收下", () => { s.visited |= bit; s.items[gift[0]] += gift[1]; s.minute = Math.min(1070, s.minute + 20); sfx("soft-paper-page-turn", .5); toast(`${ITEMS[gift[0]]} +${gift[1]}`); dirty = true; }], ...yard, ["◂ 回地圖", back]]);
     return;
   }
+  if (p.kind === "market" && s.region === 1 && !(s.chap & 4) && farmerSeen !== s.day * 16 + s.here) { farmerQuest(s, p, back); return; }
   if (p.kind === "market") {
     el(.05, .14, .9, .52, "background:rgba(241,226,194,.96);border:4px solid #6b4423;border-radius:14px;z-index:10");
-    el(.09, .16, .82, .045, `font:900 ${fs(1.1)} sans-serif;color:#4a2f1c;z-index:11`, `松林村市集　🪙${s.gold}`);
+    el(.09, .16, .82, .045, `font:900 ${fs(1.1)} sans-serif;color:#4a2f1c;z-index:11`, `${p.name}市集　🪙${s.gold}`);
     el(.09, .205, .82, .03, `font:600 ${fs(.7)} sans-serif;color:#7a6a55;z-index:11`, s.day === 3 ? "超市被洗劫，罐頭漲到三倍" : s.day === 5 ? "雨後藥局缺貨，繃帶漲到三倍" : "賣出是買價的一半");
     MARKET.forEach(([it, base], r) => {
       const y = .245 + r * .08, pr = price(it, base, s.day), sell = Math.floor(pr / 2);
