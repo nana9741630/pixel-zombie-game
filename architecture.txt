@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 373,
-  "updatedAt": "2026-12-07T10:27:54.741Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜；營地現有松林與金黃草原兩個可往返區域。ui.js 操作故事狀態並繪製場景與遷徙動畫，匯入 story.js 資料及 art.js 素材。",
+  "basedOnSpecVersion": 376,
+  "updatedAt": "2026-12-07T10:31:00.873Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜；目前有松林與金黃草原兩個可往返區域。ui.js 操作故事狀態並繪製場景，也以區域資料驅動遷徙動畫；story.js 提供玩法資料，art.js 提供素材。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -54,8 +54,8 @@
     "ui.js 匯入 story.js 資料與 helper → 執行劇情、資源、旅行、戰鬥、料理、商城及小遊戲。",
     "ui.js 匯入 art.js ART → 繪製房車家具、營地、同伴、採集點、地圖、戰鬥與小遊戲；營地地圖以 bigMap 或 bigMap2 的 4×4 列優先分塊繪製。",
     "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；story.here/visited 記錄所在位置及拜訪狀態；PLACES[3] 不作獨立地圖節點。",
-    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙項目呼叫 migStart。",
-    "遷徙入口讀 story.region、story.cards → ui.js 以 ART.migMap1/2、ART.vanDrive 及 MATE_RV 隊友房車播放離開／抵達動畫；動畫開始即寫入目的地 region，跳過只結束動畫。",
+    "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙項目依 REGIONS 產生其他區域的目的地按鈕並呼叫 migStart(i)。",
+    "遷徙入口讀 story.region、story.cards → ui.js 以 REGIONS 的 mini/sub/dust 與 ART.vanDrive、MATE_RV 隊友房車播放離開／抵達動畫；migStart(dest) 寫入目的地 region，跳過只結束動畫。",
     "營地繪圖讀 story.region → ui.js 選 ART.bigMap 或 ART.bigMap2 的分塊，呈現松林營地或金黃草原。",
     "world.config.yaml sell 的 look1/look2/look3 → ui.js 外觀分頁呼叫 spawn:buy/<key>；me.owns 供 LOOKS 判斷，選用時寫 story.look；shopPanel 更新 story.gold、decoOwn、seeds、upg 或 gifts。",
     "ui.js camper 讀 story.furn/furnOn 與 story.decoOwn/deco → 繪製家具及擺飾；裝飾模式選取後 snap 對齊 GRID，furnPut 寫擺位。",
@@ -70,7 +70,7 @@
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄；路段與遭遇提供不同結算。",
-    "ui.js 遷徙與營地地圖 - 兩個 region 共用營地／車隊呈現，松林與金黃草原切換地圖素材；遷徙動畫依已救回的隊友卡牌顯示跟車。"
+    "ui.js 遷徙與營地地圖 - 區域共用遷徙／營地呈現；REGIONS 每區提供縮圖、抵達說明與揚塵色，現配置松林和金黃草原。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
@@ -79,7 +79,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；zw 裁切角色與 zs* 四格動作圖依相同槽位鍵對應。",
-    "region 為 traveler.story 的區域索引，0 松林營地、1 金黃草原；新區域素材需同時維持 4×4 bigMap 分塊與 migMap 遷徙縮圖的列序／配對。開墾已從 ui 移除，story 的 land 欄位只是舊資料。"
+    "region 是 traveler.story 的區域索引；切換區域需有對應的營地素材，且 ui.js REGIONS 每列的 name、mini、sub、dust 對齊區域索引，遷徙目的地按鈕以該索引呼叫 migStart(dest)。"
   ],
-  "basedOnManifest": "4ef8e38764c3a9f1222a4d8fd77f7a148101b573dc20ffed440a4b2fe0c0636a"
+  "basedOnManifest": "4f4144b85d4a4d741987d8e7c7f70d07e1290fd86d968f5f777826db70abb72e"
 }
