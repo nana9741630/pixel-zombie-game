@@ -78,7 +78,7 @@ function dialog(speaker, who, text, choices) {
   const y = .7;
   el(.03, y, .94, .27, `background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:400`);
   if (who && PORTRAIT[who]) { const pb = el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
-    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1].forEach((k) => { const f = avF(k, own.story.av[k]); if (f) el(.05, y - .1, .2, .12, `background:url(${ART.avL.faces[k]})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none;filter:${f}`); }); } }
+    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3].forEach((k) => { const u = avU("hf", k, own.story.av[k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
   el(who ? .27 : .06, y - .035, .6, .04, `font:800 ${fs(.95)} sans-serif;color:#ffd99a;text-shadow:0 2px 4px #000;z-index:402`, speaker);
   const tb = el(.07, y + .025, .86, .14, `font:500 ${fs(1)} sans-serif;line-height:1.55;color:#f6ead2;z-index:402;white-space:pre-wrap`, "");
   types.push({ b: tb, full: text, t: 0 });
@@ -461,47 +461,56 @@ const AV = [
   { n: "圍巾", list: [["原本", "#f0d8b8", ""], ["紅", "#d0463a", "sepia(1) saturate(5) hue-rotate(-35deg) brightness(.85)"], ["天藍", "#7ab4e0", "sepia(1) saturate(3) hue-rotate(170deg) brightness(.95)"], ["草綠", "#8ab858", "sepia(1) saturate(3) hue-rotate(50deg) brightness(.85)"], ["粉紅", "#f2a6c0", "sepia(1) saturate(2.4) hue-rotate(300deg) brightness(1)"], ["深灰", "#5a5a60", "brightness(.45)"]] },
 ];
 const avF = (k, i) => (AV[k].list[i] || AV[k].list[0])[2];
+// 重新調色好的那一塊（只有那個部位的像素，照原本明暗換色，不是疊色）；0 是原本
+const AVS = { hero4: "h4", heroActs: "ha", heroGather: "hg", faces: "hf" };
+const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return i && r && r[k] ? r[k][i] || "" : ""; };
 // 把主角的盒子（底圖是 ART[sheet]）照同樣位置疊上染色層；跟著 clear() 一起收掉
 function dress(b, sheet) {
   if (!own || b.style === undefined) return;
-  const s = own.story, L4 = ART.avL[sheet], st = b.style || "";
+  const s = own.story, st = b.style || "";
   if (!b._ov) b._ov = [0, 1, 2, 3].map(() => el(0, 0, 0, 0, "display:none"));
   const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
   const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
   for (let k = 0; k < 4; k++) {
     const o = b._ov[k]; if (o.style === undefined) continue;
-    const f = avF(k, s.av[k]);
-    if (!f || !L4 || !L4[k] || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
+    const u = avU(sheet, k, s.av[k]);
+    if (!u || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
     o._off = 0;
-    let ns = st.replace(/url\([^)]*\)/, `url(${L4[k]})`).replace(/filter:[^;]*;?/g, "").replace(/z-index:\d+/, `z-index:${z}`);
-    o.style = ns + `;pointer-events:none;filter:${f}${night}`;
+    let ns = st.replace(/url\([^)]*\)/, `url(${u})`).replace(/filter:[^;]*;?/g, "").replace(/z-index:\d+/, `z-index:${z}`);
+    o.style = ns + `;pointer-events:none${night ? ";filter:" + night : ""}`;
   }
 }
 let avDir = 0, avPv = null;
 function mirrorPanel() {
   const s = own.story;
-  const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.55);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
-  el(.04, .1, .92, .76, "background:linear-gradient(#4a3424,#2e2018);border:3px solid #c9a46a;border-radius:18px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
-  el(.08, .115, .84, .05, `font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:302;text-align:center`, "🪞 車門上的小鏡子");
-  // 鏡框：木框、銀色鏡面，主角在裡面原地走
-  el(.27, .17, .46, .3, "background:radial-gradient(ellipse at 40% 30%,#eef3f6,#b9c6cf 60%,#8a98a2);border:7px solid #8a5a32;border-radius:50% 50% 14px 14px / 30% 30% 14px 14px;box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 4px 0 #5a3a20;z-index:302");
-  const row = [2, 0, 1, 3][avDir], hh = .27, ww = hh * H / W;
+  // 站在房車裡的全身鏡前（創作者：切換到「鏡子前」的背景）；整頁蓋住，點哪裡都不會走路
+  const bg = el(0, 0, 1, 1, `background:#2a2016 url(${ART.mirrorBg}) center/cover no-repeat;z-index:300`, undefined, true); btns.push([bg, () => {}]);
+  const sc = Math.max(W / 1024, H / 1536), ox = (W - 1024 * sc) / 2, oy = (H - 1536 * sc) / 2;
+  const mx = (px) => (ox + px * sc) / W, my = (py) => (oy + py * sc) / H;
+  const gx0 = mx(437), gx1 = mx(630), gy0 = my(212), gy1 = my(850);
+  el(.06, .015, .88, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前");
+  // 鏡中的自己：照鏡面大小放，腳底在鏡框下緣
+  const row = [2, 0, 1, 3][avDir], hh = Math.min((gy1 - gy0) * .98, .5), ww = hh * H / W, cx = (gx0 + gx1) / 2;
   const fr = Math.floor(now * 6.5) % 4;
-  const pv = el(.5 - ww / 2, .185, ww, hh, `background:url(${ART.hero4}) ${fr * 33.333}% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none`); pv._row = row; avPv = pv;
+  const pv = el(cx - ww / 2, gy1 - hh, ww, hh, `background:url(${ART.hero4}) ${fr * 33.333}% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;filter:brightness(1.04) saturate(.95)`); pv._row = row; avPv = pv;
   dress(pv, "hero4");
-  button(.12, .29, .1, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
-  button(.78, .29, .1, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.22),transparent 35%,transparent 70%,rgba(255,255,255,.12));z-index:306;pointer-events:none;border-radius:6px");
+  button(Math.max(.02, gx0 - .13), (gy0 + gy1) / 2 - .03, .11, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  button(Math.min(.87, gx1 + .02), (gy0 + gy1) / 2 - .03, .11, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
+  // 顏色盤：一塊木板放在地毯上
+  const py = .6;
+  el(.03, py, .94, .37, "background:linear-gradient(rgba(74,52,36,.94),rgba(46,32,24,.96));border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 6px 16px rgba(0,0,0,.5)");
   AV.forEach((g, k) => {
-    const y = .49 + k * .078, n = g.list.length, sw = Math.min(.085, .66 / n);
-    el(.07, y, .16, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
+    const y = py + .025 + k * .065, n = g.list.length, sw = Math.min(.08, .66 / n);
+    el(.06, y, .16, .05, `display:flex;align-items:center;font:800 ${fs(.8)} sans-serif;color:#f6ead2;z-index:302`, g.n);
     g.list.forEach(([name, col], i) => {
       const on = s.av[k] === i;
-      const b = el(.24 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
+      const b = el(.23 + i * (sw + .006), y + .003, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:303;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
       btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
     });
   });
-  button(.08, .8, .4, .05, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
-  button(.52, .8, .4, .05, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
+  button(.06, py + .29, .42, .055, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 304, .8);
+  button(.52, py + .29, .42, .055, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 304, .85);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
