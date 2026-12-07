@@ -2810,7 +2810,7 @@ function migStart(dest) {
   if (to === s.region || !REGIONS[to]) return;
   const cw = canvas.width, ch = canvas.height;
   const Wd = Math.max(cw * 2.6, ch * 1.4), k = Wd / 1440, road = (x) => 951 - .404 * x; // 整張營地縮圖 1440 寬：公路從左下 (0,937) 斜到右上 (1440,355)
-  const team = [ART.vanDrive, ...[0, 1, 2].filter((c) => s.cards[c]).map((c) => ART[MATE_RV.find((r) => r.c === c).img])], n = team.length, GAP = 150, vw = 118 * k;
+  const team = [ART.vanDriveUp, ...[0, 1, 2].filter((c) => s.cards[c]).map((c) => ART[MATE_RV.find((r) => r.c === c).img + "Up"])], n = team.length, GAP = 150, vw = 118 * k;
   const A = { at: .4, d: 4.6 }, B = { at: 5.7, d: 4.4 }, END = 11.5;
   const clampX = (v) => Math.max(cw - Wd, Math.min(0, v)), clampY = (v) => Math.max(ch - Wd, Math.min(0, v));
   const camAtX = (fx) => [clampX(cw / 2 - fx * k), clampY(ch * .52 - road(fx) * k)];
