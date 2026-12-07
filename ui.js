@@ -551,6 +551,7 @@ function onStick() { return !noStick && pointer.touch && Math.hypot(pointer.x - 
 // 自己判斷點擊：手指放開、沒拖動、不在搖桿上、不是兩指，才算點；點到最前面的家具，否則是地板
 let taps = [], tapFloor = null, tapS = null, btnT = -9; // btnT：剛按過按鈕的時間，這次放開不算點地板
 function tapTick() {
+  if (sub === "mirror") { tapS = null; return; } // 在鏡子前捏角色時，點哪裡都不會走路（創作者：底部也會按到移動）
   const ps = (typeof pointers !== "undefined" ? pointers : []).filter((q) => q && (q.buttons || q.down) && (q.x || q.y)).length;
   if (pointer.down) {
     const qx = (pointer.x - L) / W, qy = (pointer.y - T) / H, onBtn = btns.some(([b]) => b._r && b.style !== undefined && !/display:none/.test(b.style) && qx >= b._r[0] && qx <= b._r[0] + b._r[2] && qy >= b._r[1] && qy <= b._r[1] + b._r[3]) || now - btnT < .7 || btns.some(([b]) => b.style !== undefined && b.press && (b.press.held || b.press.pressed)); // 按在按鈕上（像「－」）不算點到底下的家具
