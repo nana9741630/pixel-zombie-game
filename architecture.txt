@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 426,
-  "updatedAt": "2026-12-07T16:50:25.262Z",
+  "basedOnSpecVersion": 428,
+  "updatedAt": "2026-12-07T17:01:29.463Z",
   "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供素材；角色外觀可在獨立全身鏡介面中調整。",
   "scriptPaths": [],
   "places": [
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "NOTES[日] 是 ui.js 內依現有 traveler.story 欄位即時計算的手帳呈現，不是持久化欄位；新增或改結果時須保持 day 與對應欄位條件相符。",
-    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，UI/art 的外觀層以相同部位索引對應，額外第五層眼睛取髮色索引；mirrorPanel 用 ART.mirrorFlat 作鏡框背景，方向 SPIN 經左右按鈕或滑動切換，滑動一次觸發一格；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
+    "STATIONS 槽位、roles、acts、zw 與 traveler 的 campN/zSt/zAt/zBorn 四站索引保持一致；av 索引固定為髮色／膚色／外套／圍巾，UI/art 的外觀層以相同部位索引對應，額外第五層眼睛取髮色索引；本次 art.js 更新 avR 圖片素材但沿用部位／顏色表的索引結構；mirrorPanel 用 ART.mirrorFlat 作鏡框背景，方向 SPIN 經左右按鈕或滑動切換，滑動一次觸發一格；region、REGION_OVER、PLACES/SITES 覆寫索引與各區素材也需對齊。"
   ],
-  "basedOnManifest": "1436d5a6909113fa3dfb2472f4c91708b970f44990e8c7b11b7e042e1da76a95"
+  "basedOnManifest": "fc9ce2de4b3526fdda8f9270349e18174b55950eb620ce5f29e05452227ffdfc"
 }
