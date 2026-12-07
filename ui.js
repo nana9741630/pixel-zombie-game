@@ -1503,7 +1503,7 @@ let dPage = 0, dDir = 0, dDay = -1;
 function diary() {
   const s = own.story;
   if (dDay !== s.day) { dDay = s.day; dPage = 0; dDir = 0; }
-  const cards = [stationCard(s), ["", "#2c4a7a", "今日情報", "", "", true], ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「別去那間藥局。」字跡又深了一點，落款空白。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
+  const cards = [stationCard(s), ["", "#2c4a7a", "今日情報", "", "", true], ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「這次，記得……」後半行被撕掉了。字跡很像你自己的。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
   dPage = Math.max(0, Math.min(n - 1, dPage));
   const turn = (d) => { const p = dPage + d; if (p < 0 || p >= n) { sfx("soft-error-buzz", .25); return; } dPage = p; dDir = d; sfx("soft-paper-page-turn", .7); haptic("soft"); dirty = true; };
   const SER = `"Noto Serif TC","Songti TC","PMingLiU",serif`;
@@ -1545,26 +1545,51 @@ function diary() {
   if (STEPS[s.step] === "morning") button(.12, .925, .66, .06, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 340, 1);
   dDir = 0;
 }
-// 今日情報一頁收完（創作者：不要分那麼多頁，過去的情報和今天記的用不同顏色）：今天的用深藍墨水，之前幾天的用褪色鉛筆
+// 今日情報＝筆記（創作者：像畫圖做筆記，每天做了什麼導致什麼結果；前世寫的跟現在哪裡不一樣，現在的直接覆蓋）
+// 每條：[前世寫的, 這次的結果或 null]。這次改了：前世那行紅筆劃掉、底下深藍墨水寫新的；沒改：過了那天就打「＝ 跟前世一樣」；今天還沒發生：鉛筆寫著等
+const NOTES = {
+  1: (s) => [["沒救那隻狗，牠後來成了鬼魂店長", s.dog === 1 ? "把狗從紙箱抱出來 → 牠活著當店長" : null],
+    ["傍晚三個人被咬，一個也沒救到", s.pick ? `血清給了${CARDS[s.pick - 1].name} → 活下來了` : null],
+    ["巷口的小女孩一個人走掉了", s.helped ? "分了她餅乾 → 她說知道一條近路" : null],
+    ["第一夜，防線被衝破", s.won >= 1 && s.day > 1 ? "守住第一夜 → 木材、招募券到手" : null]],
+  2: (s) => [["車尾什麼也沒綁，油一直不夠", s.caught || s.machine || s.zSt.some((n) => n) ? "活捉一隻綁上車尾 → 追著肉跑產油" : null],
+    ["第二夜，防線破了一角", s.won >= 2 && s.day > 2 ? "第二夜守住了 → 牆還完整" : null]],
+  3: (s) => [["超市被洗劫，雜貨店沒罐頭", null],
+    ["16:00 又有人被咬，我遲到了", s.day >= 3 && s.cards.slice(0, 3).filter((n) => n).length >= 2 ? "準時趕到 → 房車多一個人" : null],
+    ["疾跑者衝得比誰都快", s.won >= 3 && s.day > 3 ? "第三夜擋下疾跑者" : null]],
+  4: (s) => [["跳躍者翻過了防線", s.won >= 4 && s.day > 4 ? "第四夜沒讓牠們跳進來" : null],
+    ["雨前沒囤夠東西", s.day > 4 && s.items[6] + s.items[7] >= 4 ? "雨前囤了罐頭和水" : null]],
+  5: (s) => [["雨後雜貨店找不到繃帶", null],
+    ["最後一個人沒救到，房車空一個位子", s.cards[0] && s.cards[1] && s.cards[2] ? "三個人都救回來 → 房車坐滿了" : null],
+    ["第五夜之後，就再也沒有字了", s.day > 5 || storyDone(s) ? "熬過第五夜 → 手帳往下寫" : null]],
+};
 function intelPage(s, SER) {
-  const lh = H * .034, today = DIARY[Math.min(5, s.day)](s);
-  const ink = "#1f3a6b", pencil = "#a8977c";
-  el(.19, .245, .6, .034, `z-index:312;pointer-events:none;font:900 ${fs(.72)} ${SER};color:${ink};letter-spacing:1px`, `✒ 今天記下的・第 ${s.day} 日`);
-  let y = .245 + .036;
-  today.forEach(([c, col, t, d]) => {
-    el(.19, y + .006, .016, .016 * W / H, `z-index:312;pointer-events:none;border-radius:50%;background:${col}`);
-    el(.215, y, .575, .034, `z-index:312;pointer-events:none;font:900 ${fs(.86)} ${SER};color:${ink};white-space:nowrap;overflow:hidden;text-overflow:ellipsis`, t);
-    el(.215, y + .032, .575, .068, `z-index:312;pointer-events:none;font:500 ${fs(.7)} ${SER};color:#2f4a78;line-height:${px(lh)};overflow:hidden`, d);
-    y += .104;
-  });
-  const past = [];
-  for (let d = Math.min(5, s.day) - 1; d >= 1; d--) DIARY[d](s).forEach(([, , t]) => past.push(`第 ${d} 日・${t}`));
-  if (!past.length) return;
-  y += .008;
-  el(.19, y, .6, .002, `z-index:312;pointer-events:none;border-top:2px dashed ${pencil}`);
-  el(.19, y + .008, .6, .034, `z-index:312;pointer-events:none;font:800 ${fs(.68)} ${SER};color:${pencil};letter-spacing:1px`, "✎ 之前的情報");
-  const room = Math.max(0, Math.floor((.79 - (y + .044)) / .03));
-  el(.19, y + .044, .6, room * .03, `z-index:312;pointer-events:none;font:500 ${fs(.64)} ${SER};color:${pencil};line-height:${px(H * .03)};white-space:pre-line;overflow:hidden;font-style:italic`, past.slice(0, room).join("\n"));
+  const ink = "#1f3a6b", pencil = "#a08e72", red = "#b8432c", LH = .029, END = .8;
+  let y = .245;
+  const line = (x, text, css) => { el(x, y, .79 - x, LH, `z-index:312;pointer-events:none;font:${css} ${SER};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:${px(H * LH)}`, text); y += LH; };
+  const top = Math.min(5, s.day);
+  if (s.day > 5) { line(.19, `第 ${s.day} 日・前世沒寫到這裡`, `900 ${fs(.72)}`); el(.2, y, .58, LH, `z-index:312;pointer-events:none;font:italic 600 ${fs(.6)} ${SER};color:${ink}`, "接下來的每一頁，都是我自己寫的。"); y += LH * 1.6; }
+  for (let d = top; d >= 1; d--) {
+    const rows = NOTES[d](s), today = d === s.day;
+    if (y + LH * 2 > END) { line(.19, "⋯ 更早的筆記寫不下了", `italic 600 ${fs(.58)}`); break; }
+    el(.19, y + .002, .6, LH, `z-index:312;pointer-events:none;font:900 ${fs(.74)} ${SER};color:${today ? ink : "#5b4330"};border-bottom:1.5px solid ${today ? "rgba(31,58,107,.35)" : "rgba(91,67,48,.2)"}`, today ? `✒ 第 ${d} 日・今天` : `第 ${d} 日`);
+    y += LH + .004;
+    for (const [past, now] of rows) {
+      if (y + LH > END) break;
+      if (now) {
+        // 前世那行紅筆劃掉，底下寫這次的
+        el(.2, y, .58, LH, `z-index:312;pointer-events:none;font:500 ${fs(.56)} ${SER};color:${pencil};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:${px(H * LH)};text-decoration:line-through;text-decoration-color:${red};text-decoration-thickness:2px`, `前世：${past}`);
+        y += LH * .85;
+        if (y + LH > END) break;
+        line(.2, `↳ ${now}`, `800 ${fs(.62)}`); els[els.length - 1].style += `;color:${ink}`;
+      } else if (today) {
+        line(.2, `前世：${past}　…這次呢？`, `italic 500 ${fs(.58)}`); els[els.length - 1].style += `;color:${pencil}`;
+      } else {
+        line(.2, `前世：${past}　＝ 跟前世一樣`, `500 ${fs(.58)}`); els[els.length - 1].style += `;color:#7a6a55`;
+      }
+    }
+    y += .008;
+  }
 }
 function bag() {
   const s = own.story; overlay("背包");
@@ -1655,7 +1680,7 @@ const LINES = {
   night_police: "「今晚還算安靜。……下次換我守最前面。」",
   night_chef: "「明天我煮點熱的。……妹妹她，也會餓吧。」",
   night_engineer: "「弩塔的扳機有點鬆，我明天修。……我弟最愛看這種機關。」",
-  outcome: "日記角落留著一行潦草字：「別去那間藥局。」……是誰寫的？",
+  outcome: "手帳上「第一夜，防線被衝破」那行，你拿筆劃掉，在旁邊寫下：守住了。",
 };
 const PICK = ["", "police", "chef", "engineer"];
 // 車尾喪屍 8 格跑步（art.js zrun8）：格子之外再加身體前傾、每步一顛、肩膀左右晃，跑起來不會一格一格跳（創作者：動畫要精緻）
@@ -1713,13 +1738,13 @@ const DIARY = {
   1: () => [["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"], ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"]],
   2: () => [["高", "#b8432c", "今晚仍需留意防線", "數量比昨晚多。木材可以加固防線。"], ["中", "#b8862c", "車尾的吊肉桿裝好了", "活捉一隻感染者綁在車尾，牠追著肉跑就能幫你產汽油。"], ["低", "#5b7a4a", "第 3 日・超市被洗劫", "明天雜貨店的罐頭會被搬空。另一個人也會出事。"]],
   3: () => [["高", "#b8432c", "今晚出現疾跑者", "黃色的感染者，跑得比別人快。"], ["中", "#b8862c", "第 3 日・超市被洗劫", "罐頭價格 ×3，雜貨店今天找不到罐頭。"], ["低", "#5b7a4a", "16:00 又有人會被咬", "狗店長替你留了血清。這次別遲到。"]],
-  4: () => [["高", "#b8432c", "今晚出現跳躍者", "紫色的感染者會一口氣跳過一段路。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "明天下雨，今天能囤就囤。"], ["低", "#5b7a4a", "「別去那間藥局。」", "這行字又出現了，筆跡比上次更深。"]],
+  4: () => [["高", "#b8432c", "今晚出現跳躍者", "紫色的感染者會一口氣跳過一段路。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "明天下雨，今天能囤就囤。"], ["低", "#5b7a4a", "前世寫的正在改變", "被劃掉的字越來越多。"]],
   5: () => [["高", "#b8432c", "今晚出現沼氣者", "綠色的感染者，打在防線上特別痛。"], ["中", "#b8862c", "雨後藥局缺貨", "繃帶價格 ×3，雜貨店今天找不到繃帶。"], ["低", "#5b7a4a", "16:00 最後一個人", "三個人都救回來，房車就滿了。"]],
 };
 const EVENINGS = {
   2: (s) => [[mainName(s), PICK[s.pick], ({ police: "「今天巡了一圈，鄰居家的狗屋還在。……你家這隻也不錯。」", chef: "「我煮了蘿蔔湯。妹妹以前最討厭蘿蔔。」", engineer: "「我把弩塔的扳機修好了。弟弟以前總愛搶我的扳手。」" })[PICK[s.pick]]], [s.dog === 2 ? "鬼狗店長" : "小狗店長", s.dog === 2 ? "ghostdog" : "dog", s.dog === 2 ? "鬼狗飄在窗邊發呆，月光穿過牠的身體。「……明天，超市會被搬空。我只是隨便說說。」" : "小狗店長把一根骨頭推到你腳邊，趴在門口守著。牠望向超市的方向，低低吠了一聲。"], ["手帳", null, "手帳又多了一行字：「第三天，有人在等你。」"]],
   3: (s) => [["隊員", null, "新來的隊員坐在角落，盯著房車的燈看了很久。「……這裡，好像以前也來過。」"], [mainName(s), PICK[s.pick], "「多一個人，多一雙手。不過湯要煮兩鍋了。」"], ["手帳", null, "手帳的字跡寫著：「雨會下到第五天。」"]],
-  4: (s) => [["小女孩", "girl", s.cards[1] ? (s.helped ? "小女孩幫廚師洗碗，一邊哼歌。「姐姐說，下雨天要早點睡。」" : "小女孩一直在擦地板。你叫她休息，她愣了很久，小聲說：「我……我想休息。」") : "你又夢到那個抱著背包的小女孩。她還在找姐姐。"], [mainName(s), PICK[s.pick], "「外面有東西在跳。……今晚大家輪流睡吧。」"], ["手帳", null, "「別去那間藥局。」的字跡，又深了一點。"]],
+  4: (s) => [["小女孩", "girl", s.cards[1] ? (s.helped ? "小女孩幫廚師洗碗，一邊哼歌。「姐姐說，下雨天要早點睡。」" : "小女孩一直在擦地板。你叫她休息，她愣了很久，小聲說：「我……我想休息。」") : "你又夢到那個抱著背包的小女孩。她還在找姐姐。"], [mainName(s), PICK[s.pick], "「外面有東西在跳。……今晚大家輪流睡吧。」"], ["手帳", null, "你翻開手帳，前世寫的又被劃掉一行。旁邊是你今天的字。"]],
   5: (s) => [["旁白", null, "三個人第一次坐在同一張桌子吃飯。警察搶最後一塊餅乾，廚師敲了他的手，工程師笑出聲。"], [s.dog === 2 ? "鬼狗店長" : "小狗店長", s.dog === 2 ? "ghostdog" : "dog", s.dog === 2 ? "「……熱鬧死了。」牠嘴上這麼說，卻沒有飄走。" : "小狗店長在三個人腳邊轉圈，最後趴在你的鞋子上睡著了。"], ["手帳", null, "你想翻到下一頁。最後一頁被撕掉了，只剩半行：「這次，記得……」"]],
 };
 const SCENE = {
@@ -1936,7 +1961,7 @@ const SCENE = {
     el(.3, .36, .4, .34, `background:url(${ART[who]}) center bottom/contain no-repeat;z-index:3;filter:brightness(.85)`);
     const seq = s.day === 1 ? [[CARDS[s.pick - 1].name, who, LINES["night_" + who]], ["手帳", null, "手帳上「入夜有感染者接近」那一行，墨跡慢慢變深了。預告應驗了。"], ["手帳", null, LINES.outcome]] : EVENINGS[Math.min(5, s.day)](s);
     let i = 0;
-    const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "別去那間藥局。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
+    const show = () => { const [sp, w, t] = seq[i]; for (const e of els.splice(3)) destroy(e); btns = []; types = []; dialog(sp, w, t); if (i === 2 && s.day === 1) el(.2, .18, .6, .12, `display:flex;align-items:center;justify-content:center;font:italic 700 ${fs(1.3)} serif;color:#3a2a20;background:#efe0bd;border-radius:6px;transform:rotate(-4deg);box-shadow:0 4px 12px rgba(0,0,0,.6);z-index:5`, "第一夜，防線被衝破。"); btns[btns.length - 1][1] = () => { i++; if (i < seq.length) { sfx("soft-paper-page-turn", .5); show(); } else go("evening"); }; };
     show();
   },
   evening() { camper("夜深了，上床睡覺", null, true); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "sleep") sleepAsk(); else moveAsk(own.story); },
