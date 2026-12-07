@@ -829,7 +829,7 @@ const DOCK = [
     const s = own.story, n = STEPS[s.step], ok = n === "dayhub" || n === "prep" || n === "morning";
     return [["🗺", "打開地圖", ok ? "選地點出發、自由駕駛" : n === "evening" ? "夜深了，明天再出門" : "先看看手帳吧", () => { if (!ok) return toast(n === "evening" ? "夜深了，明天再出門。" : "先看看手帳吧。"); if (n === "morning") s.read = true; go("map"); }],
       outside ? ["🚐", "回房車", "回車廂裡", () => goIn()] : ["🏕", "下車到營地", "看隊友、採集、撿東西", () => goOut()],
-      ...REGIONS.map((r, i) => i === s.region ? null : ["🚚", `開往${r.name}`, `車隊遷徙・${r.sub}`, () => migStart(i)]).filter(Boolean),
+      ...(migReady(s) ? [["🚚", `車隊上路，開往${REGIONS[nextRegion(s)].name}`, "大家都收拾好了", () => migGo(s)]] : []),
       ...(s.day >= MILL.unlockDay ? [["🧟", "車尾", "吊肉跑步機", () => { outside = false; view = 0; act("hatch"); }]] : [])];
   }, () => false],
   ["mates", 1, "夥伴", () => {
@@ -841,7 +841,7 @@ const DOCK = [
   ["book", 2, "手帳", () => {
     const s = own.story, [d, g] = qList(s), ready = [...d, ...g].filter((x) => x.ok).length, dd = d.filter((x) => x.got).length;
     return [["📋", `任務懸賞板 ${dd}/${d.length}${ready ? " ❗" : ""}`, ready ? `${ready} 個可以領獎` : "每日任務、長期目標", () => { sub = "quests"; }],
-      ["📖", `旅行手帳${stationReady(s) ? " ❗" : ""}`, stationReady(s) ? "可以拔營出發了" : "本站進度、今天的情報", () => { sub = "diary"; }],
+      ["📖", "旅行手帳", "日記、今天的情報", () => { sub = "diary"; }],
       ["🧺", "據點管理", "招募與編隊", () => { const n = STEPS[s.step]; if (n === "prep") sub = "supplies"; else if (n === "dayhub") go("prep"); else toast("據點管理在白天和整備時開。"); }],
       ];
   }, () => { const [d, g] = qList(own.story); return [...d, ...g].some((x) => x.ok); }],
@@ -1521,7 +1521,7 @@ function diary() {
   el(.165, .135, .004, .745, "z-index:311;pointer-events:none;background:rgba(200,80,80,.45)");
   const [c, col, t, d, stampTx] = cards[dPage];
   el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
-  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? `本站進度・${REGIONS[s.region].name}` : `今日情報 ${dPage}／${n - 1}`);
+  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : `今日情報 ${dPage}／${n - 1}`);
   // 印章
   el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
   el(.19, .34, .6, .12, `z-index:312;pointer-events:none;font:900 ${fs(1.45)} ${SER};color:#3b2516;line-height:1.35`, t);
@@ -1535,8 +1535,6 @@ function diary() {
   for (let k = 0; k < n; k++) el(.4525 - (n - 1) * .025 + k * .05 - .009, .842, .018, .018 * W / H, `z-index:321;pointer-events:none;border-radius:50%;background:${k === dPage ? "#8a5a32" : "rgba(138,90,50,.3)"}`);
   if (dPage < n - 1) el(.19, .805, .5, .03, `z-index:321;pointer-events:none;font:600 ${fs(.62)} ${SER};color:#a88a66`, "點右半頁翻下一頁 ▸");
   button(.72, .125, .11, .05, "✕", () => { sub = ""; dirty = true; }, "main", 340, 1);
-  if (dPage === 0 && stationReady(s)) button(.12, .925, .66, .06, `🚚 拔營，開往${REGIONS[nextRegion(s)].name} ▸`, () => { sub = ""; migStart(nextRegion(s)); }, "hot", 340, 1);
-  else if (dPage === 0 && !migReady(s)) el(.19, .76, .6, .04, `z-index:321;pointer-events:none;font:700 ${fs(.62)} ${SER};color:#b8432c`, "還差一點，等這站的事做完再走。");
   if (STEPS[s.step] === "camper") button(.12, .925, .66, .06, "出門，去狗店長的店 ▸", () => { sub = ""; go("dog"); }, "hot", 340, 1);
   if (STEPS[s.step] === "morning") button(.12, .925, .66, .06, "開始今天 ▸", () => { sub = ""; s.read = true; go("dayhub"); }, "hot", 340, 1);
   dDir = 0;
@@ -1654,18 +1652,19 @@ const storyDone = (s) => s.region === 0 ? ((s.chap & 1) !== 0 || (s.day >= 5 && 
 const sweptN = (s) => SWEEP.filter((i) => (s.swept >> i) & 1).length;
 const migReady = (s) => storyDone(s) && sweptN(s) >= SWEEP.length;
 function stationReady(s) { return migReady(s); }
+// 本站日記（創作者：要沉浸式，不要清單感、不要「做完就走」）：主角用自己的話寫這一站，去過的地方是回憶，沒去過的是聽來的傳聞
+const SWEEP_MEM = {
+  5: ["林子深處那間小木屋，門口的原木還留著新的斧痕。我們搬了一車木頭回來，屋裡的茶杯還擺在桌上，像主人剛出門。", "聽說林子深處有間小木屋，煙囪很久沒冒煙了。不知道還有沒有人。"],
+  6: ["雜貨店的遮雨棚塌了一半。貨架後面還藏著幾個罐頭，收銀機裡塞著一張小孩的畫。", "村口那間雜貨店的門半掩著，誰也說不準裡面還剩什麼。"],
+  7: ["公路邊那排廢車，油箱一台一台抽乾了。後座有只玩具熊，我沒拿，讓它繼續看著路。", "南邊公路停著一排廢車，風吹過的時候，車門會自己吱呀響。"],
+};
 function stationCard(s) {
-  const food = s.items[3] + s.items[5] + s.items[6], crew = 1 + [0, 1, 2].filter((c) => s.cards[c]).length;
-  const tick = (ok) => ok ? "☑" : "☐";
-  const lines = [
-    `${tick(storyDone(s))} 主線：${s.region === 0 ? (storyDone(s) ? "五個夜晚都守住了" : `守到第 5 夜（今天第 ${s.day} 日）`) : "這裡的故事還沒開始"}`,
-    `${tick(sweptN(s) >= SWEEP.length)} 搜刮：${SWEEP.map((i) => ((s.swept >> i) & 1 ? "✓" : "・") + PLACES[i].name).join("　")}`,
-    `　帶走：燃油 ${s.fuel} 格／路上要 2 格`,
-    `　　　　食物 ${food} 份／車隊 ${crew} 人`,
-    "不管帶走多少，做完就得走。少了油或食物，路上會吃苦頭。",
-  ].join("\n");
-  const ok = migReady(s);
-  return ["", ok ? "#5b7a4a" : "#b8862c", ok ? `${REGIONS[s.region].name}：可以拔營了` : `${REGIONS[s.region].name}：還不能走`, lines, ok ? "拔營" : "本站"];
+  const r = REGIONS[s.region].name, crew = [0, 1, 2].filter((c) => s.cards[c]).map((c) => CARDS[c].name);
+  const story = s.region === 0 ? (storyDone(s) ? "五個夜晚都熬過來了。手帳最後一頁被撕掉，只剩半行：「這次，記得……」" : s.day >= 4 ? "外面的東西一晚比一晚多。手帳說，要撐到第五個夜晚。" : "房車停在林邊，營火燒得劈啪響。我還在想，那支血清為什麼是我的筆跡寫的。")
+    : "草原的風很大，吹得車篷一直響。這裡安靜得讓人不習慣。";
+  const places = SWEEP.map((i) => SWEEP_MEM[i][(s.swept >> i) & 1 ? 0 : 1]).join("\n");
+  const end = migReady(s) ? `\n${r}能給的，大概都給我們了。${crew.length ? crew[0] + "這兩天常盯著公路的盡頭看。" : ""}` : "";
+  return ["", "#8a5a32", `${r}・第 ${s.day} 天`, `${story}\n${places}${end}`, "日記"];
 }
 const DIARY = {
   1: () => [["高", "#b8432c", "入夜有感染者接近", "守備所需物資與編隊可在據點管理整理。"], ["中", "#b8862c", "雜貨店仍可能找到補給", "出征前查看剩餘額度與體力。"], ["低", "#5b7a4a", "狗店長的店還開著", "頁角的筆跡很像你自己：「去拿那支血清。」"]],
