@@ -98,5 +98,7 @@ export const ART = {
   menuIcons: "cdn/value.41ea631b9c92a979e75e24070271301b57c264c5353217101e7629db95f33deb.png", // 背包列五個手繪圖示：出門／夥伴／手帳／房車／商城（創作者：按鈕要符合畫風）
   chest0: "cdn/value.31fb469d9a6c7425022efc127e337f54eae5884411936b63b235ca40f3b54977.png", // 草叢裡半藏的小寶箱，從插圖挖出（創作者：驚喜用寶箱，有提示但不要太明顯）
   chest1: "cdn/value.aba9ad78c7175aadcc55bbcfde822666d11dc9e430cdef426b41b596e53e09ce.png", // 同一個寶箱打開、透出金光，同框對齊 chest0
+  plotClear: "cdn/value.cd451c97cbb14fe45fb608b5f1c8352224eb32079e9a88616361ca6f2f3fd5cd.png", // 開墾：松林砍完的空地，樹樁＋木頭堆（創作者：樹林花錢開墾成田）
+  plotField: "cdn/value.1e3c0de2ecadcf55ffcd2acb6295d6e20fd3d9dec040b295958253a5a042e083.png", // 開墾：翻好土、圍籬笆的田
   map: "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp",   // 雛形 region-map/pine-region-chibi
 };

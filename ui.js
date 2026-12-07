@@ -144,6 +144,11 @@ const ZWORK = { every: 120, cap: 4, life: 3 * 1440 }; // 喪屍：每 120 分產
 // 營地小驚喜：每天亮 3 個，點了撿東西（創作者：外面也有物資可以搜刮）。位置是我的
 const LOOT = [[1180, 2180], [240, 2330], [1540, 2660], [300, 1000], [860, 640], [1720, 1640], [700, 2720], [1360, 1500]];
 const LOOT_GIFTS = [[0, 2, "木材 ×2"], [1, 1, "金屬廢料 ×1"], [6, 1, "罐頭食品 ×1"], [7, 1, "飲用水 ×1"], [8, 1, "繃帶 ×1"], [-1, 15, "金幣 +15"], [-2, 1, "蘿蔔種子 ×1"]];
+// 樹林開墾（創作者：樹林區都可以花錢開墾成田，像荒地慢慢變農場）。位置是地圖上的松林、價錢是我的
+const LANDS = [[-1500, 1150], [-1700, 3300], [300, 3550], [2200, 3500], [3500, 2150], [3100, -1250]];
+const LAND = { w: 1000, clear: (n) => 30 + n * 25, clearE: 10, clearMin: 60, wood: 3, till: 20, tillE: 8, tillMin: 30, seed: 2, times: 3 };
+const landStage = (s, i) => { const c = s.landCrop[i]; if (!c) return -1; const g = absMin(s) - s.landAt[i], T = FARM.crops[c - 1].grow; return g >= T ? 2 : g >= T / 2 ? 1 : 0; };
+let landFx = -1, landFxT = 0;
 const lootOn = (s, i) => ((i * 5 + s.day * 3) % 8) < 3;
 function campReset(s) { if (s.campDay === s.day) return; s.campDay = s.day; for (let i = 0; i < 4; i++) s.campN[i] = 0; s.lootGot = 0; }
 function zMade(s, i) { const n = s.zSt[i]; return n ? Math.max(0, Math.min(ZWORK.cap, Math.floor((absMin(s) - s.zAt[i]) / ZWORK.every))) * n : 0; } // 合作：幾隻就每輪幾份（創作者：一個設施 2-3 隻合作）
@@ -225,6 +230,20 @@ function campThings(night) {
     }
     if (h.label) { elP(x - .1, y + .004, .2, .026, `display:flex;align-items:center;justify-content:center;background:rgba(40,27,18,.82);border-radius:8px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:189;pointer-events:none;white-space:nowrap`, h.label);
       const hr = h.r * kx; taps.push([{ x: x - hr, y: y - hr * 1.4 * W / H, w: hr * 2, h: hr * 1.8 * W / H }, 4, () => { sub = "home"; sfx("soft-pop-bubble-ui", .4); dirty = true; }]); }
+  });
+  // 樹林開墾區：樹林上插一根木樁牌子，砍完是空地，整完是田，種下去會長
+  LANDS.forEach((at, i) => {
+    const [x, y] = OUT(...at), st = s.land[i], w = LAND.w * kx, h = w * (1024 / 1536) * W / H * R * 1.6, z = 4 + Math.round(y * 60);
+    const fx = landFx === i && now - landFxT < 2;
+    if (st) elP(x - w / 2, y - h / 2, w, h, `background:url(${st === 1 ? ART.plotClear : ART.plotField}) center/contain no-repeat;z-index:${z};pointer-events:none;filter:${dim}drop-shadow(0 3px 3px rgba(0,0,0,.3));${fx ? `animation:lf${i} .9s ease-out both;@keyframes lf${i}{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}` : ""}`);
+    if (fx) for (let j = 0; j < 8; j++) { const a = j * .785, dx = Math.cos(a) * w * .5 * W, dy = Math.sin(a) * h * .4 * H; elP(x - .03, y - .03 * W / H, .06, .06 * W / H, `border-radius:50%;background:radial-gradient(rgba(230,200,150,.85),rgba(160,110,60,.4) 55%,transparent 72%);z-index:${z + 2};pointer-events:none;animation:ld${i}_${j} 1.3s ease-out both;@keyframes ld${i}_${j}{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(${dx}px,${dy}px) scale(2.6);opacity:0}}`); }
+    if (st === 2 && s.landCrop[i]) { const g = landStage(s, i), c = s.landCrop[i] - 1, cw = w * .1, ch = cw * W / H * 1.1;
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 5; q++) { const cx = x + (q - 2) * w * .14 + (r - 1) * w * .02, cy = y + (r - 1) * h * .2 + h * .03;
+        elP(cx - cw / 2, cy - ch, cw, ch, `background:url(${ART.crops}) ${g * 50}% ${c * 50}%/300% 300% no-repeat;z-index:${z + 1 + r};pointer-events:none;transform-origin:50% 100%;${g === 2 ? `animation:cw${i} 1.6s ${(q + r) * .13}s ease-in-out infinite alternate;@keyframes cw${i}{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}` : ""}`); } }
+    const ready = st === 2 && s.landCrop[i] && landStage(s, i) === 2;
+    const tag = st === 0 ? `🪓 開墾 🪙${LAND.clear(s.land.filter((v) => v).length)}` : st === 1 ? "⛏ 整地成田" : !s.landCrop[i] ? "🌱 可以播種" : ready ? `🌾 ${FARM.crops[s.landCrop[i] - 1].name}可以收` : `🌿 ${FARM.crops[s.landCrop[i] - 1].name}長大中`;
+    elP(x - .1, y - .015, .2, .03, `display:flex;align-items:center;justify-content:center;background:${ready || st === 0 ? "rgba(120,72,30,.94)" : "rgba(40,27,18,.86)"};border:1.5px solid #c9a46a;border-radius:10px;font:800 ${fs(.55)} sans-serif;color:#fff3d6;z-index:188;pointer-events:none;white-space:nowrap;${ready ? "animation:lr 1s ease-in-out infinite alternate;@keyframes lr{from{transform:scale(1)}to{transform:scale(1.08)}}" : ""}`, tag);
+    taps.push([{ x: x - w * .4, y: y - h * .4, w: w * .8, h: h * .8 }, 5, () => { sub = "land" + i; sfx("soft-pop-bubble-ui", .4); dirty = true; }]);
   });
   // 吊桿上的鐵鏈鉤生肉，蓋住圖上的舊肉，慢慢晃
   RIGS.forEach((g, j) => {
@@ -390,6 +409,40 @@ function homePanel() {
   }, dug ? "main" : "hot", 303, .78);
   button(.1, .57, .8, .065, yard ? "🧟 院子今天守過了" : "🧟 幫忙守院子（⚡10）", () => { if (yard) { sfx("soft-error-buzz", .4); return toast("今天守過了"); } startMini("zuma"); }, yard ? "main" : "hot", 303, .78);
   button(.3, .655, .4, .05, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .75);
+}
+function landPanel(i) {
+  const s = own.story, st = s.land[i], n = s.land.filter((v) => v).length, cost = LAND.clear(n);
+  const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.45);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
+  el(.06, .27, .88, .46, "background:rgba(40,27,18,.96);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+  el(.1, .285, .8, .05, `font:900 ${fs(1.05)} sans-serif;color:#ffd99a;z-index:302`, ["🌲 松林荒地", "🪵 砍好的空地", "🌾 我的田"][st] + ` ${i + 1}/${LANDS.length}`);
+  el(.1, .335, .8, .08, `font:600 ${fs(.66)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, st === 0 ? `把這片松林砍掉開墾。砍下來的木頭歸你（木材 +${LAND.wood}）。開越多塊越貴。` : st === 1 ? "樹樁都挖掉了。翻土、圍上籬笆，就是一塊田。" : `一塊田種 ${LAND.seed} 顆種子，收成是盆栽的 ${LAND.times} 倍。不用澆水，雨水夠。`);
+  const busy = (e, m) => { if (s.energy < e) { sfx("soft-error-buzz", .4); toast("體力不夠了"); return true; } if (s.minute + m > 1070) { sfx("soft-error-buzz", .4); toast("天太黑了，明天再來"); return true; } return false; };
+  const done = () => { landFx = i; landFxT = now; sub = ""; dirty = true; setTimeout(() => { dirty = true; }, 2100); };
+  if (st === 0) button(.1, .44, .8, .07, `🪓 開墾（🪙${cost}・⚡${LAND.clearE}・${LAND.clearMin} 分）`, () => {
+    if (s.gold < cost) { sfx("soft-error-buzz", .4); return toast(`金幣不夠，要 🪙${cost}`); }
+    if (busy(LAND.clearE, LAND.clearMin)) return;
+    s.gold -= cost; s.energy -= LAND.clearE; s.minute += LAND.clearMin; s.land[i] = 1; s.items[0] += LAND.wood;
+    sfx("axe-chopping-wood-log", .8); setTimeout(() => sfx("large-tree-falling-crash-thud", .7), 450); haptic("heavy"); toast(`松林倒下了！空地開出來，木材 +${LAND.wood}`); done();
+  }, "hot", 303, .8);
+  if (st === 1) button(.1, .44, .8, .07, `⛏ 翻土圍籬（🪙${LAND.till}・⚡${LAND.tillE}・${LAND.tillMin} 分）`, () => {
+    if (s.gold < LAND.till) { sfx("soft-error-buzz", .4); return toast(`金幣不夠，要 🪙${LAND.till}`); }
+    if (busy(LAND.tillE, LAND.tillMin)) return;
+    s.gold -= LAND.till; s.energy -= LAND.tillE; s.minute += LAND.tillMin; s.land[i] = 2;
+    sfx("shovel-digging-dirt-compost", .8); setTimeout(() => sfx("magical-card-reveal-sparkle-chime", .5), 500); haptic("heavy"); toast("新的一塊田！去播種吧"); done();
+  }, "hot", 303, .8);
+  if (st === 2 && !s.landCrop[i]) FARM.crops.forEach((c, k) => button(.1, .44 + k * .075, .8, .065, `🌱 種${c.name}（種子 ${s.seeds[k]}/${LAND.seed}・約 ${Math.round(c.grow / 60)} 小時）`, () => {
+    if (s.seeds[k] < LAND.seed) { sfx("soft-error-buzz", .4); return toast(`${c.name}種子不夠，要 ${LAND.seed} 顆`); }
+    s.seeds[k] -= LAND.seed; s.landCrop[i] = k + 1; s.landAt[i] = absMin(s); s.minute = Math.min(1070, s.minute + 10);
+    sfx("shovel-digging-dirt-compost", .6); toast(`整片種下${c.name}，出門或睡一覺就長大`); sub = ""; dirty = true;
+  }, s.seeds[k] >= LAND.seed ? "hot" : "main", 303, .76));
+  if (st === 2 && s.landCrop[i]) { const c = FARM.crops[s.landCrop[i] - 1], g = landStage(s, i), left = Math.max(0, c.grow - (absMin(s) - s.landAt[i]));
+    button(.1, .44, .8, .07, g === 2 ? `🌾 收成${c.name}` : `🌿 還要 ${Math.floor(left / 60)} 小時 ${left % 60} 分`, () => {
+      if (g !== 2) { sfx("soft-error-buzz", .4); return toast("還沒長好，出門走走或睡一覺"); }
+      const k = s.landCrop[i] - 1, got = (c.yield[0] + Math.floor(Math.random() * (c.yield[1] - c.yield[0] + 1))) * LAND.times, sd = 2 + Math.floor(Math.random() * 2);
+      s.items[c.item] += got; s.seeds[k] += sd; s.landCrop[i] = 0; s.qn[1] += 1;
+      sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy"); toast(`大豐收！${ITEMS[c.item]} +${got}、種子 +${sd}`); done();
+    }, g === 2 ? "hot" : "main", 303, .8); }
+  button(.3, .66, .4, .05, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .75);
 }
 function stationPanel(i) {
   const s = own.story, st = STATIONS[i], left = GATHER.perDay - s.campN[i];
@@ -671,6 +724,7 @@ function camper(goal, door, night) {
   if (sub === "rvs") rvsPanel();
   if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
   if (sub === "home") homePanel();
+  if (sub.startsWith("land")) landPanel(+sub.slice(4));
   if (sub === "tales") talesPanel();
   if (sub === "shop") shopPanel();
   if (sub === "status") statusPanel();
