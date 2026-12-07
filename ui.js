@@ -1558,7 +1558,7 @@ function intelPage(s, SER) {
     y += .104;
   });
   const past = [];
-  for (let d = Math.min(5, s.day - 1); d >= 1; d--) DIARY[d](s).forEach(([, , t]) => past.push(`第 ${d} 日・${t}`));
+  for (let d = Math.min(5, s.day) - 1; d >= 1; d--) DIARY[d](s).forEach(([, , t]) => past.push(`第 ${d} 日・${t}`));
   if (!past.length) return;
   y += .008;
   el(.19, y, .6, .002, `z-index:312;pointer-events:none;border-top:2px dashed ${pencil}`);
