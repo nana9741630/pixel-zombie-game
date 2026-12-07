@@ -765,7 +765,7 @@ function camper(goal, door, night) {
     if (actAnim) { animTick(hero, ab, az, adim, night); return; }
     if (sub === "decor") pending = null;
     if (sub === "decor" || !sub) pinchTick();
-    const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
+    const st = sub === "mirror" ? null : own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { // 搖桿照畫面方向走：推上就往畫面上方，換算成斜地板的 u v（創作者：走路會卡住）
       const k = view ? -1 : 1, ex = sr * k, ey = -sf * k / R, det = FA[0] * FB[1] - FB[0] * FA[1];
       let du = (ex * FB[1] - FB[0] * ey) / det, dv = (FA[0] * ey - ex * FA[1]) / det; const n = Math.hypot(du, dv) || 1; du /= n; dv /= n;
@@ -860,7 +860,7 @@ function campScene(goal, door, night) {
   const hero = el(0, 0, .1, .1, "");
   upd = (dt) => {
     for (const m of mates) mateTick(m, dt);
-    const st = own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
+    const st = sub === "mirror" ? null : own.story.move, sr = st ? st.right : 0, sf = st ? st.forward : 0;
     if (Math.abs(sr) + Math.abs(sf) > .15) { [goU, goV] = clampUV(heroU + sr * .12, heroV - sf * .12); pending = null; }
     const dx = goU - heroU, dy = goV - heroV, d = Math.hypot(dx, dy), sp = .5 * dt;
     let walking = false;
