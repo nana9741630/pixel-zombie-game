@@ -216,21 +216,33 @@ function campThings(night) {
     const hh2 = g.h * 1.25 * kx * R, ww = g.h * 1.25 * .667 * kx;
     elP(x - ww / 2, y, ww, hh2, `background:url(${ART.meathook}) center top/contain no-repeat;z-index:${6 + Math.round(y * 100)};pointer-events:none;transform-origin:50% 0;animation:rig${j} ${2.2 + j * .3}s ease-in-out infinite alternate;@keyframes rig${j}{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}};filter:${dim}drop-shadow(0 3px 2px rgba(0,0,0,.4))`);
   });
-  // 小驚喜：亮晶晶的點
+  // 小驚喜：草叢裡半藏的小寶箱，偶爾鎖頭閃一下（創作者：用寶箱、插圖挖出來、有提示但不要太明顯）
   LOOT.forEach((at, i) => {
-    if (!lootOn(s, i) || ((s.lootGot >> i) & 1)) return;
+    const got = (s.lootGot >> i) & 1, op = lootOpen[i] && now - lootOpen[i] < 2.4;
+    if (!lootOn(s, i) || (got && !op)) return;
     const [x, y] = OUT(...at); if (!vis(x, y)) return;
-    const r = .05;
-    elP(x - r / 2, y - r * W / H, r, r * W / H, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.25)};z-index:187;pointer-events:none;text-shadow:0 0 8px #fff3a0;animation:lt${i} 1.1s ease-in-out infinite alternate;@keyframes lt${i}{from{transform:scale(.8) rotate(-8deg);opacity:.75}to{transform:scale(1.15) rotate(8deg);opacity:1}}`, "✨");
-    const hr = .09; taps.push([{ x: x - hr / 2, y: y - hr * W / H, w: hr, h: hr * W / H }, 999, () => lootTake(i)]);
+    const fw = 430 * kx, fh = 430 * kx * R, z = 6 + Math.round(y * 100);
+    if (op) {
+      elP(x - fw / 2, y - fh * .65, fw, fh, `background:url(${ART.chest1}) center/contain no-repeat;z-index:${z};pointer-events:none;animation:co${i} 2.4s ease-out both;@keyframes co${i}{0%{transform:scale(1.08,.9)}12%{transform:scale(.96,1.08)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0}};filter:${dim}drop-shadow(0 0 ${fs(.6)} #ffd27a)`);
+      lootPop[i].forEach(([e, dx, dl], j) => elP(x - .02, y - fh * .5, .04, .04 * W / H, `display:flex;align-items:center;justify-content:center;font-size:${fs(1.3)};z-index:${z + 1};pointer-events:none;opacity:0;animation:cp${i}_${j} 1.5s ${dl}s ease-out both;@keyframes cp${i}_${j}{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}60%{transform:translate(${dx}px,-70px) scale(1.15);opacity:1}100%{transform:translate(${dx * 1.3}px,-95px) scale(1);opacity:0}}`, e));
+      return;
+    }
+    const d = (i * 1.37) % 5;
+    elP(x - fw / 2, y - fh * .65, fw, fh, `background:url(${ART.chest0}) center/contain no-repeat;z-index:${z};pointer-events:none;filter:${dim}drop-shadow(0 2px 2px rgba(0,0,0,.35))`);
+    // 鎖頭上的一小下閃光：每 5～6 秒亮 0.4 秒，不刻意找會錯過
+    elP(x + fw * .07 - .015, y - fh * .17 - .015 * W / H, .03, .03 * W / H, `display:flex;align-items:center;justify-content:center;font-size:${fs(.9)};color:#fff6c8;z-index:${z + 1};pointer-events:none;opacity:0;text-shadow:0 0 6px #ffe680;animation:gl${i} ${5 + (i % 3) * .6}s ${d}s linear infinite;@keyframes gl${i}{0%,88%,100%{opacity:0;transform:scale(.3) rotate(0)}93%{opacity:1;transform:scale(1.2) rotate(45deg)}}`, "✦");
+    const hr = Math.max(.09, fw * .55); taps.push([{ x: x - hr / 2, y: y - fh * .5, w: hr, h: fh * .6 }, 999, () => lootTake(i)]);
   });
 }
+const lootOpen = [], lootPop = [];
 function lootTake(i) {
   const s = own.story; if ((s.lootGot >> i) & 1) return;
   s.lootGot |= 1 << i;
   const [k, n, label] = LOOT_GIFTS[(s.day * 13 + i * 7) % LOOT_GIFTS.length];
   if (k >= 0) s.items[k] += n; else if (k === -1) s.gold += n; else s.seeds[0] += n;
-  sfx("magical-card-reveal-sparkle-chime", .55); haptic("soft"); toast(`✨ 草叢裡翻到：${label}`); dirty = true;
+  lootOpen[i] = now; const em = k === -1 ? "🪙" : k === -2 ? "🌱" : ["🪵", "🔩", "", "", "", "", "🥫", "💧", "🩹"][k] || "🎁";
+  lootPop[i] = [[em, -26, .25], [em, 22, .4], ["✨", 0, .15]];
+  sfx("wooden-chest-lid-creak-open", .6); setTimeout(() => sfx("magical-card-reveal-sparkle-chime", .55), 350); haptic("heavy"); toast(`📦 草叢裡的小寶箱：${label}`); dirty = true; setTimeout(() => { dirty = true; }, 2500);
 }
 let zbs = [];
 function zbTick() {
