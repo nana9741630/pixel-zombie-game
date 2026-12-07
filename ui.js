@@ -486,7 +486,7 @@ function mirrorPanel() {
   // 鏡框：木框、銀色鏡面，主角在裡面原地走
   el(.27, .17, .46, .3, "background:radial-gradient(ellipse at 40% 30%,#eef3f6,#b9c6cf 60%,#8a98a2);border:7px solid #8a5a32;border-radius:50% 50% 14px 14px / 30% 30% 14px 14px;box-shadow:inset 0 0 18px rgba(0,0,0,.35),0 4px 0 #5a3a20;z-index:302");
   const row = [2, 0, 1, 3][avDir], hh = .27, ww = hh * H / W;
-  const pv = el(.5 - ww / 2, .185, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:303;pointer-events:none;animation:avw .62s steps(4) infinite;@keyframes avw{from{background-position-x:0%}to{background-position-x:133.333%}}`);
+  const pv = el(.5 - ww / 2, .185, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:303;pointer-events:none;animation:avw${avDir} .62s steps(4) infinite;@keyframes avw${avDir}{from{background-position:0% ${row * 33.333}%}to{background-position:133.333% ${row * 33.333}%}}`);
   dress(pv, "hero4");
   button(.12, .29, .1, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
   button(.78, .29, .1, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 304, 1);
