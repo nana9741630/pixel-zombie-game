@@ -486,22 +486,21 @@ const SPIN = [0, 2, 1, 3]; // 轉一圈的順序：正面 → 左 → 背面 →
 let avDrag = 0;
 function mirrorPanel() {
   const s = own.story, cw = canvas.width, ch = canvas.height;
-  // 拉近到鏡子：鏡面（圖上 437–630 × 212–850）占舞台 .08～.69 高，置中
-  const top = .08, bot = .69, sc = (bot - top) * H / 638, ox = L + W / 2 - 533.5 * sc, oy = T + top * H - 212 * sc;
-  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:#2a2016 url(${ART.mirrorBg}) ${px(ox)} ${px(oy)}/${px(1024 * sc)} ${px(1536 * sc)} no-repeat;z-index:300` });
+  // 正面一面全身鏡，沒有房間透視（創作者：我就是一個鏡子要打扮自己，像廚房那樣）
+  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse at 50% 35%,#7a7a3e,#4c4c24);z-index:300` });
   els.push(full);
-  const gx0 = .5 - 96.5 * sc / W, gx1 = .5 + 96.5 * sc / W, gy0 = top, gy1 = bot;
-  el(.06, .015, .7, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.1)} sans-serif;color:#ffe2a8;z-index:302;text-shadow:0 2px 4px #000,0 0 8px #000`, "🪞 鏡子前・左右滑轉一圈");
-  // 鏡裡映著身後的車廂（左右相反、微暗微糊），人站在地毯上整個人放得進鏡框（創作者：直接看鏡子，在鏡子裡轉）
-  const mw = (gx1 - gx0) * W, mh = (gy1 - gy0) * H, rs = mh / 1150;
-  el(gx0, gy0, gx1 - gx0, gy1 - gy0, `background:#3a3a2c url(${ART.mirrorBg}) ${px(-120 * rs)} ${px(-380 * rs)}/${px(1024 * rs)} ${px(1536 * rs)} no-repeat;transform:scaleX(-1);filter:blur(1.2px) brightness(.78) saturate(.85);border-radius:8px;z-index:303;pointer-events:none`);
-  el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 45% 30% at 50% 55%,rgba(0,0,0,.45),transparent 70%);z-index:304;pointer-events:none");
-  const row = SPIN[avDir], hh = (gy1 - gy0) * .74, ww = hh * H / W;
-  const pv = el(.5 - ww / 2, gy1 - (gy1 - gy0) * .035 - hh, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;clip-path:inset(0 ${(50 - (gx1 - gx0) / ww * 50).toFixed(2)}% 0 ${(50 - (gx1 - gx0) / ww * 50).toFixed(2)}% round 8px);transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}`);
+  const mH = .66, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .035;
+  el(mx, my, mW, mH, `background:url(${ART.mirrorFlat}) center/100% 100% no-repeat;z-index:302;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))`);
+  const gx0 = mx + mW * 197 / 1024, gx1 = mx + mW * 828 / 1024, gy0 = my + mH * 88 / 1536, gy1 = my + mH * 1422 / 1536;
+  el(gx0, gy0 + .01, gx1 - gx0, .045, `display:flex;align-items:center;justify-content:center;font:900 ${fs(.9)} sans-serif;color:#fff8e6;z-index:308;text-shadow:0 1px 3px #3a4a5a`, "左右滑・轉一圈");
+  // 鏡子裡的自己：整個人放得進鏡框，腳下一點影子，站著輕輕呼吸
+  el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,40,55,.4),transparent 70%);z-index:304;pointer-events:none");
+  const row = SPIN[avDir], hh = (gy1 - gy0) * .84, ww = hh * H / W, cx = (gx0 + gx1) / 2, ci = (50 - (gx1 - gx0) / ww * 50).toFixed(2);
+  const pv = el(cx - ww / 2, gy1 - (gy1 - gy0) * .04 - hh, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;clip-path:inset(0 ${ci}% 0 ${ci}%);transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}`);
   dress(pv, "hero4"); avPv = null;
-  el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.18),transparent 28%,transparent 70%,rgba(255,255,255,.1) 82%,transparent 92%);z-index:306;pointer-events:none;border-radius:8px");
-  button(.04, .4, .13, .065, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
-  button(.71, .4, .13, .065, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
+  el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 26%,transparent 72%,rgba(255,255,255,.09) 84%,transparent 94%);z-index:306;pointer-events:none;border-radius:6%/4%");
+  button(.015, .36, .12, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
+  button(.755, .36, .12, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
   // 顏色盤：收在下方，不蓋住人
   const py = .71;
   el(.03, py, .82, .28, "background:linear-gradient(rgba(74,52,36,.95),rgba(46,32,24,.97));border:3px solid #c9a46a;border-radius:16px;z-index:310;box-shadow:0 -4px 14px rgba(0,0,0,.45)");
