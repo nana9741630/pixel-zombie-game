@@ -463,7 +463,7 @@ const AV = [
 const avF = (k, i) => (AV[k].list[i] || AV[k].list[0])[2];
 // 重新調色好的那一塊（只有那個部位的像素，照原本明暗換色，不是疊色）；0 是原本
 const AVS = { hero4: "h4", heroActs: "ha", heroGather: "hg", faces: "hf" };
-const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return i && r && r[k] ? r[k][i] || "" : ""; };
+const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return r && r[k] ? r[k][i] || "" : ""; };
 // 把主角的盒子（底圖是 ART[sheet]）照同樣位置疊上染色層；跟著 clear() 一起收掉
 function dress(b, sheet) {
   if (!own || b.style === undefined) return;
