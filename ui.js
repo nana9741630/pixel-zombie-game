@@ -985,6 +985,7 @@ function statusPanel() {
   const s = own.story; overlay("角色狀態");
   const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.caught ? (s.machine === 2 ? "燃油可以領了" : "一隻在追肉") : "空著"]];
   el(.12, .21, .18, .1, `background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;border:3px solid #c9a46a;border-radius:12px;background-color:#e9d6ae;z-index:320`);
+  [0, 1, 2, 3, 4].forEach((k) => { const u = avU("hf", k, s.av[k === 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
   el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, me && me.name ? me.name : "旅人");
   el(.34, .27, .5, .03, `font:700 ${fs(.72)} sans-serif;color:#7a6a55;z-index:320`, s.dog === 2 ? "身邊飄著一隻鬼狗" : s.dog ? "小狗店長跟著你" : "");
   rows.forEach(([a, b], i) => { const y = .34 + i * .055; el(.1, y, .8, .048, `display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, `${a}　　${b}`); });
