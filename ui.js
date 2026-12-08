@@ -515,9 +515,9 @@ function mirrorPanel() {
   // 正面一面全身鏡，沒有房間透視（創作者：我就是一個鏡子要打扮自己，像廚房那樣）
   const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% 0%/cover no-repeat,#5a3a20;z-index:300` });
   els.push(full);
-  const mH = .66, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .035;
+  const mH = .67, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .03;
   el(mx, my, mW, mH, `background:url(${ART.mirrorFlat}) center/100% 100% no-repeat;z-index:302;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))`);
-  const gx0 = mx + mW * 197 / 1024, gx1 = mx + mW * 828 / 1024, gy0 = my + mH * 88 / 1536, gy1 = my + mH * 1422 / 1536;
+  const gx0 = mx + mW * 272 / 1024, gx1 = mx + mW * 750 / 1024, gy0 = my + mH * 150 / 1536, gy1 = my + mH * 1345 / 1536; // 落地鏡的玻璃範圍
   el(gx0, gy0 + .01, gx1 - gx0, .045, `display:flex;align-items:center;justify-content:center;font:900 ${fs(.9)} sans-serif;color:#fff8e6;z-index:308;text-shadow:0 1px 3px #3a4a5a`, "左右滑・轉一圈");
   // 鏡子裡的自己：整個人放得進鏡框，腳下一點影子，站著輕輕呼吸
   el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,40,55,.4),transparent 70%);z-index:304;pointer-events:none");
