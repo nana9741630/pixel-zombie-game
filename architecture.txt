@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 446,
-  "updatedAt": "2026-12-08T16:24:40.721Z",
-  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供場景素材與主角外觀圖組；換裝鏡子、狀態頁頭像會呈現旅人自訂外觀。",
+  "basedOnSpecVersion": 448,
+  "updatedAt": "2026-12-08T16:26:25.060Z",
+  "summary": "暮光小鎮是由每位玩家自己的 traveler.story 驅動的喪屍生存故事，涵蓋房車生活、探索、同伴與守夜。ui.js 操作故事狀態並繪製場景，story.js 提供玩法資料，art.js 提供場景素材與主角外觀圖組；換裝鏡子現在也映出左右反轉的換裝角落，主角站在鏡中地毯上。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -26,7 +26,7 @@
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
     "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，avR 提供主角外觀部位圖。",
-    "art.js - dressBg 是換裝角落背景，mirrorFlat 是雕花木框落地鏡；ui.js dress/mirrorPanel 上移背景並加鏡腳落地影子，合成換裝場景與角色倒影。",
+    "art.js - dressBg 是換裝角落背景，mirrorFlat 是雕花木框落地鏡；ui.js dress/mirrorPanel 在鏡內左右反轉呈現 dressBg，並加鏡腳落地影子。",
     "art.js - avR 的 h4、ha、hg、hf 有重新逐像素改色的外觀部位圖組；ha 用於睡覺／看書／煮飯，hg 用於採集，hf 用於頭像。",
     "art.js - map/mapGrass 與 siteBarn/siteGas/siteMill；ui.js 用於松林及金黃草原區域地圖、三個草原搜刮點。",
     "art.js - vanDrive、vanDriveUp、rvPoliceUp、rvChefUp、rvEngUp 與營地縮圖；ui.js 組成遷徙車隊動畫。",
@@ -47,7 +47,7 @@
     "story.js - land:u8[6]、landCrop:u8[6]、landAt:u32[6] 是已移除開墾玩法留下的舊進度欄位，現 ui.js 不再使用。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
     "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商城、家具、region 及 av；繪製故事場景與區域地圖；REGION_OVER 覆寫草原內容，farmerQuest 推進老農章節及 zUnlock。",
-    "ui.js - STATIONS 定義四台機器的站位、槽位、職務、動作與工作素材對應；另定義 GATHER/ZWORK、LOOT、MATE_RV、HOMESTEAD；CAM/F/Finv/floorXY/OUT 映射房車與外景，MAP/PAN/CAM 控制外景及鏡頭，winHide 是本地車尾窗狀態；狀態頁頭像疊合 hf 自訂色部位圖。"
+    "ui.js - STATIONS 定義四台機器的站位、槽位、職務、動作與工作素材對應；另定義 GATHER/ZWORK、LOOT、MATE_RV、HOMESTEAD；CAM/F/Finv/floorXY/OUT 映射房車與外景，MAP/PAN/CAM 控制外景及鏡頭，winHide 是本地車尾窗狀態；換裝鏡面合成角落背景、地毯與主角倒影。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
@@ -60,7 +60,7 @@
     "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
     "草原市集互動且尚未完成 chap 時 → farmerQuest 要求活捉或已有 machine → 寫 chap/zUnlock、消耗 caught 或 machine 並給金幣；此章節狀態也供 storyDone 判斷。",
     "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 接受同伴提議後 migGo 開啟目的地選擇；migPickUI 選另一 REGIONS → migGoTo 換日、重置 visited/played 並呼叫 migStart(to)，遷徙動畫扣燃油與隊伍食物並清 swept。",
-    "ui.js dress 讀 own.story.av[k] 從 ART.avR 取 h4／ha／hg／hf 部位圖 → avBake 在本裝置用 files.bytes、ImageBitmap 及 OffscreenCanvas 合成並快取整張圖；狀態頁另將 hf 依 av 色號疊在基底頭像上，鏡子場景以 dressBg、mirrorFlat 和鏡腳影子繪製。",
+    "ui.js dress 讀 own.story.av[k] 從 ART.avR 取 h4／ha／hg／hf 部位圖 → avBake 在本裝置用 files.bytes、ImageBitmap 及 OffscreenCanvas 合成並快取整張圖；狀態頁疊 hf 頭像，mirrorPanel 用 ART.dressBg 作左右反轉的鏡內背景並將倒影主角定位到地毯上。",
     "ui.js brawl/故事結果寫旅人狀態 → rewards.js 在 world.yml 的後續工具步驟檢查並發放 won/lost 成就。"
   ],
   "behaviorFamilies": [
@@ -80,7 +80,7 @@
     "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
     "NOTES[日] 是 ui.js 內依現有 traveler.story 欄位即時計算的手帳呈現，不是持久化欄位；新增或改結果時須保持 day 與對應欄位條件相符。",
-    "av 索引對應髮色／膚色／外套／圍巾，眼睛使用髮色索引；avR 仍按 [部位][顏色] 取圖。dress 的合成是本裝置快取的整張圖，部位圖不可移除作為載入完成前及合成失敗時的 fallback；mirrorFlat 玻璃區按素材定位，背景需上移且鏡腳影子落地。"
+    "av 索引對應髮色／膚色／外套／圍巾，眼睛使用髮色索引；avR 仍按 [部位][顏色] 取圖。dress 的合成是本裝置快取的整張圖，部位圖保留載入 fallback；鏡面 dressBg 的背景裁切／定位須與鏡中主角腳踩地毯的位置相配。"
   ],
-  "basedOnManifest": "00f6c778e2ef0862089e6add49e32389b20483dd51b317ffeba37b8f911dea3c"
+  "basedOnManifest": "b34569b8b1449d781c6037803cfd6812a6a6e53712a3167e9d9ff87f4c5188aa"
 }
