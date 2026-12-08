@@ -733,7 +733,8 @@ function camper(goal, door, night) {
     const kb = (y, t, fn) => { const b = el(.03, y, .1, .1 * W / H, KN + ";z-index:232", t, true); b._r = [.03, y, .1, .1 * W / H]; btns.push([b, fn]); };
     kb(.245, "＋", () => { PZ.z = Math.min(7, PZ.z * 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
     kb(.245 + .1 * W / H + .01, "－", () => { PZ.z = Math.max(PZMIN, PZ.z / 1.4); sfx("soft-pop-bubble-ui", .4); dirty = true; });
-    if (FAR) button(.15, .25, .3, .045, "🔍 回到特寫", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "hot", 232, .78); }
+    // 回到特寫：跟縮放同款的小木鈕，排在「－」下面（創作者：那顆橘色大按鈕太突兀）
+    if (FAR) kb(.245 + 2 * (.1 * W / H + .01), "⌂", () => { PZ.z = 4.4; PAN.x = 0; PAN.y = 0; sfx("soft-pop-bubble-ui", .4); dirty = true; }); }
   if (sub === "quests") questBoard();
   if (sub === "rvs") rvsPanel();
   if (sub.startsWith("stn")) stationPanel(+sub.slice(3));
