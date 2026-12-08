@@ -90,7 +90,8 @@ function dialog(speaker, who, text, choices) {
 function hud(goal) {
   const s = own.story;
   el(.03, .015, .94, .055, `display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:rgba(40,27,18,.85);border:2px solid #c9a46a;border-radius:12px;font:800 ${fs(.9)} sans-serif;color:#f6ead2;z-index:200`, `第 ${s.day} 日  ${hhmm(s.minute)}      ⚡${s.energy}   🪙${s.gold}   🎟${s.tickets}`);
-  if (goal) el(.03, .078, .7, .045, `display:flex;align-items:center;padding:0 10px;background:rgba(255,240,205,.92);border:2px solid #6b4423;border-radius:10px;font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:200`, `▶ ${goal}`);
+  // 左上「下一步」提示拿掉（創作者：不喜歡左上目標，想自由做，靠分類按鈕）
+  if (false && goal) el(.03, .078, .7, .045, `display:flex;align-items:center;padding:0 10px;background:rgba(255,240,205,.92);border:2px solid #6b4423;border-radius:10px;font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:200`, `▶ ${goal}`);
 }
 function icon(i, x, y, s) { return el(x, y, s, s * .5625 * 1 / .5625 * (W / H), `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:330`); }
 
