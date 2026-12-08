@@ -465,13 +465,38 @@ const avF = (k, i) => (AV[k].list[i] || AV[k].list[0])[2];
 // 重新調色好的那一塊（只有那個部位的像素，照原本明暗換色，不是疊色）；0 是原本
 const AVS = { hero4: "h4", heroActs: "ha", heroGather: "hg", faces: "hf" };
 const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return r && r[k] ? r[k][i] || "" : ""; };
-// 把主角的盒子（底圖是 ART[sheet]）照同樣位置疊上染色層；跟著 clear() 一起收掉
+// 每種組合在這台裝置上合成一次，之後直接用那張圖；合成好之前先用部位圖頂著
+const avBake = {};
+async function bakeAv(key, paths) {
+  avBake[key] = "pending";
+  try {
+    const bms = await Promise.all(paths.map(async (p) => createImageBitmap(new Blob([await files.bytes(p)]))));
+    const c = new OffscreenCanvas(bms[0].width, bms[0].height), x = c.getContext("2d");
+    for (const bm of bms) x.drawImage(bm, 0, 0, bms[0].width, bms[0].height);
+    const blob = await c.convertToBlob({ type: "image/png" });
+    if (!blob || !blob.size) throw new Error("empty");
+    avBake[key] = URL.createObjectURL(blob);
+  } catch (e) { avBake[key] = "fail"; }
+  dirty = true;
+}
+// 把主角的盒子（底圖是 ART[sheet]）換成合成好的整張圖；還沒好時照同樣位置疊上改色部位；跟著 clear() 一起收掉
 function dress(b, sheet) {
   if (!own || b.style === undefined) return;
   const s = own.story, st = b.style || "";
   if (!b._ov) b._ov = [0, 1, 2, 3, 4].map(() => el(0, 0, 0, 0, "display:none"));
   const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
   const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
+  // 燒成一整張：底圖＋選好的改色部位在這台裝置上合成一張新圖，直接當主角的圖用（創作者：做出不一樣顏色的圖，不要疊上去）
+  const lays = [0, 1, 2, 3, 4].map((k) => avU(sheet, k, s.av[k === 4 ? 0 : k])).filter(Boolean);
+  if (lays.length && ART[sheet]) {
+    const key = sheet + ":" + lays.join("|"), got = avBake[key];
+    if (got === undefined) bakeAv(key, [ART[sheet], ...lays]);
+    else if (got !== "pending" && got !== "fail") {
+      if (!/display:none|visibility:hidden/.test(st)) b.style = st.replace(/url\([^)]*\)/, `url(${got})`);
+      for (const o of b._ov) if (o && o.style !== undefined && o._off !== 1) { o.style = "display:none"; o._off = 1; }
+      return;
+    }
+  }
   for (let k = 0; k < 5; k++) {
     const o = b._ov[k]; if (!o || o.style === undefined) continue;
     const u = avU(sheet, k, s.av[k === 4 ? 0 : k]); // 第 5 層是眼睛，跟著髮色（創作者：髮色跟眼睛會同步）
