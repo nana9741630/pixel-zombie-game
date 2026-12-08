@@ -513,9 +513,10 @@ let avDrag = 0;
 function mirrorPanel() {
   const s = own.story, cw = canvas.width, ch = canvas.height;
   // 正面一面全身鏡，沒有房間透視（創作者：我就是一個鏡子要打扮自己，像廚房那樣）
-  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% 0%/cover no-repeat,#5a3a20;z-index:300` });
+  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% ${px(-ch * .23)}/auto ${px(ch)} no-repeat,#3e2716;z-index:300` }); // 背景往上推：牆地交界在鏡子腰下，鏡腳踩在地毯上（創作者：鏡子飄起來很奇怪）
   els.push(full);
   const mH = .67, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .03;
+  el(mx + mW * .08, my + mH * .955, mW * .84, mH * .06, "background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(20,10,4,.55),transparent 72%);z-index:301;pointer-events:none"); // 鏡腳落在地上的影子
   el(mx, my, mW, mH, `background:url(${ART.mirrorFlat}) center/100% 100% no-repeat;z-index:302;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))`);
   const gx0 = mx + mW * 272 / 1024, gx1 = mx + mW * 750 / 1024, gy0 = my + mH * 150 / 1536, gy1 = my + mH * 1345 / 1536; // 落地鏡的玻璃範圍
   el(gx0, gy0 + .01, gx1 - gx0, .045, `display:flex;align-items:center;justify-content:center;font:900 ${fs(.9)} sans-serif;color:#fff8e6;z-index:308;text-shadow:0 1px 3px #3a4a5a`, "左右滑・轉一圈");
