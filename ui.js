@@ -513,7 +513,7 @@ let avDrag = 0;
 function mirrorPanel() {
   const s = own.story, cw = canvas.width, ch = canvas.height;
   // 正面一面全身鏡，沒有房間透視（創作者：我就是一個鏡子要打扮自己，像廚房那樣）
-  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse at 50% 35%,#7a7a3e,#4c4c24);z-index:300` });
+  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% 0%/cover no-repeat,#5a3a20;z-index:300` });
   els.push(full);
   const mH = .66, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .035;
   el(mx, my, mW, mH, `background:url(${ART.mirrorFlat}) center/100% 100% no-repeat;z-index:302;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))`);
