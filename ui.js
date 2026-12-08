@@ -521,7 +521,10 @@ function mirrorPanel() {
   const gx0 = mx + mW * 272 / 1024, gx1 = mx + mW * 750 / 1024, gy0 = my + mH * 150 / 1536, gy1 = my + mH * 1345 / 1536; // 落地鏡的玻璃範圍
   el(gx0, gy0 + .01, gx1 - gx0, .045, `display:flex;align-items:center;justify-content:center;font:900 ${fs(.9)} sans-serif;color:#fff8e6;z-index:308;text-shadow:0 1px 3px #3a4a5a`, "左右滑・轉一圈");
   // 鏡子裡的自己：整個人放得進鏡框，腳下一點影子，站著輕輕呼吸
-  el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,40,55,.4),transparent 70%);z-index:304;pointer-events:none");
+  // 鏡裡映著身後的換裝角落（左右相反、帶一點玻璃的冷光）：地板和地毯在鏡裡，鏡中的自己腳踩在地毯上（創作者：鏡子內的我是漂浮著的）
+  { const gh = gy1 - gy0, S = gh * 1.1, yf = gy1 - gh * .04, top = (yf - .9 * S - gy0) * H;
+    el(gx0, gy0, gx1 - gx0, gh, `background:linear-gradient(rgba(170,195,215,.22),rgba(150,175,200,.16)),url(${ART.dressBg}) 50% ${px(top)}/auto ${px(S * H)} no-repeat,#6a5038;transform:scaleX(-1);filter:saturate(.8) brightness(.92);z-index:303;pointer-events:none;border-radius:50% 50% 5% 5% / 20% 20% 2.5% 2.5%`); }
+  el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,18,8,.55),transparent 70%);z-index:304;pointer-events:none");
   const row = SPIN[avDir], hh = (gy1 - gy0) * .84, ww = hh * H / W, cx = (gx0 + gx1) / 2, ci = (50 - (gx1 - gx0) / ww * 50).toFixed(2);
   const pv = el(cx - ww / 2, gy1 - (gy1 - gy0) * .04 - hh, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;clip-path:inset(0 ${ci}% 0 ${ci}%);transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}`);
   dress(pv, "hero4"); avPv = null;
