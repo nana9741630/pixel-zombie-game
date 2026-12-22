@@ -83,7 +83,7 @@ function dialog(speaker, who, text, choices) {
   const y = .7;
   el(.03, y, .94, .27, `background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:400`);
   if (who && PORTRAIT[who]) { const pb = el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
-    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, own.story.av[k === 4 ? 0 : k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
+    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, own.story.av[k >= 4 ? 0 : k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
   el(who ? .27 : .06, y - .035, .6, .04, `font:800 ${fs(.95)} sans-serif;color:#ffd99a;text-shadow:0 2px 4px #000;z-index:402`, speaker);
   const tb = el(.07, y + .025, .86, .14, `font:500 ${fs(1)} sans-serif;line-height:1.55;color:#f6ead2;z-index:402;white-space:pre-wrap`, "");
   types.push({ b: tb, full: text, t: 0 });
@@ -493,8 +493,8 @@ function dress(b, sheet) {
   const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
   const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
   // 燒成一整張：底圖＋選好的改色部位在這台裝置上合成一張新圖，直接當主角的圖用（創作者：做出不一樣顏色的圖，不要疊上去）
-  const lays = [0, 1, 2, 3, 4, 5].map((k) => avU(sheet, k, s.av[k === 4 ? 0 : k])).filter(Boolean);
-  if (lays.length && ART[sheet]) {
+  const lays = [0, 1, 2, 3, 4, 5].map((k) => avU(sheet, k, s.av[k >= 4 ? 0 : k])).filter(Boolean);
+  if (lays.length && ART[sheet] && !draft && sheet!=="faces") {
     const key = sheet + ":" + lays.join("|"), got = avBake[key];
     if (got === undefined) bakeAv(key, [ART[sheet], ...lays]);
     else if (got !== "pending" && got !== "fail") {
@@ -505,7 +505,7 @@ function dress(b, sheet) {
   }
   for (let k = 0; k < 6; k++) {
     const o = b._ov[k]; if (!o || o.style === undefined) continue;
-    const u = avU(sheet, k, s.av[k === 4 ? 0 : k]); // 第 5 層是眼睛，跟著髮色（創作者：髮色跟眼睛會同步）
+    const u = avU(sheet, k, s.av[k >= 4 ? 0 : k]); // 第 5 層是眼睛，跟著髮色（創作者：髮色跟眼睛會同步）
     if (!u || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
     o._off = 0;
     let ns = st.replace(/url\([^)]*\)/, `url(${u})`).replace(/filter:[^;]*;?/g, "").replace(/z-index:\d+/, `z-index:${z}`);
@@ -520,12 +520,12 @@ let avDrag = 0;
 let cover='title', coverOwner=null, draft=null, pen=null, nameHelp=null, editTab=0, reminder=false, lastHero='';
 const namePool=['夏禾','南星','初晴','小滿','林鹿','阿岑','朝雨','暮川','拾光','春野','冬青','小嶼','晚梨','日和','星河','青葵','朝霧','安夏','清澄','禾風'];
 const hasTrip=s=>!!(s.begun||s.roleName||s.step||s.day>1||s.dog||s.pick||s.minute!==480||s.gold!==40||s.company||s.wall||s.kills||s.furnOn||s.wet||s.region||s.lootGot||s.visited||s.decoOwn||s.freeS||s.played||s.freeE||s.chap||[0,1,2,3].some(i=>s.av[i]||s.cards[i]||s.plots[i]||s.campN[i]));
-const role=()=>own.story.roleName || (me.name||'').replace(/[^\p{L}\p{N}]/gu,'').slice(0,8) || namePool[0];
+const role=()=>own.story.roleName || (me.name||'').replace(/[^\p{L}\p{N}]/gu,'').slice(0,12) || namePool[0];
 const addressed=t=>t&&t.includes('「')?t.replace('「',()=>`「${role()}，`):t;
 const liveLook=()=>draft||own.story;
 function openMirror(fresh){
   const s=own.story;
-  draft={fresh,name:fresh?'':role(),av:fresh?[0,0,0,0]:[0,1,2,3].map(i=>s.av[i]),gender:fresh?0:s.gender,hairdo:fresh?0:s.hairdo};
+  draft={fresh,name:fresh?'':(s.roleName||role().slice(0,8)),av:fresh?[0,0,0,0]:[0,1,2,3].map(i=>s.av[i]),gender:fresh?0:s.gender,hairdo:fresh?0:s.hairdo};
   avDir=0;avDrag=0;editTab=0;pen=null;
   cover='mirror';sheet('mirror');sfx('soft-paper-page-turn',.52);
 }
@@ -557,7 +557,7 @@ function coverPage(s){
 }
 function modal(title,body,no,yes,cancel,accept){
  btns=[];upd=null;
- el(0,0,1,1,'z-index:700;background:#180f23ad',undefined,true);
+ el(0,0,1,1,'z-index:700;max-width:none;background:#180f23ad',undefined,true);
  el(.064,.292,.798,.375,'z-index:702;border-radius:18px;background:linear-gradient(#fff3d2,#eed2a1);border:3px solid #784229;box-shadow:0 5px 24px #241518,inset 0 0 0 3px #cb8d55');
  el(.101,.317,.724,.061,ink+`font-size:${fs(1.14)};color:#653221;z-index:703;`,title);
  el(.12,.389,.68,.158,`z-index:703;display:flex;align-items:center;justify-content:center;font:600 ${fs(.81)} sans-serif;color:#58331f;line-height:1.5;text-align:center;white-space:pre-line`,body);
@@ -628,9 +628,9 @@ function mirrorPanel() {
   // 鏡裡映著身後的換裝角落（左右相反、帶一點玻璃的冷光）：地板和地毯在鏡裡，鏡中的自己腳踩在地毯上（創作者：鏡子內的我是漂浮著的）
   { const gh = gy1 - gy0, S = gh * 1.1, yf = gy1 - gh * .04, top = (yf - .9 * S - gy0) * H;
     el(gx0, gy0, gx1 - gx0, gh, `background:linear-gradient(rgba(170,195,215,.22),rgba(150,175,200,.16)),url(${ART.dressBg}) 50% ${px(top)}/auto ${px(S * H)} no-repeat,#6a5038;transform:scaleX(-1);filter:saturate(.8) brightness(.92);z-index:303;pointer-events:none;border-radius:50% 50% 5% 5% / 20% 20% 2.5% 2.5%`); }
-  el(gx0, gy1 - (gy1 - gy0) * .1, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,18,8,.55),transparent 70%);z-index:304;pointer-events:none");
-  const row = SPIN[avDir], hh = (gy1 - gy0) * .84, ww = hh * H / W, cx = (gx0 + gx1) / 2, ci = (50 - (gx1 - gx0) / ww * 50).toFixed(2);
-  const pv = el(cx - ww / 2, gy1 - (gy1 - gy0) * .04 - hh, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;clip-path:inset(0 ${ci}% 0 ${ci}%);transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}`);
+  el(gx0, gy1 - (gy1 - gy0) * .125, gx1 - gx0, (gy1 - gy0) * .1, "background:radial-gradient(ellipse 30% 28% at 50% 55%,rgba(30,18,8,.55),transparent 70%);z-index:304;pointer-events:none");
+  const row = SPIN[avDir], hh = (gy1 - gy0) * .68, ww = hh * H / W, cx = (gx0 + gx1) / 2, ci = (50 - (gx1 - gx0) / ww * 50).toFixed(2);
+  const pv = el(cx - ww / 2, gy1 - (gy1 - gy0) * .05 - hh, ww, hh, `background:url(${ART.hero4}) 0% ${row * 33.333}%/400% 400% no-repeat;z-index:305;pointer-events:none;clip-path:inset(0 ${ci}% 0 ${ci}%);transform-origin:50% 100%;animation:avbr 2.6s ease-in-out infinite;@keyframes avbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.008,1.016)}}`);
   dress(pv, "hero4"); avPv = null;
   el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 26%,transparent 72%,rgba(255,255,255,.09) 84%,transparent 94%);z-index:306;pointer-events:none;border-radius:6%/4%");
   button(.015, .36, .12, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
@@ -1088,7 +1088,7 @@ function statusPanel() {
   const s = own.story; overlay("角色狀態");
   const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
   el(.12, .21, .18, .1, `background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;border:3px solid #c9a46a;border-radius:12px;background-color:#e9d6ae;z-index:320`);
-  [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, s.av[k === 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
+  [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, s.av[k >= 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
   el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, `${role()} · ${s.gender?'男':'女'}`);
   el(.34, .27, .5, .03, `font:700 ${fs(.72)} sans-serif;color:#7a6a55;z-index:320`, s.dog === 2 ? "身邊飄著一隻鬼狗" : s.dog ? "小狗店長跟著你" : "");
   rows.forEach(([a, b], i) => { const y = .34 + i * .055; el(.1, y, .8, .048, `display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, `${a}　　${b}`); });
@@ -3615,7 +3615,7 @@ function modeBar(s){
 function headHome(s){
   hitBox(.042,.09,.428,.052,'',()=>openMirror(false),brass,235);
   const badge=el(.058,.092,.086,.048,`background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;pointer-events:none;z-index:236`);dress(badge,'faces');
-  el(.154,.09,.30,.052,ink+`pointer-events:none;z-index:237;color:#ffedc5;font-size:${fs(role().length>6?.74:.86)}`,role());
+  el(.154,.09,.30,.052,ink+`pointer-events:none;z-index:237;color:#ffedc5;font-size:${fs(role().length>8?.59:role().length>6?.74:.86)}`,role());
   hitBox(.042,.029,.428,.054,`第 ${s.day} 日　${hhmm(s.minute)}　⚡${s.energy}`,()=>sheet('status'),brass+`font-size:${fs(.74)};`);
   hitBox(.58,.029,.298,.054,lens==='fire'?'－  營地全圖':'＋  回到身邊',()=>focusHome(lens==='fire'?'map':'fire'),brass+`font-size:${fs(.79)};`);
   if(lens==='map'){
@@ -3765,7 +3765,7 @@ export function step(dt) {
   ringTick();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
-  if(!cover){startLog(s);shopDeliver(s);}
+  if(!cover){startLog(s);shopDeliver(s);if(s.step<=I('reunion'))noStick=true;}
   if(lastHero!==role()){lastHero=role();if(!draft)dirty=true;}
   const scene=STEPS[s.step], changedStep=s.step!==built;
   if(!cover&&!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
@@ -3796,6 +3796,7 @@ export function step(dt) {
     else if (mini) miniScene();
     else if(hearth)homeScreen(s);
     else {
+      if(s.step<=I('reunion'))noStick=true;
       SCENE[scene]();
       if((s.step<=I('reunion')||['outcome','rescue2','day2','chapter2end'].includes(scene))&&scene!=='camper'){
         button(.035,.013,.255,.045,'‹ 回到營地',returnFire,'ghost',530,.72);
@@ -3811,6 +3812,12 @@ export function step(dt) {
   }
   for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { btnT = now; fn(); break; } } // 最上面（最後畫的）先接
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
+  if(pen&&pen.textInput&&pen.textInput.focused){
+    const safe=canvas.safeArea, bottom=safe[1]+safe[3];
+    const rise=Math.max(0,T+.729*H-bottom);
+    pen.style=pos(.07,.655-rise/H,.491,.058)+`z-index:357;display:flex;align-items:center;padding:0 10px;background:#fff3d7;color:#4e2819;font:700 ${fs(.97)} sans-serif;border:2px solid #dbb36e;border-radius:10px;white-space:nowrap;overflow:hidden`;
+    pen._rose=rise>0;
+  }else if(pen&&pen._rose){dirty=true;}
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
   if(!cover)migTick();
