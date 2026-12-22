@@ -10,6 +10,8 @@ export const schema = {
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
   items: "u16[13]", got: "u16[13]", site: "u8",
+  // 最後一張搜刮收據，不用重發或重算當日額度。
+  haulKind:'u8', haulGroups:'u8', haulClear:'bool', haulGold:'u8', haulStars:'u16', haulExtra:'u8[13]',
   tickets: "u8", cards: "u8[9]", lanes: "u8[3]", drew: "u8", lost: "u8", won: "u8",
   target: "u8", read: "bool", scav: "bool", wall: "u8", shards: "u8[9]", sentWon: "bool", sentLost: "bool",
   region: "u8", here: "u8", visited: "u8", fuel: "u8", bond: "u8[3]", talked: "u8", gifted: "u8",
