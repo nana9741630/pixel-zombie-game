@@ -3343,7 +3343,7 @@ function nightBurst(c,targets,centers,info,heal){
   p.add(.221,y+.019,.508,.208,`background:url(${fireImage(c)}) center top / 100% auto no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 81%,0 91%);animation:ultFace 1.31s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.45)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
   const shout=glintInk+'animation:ultShout 1.25s .06s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
   p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
-  p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:${SER};font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
+  p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
   p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
   p.show();haptic('heavy');keepsake('ult',CARDS[c].name+'的守夜大招');
 }
