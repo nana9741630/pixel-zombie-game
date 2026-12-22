@@ -5,6 +5,7 @@ export const schema = {
   begun: 'bool', roleName: 'text', gender: 'u8', hairdo: 'u8', saveHintSeen: 'bool',
   // 睡前手帳：清晨的狀態、當日實收（不是背包淨差）、實際活捉次數
   logDay: 'u8', dawnBond: 'u8[3]', dawnWall: 'u8', dawnCards: 'u16', dawnCook: 'u16', dawnWork: 'bool', foundRare: 'u16[4]', caughtToday: 'u16',
+  bookSeen:'u32', // 各位旅人實際打開過的手帳章節；只管紅點。
   company: "u8", // 畫面目前陪伴的隊友，1–3；0 依首救。不影響編隊與好感。
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
