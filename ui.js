@@ -549,7 +549,7 @@ function coverPage(s){
   el(.425,.716,.481,.052,brass+`font-size:${fs(.75)};z-index:9;`,`${role()}  ·  第 ${s.day} 日`);
   titleAction(.191,.806,.618,.075,'繼續遊戲',()=>{
     s.begun=true;cover='';returnFire();built=s.step;homeOwner=own;
-    if(s.step<=I('reunion'))resumeScene();
+    if(s.step<=I('reunion')||s.step===I('report'))resumeScene();
     sfx('soft-paper-page-turn',.45);
   },true,520,1.19);
   titleAction(.295,.903,.41,.053,'新遊戲',()=>openMirror(true),false,520,.9);
@@ -1086,7 +1086,7 @@ function dock() {
 }
 function statusPanel() {
   const s = own.story; overlay("角色狀態");
-  const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
+  const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} / 12 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
   el(.12, .21, .18, .1, `background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;border:3px solid #c9a46a;border-radius:12px;background-color:#e9d6ae;z-index:320`);
   [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, s.av[k >= 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
   el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, `${role()} · ${s.gender?'男':'女'}`);
@@ -1165,6 +1165,7 @@ const dayTitles=day=>{
 };
 function startLog(s){
   if(s.logDay===s.day)return;
+  s.playGold=0;s.playFood=0;s.starsToday=0;s.victoryPick=0;
   s.logDay=s.day;s.dawnWall=s.wall;s.dawnCook=s.rcp;s.dawnWork=s.zUnlock;
   s.caughtToday=0;
   for(let i=0;i<4;i++)s.foundRare[i]=0;
@@ -1202,6 +1203,8 @@ function dailyLines(s){
     text+=(text?'、':'')+entry;
   }
   if(text)lines.push(['新解鎖',text]);
+  if(s.victoryPick)lines.push(['守夜戰利品',['','弩塔強化・下次前 6 箭','修防線・下次自修 3 點','稀有武器零件 × 1','零件已滿・轉收藏分'][s.victoryPick]]);
+  if(s.starsToday)lines.push(['收藏分',`+${s.starsToday}　累計 ${s.souvenir}`]);
   if(s.caughtToday)lines.push(['打工喪屍',`今天活捉了 ${s.caughtToday} 隻`]);
   for(let i=0;i<4;i++)if(s.foundRare[i])lines.push(['稀有物資',`${ITEMS[i+9]}　× ${s.foundRare[i]}`,i+9]);
   return lines;
@@ -1984,9 +1987,10 @@ function intelPage(s, SER) {
 }
 function bag() {
   const s = own.story; overlay("背包");
+  el(.09,.731,.78,.05,ink+`z-index:322;pointer-events:none;border-radius:9px;background:#593643;color:#ffe6ac;font-size:${fs(.735)};`,`✦ 收藏分 ${s.souvenir}　・　武器零件 ${s.upg[2]}　・　今日 +${s.starsToday} 分`);
   let k = 0;
   for (let i = 0; i < 13; i++) if (s.items[i] > 0) {
-    const x = .1 + (k % 4) * .205, y = .22 + Math.floor(k / 4) * .14;
+    const x = .1 + (k % 4) * .205, y = .209 + Math.floor(k / 4) * .13;
     el(x, y, .19, .125, "background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;z-index:320");
     el(x + .035, y + .008, .12, .12 * W / H, `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:321`);
     el(x, y + .085, .19, .035, `font:700 ${fs(.72)} sans-serif;color:#4a2f1c;text-align:center;z-index:321`, `${ITEMS[i]} ×${s.items[i]}`);
@@ -2028,7 +2032,7 @@ function supplies() {
   el(.09, .31, .82, .035, `font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, "隊員（點一張，再點下方的路）");
   let k = 0;
   for (let i = 0; i < CARDS.length; i++) if (s.cards[i] > 0) { if(Math.floor(k/4)===pageCards)cardFace(i, .09 + (k%4) * .21, .35, .19, .17, selCard === i, () => { selCard = selCard === i ? -1 : i; dirty = true; }); k++; }
-  el(.09, .535, .82, .035, `font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, "今晚三路防線（各有一座免費弩塔）");
+  el(.09, .535, .82, .035, `font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, s.guardGift?`✦ ${giftName[s.guardGift]}　・　${giftNote[s.guardGift]}`:'今晚三路防線（各有一座免費弩塔）');
   ["左路", "中路", "右路"].forEach((nm, l) => {
     const x = .09 + l * .28, c = s.lanes[l] - 1;
     const b = el(x, .575, .26, .16, `background:#e7d3a8;border:3px dashed #8a6a3a;border-radius:10px;z-index:320`, undefined, true);
@@ -2390,19 +2394,7 @@ const SCENE = {
     button(.15, .62, .7, .065, "闔上手帳 ▸", () => closeEvening(s), "hot", 420, 1);
     button(.25, .47, .5, .055, "從序章重新開始", () => {cover="title";dirty=true;}, "ghost", 420, .85);
   },
-  report() {
-    const s = own.story; bg(ART.night, "filter:brightness(.7)");
-    el(.08, .14, .84, .5, "background:rgba(241,226,194,.97);border:4px solid #6b4423;border-radius:16px;z-index:10;animation:pop .5s both;@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}");
-    el(.1, .17, .8, .07, `font:900 ${fs(1.6)} sans-serif;color:#b8432c;text-align:center;z-index:11`, "守住了！");
-    el(.1, .25, .8, .04, `font:700 ${fs(.85)} sans-serif;color:#5b4330;text-align:center;z-index:11`, s.day === 1 ? "第一夜 · 戰報" : `第 ${s.day} 夜 · 戰報`);
-    [[0, `木材 +${NIGHT.rewardWood}`], [-1, `招募券 +${NIGHT.rewardTickets}`], [-2, `金幣 +${NIGHT.rewardGold}`]].forEach(([it, t], i) => {
-      const y = .31 + i * .085;
-      if (it >= 0) el(.22, y, .1, .1 * W / H, `background:url(${ART.items}) 0% 0%/400% 400% no-repeat;z-index:11`);
-      else el(.22, y, .1, .055, `font:900 ${fs(1.6)} sans-serif;text-align:center;z-index:11`, it === -1 ? "🎟" : "🪙");
-      el(.36, y + .012, .5, .05, `font:800 ${fs(1.05)} sans-serif;color:#3b2516;z-index:11`, t);
-    });
-    button(.25, .55, .5, .07, "領取，回房車", () => { s.items[0] += NIGHT.rewardWood; s.tickets += NIGHT.rewardTickets; s.gold += NIGHT.rewardGold; s.won += 1; sfx("coins-and-wood-reward-jingle", .8); go("outcome"); }, "hot", 420, 1.05);
-  },
+  report() { victoryPage(own.story); },
   outcome() {
     const s = own.story, who = PICK[s.pick];
     el(0, 0, 1, 1, `background:url(${ART.room0}) center 64%/cover no-repeat;z-index:0;filter:brightness(.5) hue-rotate(200deg) saturate(.7)`);
@@ -2466,8 +2458,8 @@ function mapScene() {
   el(MX, MAPY, MW, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
   if (s.minute >= 960) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : s.minute >= 1020 ? "天黑了：開夜路小心，18:00 前回營地守夜" : "點地圖上的地點，再按出發");
-  el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ 燃油 ${s.fuel}　🧺 燃油罐 ${s.items[12]}　🧟 撞飛 ${s.kills}`);
-  if (!mapTrip && s.fuel < 3 && s.items[12] > 0) button(.38, .127, .24, .04, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
+  el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ ${s.fuel}/12　備用 ${s.items[12]} 罐　撞飛 ${s.kills}`);
+  if (!mapTrip && s.fuel <= OIL_CAP-3 && s.items[12] > 0) button(.626, .124, .218, .044, "加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
   // 返回：選了地點就取消選擇；沒選就回房車（在營地）或回到所在地點
   if (!mapTrip) button(.76, .078, .21, .045, "◂ 返回", () => { if (pickPlace >= 0) { pickPlace = -1; dirty = true; return; } sfx("car-door-close-thunk", .5); if (from === 0) go("dayhub"); else go("place"); }, "ghost", 210, .8);
   // 路線：沿公路的虛線
@@ -2632,7 +2624,7 @@ function mapScene() {
     const [u, v, dx] = along(TR.path, e);
     placeRv(u, v, dx < -.0005, Math.abs(Math.sin(now * 14)) * .004);
     drawRoad(e, k < 1, dt * rate * (k < .1 || k > .9 ? .5 : 1));
-    if (k >= 1) { const to = mapTrip.to, min = mapTrip.min; mapTrip = null; if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - min); ripen(s); } s.here = to; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6); if (PLACES[to].kind === "home") go("dayhub"); else go("place"); }
+    if (k >= 1) { const to = mapTrip.to, min = mapTrip.min; mapTrip = null; if (s.machine === 1&&!oilBlocked(s)) { s.mstart = Math.max(0, s.mstart - min); ripen(s); } s.here = to; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6); if (PLACES[to].kind === "home") go("dayhub"); else go("place"); }
   };
 }
 // ---------- 過地圖：從房車後面看出去開車，左右閃、加速撞飛屍群 ----------
@@ -2800,7 +2792,7 @@ function chaseScene() {
     info.text = `🚐 → ${PLACES[dest].name}　🧟 這趟 ${R.hits}　⚡${s.energy}`;
     if (k >= 1 || R.skip) {
       const min = TR.min; mapTrip = null;
-      if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - min); ripen(s); }
+      if (s.machine === 1&&!oilBlocked(s)) { s.mstart = Math.max(0, s.mstart - min); ripen(s); }
       s.here = dest; s.minute = Math.min(1070, s.minute + min); pickPlace = -1; sfx("car-door-close-thunk", .6);
       if (R.hits) toast(`這趟撞飛 ${R.hits} 隻・🪙 +${R.hits * D.gold}`);
       if (PLACES[dest].kind === "home") go("dayhub"); else go("place");
@@ -2969,12 +2961,26 @@ function captureReason(s) {
 }
 function millGoal(s) {
   if (s.day < MILL.unlockDay || (s.lesson & 2)) return "";
+  if(s.machine&&oilBlocked(s))return oilTip(s);
   if (s.machine === 2) return "車尾汽油裝滿了：點「🚐 車尾」領";
   if (s.machine === 1) return "車尾的感染者追著肉跑：開車出門跑更快";
   if (s.caught) return "後車廂有一隻感染者：點「🚐 車尾」把牠綁上去";
   return "村外公路：打倒感染者，選「活捉」";
 }
-function ripen(s) { if (s.machine === 1 && (s.day > s.mday || s.minute >= s.mstart + MILL.minutes)) s.machine = 2; }
+// 實際油箱 12。車尾按完整一罐預留，外來戰利品及付費罐不被吞掉。
+const OIL_CAP=12;
+const oilTotal=s=>s.fuel+3*s.items[12];
+const oilBlocked=s=>oilTotal(s)+3>OIL_CAP;
+function oilTip(s){return (oilTotal(s)>=OIL_CAP?'油已滿':'不足一罐空間')+'，行車或遷徙消耗 '+(oilTotal(s)+3-OIL_CAP)+' 格後可產油';}
+function ripen(s){
+  if(s.machine!==1){s.oilPaused=false;s.oilWorked=0;return;}
+  if(oilBlocked(s)){
+    if(!s.oilPaused){s.oilWorked=Math.min(MILL.minutes,Math.max(0,absMin(s)-((s.mday-1)*1440+s.mstart)));s.oilPaused=true;}
+    return;
+  }
+  if(s.oilPaused){s.mday=s.day;s.mstart=Math.max(0,s.minute-s.oilWorked);s.oilPaused=false;s.oilWorked=0;}
+  if(s.day>s.mday||s.minute>=s.mstart+MILL.minutes)s.machine=2;
+}
 
 function roadFight(s, p, bit, done, back) {
   bg(ART.road, "filter:brightness(.8) saturate(.9)");
@@ -3010,7 +3016,7 @@ function downedChoice(s, bit, back) {
   });
   card(.52, "活捉", "綁上車尾", reason || "放棄這批戰利品\n牠追著吊肉跑就產汽油", "🪢", !reason, () => {
     s.visited |= bit; s.minute = Math.min(1070, s.minute + 40); fightKey = ""; s.caughtToday+=1; s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("rope-tying-tight-pull", .8); sfx("chain-rattle-metal-clank", .6); haptic("heavy");
-    finish("你把牠綁在房車車尾，桿子前吊一塊肉。牠盯著肉低吼，腳已經開始動了。\n開車時牠跑得更起勁。跑滿 60 分鐘，回房車點「🚐 車尾」領汽油。");
+    finish(oilBlocked(s)?"牠已綁在車尾。"+oilTip(s):"你把牠綁在房車車尾，桿子前吊一塊肉。牠盯著肉低吼，腳已經開始動了。\n開車時牠跑得更起勁。跑滿 60 分鐘，回房車點「🚐 車尾」領汽油。");
   });
   if (reason) el(.06, .82, .88, .04, `font:700 ${fs(.72)} sans-serif;color:#ffd99a;text-align:center;text-shadow:0 2px 3px #000;z-index:20`, `活捉：${reason}`);
 }
@@ -3042,25 +3048,26 @@ function basementScene() {
   const belt = el(0, 0, .1, .1, ""), wheels = [el(0, 0, .1, .1, ""), el(0, 0, .1, .1, "")];
   // 下方面板
   el(.04, .7, .92, .28, "background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;z-index:300");
-  const left = Math.max(0, s.mstart + MILL.minutes - s.minute);
-  const st = s.machine === 2 ? "✅ 燃油罐 ×1 裝滿了，可以領" : s.machine === 1 ? `⛽ 追肉中：再 ${left} 分鐘裝滿` : s.caught ? "🪢 後車廂捆著一隻感染者" : "⚙ 車尾空著：去村外公路活捉一隻";
+  const blocked=oilBlocked(s),left = s.oilPaused?MILL.minutes-s.oilWorked:Math.max(0, s.mstart + MILL.minutes - s.minute);
+  const st = blocked?(s.machine===2?'燃油已裝好 · 保留待領':s.machine===1?`車尾暫停 · 還差 ${left} 分鐘`:'車尾 · 儲油空間不足'):s.machine === 2 ? "✅ 燃油罐 ×1 裝滿了，可以領" : s.machine === 1 ? `⛽ 追肉中：再 ${left} 分鐘裝滿` : s.caught ? "🪢 後車廂捆著一隻感染者" : "⚙ 車尾空著：去村外公路活捉一隻";
   el(.07, .715, .86, .04, `font:900 ${fs(1)} sans-serif;color:#ffd99a;z-index:301`, st);
-  el(.07, .758, .86, .07, `font:500 ${fs(.76)} sans-serif;color:#f6ead2;line-height:1.45;z-index:301;white-space:pre-wrap`, "感染者綁在車尾，吊肉晃在牠眼前，牠一路追著跑，帶動發電機抽油。\n一次一隻、60 分鐘一桶；開車時跑得更起勁，路程算兩倍。");
+  el(.07, .758, .86, .07, `font:500 ${fs(.76)} sans-serif;color:#f6ead2;line-height:1.45;z-index:301;white-space:pre-wrap`, blocked?oilTip(s)+'。\n備用罐每罐算 3 格，加進油箱不算消耗。':'車尾 60 分鐘產 1 罐，行車時間算兩倍。\n含備用需空出 3 格，儲油不足時自動暫停。' );
   const act = (label, fn, kind = "hot") => button(.07, .84, .52, .07, label, fn, kind, 320, .95);
-  if (s.caught && s.machine === 0) act("綁到車尾 ▸", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast("牠被綁上車尾，盯著那塊肉開始跑！"); dirty = true; });
+  if(blocked)act('儲油空間不足',()=>toast(oilTip(s)),'ghost');
+  else if (s.caught && s.machine === 0) act("綁到車尾 ▸", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast("牠被綁上車尾，盯著那塊肉開始跑！"); dirty = true; });
   else if (s.machine === 1) act("等待 60 分 ▸", () => { if (s.minute + MILL.minutes > 1070) { toast("太晚了：睡一覺，明早就裝滿"); return; } s.minute += MILL.minutes; ripen(s); sfx("clock-ticking-fast", .5); dirty = true; });
-  else if (s.machine === 2) act("領取燃油罐 ▸", () => { s.machine = 0; receive(s,12,1); const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(first ? "燃油罐 +1！第二章教學完成：活捉 → 車尾追肉 → 汽油" : "燃油罐 +1"); dirty = true; });
+  else if (s.machine === 2) act("領取燃油罐 ▸", () => { if(s.machine!==2||oilBlocked(s))return; s.machine = 0; receive(s,12,1); const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(oilBlocked(s)?"燃油罐 +1！"+oilTip(s):first ? "燃油罐 +1！第二章教學完成：活捉 → 車尾追肉 → 汽油" : "燃油罐 +1"); dirty = true; });
   else act(s.day >= MILL.unlockDay ? "去村外公路活捉一隻" : "還沒開放", () => toast("回房車按「🗺 地圖」，去村外公路。打倒最後一隻時選「活捉」。"), "main");
   button(.6, .13, .37, .05, (s.played & 2) ? "🔧 今天修過了" : "🔧 修發電機（2048）", () => startMini("m2048"), (s.played & 2) ? "ghost" : "hot", 210, .78);
   button(.62, .84, .31, .07, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go(upstairs || "dayhub"); }, "main", 320, .9);
-  el(.07, .92, .86, .035, `font:700 ${fs(.7)} sans-serif;color:#c9b48a;z-index:301`, `🧺 燃油罐 ${s.items[12]}・⛽ 車裡燃油 ${s.fuel}　（地圖上燃油低於 3 可加油）`);
+  el(.07, .92, .86, .035, `font:700 ${fs(.7)} sans-serif;color:#c9b48a;z-index:301`, `⛽ 油箱 ${s.fuel}/12　備用 ${s.items[12]} 罐　・　產油可用 ${Math.max(0,OIL_CAP-oilTotal(s))} 格`);
   if (!(s.lesson & 4) && !rearTalk)button(.06,.13,.32,.05,"車尾說明",()=>{rearTalk=true;dirty=true;},"main",210,.8);
   if (!(s.lesson & 4) && rearTalk) {
     dialog(name, who, `${name}帶你繞到房車後面：「我在車尾裝了吊肉桿，接上發電機。感染者綁在這，會一直追著肉跑。」\n「去村外公路打倒一隻，別打死，活捉了直接綁上來。跑一小時就是一桶汽油。」`, [["懂了 ▸", () => { s.lesson |= 4;rearTalk=false; dirty = true; }]]);
   }
   let groan = 1.5;
   upd = (dt) => {
-    const run = s.machine === 1, full = s.machine === 2, has = run || full;
+    const run = s.machine === 1&&!blocked, full = s.machine === 2, has = !!s.machine;
     const sp = run ? 12 : 3, sw = Math.sin(now * (run ? 4.5 : 1.5)) * (run ? .035 : .012);
     lane.style = pos(0, .42, 1, .58) + `background:repeating-linear-gradient(transparent 0 26px,#f6ead2 26px 52px);background-size:3% 52px;background-position:center ${run ? Math.round((now * 120) % 52) : 0}px;background-repeat:repeat-y;clip-path:polygon(49.5% 0,50.5% 0,52% 100%,48% 100%);z-index:3;pointer-events:none;${late ? "filter:brightness(.6);" : ""}`;
     // 肉：吊在桿尾，跟著晃
@@ -3081,7 +3088,7 @@ function basementScene() {
       sweat.text = "💦";
       if (run) { groan -= dt; if (groan <= 0) { groan = 3 + Math.random() * 3; sfx("zombie-low-raspy-groan", .35); } }
     } else { z.style = "display:none"; sweat.style = "display:none"; belt.style = "display:none"; wheels[0].style = "display:none"; wheels[1].style = "display:none"; rope.style = pos(.5 - vw * .1, vy + vh * .8, .006, .12) + "background:#c9a46a;border-radius:2px;z-index:19;pointer-events:none;transform:rotate(8deg);transform-origin:top"; }
-    const k = full ? 1 : run ? Math.min(1, 1 - left / MILL.minutes) : 0;
+    const k = full ? 1 : has ? Math.min(1, 1 - left / MILL.minutes) : 0;
     move(gauge, genX + .005, genY + .012, .045 * k + .001, .045, `background:linear-gradient(90deg,#f2b83a,#ffdf7a);border-radius:3px;z-index:13;pointer-events:none;${full ? `box-shadow:0 0 ${8 + 6 * Math.sin(now * 5)}px #ffcc55` : ""}`);
     move(fan, genX - .045, genY + .008, .03, .03 * W / H, `background:conic-gradient(#9aa2a8 0 25%,#3a4046 0 50%,#9aa2a8 0 75%,#3a4046 0);border-radius:50%;z-index:13;pointer-events:none;transform:rotate(${run ? Math.round(now * 900) % 360 : 0}deg)`);
   };
@@ -3148,7 +3155,7 @@ function driveScene() {
     if (Math.abs(S.vu) > .01) S.face = S.vu < 0 ? -1 : 1;
     S.dist += sp * dt;
     if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); toast("沒油了！"); dirty = true; } }
-    S.minAcc = (S.minAcc || 0) + sp * dt * D.minPer; if (S.minAcc >= 5) { const m = Math.floor(S.minAcc / 5) * 5; S.minAcc -= m; s.minute = Math.min(1070, s.minute + m); if (s.machine === 1) { s.mstart = Math.max(0, s.mstart - m); ripen(s); } if (s.minute >= 1060) { toast("天快黑了，回營地"); s.here = 0; drv = null; go("map"); return; } }
+    S.minAcc = (S.minAcc || 0) + sp * dt * D.minPer; if (S.minAcc >= 5) { const m = Math.floor(S.minAcc / 5) * 5; S.minAcc -= m; s.minute = Math.min(1070, s.minute + m); if (s.machine === 1&&!oilBlocked(s)) { s.mstart = Math.max(0, s.mstart - m); ripen(s); } if (s.minute >= 1060) { toast("天快黑了，回營地"); s.here = 0; drv = null; go("map"); return; } }
     // 鏡頭跟著車
     const cu = Math.max(ZW / 2, Math.min(1 - ZW / 2, S.u)), cv = Math.max(ZH / 2, Math.min(1 - ZH / 2, S.v)); S.cu = cu; S.cv = cv;
     const shake = flashT > 0 ? Math.sin(now * 60) * 4 : 0;
@@ -3194,11 +3201,11 @@ function driveScene() {
     flash.style = flashT > 0 ? pos(0, VY, 1, VH) + `background:${flashCol};opacity:${Math.min(1, flashT * 4)};z-index:90;pointer-events:none` : "display:none";
     move(comboB, .1, VY + .03, .8, .07, S.comboT > 0 && S.combo > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(S.combo > 2 ? 2.2 : 1.7)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:95;pointer-events:none;opacity:${Math.min(1, S.comboT * 2)};transform:scale(${1 + .15 * Math.max(0, S.comboT - 1.7) * 6})` : "display:none");
     comboB.text = S.combo > 1 ? `💥 連撞 ×${S.combo}！` : "💥 撞飛！";
-    stats.text = `⛽ ${s.fuel}　🧟 這趟 ${S.run}・總共 ${s.kills}　🪙${s.gold}　${hhmm(s.minute)}`;
+    stats.text = `⛽ ${s.fuel}/12　🧟 這趟 ${S.run}・總共 ${s.kills}　🪙${s.gold}　${hhmm(s.minute)}`;
     boostB.text = S.out ? "沒油了" : S.boost > 0 ? "💨 衝啊！" : S.cd > 0 ? `💨 ${S.cd.toFixed(1)}` : "💨 加速";
     const near = S.zs.some((z) => !z.dead && Math.hypot(z.u - S.u, z.v - S.v) < .07);
     ring.style = near && S.cd <= 0 && !S.out ? pos(.53, .835, .44, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
-    if (S.out && !refuel && s.items[12] > 0) refuel = button(.55, .74, .4, .07, "🧺 加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(12, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); refuel = null; dirty = true; }, "main", 220, .9);
+    if (S.out && !refuel && s.items[12] > 0) refuel = button(.55, .74, .4, .07, "🧺 加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); refuel = null; dirty = true; }, "main", 220, .9);
   };
 }
 function newZ(S, first) {
@@ -3244,6 +3251,57 @@ function nightBurst(c,targets,centers,info){
   p.show();haptic('heavy');keepsake('ult',CARDS[c].name+'的守夜大招');
 }
 
+// 三選一。先預覽再收下，畫面重繪與重進戰報都不入帳。
+const giftName=['','強化弩塔','修防線','拿稀有零件'];
+const giftNote=['','前 6 箭各 +1','缺 3 自修一次'];
+const maxShot=(NIGHT.baseDps+CARDS[0].power*.6*(1+4*.18))*(1+10*BOND.perHeart);
+function collectScore(s,n){s.starsToday+=n;s.souvenir+=n;}
+function victoryPage(s){
+  noStick=true;
+  bg(ART.night,'filter:brightness(.52) saturate(.85)');
+  el(0,0,1,1,'z-index:2;background:radial-gradient(ellipse at 46% 14%,#ffbc4e55,transparent 49%),linear-gradient(#29152c24,#1a1025cc);');
+  const label=(x,y,w,h,t,k,color,more='')=>el(x,y,w,h,ink+`z-index:114;pointer-events:none;color:${color};font-size:${fs(k)};max-width:none;${more}`,t);
+  const shine='text-shadow:0 3px #542021,0 0 15px #ffaf4777;';
+  label(.09,.076,.76,.04,`✦　 第 ${s.day} 夜　・　三波全守住　 ✦`,.82,'#ffdc8a',shine);
+  label(.09,.12,.76,.085,'守住了！',1.97,'#fff4ce',shine+'font-family:serif;letter-spacing:3px;'+popPaper);
+  label(.09,.212,.76,.04,'營地戰利品　／　只能帶走一份',.78,'#ffe3bd');
+  const packed=s.upg[2]>=250;
+  const desc=['','三路共用前 6 箭，每箭最多 +1','缺 3 點時自動修 3 點，限一次',packed?'庫存已滿，改收 20 收藏分':`武器零件 +1　・　持有 ${s.upg[2]} / 250`];
+  const tag=['','下次守夜','下次守夜','永久收藏'];
+  const detail=['點選一份，確認後回營地','只強化主目標，不突破單箭傷害上限',`不超過 ${NIGHT.base+3*s.wall} 點耐久，致命傷時提前修`,packed?'只記入收藏分，不會增加戰力':'存入升級材料，目前不增加戰力'];
+  let pick=0,locked=false;
+  const edge=[],marks=[];
+  const note=label(.066,.748,.794,.05,detail[0],.734,'#fff2cf');
+  const take=button(.154,.82,.635,.078,'選擇戰利品',()=>{
+    if(locked||s.step!==I('report'))return;
+    if(!pick){toast('先點一份戰利品');return;}
+    locked=true;s.guardGift=pick===3?0:pick;s.victoryPick=pick;
+    if(pick===3){if(s.upg[2]>=250){collectScore(s,20);s.victoryPick=4;}else s.upg[2]++;}
+    s.won+=1;
+    const fx=cutPaper('prize',1.46);fx.flash(.47,.3,.85,'#ffa848');fx.cast(24,.47,.38,.53,['star',pick===2?'heal':pick===1?'guard':'star'],.082,true,0);
+    fx.say(.47,.32,.81,.073,1.08,s.victoryPick===4?'收藏分 +20':pick===3?'武器零件 +1':giftName[pick]+'　✦　下次守夜','#fff4bb','background:#452135ed;border:2px solid #ffcc74;border-radius:18px;text-shadow:0 2px #411;'+popPaper);fx.show();
+    haptic('heavy');sfx('coins-and-wood-reward-jingle',.8);go('outcome');
+  },'ghost',420,1);
+  for(let i=1;i<=3;i++){
+    const y=.275+(i-1)*.155,style='z-index:110;border-radius:16px;max-width:none;';
+    const card=el(.065,y,.8,.135,style+'border:3px solid #ac7948;background:linear-gradient(115deg,#fff4d2,#eac189);box-shadow:0 5px #4b2c24,inset 0 0 0 2px #ffe6b5;',undefined,true);
+    edge[i]=el(.055,y-.006,.82,.147,'display:none');
+    const tile=i===1?`background:url(${ART.crossbow}) center/contain no-repeat;`:i===2?`background:url(${stamp.guard}) center/93% auto no-repeat;`:'font-size:'+fs(2.2)+';';
+    el(.093,y+.023,.151,.085,ink+`z-index:112;pointer-events:none;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #702e2470);${tile}`,i===3?'🔧':'');
+    label(.273,y+.014,.306,.054,giftName[i],1.02,'#502817','justify-content:flex-start;');
+    label(.575,y+.018,.17,.04,tag[i],.604,'#fff5d2',`border-radius:7px;background:${['','#a94828','#276e62','#785084'][i]};`);
+    label(.273,y+.07,.55,.044,desc[i],.716,'#714329','justify-content:flex-start;');
+    marks[i]=label(.763,y+.018,.067,.039,'○',1.07,'#91542c');
+    btns.push([card,()=>{
+      pick=i;sfx('wooden-block-place-click',.6);haptic('soft');note.text=detail[i];take.text='收下 · '+giftName[i];
+      take.style=pos(.154,.82,.635,.078)+BTN.hot+`font-size:${fs(1)};z-index:420;`;
+      for(let j=1;j<=3;j++){
+        marks[j].text=j===i?'✔':'○';
+        edge[j].style=j===i?pos(.055,y-.006,.82,.147)+style+'z-index:111;pointer-events:none;border:3px solid #ffdd76;box-shadow:0 0 20px #ffbf4799,inset 0 0 9px #ffbe33;':'display:none';
+      }
+    }]);
+  }
+}
 function nightScene() {
   noStick=true;
   const s = own.story;
@@ -3266,9 +3324,11 @@ function nightScene() {
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
   let base = maxBase, clock = 0, supCd = 0, healT = 0, ended = 0, bannerUntil = 1.8, lost = false;
   const available=towers.filter(t=>t.c>=0&&t.c<3), centers=towers.map(t=>laneX(t.l,.4));
+  let bright=s.guardGift===1?6:0,patch=s.guardGift===2;
   let arrows=0,rest=0,slowLeft=0,notice='',noticeTill=0;
   const slowStrips=centers.map(x=>el(x-.119,.14,.238,.548,`z-index:50;pointer-events:none;opacity:0`));
   function note(txt){notice=txt;noticeTill=clock+1.7;}
+  if(s.guardGift)note(giftName[s.guardGift]+' · '+giftNote[s.guardGift]);
   function release(c){
     if(ended||paused)return;
     if(rest>0||arrows<ultNeed){note(`${CARDS[c].name} · ${['三路減速 4 秒','防線回復 2 點','引爆最多 3 隻'][c]}　｜　射箭蓄力 ${arrows}/${ultNeed}`);return;}
@@ -3345,7 +3405,9 @@ function nightScene() {
       tw.cd = 1;
       if(available.length)arrows=Math.min(ultNeed,arrows+1);
       const dmg = (NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0)) * (tw.c >= 0 && tw.c < 3 ? 1 + Math.floor(s.bond[tw.c] / 10) * BOND.perHeart : 1);
-      best.hp -= dmg; best.flash = .12;
+      const extra=bright>0?Math.max(0,Math.min(1,maxShot-dmg)):0;
+      if(bright>0){bright--;puff(laneX(tw.l,best.y),best.y-.04,'✦');}
+      best.hp -= dmg+extra; best.flash = .12;
       if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0) z.hp -= dmg * NIGHT.splash;
       fx.push({ b: el(0, 0, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none"), t: 0, bolt: true, x0: laneX(tw.l, .72), y0: .72, x1: laneX(tw.l, best.y), y1: best.y - .05 });
       sfx("crossbow-bolt-twang", .35);
@@ -3357,7 +3419,12 @@ function nightScene() {
       if (z.hp <= 0) { puff(laneX(z.lane, z.y), z.y - .06, "✦"); sfx("cartoon-poof-small", .6); destroy(z.b); zs.splice(i, 1); continue; }
       const slow = slowLeft>0?.6:towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
       if (z.y < BASEY) { z.y = Math.min(BASEY, z.y + dt * (BASEY - .14) / NIGHT.travel * slow * z.kd.speed); z.f += dt * 5 * slow * z.kd.speed; if (z.kind === "jump" && !z.jumped && z.y > .4) { z.jumped = true; z.y = Math.min(BASEY, z.y + .09); puff(laneX(z.lane, z.y), z.y - .1, "↷"); sfx("cartoon-jump-boing", .4); } }
-      else { z.atk -= dt; if (z.atk <= 0) { z.atk = 1.5; base -= z.kd.damage; sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
+      else { z.atk -= dt; if (z.atk <= 0) { z.atk = 1.5; base -= z.kd.damage;
+        if(patch&&(maxBase-base>=3||base<=0)){
+          patch=false;base=Math.min(maxBase,base+3);note('修防線　耐久 +3');puff(.46,.64,'🛡');sfx('hammering-wooden-planks',.72);
+          const fx=cutPaper('patch',.96);fx.flash(.49,.68,.63,'#83eac2');fx.cast(12,.49,.68,.3,['guard','star'],.069,false,0);fx.show();
+        }
+        sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
       z.flash = Math.max(0, z.flash - rdt);
       const k = .55 + .45 * (z.y - .14) / .56;
       zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
@@ -3377,7 +3444,7 @@ function nightScene() {
       button(.2, .45, .6, .075, "調整隊伍，重試", () => { sub = "supplies"; s.minute = 1050; go("prep"); }, "hot", 420, 1);
       button(.2, .54, .6, .075, "直接重試", () => { dirty = true; }, "main", 420, 1); }
     if (!ended && next >= plan.length && zs.length === 0) { ended = clock; banner.text = "守住了！"; bannerUntil = 99; sfx("victory-fanfare-short-brass", .8); haptic("heavy"); }
-    if (ended && !lost && clock - ended > 1.8) { s.minute = 1140; go("report"); }
+    if (ended && !lost && clock - ended > 1.8) { s.minute = 1140; s.guardGift=0; go("report"); }
   };
 }
 
@@ -3392,7 +3459,7 @@ function debugUI() {
   const fx = (f) => () => { f(); ripen(s); sfx("soft-paper-page-turn", .4); dirty = true; };
   const nextDay = () => { s.day = Math.min(10, s.day + 1); s.minute = 480; s.read = false; s.scav = false; s.visited = 0; s.rammed = 0; s.talked = 0; for (let q = 0; q < 3; q++) s.social[q] = 0; s.gifted = 0; s.here = 0; s.played = 0; s.fuel = Math.max(s.fuel, 3); s.tickets += 1; s.step = I("morning"); };
   const L = [
-    ["⛽ 燃油 +5", () => { s.fuel = Math.min(250, s.fuel + 5); }],
+    ["⛽ 燃油 +5", () => { s.fuel = Math.min(OIL_CAP, s.fuel + 5); }],
     ["🧺 燃油罐 +3", () => { s.items[12] += 3; }],
     ["⏩ 時間 +60 分", () => { s.minute = Math.min(1070, s.minute + 60); }],
     ["🌙 跳到 16:40（夜路）", () => { s.minute = Math.max(s.minute, 1000); }],
@@ -3425,7 +3492,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "twilight-1"; let seenLayout = 0;
+const LAYOUT = "reward-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3666,7 +3733,7 @@ function options(s){
       item('切換陪伴',()=>sheet('choose'),!chatReady(s,c)&&pickChat(s)!==undefined);item('角色狀態',()=>sheet('status'));
     }
   } else if(sub==='daily'){
-    title='房車日常';hint='';
+    title='房車日常';hint=playMeter(s);
     item(isRipe(s)?'種植 · 可收成':'種植',()=>act('plants',true),isRipe(s));item('料理 · 菜譜',()=>act('kitchen',true));
     item('家具佈置',()=>{focusHome('van',false);sub='decor';decorSel=-1;});item('整理物資櫃',()=>startMini('cab'));
     item('翻櫃子',()=>{if(s.played&4)return toast('今天已經翻過了。');if(s.visited&(1<<6))return startMini('flip');goTravel(6);});
@@ -3677,7 +3744,7 @@ function options(s){
     if(cur==='chapter2end')item('闔上手帳',()=>closeEvening(s));
     if(!(s.visited&(1<<6))&&!(s.played&4))hint='翻櫃子 · '+PLACES[6].name+'搜刮後開放';
   } else if(sub==='trip'){
-    title='出門';hint=daylight(s)?`燃油 ${s.fuel}　・　${REGIONS[s.region].name}`:nightAir(s)?'今晚已收車':'首次救援後開放行車';
+    title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱含備用 ${oilTotal(s)}/12 · 行車或遷徙騰出空間`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
     if(['night','report'].includes(cur)){hint='還有一場守夜未結束';item(cur==='night'?'接續守夜':'領取戰報',next);}
     else if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
     else if(['map','place','drive','expedition','loot','basement','fight1','rescue2'].includes(cur)){hint='旅程還在原處';item('繼續旅程',next);}
@@ -3765,7 +3832,10 @@ export function step(dt) {
   ringTick();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
-  if(!cover){startLog(s);shopDeliver(s);if(s.step<=I('reunion'))noStick=true;}
+  if(!cover){startLog(s);shopDeliver(s);
+    if(s.fuel>OIL_CAP)s.fuel=OIL_CAP;
+    if(s.machine===1||s.oilPaused){const state=s.machine,paused=s.oilPaused;ripen(s);if((state!==s.machine||paused!==s.oilPaused)&&s.step===I('basement'))dirty=true;}
+    if(s.step<=I('reunion'))noStick=true;}
   if(lastHero!==role()){lastHero=role();if(!draft)dirty=true;}
   const scene=STEPS[s.step], changedStep=s.step!==built;
   if(!cover&&!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
@@ -3853,7 +3923,7 @@ function shopPanel() {
     row(i, y0 + i * dy, `🛋 ${d.name}`, has ? "已擺進房車・「佈置」可以搬" : "買了直接擺進房車", has ? "已擁有" : `🪙 ${d.gold}`, () => { if (has) return; buy(d.gold, () => { s.decoOwn |= 1 << i; }, `🛋 ${d.name}擺進房車了，去「佈置」挪位置`); }, !has); });
   if (shopTab === 1) el(.09, y0 + 4 * dy + .01, .82, .05, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320;line-height:1.4;white-space:pre-wrap`, "床、小廚房、藤椅這些基本家具本來就有\n買來的擺飾一樣在「佈置」點起來搬");
   if (shopTab === 2) SEED_SHOP.forEach((p, i) => row(i, y0 + i * dy, `🌱 ${p.name} ×${p.n}`, `現在有 ${s.seeds[p.seed]} 顆`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.seeds[p.seed] = Math.min(250, s.seeds[p.seed] + p.n); }, `🌱 ${p.name} +${p.n}`)));
-  if (shopTab === 3) UPG.forEach((p, i) => row(i, y0 + i * dy, `${p.ic} ${p.name}`, `${p.desc}・有 ${s.upg[i]} 個`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.upg[i] = Math.min(250, s.upg[i] + 1); }, `${p.ic} ${p.name}收進背包了`)));
+  if (shopTab === 3) UPG.forEach((p, i) => row(i, y0 + i * dy, `${p.ic} ${p.name}`, `${p.desc}・有 ${s.upg[i]} 個`, `🪙 ${p.gold}`, () => s.upg[i]>=250?toast("材料庫存已滿"):buy(p.gold, () => { s.upg[i] = Math.min(250, s.upg[i] + 1); }, `${p.ic} ${p.name}收進背包了`)));
   if (shopTab === 3) el(.09, y0 + 4 * dy + .01, .82, .03, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320`, "升級房車和武器的功能之後開放，先存著");
   if (shopTab === 4) GIFTS.forEach((p, i) => row(i, y0 + i * dy, `${p.ic} ${p.name}（好感 +${p.bond}）`, `有 ${s.gifts[i]} 個・隊友好感頁送出`, `🪙 ${p.gold}`, () => buy(p.gold, () => { s.gifts[i] = Math.min(250, s.gifts[i] + 1); }, `${p.ic} ${p.name}收好了，去隊友的好感頁送他`)));
   if (shopTab === 4) el(.09, y0 + 3 * dy + .01, .82, .03, `font:700 ${fs(.6)} sans-serif;color:#7a6a55;z-index:320`, "好感道具不占每天一次的送禮");
@@ -3937,7 +4007,7 @@ function startMini(kind, free) {
   if (kind === "jab" && !free) { if (s.items[9] <= 0) { sfx("soft-error-buzz", .5); toast("沒有急救包了：林間補給點可能找得到"); return; } s.items[9] -= 1; }
   if (kind === "zuma" && !free) { if (s.energy < 10) { toast("體力不夠（要 10）"); return; } s.energy -= 10; }
   if (!free) s.played |= MINI_BIT[kind];
-  mini = { kind, t0: now, res: null, isFree: !!free };
+  mini = { kind, t0: now, res: null, isFree: !!free, stars:0 };
   MINI[kind].init(mini, s);
   sub = ""; dockOpen = ""; dbg = false; sfx("soft-paper-page-turn", .5); dirty = true;
 }
@@ -4029,6 +4099,27 @@ function questBoard() {
   el(.07, .87, .74, .03, `z-index:312;text-align:center;font:600 ${fs(.58)} sans-serif;color:#fff3d6;text-shadow:0 1px 2px #000`, "完成要求後按 ✓ 撕下領獎・每張只能領一次");
 }
 
+const PLAY_GOLD=60,PLAY_FOOD=8;
+function playMeter(s){return `今日小遊戲　金幣 ${s.playGold}/${PLAY_GOLD}　食材 ${s.playFood}/${PLAY_FOOD}`;}
+function miniGrant(s,items,gold,energy,mins){
+  if(mini.paid!==undefined)return mini.paid;
+  const given=[],cash=Math.min(gold,Math.max(0,PLAY_GOLD-s.playGold),65535-s.gold);
+  let points=gold-cash;
+  for(const [i,n] of items){
+    if(i<3||i>7){given.push([i,n]);continue;}
+    const count=Math.min(n,Math.max(0,PLAY_FOOD-s.playFood),65535-s.items[i]);
+    s.playFood+=count;points+=(n-count)*5;given.push([i,count]);
+  }
+  s.playGold+=cash;
+  const reward=grant(s,given,cash,energy,mins);
+  if(points){
+    collectScore(s,points);mini.stars=points;
+    const fx=cutPaper('starfall',1.42);fx.flash(.46,.64,.62,'#ffbc39');fx.cast(31,.46,.64,.51,['star','star','coin'],.072,true,.08);fx.show();
+    sfx('magical-card-reveal-sparkle-chime',.72);haptic('heavy');
+  }
+  mini.paid=points&&reward==='這次沒拿到東西'?'這次獎勵全轉成了收藏分':reward;
+  return mini.paid;
+}
 function grant(s, items, gold = 0, energy = 0, mins = 0) {
   const out = [];
   for (const [it, n] of items) if (n > 0) { receive(s,it,n); out.push(`${ITEMS[it]} +${n}`); }
@@ -4042,15 +4133,21 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
   if (img) el(0, 0, 1, 1, `background:url(${img}) center/cover no-repeat;z-index:0;filter:${filt}`);
   el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 45%,rgba(255,200,120,.1),rgba(10,6,4,.5));z-index:1;pointer-events:none");
   hud(title);
+  el(.03,.077,.705,.046,ink+`z-index:205;pointer-events:none;color:#ffe7b2;background:#29182ce6;border-radius:10px;font-size:${fs(.703)};`,playMeter(own.story));
   button(.76, .078, .21, .045, "◂ 離開", () => { if (mini && !mini.res) mini.res = MINI[mini.kind].finish(mini, own.story, true); else mini = null; dirty = true; }, "ghost", 210, .8);
 }
 function miniResult() {
-  const r = mini.res;
-  el(0, 0, 1, 1, "background:rgba(10,6,4,.62);z-index:600");
-  el(.08, .25, .84, .42, "background:#f1e2c2;border:4px solid #6b4423;border-radius:16px;z-index:610;box-shadow:0 10px 30px rgba(0,0,0,.6);animation:mpop .45s both;@keyframes mpop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}");
-  el(.1, .275, .8, .06, `font:900 ${fs(1.4)} sans-serif;color:#b8432c;text-align:center;z-index:611;animation:mpop .5s .1s both`, r.title);
-  el(.12, .35, .76, .22, `font:600 ${fs(.88)} sans-serif;color:#4a2f1c;text-align:center;line-height:1.6;z-index:611;white-space:pre-wrap`, r.text);
-  button(.25, .585, .5, .065, "收下 ▸", () => { mini = null; sfx("coins-and-wood-reward-jingle", .6); dirty = true; }, "hot", 620, 1);
+  const r=mini.res,s=own.story,b=mini.stars||0;
+  el(0,0,1,1,'background:rgba(18,8,22,.71);z-index:600;max-width:none',undefined,true);
+  el(.042,.151,.82,.678,'background:linear-gradient(145deg,#fff3d0,#efd19f);border:4px solid #784427;border-radius:21px;z-index:610;max-width:none;box-shadow:inset 0 0 0 3px #ffe9af,0 8px #462120;animation:mpop .34s both;@keyframes mpop{from{opacity:0;transform:translateY(26px)}}');
+  const text=(y,h,k,col,t,css='')=>el(.08,y,.746,h,`z-index:612;pointer-events:none;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.48;font:800 ${fs(k)}/1.48 sans-serif;color:${col};white-space:pre-wrap;${css}`,t);
+  el(.383,.104,.14,.079,`z-index:614;pointer-events:none;background:url(${stamp.star}) center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #a35925);`+popPaper);
+  text(.191,.071,Math.min(1.28,16/r.title.length),'#9a3a23',r.title);
+  text(.269,.264,r.text.length>80?.733:.835,'#4b311d',r.text,'border-top:1px dashed #b78956;');
+  text(.54,.068,b?1.02:.82,'#fff1b8',b?`✦　超額轉收藏分 +${b}`:`✦　累計收藏分 ${s.souvenir}`,'border-radius:11px;background:linear-gradient(90deg,#65324c,#87445a,#65324c);'+(b?popPaper:''));
+  text(.612,.041,.754,'#6b4026',playMeter(s));
+  text(.655,.045,.67,'#84522e',b?`累計 ${s.souvenir} 分　・　睡醒重計額度`:'超額每枚金幣 1 分，每份食材 5 分');
+  button(.205,.723,.49,.071,'收下 ▸',()=>{mini=null;sfx('coins-and-wood-reward-jingle',.6);dirty=true;},'hot',620,1);
 }
 function miniScene() { upd = null; MINI[mini.kind].draw(mini, own.story); if (mini && mini.res) { upd = null; miniResult(); } }
 const icoStyle = (i) => `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;`;
@@ -4098,7 +4195,7 @@ const MINI = {
       el(.08, .83, .84, .04, `font:600 ${fs(.72)} sans-serif;color:#e9d6ae;text-align:center;z-index:5`, "黃色正中間 ⚡+40・綠色 ⚡+30・沒扎準 ⚡+10");
       if (!m.res) upd = (dt) => { m.p += m.dir * dt * m.sp; if (m.p > 1) { m.p = 2 - m.p; m.dir = -1; } if (m.p < 0) { m.p = -m.p; m.dir = 1; } m.sp = Math.min(1.5, m.sp + dt * .05); move(needle, .08 + .84 * m.p - .01, .585, .02, .09, "background:#fff;border:2px solid #4a2f1c;border-radius:4px;z-index:13;box-shadow:0 0 8px #fff"); };
     },
-    finish(m, s, quit, g = 0) { const t = grant(s, [], 0, [10, 30, 40][g], 5); return { title: ["扎歪了……", "打進去了！", "完美的一針！"][g], text: `${["藥只進去一半。", "手很穩，力氣回來了。", "一點都不痛，整個人都醒了。"][g]}\n${t}` }; },
+    finish(m, s, quit, g = 0) { const t = miniGrant(s, [], 0, [10, 30, 40][g], 5); return { title: ["扎歪了……", "打進去了！", "完美的一針！"][g], text: `${["藥只進去一半。", "手很穩，力氣回來了。", "一點都不痛，整個人都醒了。"][g]}\n${t}` }; },
   },
   // ---- 2048：車尾修發電機，同樣的零件合成更大的 ----
   m2048: {
@@ -4133,7 +4230,7 @@ const MINI = {
         else if (m.sx !== undefined) { const sx = m.sx, sy = m.sy; m.sx = undefined; if (sx !== null) { const dx = pointer.x - sx, dy = pointer.y - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) > W * .06) doMove(Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 0 : 1) : (dy < 0 ? 2 : 3)); } }
       };
     },
-    finish(m, s) { const mx = Math.max(...m.g), t = grant(s, [[1, Math.max(0, mx - 3)], [12, mx >= 6 ? 1 : 0]], mx >= 7 ? 30 : 0, 0, 30); sfx("victory-fanfare-short-brass", .5); return { title: `做出了 ${PART[mx]} ${PARTN[mx]}！`, text: `得分 ${m.score}\n${mx < 4 ? "再合大一點，做出電池才有零件拿。" : "發電機轉得更順了。"}\n${t}` }; },
+    finish(m, s) { const mx = Math.max(...m.g), t = miniGrant(s, [[1, Math.max(0, mx - 3)], [12, mx >= 6 ? 1 : 0]], mx >= 7 ? 30 : 0, 0, 30); sfx("victory-fanfare-short-brass", .5); return { title: `做出了 ${PART[mx]} ${PARTN[mx]}！`, text: `得分 ${m.score}\n${mx < 4 ? "再合大一點，做出電池才有零件拿。" : "發電機轉得更順了。"}\n${t}` }; },
   },
   // ---- 對對碰：雜貨店後面的櫃子，物資疊好幾層。點最上層的放進下面的格子，三個一樣就消掉；格子塞滿就收工 ----
   // 開局先選難度；今天的天氣給加成或道具（FLIP_DIFF／WEATHER，我的數字）。擺法倒著拆盤面決定花色，一定有解
@@ -4262,7 +4359,7 @@ const MINI = {
       if (m.w.id === "rain" && m.found.length) extra.push([7, 1]);
       const items = Object.entries(c).map(([k, n]) => [+k, Math.ceil(n * D.mult)]).concat(extra);
       const gold = (all ? D.clear : 0) + (m.w.id === "fog" && m.found.length >= 4 ? 10 : 0);
-      const t = grant(s, items, gold, 0, 20);
+      const t = miniGrant(s, items, gold, 0, 20);
       if (all) sfx("victory-fanfare-short-brass", .6);
       return { title: all ? `${D.name}・整個櫃子清空了！` : m.found.length ? `湊齊 ${m.found.length} 組` : "格子塞滿了……", text: `${all ? "最底下還壓著一個零錢罐。" : "櫃子裡還有東西，下次再來。"}\n${t}` };
     },
@@ -4347,8 +4444,8 @@ const MINI = {
       };
     },
     finish(m, s, quit, win) {
-      if (win) { sfx("victory-fanfare-short-brass", .8); haptic("heavy"); const t = grant(s, [[2, 2], [8, 1]], 25, 0, 40); return { title: "院子守住了！", text: `鄰居們從窗口探出頭鼓掌。\n${t}` }; }
-      const t = grant(s, [[7, 1]], 0, 0, 40); return { title: "屍群擠到圍籬了", text: `大家合力把牠們推了回去。\n鄰居還是塞了一瓶水給你。\n${t}` };
+      if (win) { sfx("victory-fanfare-short-brass", .8); haptic("heavy"); const t = miniGrant(s, [[2, 2], [8, 1]], 25, 0, 40); return { title: "院子守住了！", text: `鄰居們從窗口探出頭鼓掌。\n${t}` }; }
+      const t = miniGrant(s, [[7, 1]], 0, 0, 40); return { title: "屍群擠到圍籬了", text: `大家合力把牠們推了回去。\n鄰居還是塞了一瓶水給你。\n${t}` };
     },
   },
   // ---- 整理櫃子：物資籃旁的櫃子，同一種放同一格。哪一個都能拿，但只有 CAB_STEPS 步（我的數字）----
@@ -4392,10 +4489,10 @@ const MINI = {
     finish(m, s, quit) {
       if (quit) return { title: "先整理到這裡", text: "櫃子還有點亂，明天再來。" };
       const done = m.sh.filter((r) => r.length === 3 && r.every((x) => x === r[0])).length;
-      if (done < 4) { const t = grant(s, done ? [[8, 1]] : [], 0, 0, 20); return { title: "步數用完了", text: `整理好 ${done} / 4 種。\n${done ? "櫃角找到一捲繃帶。" : "明天再挑戰。"}\n${t}` }; }
+      if (done < 4) { const t = miniGrant(s, done ? [[8, 1]] : [], 0, 0, 20); return { title: "步數用完了", text: `整理好 ${done} / 4 種。\n${done ? "櫃角找到一捲繃帶。" : "明天再挑戰。"}\n${t}` }; }
       const f = [[9, 1], [12, 1], [10, 1], [8, 2]][Math.floor(Math.random() * 4)]; sfx("victory-fanfare-short-brass", .6);
       const bonus = CAB_STEPS - m.moves >= 4 ? 10 : 0;
-      const t = grant(s, [f], bonus, 5, 20); return { title: "櫃子整齊了！", text: `${m.moves} 步整理完${bonus ? "，又快又省！" : ""}，櫃子底下翻出了${ITEMS[f[0]]}。\n${t}` };
+      const t = miniGrant(s, [f], bonus, 5, 20); return { title: "櫃子整齊了！", text: `${m.moves} 步整理完${bonus ? "，又快又省！" : ""}，櫃子底下翻出了${ITEMS[f[0]]}。\n${t}` };
     },
   },
 };
