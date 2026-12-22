@@ -1477,11 +1477,94 @@ function piePanel(m) {
     }]);
   });
 }
+// 獎勵鏡頭：只讀一拍的資料，不碰背包、戰鬥、亂數或存檔。跨過翻牌、好感頁重繪。
+const stamp = {
+  heart:'cdn/value.94c303ab7697f608fdd6fb7a99c3e1502573997ebd505fe08e308c35f0daea4a.png',
+  coin:'cdn/value.0ac052cee0565494e63bcfe23138c345742d6610b82adbc6159e5f261495cae1.png',
+  star:'cdn/value.95dedd96871642258edda17c5eea61b40168c3c9513f1e29a26c006d41574147.png',
+  guard:'cdn/value.197d3e0fcefb9ca488b325c386eb2fdbda784b9a102babb28e3b6e0a1f8b5a7b.png',
+  heal:'cdn/value.b1bc4caae4d7742c7ac5d8db691de64dd5c8b66531e1e4778d619223a467c7db.png',
+  burst:'cdn/value.6dfa950244b52f0ca3f07a1407d0f8e19e2903c471106e0e30a0a7518d74fc32.png',
+  fire:'cdn/value.6364ea18c46046b976c76e9a159b72eefc0f4ac2bb2e77e9df741b2ccb222bf6.png'
+};
+const flourishes=[], filmed=new Set();
+function keepsake(key,title){if(!filmed.has(key)){filmed.add(key);page.moment(title,4,3);}}
+function cutPaper(which,len){
+  const kids=[];
+  const add=(x,y,w,h,css,text)=>kids.push({style:`position:absolute;pointer-events:none;left:${px((x-w/2)*W)};top:${px((y-h/2)*H)};width:${px(w*W)};height:${px(h*H)};${css}`,...(text===undefined?{}:{text})});
+  const pic=(id,x,y,w,css='')=>add(x,y,w,w*R,(typeof id==='number'?icoStyle(id):`background:url(${stamp[id]}) center/contain no-repeat;`)+`image-rendering:pixelated;${css}`);
+  const say=(x,y,w,h,k,text,color,css='')=>add(x,y,w,h,`display:flex;align-items:center;justify-content:center;text-align:center;font:900 ${fs(k)} sans-serif;color:${color};white-space:nowrap;${css}`,text);
+  const who=(c,x,y,w,css)=>add(x,y,w,w*R*1.3,`background:url(${fireImage(c)}) center bottom/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #2e1029aa);${css}`);
+  const flash=(x,y,w,color)=>add(x,y,w,w*R,`background:radial-gradient(closest-side,#fff6bbcf,${color}88 46%,transparent);animation:rBloom .63s ease-out both;@keyframes rBloom{0%{opacity:0;transform:scale(.1)}25%{opacity:1}100%{opacity:0;transform:scale(1.4)}}`);
+  const cast=(n,x,y,r,items,size,fall,delay)=>{
+    for(let i=0;i<n;i++){
+      const a=i*2.4-.4, f=.57+.43*((i*17)%13)/12, dx=Math.cos(a)*r*f, dy=Math.sin(a)*r*f*(fall? .65:1)-(fall?.19:0), d=delay+i%5*.027;
+      const id=items[i%items.length], name='toss'+which+i;
+      pic(id,x,y,size*(.45+f*.67)*(id==='star'?.65:1),`filter:drop-shadow(0 2px 1px #57142b77);animation:${name} ${fall?1.04:.83}s ${d}s ease-out both;@keyframes ${name}{0%{opacity:0;transform:scale(.1)}12%{opacity:1}48%{opacity:1;transform:translate(${px(W*dx*.74)},${px(W*dy*.86)}) rotate(${i%2?26:-32}deg) scale(1.18)}100%{opacity:0;transform:translate(${px(W*dx)},${px(W*(dy+(fall?.44:-.13)))}) rotate(${i%2?65:-65}deg) scale(.42)}}`);
+    }
+  };
+  const show=()=>{
+    for(let i=flourishes.length-1;i>=0;i--)if(flourishes[i].which===which){destroy(flourishes[i].root);flourishes.splice(i,1);}
+    const root=spawn({style:pos(0,0,1,1)+`overflow:hidden;pointer-events:none;z-index:940;animation:rExit ${len}s linear both;@keyframes rExit{0%,82%{opacity:1}100%{opacity:0}}`,children:kids});
+    flourishes.push({which,until:now+len+.05,root});
+  };
+  return {add,pic,say,who,flash,cast,show};
+}
+function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||q.which==='loot'&&!mini||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
+const popPaper='animation:rPop .43s ease-out both;@keyframes rPop{0%{opacity:0;transform:scale(.25)}55%{transform:scale(1.18)}80%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}';
+const hopPaper='animation:rHop .72s ease-out both;transform-origin:center bottom;@keyframes rHop{0%{transform:scale(.8,.5)}30%{transform:translateY(-17%) rotate(-7deg)}54%{transform:scale(1.07,.9)}75%{transform:translateY(-7%) rotate(5deg)}100%{transform:none}}';
+const glintInk='text-shadow:0 3px #652436,0 0 8px #531514,1px 0 #43132a,-1px 0 #43132a;';
+const warmer=[
+ ['我巡完最後一圈，就來找你。','這支舞……能先教我嗎？','盾先放下。現在換我抱你。','我偷留了兩個看星星的位子。','副駕那個位置，還空著嗎？','有些事，我只敢跟你說。','肩膀借你。我替你看著路。','我好像知道家在哪了。','下次換你來牽我的手吧。','這次，我想陪你到最後一站。'],
+ ['鍋底那顆蛋是特地留給你的。','一二三，跟著湯勺轉個圈！','手上還有麵粉，也可以抱嗎？','你一笑，我又忘了放鹽。','我能把圍裙掛在你車上嗎？','今晚的湯，陪我慢慢喝吧。','我記得，你喜歡多一點蔥。','以後都給你留個碗，好嗎？','這鍋甜湯，只有你能試味。','以後每頓飯，都一起吃吧。'],
+ ['耳朵紅？引擎太熱啦。','扳手放下了。手借我一下？','糟了，心跳聲比馬達還大。','我畫了一張我們的車。','你車裡放得下我的工具箱嗎？','有張舊圖紙，我想給你看。','剛才那顆星，我們都看到了！','下一張圖，我們一起畫吧。','兩個人的秋千，快做好了。','不管去哪，我都坐你旁邊。']
+];
+function heartBeat(c,before,after){
+  const id=PICK[c+1], unlocked=[];
+  for(let h=before+1;h<=after;h++){
+    for(const o of SOCIAL)if(o.need===h)unlocked.push(o.n);
+    if(h===BOND.invite)unlocked.push('邀請同住');
+    const j=TALE_AT.indexOf(h);if(j>=0)unlocked.push('夜話〈'+TALE_NAME[id][j]+'〉');
+  }
+  const p=cutPaper('love',3.25), rose='#ff5b88';
+  p.add(.5,.225,1,.45,'background:linear-gradient(#310f2388,#62163793 47%,transparent)');
+  p.flash(.46,.188,.86,rose);
+  p.pic('heart',.46,.18,.36,'animation:bigHeart .59s ease-in both;filter:drop-shadow(0 0 12px #ff6f99);@keyframes bigHeart{0%{transform:scale(.12)}48%{transform:scale(1.03)}68%{transform:scale(.85)}100%{opacity:0;transform:scale(1.55)}}');
+  p.cast(24,.46,.19,.57,['heart','star','heart'],.089,false,.32);
+  const enter='animation:heartNote .34s .39s ease-out both;@keyframes heartNote{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:none}}';
+  p.add(.465,.224,.844,.158,`border-radius:17px;background:linear-gradient(115deg,#68273e,#391927 70%);border:3px solid #ffcf99;box-shadow:inset 0 0 0 2px #953c54,0 5px 0 #37162299;${enter}`);
+  p.who(c,.167,.201,.26,hopPaper+'animation-delay:.41s;');
+  p.say(.567,.18,.55,.041,.96,`${CARDS[c].name}  ♥  ${before} → ${after} 顆心`,'#ffadc3',enter);
+  p.say(.566,.226,.61,.04,.81,warmer[c][after-1],'#fff6dd',enter);
+  const msg=unlocked.length?'解鎖 · '+unlocked.join('、'):after===10?'十顆心都亮了':'♥  '+after+' ／ 10';
+  p.say(.47,.299,.803,.052,msg.length>18?.72:.83,msg,'#63223e','background:linear-gradient(#fff6ce,#ffcb92);border:2px solid #9f4856;border-radius:26px;box-shadow:0 3px #492138;'+popPaper+'animation-delay:.61s;');
+  for(let j=0;j<3;j++)p.pic(j===1?'heart':'star',[.046,.834,.886][j],[.166,.132,.28][j],.076,popPaper+'animation-delay:.55s;');
+  p.show();sfx('magical-card-reveal-sparkle-chime',.7);haptic('heavy');keepsake('heart',CARDS[c].name+'的第'+after+'顆心');
+}
+function shower(m,s,it,slot){
+  const n=m.combo, c=companion(s), x=.035+Math.max(.5,slot-.5)*.84/m.cap;
+  const p=cutPaper('loot',n>1?1.65:1.08);
+  p.flash(x,.86,.49,'#ffac32');
+  p.cast(n>1?21:8,x,.817,n>1?.6:.36,n>1?[it,'coin',3,'star',6,'coin',4]:[it,'star'],n>1?.1:.07,true,0);
+  p.say(.45,.244,.37,.076,n>1?1.44:.91,n>1?'連消 ×'+n:'三個一組！','#ffed82',glintInk+popPaper+'background:radial-gradient(closest-side,#622418c9,transparent);');
+  if(n>1){
+    p.who(c,.126,.142,.196,hopPaper);
+    p.say(.415,.114,.42,.046,.77,[['漂亮！再一組！','這手速，服了！'],['今晚加菜啦！','整桌都擺滿啦！'],['接得太準啦！','這也能連起來！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
+    for(let i=0;i<3;i++)p.pic(i===1?'coin':'star',.31+i*.14,.197,.06,popPaper+'animation-delay:.13s;');
+    sfx('coins-clinking-purchase',.48);keepsake('combo','翻櫃子連消！');
+  }
+  p.show();
+}
+
 function bondGain(c, n) {
   const s = own.story, before = Math.floor(s.bond[c] / 10);
   s.bond[c] = Math.max(0, Math.min(100, s.bond[c] + n));
   const after = Math.floor(s.bond[c] / 10);
-  if (after > before) { sfx("magical-card-reveal-sparkle-chime", .6); toast(after === 3 || after === 6 || after === 8 ? `♥ ${after} 顆心！他有心事想說：點他選「送禮・心事」` : `${CARDS[c].name} ♥ ${after} 顆心`); }
+  if (after > before) {
+    heartBeat(c,before,after);
+    for(let j=TALE_AT.length-1;j>=0;j--)if(before<TALE_AT[j] && after>=TALE_AT[j])return BOND_STORY[PICK[c+1]][j];
+  }
+  return null;
 }
 function doSocial(c, k) {
   const s = own.story, id = PICK[c + 1], st = (outside ? campSt : mateSt)[c], o = SOCIAL.find((q) => q.k === k), hearts = Math.floor(s.bond[c] / 10);
@@ -1522,7 +1605,7 @@ function bondPanel(c) {
   el(.42, .25, .5, .03, `font:700 ${fs(.7)} sans-serif;color:#7a6a55;z-index:320`, `好感 ${b}/100・守夜戰力 +${Math.round(hearts * BOND.perHeart * 100)}%`);
   el(.42, .29, .5, .03, `font:700 ${fs(.7)} sans-serif;color:#7a6a55;z-index:320`, `喜歡：${ITEMS[BOND.likes[c]]}`);
   const say = el(.42, .33, .49, .14, `font:500 ${fs(.8)} sans-serif;color:#3b2516;line-height:1.45;z-index:320;white-space:pre-wrap`, (s.talked >> c) & 1 ? "（今天已經聊過了）" : "點「聊聊」和他說說話。");
-  const gain = (n) => { const before = Math.floor(s.bond[c] / 10); s.bond[c] = Math.min(100, s.bond[c] + n); const after = Math.floor(s.bond[c] / 10); if (after > before) { sfx("magical-card-reveal-sparkle-chime", .6); const st = after >= 8 && before < 8 ? 2 : after >= 6 && before < 6 ? 1 : after >= 3 && before < 3 ? 0 : -1; toast(st >= 0 ? `♥ ${after} 顆心！有段心事想跟你說` : `♥ ${after} 顆心`); if (st >= 0) { story = BOND_STORY[id][st]; } } };
+  const gain = n => { story = bondGain(c,n); };
   let story = null;
   button(.09, .49, .4, .06, (s.talked >> c) & 1 ? "今天聊過了" : "💬 聊聊（+5）", () => {
     if ((s.talked >> c) & 1) return; s.talked |= 1 << c; gain(BOND.talk); s.minute += 10;
@@ -2936,13 +3019,49 @@ function newZ(S, first) {
 }
 
 // ---------- 第一夜：三路守備 ----------
+// 合計 6 次實射蓄一發，共用冷卻。只在這次守夜，沒有存檔欄位。
+const ultNeed=6, ultRest=12, ultSpan=4, ultHeal=2;
+const ultNames=['封鎖','暖鍋','爆破'];
+function nightBurst(c,targets,centers,info){
+  const p=cutPaper('night',1.7), tone=['#6cdaff','#73ffc7','#ff8c37'][c];
+  p.add(.5,.385,1,.62,`background:linear-gradient(transparent,${tone}38 42%,${tone}79 93%,transparent);animation:flare .97s ease-out both;@keyframes flare{0%,100%{opacity:0}18%{opacity:1}}`);
+  if(c===0){
+    for(const x of centers){
+      p.add(x,.4,.24,.54,'border:2px solid #a1ecff;border-radius:42%;background:repeating-linear-gradient(145deg,#6dcfff15 0 8px,#b3fcff55 8px 11px);box-shadow:inset 0 0 25px #57ceff;animation:seal .94s ease-out both;@keyframes seal{0%{opacity:0;transform:scaleY(.1) translateY(250%)}30%{opacity:1;transform:scaleY(1)}100%{opacity:0}}');
+      p.pic('guard',x,.432,.25,'filter:drop-shadow(0 0 9px #42dfff);animation:shield 1.22s ease-out both;@keyframes shield{0%{transform:translateY(170%) scale(.4)}32%{transform:translateY(0) scale(1.18)}51%{transform:scale(1)}100%{opacity:0;transform:translateY(-68%)}}');
+    }
+    p.cast(14,.5,.46,.6,['star','guard'],.065,false,.2);
+    sfx('steel-shield-slam-icy-magic-wave-whoosh',.74);
+  }else if(c===1){
+    p.add(.5,.705,1,.158,'border:4px solid #abffd5;border-radius:50%;background:radial-gradient(closest-side,#ffdd8655,#48fbaa99);box-shadow:0 0 16px #8affe9;animation:ringSoup 1.2s ease-out both;@keyframes ringSoup{0%{transform:scale(.25)}65%{transform:scale(1.1)}100%{opacity:0;transform:scale(1.5)}}');
+    for(const x of centers){p.flash(x,.68,.46,tone);for(let i=0;i<5;i++)p.pic('heal',x+Math.sin(3.7*i)*.084,.681,i===0?.183:.067,`filter:drop-shadow(0 0 6px #84ffc7);animation:riseHp 1s ${i*.098}s ease-out both;@keyframes riseHp{0%{transform:scale(.1)}32%{transform:translateY(-32%) scale(1.12)}100%{opacity:0;transform:translateY(-275%)}}`);}
+    p.pic(5,.5,.403,.26,popPaper+'filter:drop-shadow(0 0 10px #e0ff9d);');
+    p.cast(10,.5,.413,.42,['star','heal'],.074,false,.18);
+    sfx('warm-magical-healing-harp-bells-rising',.69);
+  }else{
+    for(const [x,y] of targets){
+      p.flash(x,y,.74,tone);
+      for(let i=0;i<5;i++)p.pic('fire',x+.1*Math.sin(i*2),y+.05*Math.cos(i*2),.245,`animation:blow .77s ${.04*i}s ease-out both;@keyframes blow{0%{transform:scale(.1)}27%{transform:scale(1.1)}67%{opacity:.86;filter:brightness(.88)}100%{opacity:0;transform:translateY(-52%) scale(.75);filter:grayscale(1) brightness(.3)}}`);
+      p.pic('burst',x,y,.39,popPaper+'animation-duration:.27s;');
+      p.cast(8,x,y,.4,['star','burst'],.084,false,.06);
+    }
+    sfx('punchy-cartoon-cannon-explosion-debris',.78);
+  }
+  const y=c===2&&targets.some(a=>a[1]>.37&&a[1]<.6)?.292:.505;
+  p.add(.438,y,.81,.092,`background:linear-gradient(105deg,#191527f7,#2f1a2aeb 70%,#180e22a6);border-top:3px solid ${tone};border-bottom:3px solid ${tone};transform:skew(-9deg);box-shadow:0 0 17px ${tone}99`);
+  p.who(c,.156,y-.032,.234,hopPaper);
+  p.say(.537,y-.019,.53,.048,1.09,['警察 · 全線封鎖','廚師 · 深夜暖鍋','工程師 · 連環爆破'][c],tone,glintInk+popPaper);
+  p.say(.534,y+.021,.54,.033,.75,info,'#fff6da');
+  p.show();haptic('heavy');keepsake('ult',CARDS[c].name+'的守夜大招');
+}
+
 function nightScene() {
   const s = own.story;
   bg(ART.night);
   const laneX = (l, y) => [.2, .51, .82][l] + ([-.07, .01, .04][l]) * (y - .14) / .56;
   const BASEY = .68;
   const day = s.day, maxBase = NIGHT.base + 3 * s.wall, zhp = nightHp(day), count = nightCount(day), per = count / 3;
-  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); el(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 0) { if (ART[CARDS[c].id]) el(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); el(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null, lv: c >= 0 ? s.cards[c] : 1 }; });
+  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); el(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 3) { if (ART[CARDS[c].id]) el(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); el(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null, lv: c >= 0 ? s.cards[c] : 1 }; });
   const laneTap = [0, 1, 2].map((l) => { const b = el(laneX(l, .4) - .14, .12, .28, .58, "z-index:60", undefined, true); return b; });
   el(.03, .015, .94, .06, "background:rgba(20,18,40,.8);border:2px solid #8a8ac0;border-radius:12px;z-index:200");
   const waveTxt = el(.06, .022, .4, .045, `font:900 ${fs(1)} sans-serif;color:#e8e4ff;z-index:201;display:flex;align-items:center`, "");
@@ -2956,6 +3075,50 @@ function nightScene() {
   const hint = el(.05, .085, .9, .04, `font:700 ${fs(.8)} sans-serif;color:#e8e4ff;text-align:center;text-shadow:0 2px 3px #000;z-index:200`, "弩塔自動射擊・冷卻好了點一條路支援補刀");
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
   let base = maxBase, clock = 0, supCd = 0, healT = 0, ended = 0, bannerUntil = 1.8, lost = false;
+  const available=towers.filter(t=>t.c>=0&&t.c<3), centers=towers.map(t=>laneX(t.l,.4));
+  let arrows=0,rest=0,slowLeft=0,notice='',noticeTill=0;
+  const slowStrips=centers.map(x=>el(x-.119,.14,.238,.548,`z-index:50;pointer-events:none;opacity:0`));
+  function note(txt){notice=txt;noticeTill=clock+1.7;}
+  function release(c){
+    if(ended||paused)return;
+    if(rest>0||arrows<ultNeed){note(`${CARDS[c].name} · ${['三路減速 4 秒','防線回復 2 點','引爆最多 3 隻'][c]}　｜　射箭蓄力 ${arrows}/${ultNeed}`);return;}
+    const live=zs.filter(z=>z.hp>0).sort((a,b)=>b.y-a.y);
+    if(c!==1&&!live.length){note('等待感染者進場');return;}
+    let info='',targets=[];
+    if(c===0){slowLeft=ultSpan;info='三路減速 40% · 4 秒';}
+    if(c===1){const n=Math.min(ultHeal,maxBase-base);base+=n;info=n?`全隊防線回復 ${n} 點`:'全隊防線已滿';}
+    if(c===2){
+      const z0=live[0], pack=live.filter(z=>Math.abs(z.y-z0.y)<=.2&&Math.abs(z.lane-z0.lane)<=1).slice(0,3);
+      for(const z of pack){z.hp-=NIGHT.support/pack.length;z.flash=.22;targets.push([laneX(z.lane,z.y),z.y-.028]);}
+      info=`範圍命中 ${pack.length} 隻 · 合計 ${NIGHT.support} 傷害`;
+    }
+    arrows=0;rest=ultRest;noticeTill=0;
+    nightBurst(c,targets,centers,info);
+  }
+  available.forEach(t=>{
+    const x=.019+t.l*.322;
+    const b=el(x,.78,.308,.101,'z-index:146;',undefined,true);
+    btns.push([b,()=>release(t.c)]);t.ult=b;
+    el(x+.003,.783,.111,.086,`pointer-events:none;z-index:148;background:url(${fireImage(t.c)}) center/contain no-repeat;image-rendering:pixelated;`);
+    el(x+.101,.786,.198,.038,`pointer-events:none;z-index:149;${ink}color:#ffeac1;font-size:${fs(.8)};text-shadow:0 1px 2px #1b0d0a`,ultNames[t.c]);
+    t.label=el(x+.101,.826,.198,.032,`pointer-events:none;z-index:149;${ink}color:#fff;font-size:${fs(.692)};text-shadow:0 1px 2px #1b0d0a`,'');
+    t.bar=el(x+.015,.863,.273,.007,'pointer-events:none;z-index:148;');
+  });
+  function chargeHUD(){
+    if(!available.length)return;
+    const ready=rest<=0&&arrows===ultNeed;
+    const msg=paused?'暫停中':clock<noticeTill?notice:slowLeft>0?`全線封鎖 · ${slowLeft.toFixed(1)} 秒`:ready?'大招就緒 · 點亮起的隊友施放':`射滿 ${ultNeed} 箭蓄力 · 大招共用 ${ultRest} 秒冷卻`;
+    if(hint.text!==msg)hint.text=msg;
+    for(const t of available){
+      const x=.019+t.l*.322, text=rest>0?`${Math.ceil(rest)} 秒`:ready?'施放':`${arrows} / ${ultNeed}`;
+      if(text!==t.label.text)t.label.text=text;
+      if(t.state===arrows+(ready?10:0))continue;
+      t.state=arrows+(ready?10:0);
+      const hue=['#6cdaff','#73ffc7','#ffb149'][t.c];
+      t.ult.style=pos(x,.78,.308,.101)+`z-index:146;background:linear-gradient(#543541,#221925);border-radius:14px;border:2px solid ${ready?hue:'#a07859'};box-shadow:0 3px #100f19;${ready?`box-shadow:inset 0 0 14px ${hue}97,0 0 10px ${hue};animation:rReady .74s ease-in-out infinite alternate;@keyframes rReady{to{filter:brightness(1.38)}}`:''}`;
+      move(t.bar,x+.016,.862,.274*arrows/ultNeed,.008,`pointer-events:none;z-index:148;background:${hue};border-radius:4px;`);
+    }
+  }
   const plan = [];
   const order = [[0, 1, 2], [0, 0, 2], [2, 2, 1]]; // 第二、三波有一路連來兩隻：弩塔來不及，要補刀
   let k = 0, start = 2.5;
@@ -2973,6 +3136,10 @@ function nightScene() {
   function puff(x, y, ch) { fx.push({ b: el(x - .06, y - .03, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none`, ch), t: 0, x, y }); }
   upd = (rdt) => {
     const dt = paused ? 0 : rdt * speed; clock += dt;
+    if(!ended){rest=Math.max(0,rest-dt);slowLeft=Math.max(0,slowLeft-dt);}
+    slowStrips.forEach((b,l)=>{if(b._active!==(slowLeft>0)){
+      b._active=slowLeft>0;move(b,centers[l]-.119,.14,.238,.548,`z-index:50;pointer-events:none;${slowLeft>0?'border-radius:50px;background:linear-gradient(transparent,#4caeff55,#84eaff48);box-shadow:inset 0 -6px 16px #8cf;':''}`);
+    }});
     if (bannerUntil > 0) { bannerUntil -= rdt; if (bannerUntil <= 0) banner.text = ""; }
     while (next < plan.length && clock >= plan[next].t) {
       const p = plan[next++];
@@ -2986,6 +3153,7 @@ function nightScene() {
       let best = null; for (const z of zs) if (z.lane === tw.l && z.hp > 0 && z.y > .18 && (!best || z.y > best.y)) best = z;
       if (!best) continue;
       tw.cd = 1;
+      if(available.length)arrows=Math.min(ultNeed,arrows+1);
       const dmg = (NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0)) * (tw.c >= 0 && tw.c < 3 ? 1 + Math.floor(s.bond[tw.c] / 10) * BOND.perHeart : 1);
       best.hp -= dmg; best.flash = .12;
       if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0) z.hp -= dmg * NIGHT.splash;
@@ -2997,12 +3165,12 @@ function nightScene() {
     for (let i = zs.length - 1; i >= 0; i--) {
       const z = zs[i];
       if (z.hp <= 0) { puff(laneX(z.lane, z.y), z.y - .06, "✦"); sfx("cartoon-poof-small", .6); destroy(z.b); zs.splice(i, 1); continue; }
-      const slow = towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
+      const slow = slowLeft>0?.6:towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
       if (z.y < BASEY) { z.y = Math.min(BASEY, z.y + dt * (BASEY - .14) / NIGHT.travel * slow * z.kd.speed); z.f += dt * 5 * slow * z.kd.speed; if (z.kind === "jump" && !z.jumped && z.y > .4) { z.jumped = true; z.y = Math.min(BASEY, z.y + .09); puff(laneX(z.lane, z.y), z.y - .1, "↷"); sfx("cartoon-jump-boing", .4); } }
       else { z.atk -= dt; if (z.atk <= 0) { z.atk = 1.5; base -= z.kd.damage; sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
       z.flash = Math.max(0, z.flash - rdt);
       const k = .55 + .45 * (z.y - .14) / .56;
-      zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint};`}`);
+      zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
     }
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += rdt;
@@ -3013,6 +3181,7 @@ function nightScene() {
     waveTxt.text = `第 ${Math.max(1, wave)}/${NIGHT.waves} 波`;
     hpBar.style = pos(.46, .03, .3 * base / maxBase, .03) + `background:${base < 5 ? "#ff4a3a" : "#e0703c"};border-radius:6px;z-index:202`;
     hpTxt.text = `防線 ${base}/${maxBase}`;
+    chargeHUD();
     sup.text = supCd > 0 ? `支援補刀 ${supCd.toFixed(1)}s` : "支援補刀：點一條路！";
     if (!ended && base <= 0) { ended = clock; lost = true; paused = false; banner.text = "防線被突破"; bannerUntil = 99; sfx("sad-low-horn-defeat", .7); s.lost += 1;
       button(.2, .45, .6, .075, "調整隊伍，重試", () => { sub = "supplies"; s.minute = 1050; go("prep"); }, "hot", 420, 1);
@@ -3382,7 +3551,7 @@ export function step(dt) {
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
   if (sub === "mirror") { if (pointer.down && pointer.y < canvas.height * .7) { avDrag += pointer.dx || 0; if (avDrag !== 1e9 && Math.abs(avDrag) > 40) { avDir = (avDir + (avDrag > 0 ? 1 : 3)) % 4; avDrag = 1e9; sfx("soft-pop-bubble-ui", .3); dirty = true; } } else avDrag = 0; } // 鏡前左右滑：轉一圈
   applyRegion(own.story);
-  now += dt; fit();
+  now += dt; fit(); sweepPaper();
   ringTick();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
@@ -3810,12 +3979,11 @@ const MINI = {
         el(x, ty, sw - .01, (sw - .01) * W / H, `z-index:61;border-radius:8px;background:${it === undefined ? (warn ? "rgba(200,70,50,.25)" : "rgba(255,240,210,.1)") : "#fff8e6"};border:2px solid ${it === undefined ? "rgba(201,164,106,.4)" : "#8a6a3e"};pointer-events:none`);
         if (it !== undefined) el(x + .008, ty + .008 * W / H, sw - .026, (sw - .026) * W / H, icoStyle(it) + `z-index:62;pointer-events:none;${k === m.lastSlot ? "animation:tin .2s ease-out both;@keyframes tin{from{transform:scale(.3) translateY(-30px)}to{transform:none}}" : ""}`);
       }
-      if (m.pop && now - m.pop < .9) el(.1, ty - .07, .7, .05, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.4)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 14px #ff8a30;z-index:70;pointer-events:none;animation:mpop .4s both`, m.combo > 1 ? `連消 ×${m.combo}！` : "消掉三個！");
       const by = ty + sw * W / H + .03;
       if (m.w.id === "sun") button(.06, by, .38, .058, `↩ 撤回（${m.undo}）`, () => MINI.flip.doUndo(m), m.undo && m.lastTile >= 0 ? "hot" : "main", 220, .8);
       if (m.w.id === "wind") button(.06, by, .38, .058, `🌪 洗牌（${m.mix}）`, () => MINI.flip.doMix(m), m.mix ? "hot" : "main", 220, .8);
       el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `三個一樣就消掉・格子滿了就收工\n${m.w.icon} ${m.w.tip}・灰色的被壓住`);
-      if (m.pop && now - m.pop < .9) upd = () => { if (now - m.pop >= .9) dirty = true; };
+
     },
     drawPick(m, s) {
       const w = weatherOf(s);
@@ -3840,6 +4008,7 @@ const MINI = {
       if (m.tray.filter((x) => x === t.it).length === 3) {
         m.tray = m.tray.filter((x) => x !== t.it); m.found.push(t.it); m.lastSlot = -1; m.lastTile = -1;
         m.combo = now - m.pop < 2.5 ? m.combo + 1 : 1; m.pop = now;
+        shower(m,s,t.it,at);
         sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy");
       }
       if (!m.tiles.some((q) => q.alive)) m.res = MINI.flip.finish(m, s);
