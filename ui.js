@@ -419,7 +419,7 @@ function homePanel() {
 function stationPanel(i) {
   const s = own.story, st = STATIONS[i], left = GATHER.perDay - s.campN[i];
   const shade = el(0, 0, 1, 1, "background:rgba(10,8,6,.45);z-index:300", undefined, true); btns.push([shade, () => { sub = ""; dirty = true; }]);
-  el(.06, .3, .88, .42, "background:rgba(40,27,18,.96);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
+  el(.06, .3, .88, .47, "background:rgba(40,27,18,.96);border:3px solid #c9a46a;border-radius:16px;z-index:301;box-shadow:0 8px 20px rgba(0,0,0,.55)");
   el(.1, .315, .8, .05, `font:900 ${fs(1.05)} sans-serif;color:#ffd99a;z-index:302`, `${st.ic} ${st.n}`);
   el(.1, .365, .8, .06, `font:600 ${fs(.68)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, st.item >= 0 ? `自己動手${st.verb}，一次拿到 1 份${ITEMS[st.item]}。` : "自己動手翻堆肥，有時翻出一顆種子。");
   button(.1, .43, .8, .065, left > 0 ? `🙋 自己${st.verb}（⚡${GATHER.energy}・${GATHER.minutes} 分）今天 ${left}/${GATHER.perDay}` : `今天${st.verb}累了，明天再來`, () => {
@@ -431,8 +431,8 @@ function stationPanel(i) {
   // 喪屍勞動：後續劇情才開放
   const zy = .515;
   if (!s.zUnlock) {
-    hitBox(.1,zy,.77,.17,'',()=>toast('第 6 日起，到金黃草原的農莊，\n帶活捉的感染者向老農學綁法。'),'border-radius:12px;',304);
-    el(.1, zy, .8, .17, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・到草原農莊向老農學綁法\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
+    hitBox(.1,zy,.77,.152,'',()=>toast('第 6 日起，到金黃草原的農莊，\n帶活捉的感染者向老農學綁法。'),'border-radius:12px;',304);
+    el(.1, zy, .8, .152, `display:flex;flex-direction:column;justify-content:center;gap:6px;padding:8px 12px;background:rgba(0,0,0,.35);border:2px dashed #8a7a5a;border-radius:12px;font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#c9b89a;z-index:302;white-space:pre-line`, `🔒 喪屍勞動・到草原農莊向老農學綁法\n到時候活捉的感染者能綁在這裡，追著吊肉一直轉，自己產${st.item >= 0 ? ITEMS[st.item] : "堆肥"}。累垮了就丟進堆肥桶，換菜園的種子。`);
   } else if (!s.zSt[i]) {
     const has = s.caught || s.machine > 0;
     el(.1, zy, .8, .07, `font:700 ${fs(.64)} sans-serif;line-height:1.45;color:#f6ead2;z-index:302`, `🧟 綁感染者上去：每 ${ZWORK.every / 60} 小時一輪，幾隻合作就產幾份（最多 ${st.max} 隻：${st.roles.join("、")}）。做滿 3 天會累垮。`);
@@ -475,7 +475,7 @@ function stationPanel(i) {
       sfx("shovel-digging-dirt-compost", .6); dirty = true;
     }, "main", 303, .72);
   }
-  button(.3, .645, .4, .055, "關閉", () => { sub = ""; dirty = true; }, "ghost", 303, .8);
+  button(.255,.692,.425,.061,"關閉",()=>sheet(""),"main",310,.85);
 }
 
 // ---------- 捏角色（創作者：自己捏角色外觀）：主角圖挖出頭髮／皮膚／外套／圍巾的灰階層，疊上去再染色。0 是原本的樣子；顏色是我的 ----------
@@ -864,7 +864,7 @@ function camper(goal, door, night) {
       const who=companion(s0);
       el(.175,.26,.59,.455,`background:url(${fireImage(who)}) center bottom/contain no-repeat;z-index:193;pointer-events:none;transform-origin:50% 90%;animation:toCampFire .46s ease-in-out forwards;@keyframes toCampFire{0%{transform:scale(1)}85%{opacity:1}100%{transform:scale(.05);opacity:0}}`);
       el(.607,.577,.32,.18,`background:url(${ART.dog}) center bottom/contain no-repeat;z-index:194;pointer-events:none;transform-origin:50% 90%;animation:toDog .46s ease-in-out forwards;@keyframes toDog{to{transform:translateX(-81%) scale(.06);opacity:0}}`);
-      el(0,0,1,1,`background:url(${ART.camp}) center/cover;z-index:192;pointer-events:none;transform-origin:50% 65%;animation:toMap .48s ease-out forwards;@keyframes toMap{to{transform:scale(.19);opacity:0}}`);
+      el(0,0,1,1,`background:url(${campArt(s0)}) center/cover;z-index:192;pointer-events:none;transform-origin:50% 65%;animation:toMap .48s ease-out forwards;@keyframes toMap{to{transform:scale(.19);opacity:0}}`);
     }
   }
   if (!decor && !FAR) el(0, 0, 1, .075, "background:linear-gradient(#2a1c12,#3b2819);z-index:180;pointer-events:none");
@@ -975,7 +975,7 @@ function campScene(goal, door, night) {
   noStick = true; // 營地也點哪裡走哪裡（創作者：搖桿暫時拿掉）
   const s0 = own.story;
   const tint = night ? "filter:brightness(.5) saturate(.75) hue-rotate(200deg);" : "";
-  el(0, 0, 1, 1, `background:url(${ART.camp}) center/cover no-repeat;z-index:0;${tint}`);
+  el(0, 0, 1, 1, `background:url(${campArt(s0)}) center/cover no-repeat;z-index:0;`);
   const floor = el(0, CAMP.y0 - .02, 1, 1 - CAMP.y0 + .02, "z-index:1", undefined, true);
   btns.push([floor, () => { const fx = (pointer.x - L) / W, fy = (pointer.y - T) / H; [goU, goV] = clampUV((fx - CAMP.x0) / CAMP.xw, (fy - CAMP.y0) / CAMP.yh); pending = null; }]);
   // 營火：卡通火舌＋暖光
@@ -2501,7 +2501,7 @@ function searchReceipt(s){
   const extra=[s.haulGold?'金幣 +'+s.haulGold:'',s.haulStars?'✦ 收藏分 +'+s.haulStars:''].filter(Boolean).join('　');
   write(.08,.696,.75,.045,extra||(kind<2&&!(s.played&4)?'今日翻櫃子獎勵還在':'物資已放進背包'),.82,'#a53820');
   write(.08,.741,.75,.036,playMeter(s),.69,'#643925');
-  const next=()=>go(s.minute<1020?'map':'dayhub');
+  const next=()=>sundown(s)?backAtDusk(s):go('map');
   button(.159,.832,.6,.075,s.minute<1020?'收好，回地圖 ▸':'收好，回營地 ▸',next,'hot',420,.95);
 }
 function scav(s, i) { // 搜刮：照雛形 sites 的保底與機率
@@ -2526,7 +2526,7 @@ function itinerary(path, a, b) {
 function fuelHint(s,need,where='map'){
   const at=where==='drive'?'右下「加油 +3」':where==='home'?'出門 → 地圖搜刮 → 右上「加油 +3」':'地圖右上「加油 +3」';
   sfx('soft-error-buzz',.38);
-  toast(`油料不足，還差 ${need-s.fuel} 格\n${at}${s.items[12]?'':' · 缺燃油罐，市集有賣'}`);
+  toast(`油料不足，還差 ${need-s.fuel} 格\n${!s.fuel&&!s.items[12]?(s.here?'可免費返營，再從地圖步行到市集':where==='home'?'地圖搜刮 → 步行到市集買油罐':'步行到市集買油罐，回地圖加油'):at}`);
 }
 function mapScene() {
   ramB = null; ramRing = null;
@@ -2536,13 +2536,21 @@ function mapScene() {
   const path = dest >= 0 ? (mapTrip ? mapTrip.path : route(from, dest)) : null;
   el(0, 0, 1, 1, "background:linear-gradient(#5a3d26,#3a2618);z-index:0");
   el(MX, MAPY, MW, MAPH, `background:url(${ART.map}) center/100% 100% no-repeat;image-rendering:pixelated;z-index:1;box-shadow:0 6px 20px rgba(0,0,0,.6)`);
-  if (s.minute >= 960) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
+  if (s.minute >= DUSK) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : "17:00 收車　·　點地點，再按出發");
   el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ ${s.fuel}/12　備用 ${s.items[12]} 罐　撞飛 ${s.kills}`);
   if (!mapTrip) button(.626, .124, .218, .044, "加油 +3", () => {
     if(s.fuel>OIL_CAP-3)return toast('油箱還放不下一罐，需要空出 3 格。');
+    if(!s.fuel&&!s.items[12])return fuelHint(s,1);
     if(!s.items[12])return toast('沒有燃油罐。市集可以買到。'+(s.day>=MILL.unlockDay?'\n也能在「出門 → 車尾」產油。':''));
     s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
+  if(pickPlace>=0)button(.038,.075,.286,.046,'免費返營',()=>safeHome(s),'main',212,.73);
+  // 沒油、沒油罐也能在原市集買賣，不改售價、不憑空發油。
+  if(!from&&!s.fuel&&!s.items[12])button(.34,.075,.315,.046,'步行到市集',()=>{
+    const min=tripMinutes(0,1);
+    if(s.minute+min>=DUSK)return toast('市集快收攤了，明早 08:00 再去。');
+    s.minute+=min;s.here=1;pickPlace=-1;farmerSeen=-1;go('place');toast(`步行 ${min} 分鐘 · 可買賣物資換燃油罐`);
+  },'hot',212,.72);
   // 返回：選了地點就取消選擇；沒選就回房車（在營地）或回到所在地點
   if (!mapTrip) button(.76, .078, .21, .045, "◂ 返回", () => { if (pickPlace >= 0) { pickPlace = -1; dirty = true; return; } sfx("car-door-close-thunk", .5); if (from === 0) go("dayhub"); else go("place"); }, "ghost", 210, .8);
   // 路線：沿公路的虛線
@@ -2644,31 +2652,40 @@ function mapScene() {
   } else if (pickPlace < 0) {
     el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `${role()}在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
     button(.07, .9, .4, .065, "🚐 自由駕駛", () => {  if (!s.fuel && !s.items[12]) { return fuelHint(s,1); } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
-    if (from !== 0) button(.5, .9, .33, .065, "◂ 回營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
+    if (from !== 0) button(.5,.9,.33,.065,s.fuel?"免費返營":"推車返營",()=>safeHome(s),"main",210,.85);
     else button(.5, .9, .33, .065, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go("dayhub"); }, "main", 210, .85);
   } else {
-    const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here ? 0 : tripFuel(from, pickPlace);
+    const p = PLACES[pickPlace], here = pickPlace === from, min = here ? 0 : tripMinutes(from, pickPlace), fuel = here || !pickPlace ? 0 : tripFuel(from, pickPlace);
     const done = p.kind !== "home" && (s.visited >> pickPlace) & 1;
     el(.07, .772, .5, .045, `font:900 ${fs(1.1)} sans-serif;color:#3b2516;z-index:201`, p.name);
     el(.5, .778, .33, .03, `font:800 ${fs(.65)} sans-serif;color:#b8432c;z-index:201;text-align:right`, p.purpose);
     el(.07, .818, .76, .05, `font:500 ${fs(.76)} sans-serif;color:#5b4330;line-height:1.35;z-index:201`, p.desc);
     const site = p.kind === "scav" ? SITES[p.site] : null;
-    const cost = here ? "你就在這裡" : `🚐 ${min} 分　⛽ -${fuel}${site ? `\n搜刮 ${site.minutes} 分 ⚡-${site.energy}` : p.kind === "road" ? "\n戰鬥 ⚡-15" : ""}`;
+    const cost = here ? "你就在這裡" : !pickPlace ? `免費返營・${min} 分\n不扣油或體力` : `🚐 ${min} 分　⛽ -${fuel}${site ? `\n搜刮 ${site.minutes} 分 ⚡-${site.energy}` : p.kind === "road" ? "\n戰鬥 ⚡-15" : ""}`;
     el(.07, .895, .37, .07, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:201;line-height:1.4;white-space:pre-wrap`, done ? "今天已經去過了" : cost);
     const late = sundown(s);
-    button(.45, .895, .38, .07, late ? "天黑了，回營地" : here ? (pickPlace === 0 ? "回房車 ▸" : "進入此處 ▸") : "出發 ▸", () => {
+    const launch=(confirmed=false)=>{
       if (mapTrip) return toast("房車已在路上了。");
       if (sundown(s)) return backAtDusk(s);
+      if(!pickPlace&&(!s.fuel||here))return safeHome(s);
       if (fuel > s.fuel) return fuelHint(s,fuel);
       if (pickPlace!==0 && s.minute+min>=DUSK) return toast(`預計 ${hhmm(s.minute+min)} 抵達，17:00 已收車。\n可先回營地準備。`);
       if (here) { pickPlace = -1; if (p.kind === "home") go("dayhub"); else go("place"); return; }
+      if(pickPlace&&!confirmed){
+        const reserve=tripFuel(pickPlace,0),total=fuel+reserve;
+        if(s.fuel<total){
+          modal('油料可能不夠回來',`去程 ${fuel} 格＋回程預留 ${reserve} 格，油箱有 ${s.fuel} 格。\n${s.items[12]?`另有 ${s.items[12]} 罐備用油，尚未加入油箱。`:'沒有備用油罐。'}\n仍可免費返營，沒油就一起推車。`,'先不出發','照樣出發',()=>{dirty=true;},()=>launch(true));
+          return;
+        }
+      }
       const path = route(from, pickPlace);
       const enc = [];
       HORDES.forEach((h, i) => { if ((s.rammed >> i) & 1) return; const q = project(path, hordeAt(h, now)); if (q.d < .04 && q.prog > .06 && q.prog < .94) enc.push({ i, n: h.n, q: Math.max(.18, Math.min(.82, q.prog)), done: 0, off: 0 }); });
       enc.sort((a, b) => a.q - b.q); for (let j = 1; j < enc.length; j++) enc[j].q = Math.max(enc[j].q, enc[j - 1].q + .12);
       s.fuel -= fuel; mapTrip = { t: 0, path, to: pickPlace, min, fuel, dur: 2.2 + pathLen(path) * 3, enc, boost: 0, cd: 0 };
       sfx("old-van-engine-start-drive", .7); dirty = true;
-    }, late ? "main" : "hot", 210, 1);
+    };
+    button(.45,.895,.38,.07,late?'天黑了，回營地':!pickPlace?'免費返營':here?'進入此處 ▸':'出發 ▸',()=>launch(),late?'main':'hot',210,1);
   }
   const ease = (k) => k < .1 ? 5 * k * k : k > .9 ? 1 - 5 * (1 - k) * (1 - k) : k - .05;
   const fly = [];
@@ -2731,11 +2748,11 @@ function chaseScene() {
     for (let i = 0; i < loose; i++) objs.push({ at: Lt * (.12 + .8 * Math.random()), ox: (Math.floor(Math.random() * 3) - 1) * LW, pack: -1, f: i, hop: Math.random() < .45 });
     objs.forEach((o) => { o.done = 0; o.wob = Math.random() * 6; });
     TR.run = { Lt, gas: 1, lane: 0, cam: 0, px: 0, sp: CH.base, boost: 0, cd: 0, slow: 0, objs, trees: Array.from({ length: 18 }, (_, i) => ({ at: i * 4 + 3, side: i % 2 ? 1 : -1, d: 1.5 + Math.random() * 1.2, f: Math.random() < .7 ? 9 : 10 })), hits: 0, curve: 0 };
-    if (s.minute >= 990) { sfx("car-headlight-switch-click", .6); sfx("night-crickets-and-distant-owl-ambience", .45); toast("天黑了，只剩車燈照路……小心兩邊的紅眼睛"); }
+    if (s.minute >= NIGHTFALL) { sfx("car-headlight-switch-click", .6); sfx("night-crickets-and-distant-owl-ambience", .45); toast("天黑了，只剩車燈照路……小心兩邊的紅眼睛"); }
   }
-  const R = TR.run, dusk = s.minute >= 960, late = s.minute >= 1020;
-  // 夜路：16:00 起慢慢暗，16:30 後車燈亮，17:00 全黑只剩車燈照前面（我的時間點）
-  const nk = Math.max(0, Math.min(1, (s.minute - 960) / 60)), lights = s.minute >= 990;
+  const R = TR.run, dusk = s.minute >= DUSK, late = s.minute >= NIGHTFALL;
+  // 車燈和天色依時鐘，屍群數量與戰鬥規則維持原值。
+  const nk = Math.max(0, Math.min(1, (s.minute - DUSK) / 60)), lights = late;
   const sky = lights ? "linear-gradient(#05061a,#141634 70%,#2a2244)" : late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : dusk ? "linear-gradient(#5a6aa0,#e7a07a 75%,#f6c88a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)";
   el(0, 0, 1, CH.hor + .01, `background:${sky};z-index:0`);
   const hills = el(0, CH.hor - .07, 1, .08, "");
@@ -2893,6 +2910,8 @@ let fightKey = "";
 function placeScene() {
   const s = own.story, p = PLACES[s.here] || PLACES[0], bit = 1 << s.here, done = (s.visited & bit) !== 0;
   const back = () => go("map");
+  if(!s.here||!PLACES[s.here]){safeHome(s);return;}
+  if(p.kind!=='road'||fightKey!==s.day+':'+s.here)button(.034,.076,.265,.048,'免費返營',()=>safeHome(s),'ghost',215,.74);
   if(sundown(s)&&(!done||p.kind==='scav')){backAtDusk(s);return;}
   if (p.kind === "scav") {
     const site = SITES[p.site];
@@ -3117,7 +3136,7 @@ function basementScene() {
   const s = own.story; ripen(s);
   const who = PICK[s.pick] || "engineer", name = s.pick ? CARDS[s.pick - 1].name : "隊友";
   const late = s.minute >= 1020;
-  el(0, 0, 1, .42, `background:${late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)"};z-index:0`);
+  el(0, 0, 1, .42, `background:${lightPhase(s)===2?"linear-gradient(#080b22,#283061)":late ? "linear-gradient(#2a2148,#7a4a6a 70%,#e08a5a)" : "linear-gradient(#7ec4e0,#cfe8e6 80%,#e9efd2)"};z-index:0`);
   el(0, .34, 1, .1, `background:radial-gradient(ellipse 22% 100% at 20% 100%,#4e7a4a 60%,transparent 62%),radial-gradient(ellipse 30% 90% at 75% 100%,#5d8a55 60%,transparent 62%);z-index:1;${late ? "filter:brightness(.6);" : ""}`);
   el(0, .42, 1, .58, `background:linear-gradient(#7fa85a,#6a9548);z-index:1;${late ? "filter:brightness(.6);" : ""}`);
   el(0, .42, 1, .58, `background:linear-gradient(#8a847c,#6e6861);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);z-index:2;${late ? "filter:brightness(.6);" : ""}`);
@@ -3198,8 +3217,9 @@ function driveScene() {
   const S = drv;
   hud("搖桿開車・按加速衝進感染者");
   const view = el(0, VY, 1, VH, "z-index:1;overflow:hidden;border-top:3px solid #6b4423;border-bottom:3px solid #6b4423");
-  const dusk = s.minute >= 960 ? el(0, VY, 1, VH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:60;pointer-events:none`) : null;
+  const dusk = s.minute >= DUSK ? el(0, VY, 1, VH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:60;pointer-events:none`) : null;
   const stats = el(.03, .128, .6, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "");
+  button(.034,.074,.285,.049,"免費返營",()=>safeHome(s),"main",220,.77);
   button(.66, .124, .31, .042, "🅿 停車", () => park(), "main", 210, .75);
   const marks = PLACES.map((p) => el(0, 0, .2, .026, `display:none`, p.name));
   const zb = S.zs.map(() => el(0, 0, .1, .1, "display:none"));
@@ -3212,7 +3232,7 @@ function driveScene() {
   const fly = [];
   let flashT = 0, flashCol = "";
   const ring = el(.53, .835, .44, .12, "display:none");
-  const boostB = button(.55, .845, .4, .1, "💨 加速", () => { if(S.out)return fuelHint(s,1,s.items[12]?'drive':'map');if(S.cd>0)return toast(`加速還要 ${S.cd.toFixed(1)} 秒`); S.boost = D.boost; S.cd = D.boostCd; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 220, 1.2);
+  const boostB = button(.55, .845, .4, .1, "💨 加速", () => { if(S.out)return safeHome(s);if(S.cd>0)return toast(`加速還要 ${S.cd.toFixed(1)} 秒`); S.boost = D.boost; S.cd = D.boostCd; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); }, "hot", 220, 1.2);
   const hint = el(.03, .8, .5, .03, `font:700 ${fs(.62)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, "左下搖桿轉向・夠快才撞得飛");
   let refuel = null;
   const toScr = (u, v, cu, cv) => [.5 + (u - cu) / ZW, VY + VH / 2 + (v - cv) / ZW * W / H];
@@ -3245,7 +3265,7 @@ function driveScene() {
     const sp = Math.hypot(S.vu, S.vv);
     if (Math.abs(S.vu) > .01) S.face = S.vu < 0 ? -1 : 1;
     S.dist += sp * dt;
-    if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); fuelHint(s,1,s.items[12]?'drive':'map'); dirty = true; } }
+    if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); toast(s.items[12]?'油用完了 · 可加油或免費返營':'油用完了 · 點「推車返營」不扣體力'); dirty = true; } }
     S.minAcc = (S.minAcc || 0) + sp * dt * D.minPer; if (S.minAcc >= 5) { const m = Math.floor(S.minAcc / 5) * 5; S.minAcc -= m; s.minute = Math.min(1070, s.minute + m); if (s.machine === 1&&!oilBlocked(s)) { s.mstart = Math.max(0, s.mstart - m); ripen(s); } if (sundown(s)) { backAtDusk(s); return; } }
     // 鏡頭跟著車
     const cu = Math.max(ZW / 2, Math.min(1 - ZW / 2, S.u)), cv = Math.max(ZH / 2, Math.min(1 - ZH / 2, S.v)); S.cu = cu; S.cv = cv;
@@ -3293,7 +3313,7 @@ function driveScene() {
     move(comboB, .1, VY + .03, .8, .07, S.comboT > 0 && S.combo > 0 ? `display:flex;align-items:center;justify-content:center;font:900 ${fs(S.combo > 2 ? 2.2 : 1.7)} sans-serif;color:#ffd27a;text-shadow:0 3px 0 #7a3218,0 0 16px #ff8a30;z-index:95;pointer-events:none;opacity:${Math.min(1, S.comboT * 2)};transform:scale(${1 + .15 * Math.max(0, S.comboT - 1.7) * 6})` : "display:none");
     comboB.text = S.combo > 1 ? `💥 連撞 ×${S.combo}！` : "💥 撞飛！";
     stats.text = `⛽ ${s.fuel}/12　🧟 這趟 ${S.run}・總共 ${s.kills}　🪙${s.gold}　${hhmm(s.minute)}`;
-    boostB.text = S.out ? "沒油了" : S.boost > 0 ? "💨 衝啊！" : S.cd > 0 ? `💨 ${S.cd.toFixed(1)}` : "💨 加速";
+    boostB.text = S.out ? "推車返營" : S.boost > 0 ? "💨 衝啊！" : S.cd > 0 ? `💨 ${S.cd.toFixed(1)}` : "💨 加速";
     const near = S.zs.some((z) => !z.dead && Math.hypot(z.u - S.u, z.v - S.v) < .07);
     ring.style = near && S.cd <= 0 && !S.out ? pos(.53, .835, .44, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
     if (S.out && !refuel && s.items[12] > 0) refuel = button(.55, .74, .4, .07, "🧺 加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); refuel = null; dirty = true; }, "main", 220, .9);
@@ -3623,7 +3643,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "four-modes-dusk-3"; let seenLayout = 0;
+const LAYOUT = "free-return-1"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3699,16 +3719,41 @@ function companion(s) {
 const chatReady = (s,c) => !!s.cards[c] && !(s.talked & (1<<c));
 // 在家活動的劇情步驟和時間分開判斷。首夜不設防；已開打／戰報不再觸發第二次。
 const DUSK = 17*60;
+const NIGHTFALL=18*60;
+const lightPhase=s=>s.minute>=NIGHTFALL?2:s.minute>=DUSK?1:0;
+const campArt=s=>[ART.campNoon,ART.camp,ART.campNight][lightPhase(s)];
 const sundown = s => s.minute>=DUSK || nightAir(s);
+const onRoad=s=>['map','place','drive','expedition','loot'].includes(STEPS[s.step]);
 const canPrepare = s => s.day>=DAYS.guard && daylight(s) && !s.here;
+let wallAfterReturn=false;
+// 一次清掉暫存行車及持久化地點。已拿的物資、訪問及劇情旗標不回滾。
+function safeHome(s,wall=false,closing=false){
+  const driving=STEPS[s.step]==='drive', far=driving||!!s.here;
+  let from=s.here<PLACES.length?s.here:0;
+  if(driving&&drv){let best=Infinity;PLACES.forEach((p,i)=>{if(p.kind==='outpost')return;const d=Math.hypot(drv.u-p.u,drv.v-p.v);if(d<best){best=d;from=i;}});}
+  const pushed=far&&!s.fuel, mins=!closing&&from?tripMinutes(from,0):0;
+  if(mins){
+    if(s.machine===1&&!oilBlocked(s)){s.mstart=Math.max(0,s.mstart-mins);ripen(s);}
+    s.minute=Math.max(s.minute,Math.min(1070,s.minute+mins));
+  }
+  pickPlace=-1;mapTrip=null;drv=null;fightKey='';farmerSeen=-1;s.here=0;
+  wallAfterReturn=wall&&s.step!==I('dayhub');
+  go('dayhub');returnFire();upd=null;
+  if(wall&&!wallAfterReturn)sheet('supplies');
+  sfx('car-door-close-thunk',.6);
+  const who=CARDS[companion(s)].name;
+  toast(pushed?`${who}：「一起推回來了！」\n已返營 · 不扣油和體力`:closing?`${who}：「天快黑了，回營地吧。」`:'已返營 · 旅程結束，沒有扣油');
+}
 const canGuard = s => canPrepare(s) && sundown(s);
 const shutRoad = () => toast('天黑了，今晚不再出車。\n明早 08:00 再出門搜刮。');
 function openWall(){
   const s=own.story;
   if(s.day<DAYS.guard)return dayHint('營地防線',DAYS.guard);
   if(['night','report'].includes(STEPS[s.step]))return resumeScene();
-  if(!canPrepare(s))return toast(nightAir(s)?'今晚已守住，明早再整備。':'結束旅程回營後可以備戰。');
-  pageCards=0;selCard=-1;sheet('supplies');
+  if(nightAir(s))return toast('今晚已守住，明早再整備。');
+  pageCards=0;selCard=-1;
+  if(onRoad(s)||(daylight(s)&&s.here))return safeHome(s,true);
+  sheet('supplies');
 }
 function beginWatch(){
   const s=own.story;
@@ -3743,8 +3788,7 @@ function duskBell(s){
   red(.842,.088,238);
 }
 function backAtDusk(s){
-  pickPlace=-1;drv=null;s.here=0;go('dayhub');returnFire();
-  toast(CARDS[companion(s)].name+'：「天快黑了，回營地吧。」');
+  safeHome(s,false,true);
 }
 
 const fireAt = [1050,1950];
@@ -3757,7 +3801,20 @@ function hitBox(x,y,w,h,text,fn,style,z=231){
 }
 function red(x,y,z=239){ el(x,y,.031,.031*R,`z-index:${z};pointer-events:none;border-radius:50%;background:#ee4b3a;border:2px solid #ffedc3;box-shadow:0 1px 4px #4d1009aa;max-width:none`); }
 function resetTouch(){ pie=-1; pending=null; socialQ=null; tapS=null;dragS=null;dockOpen='';goU=heroU;goV=heroV; }
-function sheet(key){resetTouch();sub=key;dirty=true;}
+let panelTip='';
+function sheet(key){panelTip='';resetTouch();sub=key;dirty=true;}
+function recruitTip(s,i){
+  const name=CARDS[i].name,missing=[0,1,2].filter(k=>!s.cards[k]);
+  const due=rescueDue(s)===i+1;
+  let when=due?'今天':s.day<3&&missing[0]===i?'第 3 日':s.day<5&&(missing[0]===i||s.day<=3&&missing[1]===i)?'第 5 日':'';
+  if(when==='第 5 日'&&missing[0]!==i&&!due)when='先救'+CARDS[missing[0]].name+'，第 5 日';
+  const inProgress=s.target===i+1&&['rescue2','jab','girl','girlres'].includes(STEPS[s.step]);
+  if(inProgress)panelTip='出門 → 繼續救援，注射血清';
+  else if(!s.pick)panelTip=`出門 → 首次救援，選${name}打血清`;
+  else if(when)panelTip=`${when} · 劇情 → 救援 · ${name}`;
+  else panelTip='第 1、3、5 日救援入隊，這輪已錯過';
+  toast(`${name} · 完成救援並注射血清入隊\n${panelTip}`);
+}
 function centerMap(x,y,z){
   PZ.z=z; const t=Math.max(0,(z-.6)/3.35), [gx,hy]=F(heroU,heroV);
   PAN.x=VAN.x+(x-OUTX)*VAN.s/OUTV-(.5+(gx-.5)*t);
@@ -3779,9 +3836,9 @@ function pickChat(s){ const c=companion(s);return chatReady(s,c)?c:crewAt(s).fin
 function fireView(s,night){
   noStick=true; view=0; const c=companion(s), real=!!s.cards[c], ghost=s.dog===2;
   const zoom=sweep==='fire'&& now-sweepAt<.15;
-  const base=bg(ART.camp,`image-rendering:auto;${night?'filter:brightness(.67) saturate(.9);':s.region?'filter:sepia(.25) saturate(1.25);':''}${zoom?'animation:inFire .5s ease-out;@keyframes inFire{from{transform:scale(.72);opacity:.1}}':''}`);
+  const base=bg(campArt(s),`image-rendering:auto;${!night&&s.region?'filter:saturate(1.1);':''}${zoom?'animation:inFire .5s ease-out;@keyframes inFire{from{transform:scale(.72);opacity:.1}}':''}`);
   el(0,0,1,1,'z-index:1;pointer-events:none;background:linear-gradient(#27171088,transparent 19%,transparent 60%,#20100f96 96%),radial-gradient(ellipse at 49% 52%,transparent 48%,#35191342)');
-  el(.18,.19,.64,.47,'pointer-events:none;z-index:2;background:radial-gradient(ellipse,#ffbd596b,transparent 68%);animation:emberGlow 2s ease-in-out infinite alternate;@keyframes emberGlow{to{opacity:.6}}');
+  if(lightPhase(s))el(.18,.19,.64,.47,'pointer-events:none;z-index:2;background:radial-gradient(ellipse,#ffbd596b,transparent 68%);animation:emberGlow 2s ease-in-out infinite alternate;@keyframes emberGlow{to{opacity:.6}}');
   for(let i=0;i<11;i++){
     const x=.12+(i*.237)% .77, y=.36+(i%4)*.09;
     el(x,y,.008,.008*R,`pointer-events:none;z-index:3;border-radius:50%;background:#ffeb96;box-shadow:0 0 6px 2px #ffb742;animation:campMote ${3+i*.27}s ${-i*.78}s linear infinite;@keyframes campMote{0%{transform:translate(0,25px);opacity:0}40%{opacity:.92}100%{transform:translate(21px,-107px);opacity:0}}`);
@@ -3881,6 +3938,7 @@ function nextChat(s,c){
   const plants=()=>act('plants',true), pot=()=>act('kitchen',true);
   const today=s.qDay===s.day, cooked=today&&s.qn[2], picked=today&&s.qn[1];
   const canCook=daily&&COOK.recipes.some(r=>r.need.every(([it,n])=>s.items[it]>=n));
+  if(onRoad(s))return [!s.fuel&&s.here?'一起推車回營地吧！':'免費返營，結束旅程？',()=>safeHome(s)];
   if(!atHome(cur))return [cur==='report'?'戰報還在等你挑獎勵。':cur==='night'?'一起回防線嗎？':s.step<=I('reunion')?'還記得巷口的事嗎？':'要繼續剛才的旅程嗎？',()=>cur==='night'||cur==='report'?resumeScene():sheet('trip')];
   if(nightAir(s))return rest;
   if(canGuard(s))return ['天快黑了，看看防線嗎？',openWall];
@@ -3977,7 +4035,7 @@ function options(s){
   if(sub==='friends'||sub==='choose'){
     title=sub==='choose'?'陪伴我的人':CARDS[c].name+' · 相處';
     if(sub==='choose'){
-      [0,1,2].forEach(i=>item(CARDS[i].name+(s.cards[i]?(i===c?' · 陪伴中':''):' · 未入隊'),()=>{if(!s.cards[i]&&crewAt(s).length)return toast('救回這位隊友後可以切換陪伴。');s.company=i+1;focusHome('fire',false);},chatReady(s,i)));
+      [0,1,2].forEach(i=>item(CARDS[i].name+(s.cards[i]?(i===c?' · 陪伴中':''):' · 未入隊'),()=>{if(!s.cards[i]){recruitTip(s,i);if(crewAt(s).length)return;}s.company=i+1;focusHome('fire',false);},chatReady(s,i)));
       if(s.day>=DAYS.pages)item('旅行手帳',book);else if(first)item(firstLabel,next);
     }else if(!has){hint='還沒相遇 · 救回隊友後就能聊天、送禮與互動';item('看看隊友',()=>sheet('choose'));if(s.day>=DAYS.pages)item('旅行手帳',book);else if(first)item(firstLabel,next);}
     else{
@@ -3994,7 +4052,7 @@ function options(s){
     item('翻櫃子',()=>{if(s.played&4)return toast('今天已經翻過了。');if(s.visited&224)return startMini('flip');goTravel(6);});
     item('背包 · 急救針',()=>sheet('bag'));item('落地鏡 · 改名換裝',()=>openMirror(false));item('回房車',()=>focusHome('van',false));
     item('居民木屋',()=>sheet('home'));item('營地散步',()=>{sheet('');goOut();});
-    if(s.day>=DAYS.store)item('營火商城',()=>{shopTab=0;sheet('shop');});else item('🔒 營火商城',()=>dayHint('營火商城',DAYS.store));
+    if(s.day>=DAYS.store)item('營火商城',()=>{shopTab=0;sheet('shop');});else item('🔒 營火商城',()=>{panelTip='營火商城 · 睡到第 5 日開放';dayHint('營火商城',DAYS.store);});
     if(cur==='evening'||cur==='outcome')item('睡覺',()=>{focusHome('van',false);act('bed');});
     if(cur==='chapter2end')item('闔上手帳',()=>closeEvening(s));
     if(!(s.visited&224)&&!(s.played&4))hint='翻櫃子 · 任一搜刮點都能玩';
@@ -4002,7 +4060,8 @@ function options(s){
     title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱 ${s.fuel}/12 · 行車或遷徙消耗 ${oilTotal(s)-9} 格可產油`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
     if(['night','report'].includes(cur)){hint='今天已收車　·　明早 08:00 再出門';item('☾　外出已結束',shutRoad);}
     else if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
-    else if(['map','place','drive','expedition','loot','basement','fight1','rescue2'].includes(cur)){hint='旅程還在原處';item('繼續旅程',next);}
+    else if(onRoad(s)){hint=`${(PLACES[s.here]||PLACES[0]).name} · 返營不耗油和體力`;item('繼續旅程',next);item('免費返營',()=>safeHome(s));}
+    else if(['basement','fight1','rescue2'].includes(cur)){hint='進度已保留';item(cur==='basement'?'回到車尾':cur==='fight1'?'繼續教學':'繼續救援',next);}
     else{
       const closed=sundown(s);
       if(closed){
@@ -4026,6 +4085,7 @@ function options(s){
     title='旅行手帳 · 章節';hint=`${REGIONS[s.region].name}　／　第 ${s.day} 日`;
     for(const q of chapters(s))item(q.title,q.open,q.fresh);
   } else return false;
+  if(panelTip)hint=panelTip;
   const r=Math.ceil(rows.length/2), y=.837-.155-r*.069;
   const close=el(0,0,1,1,'z-index:202;background:linear-gradient(#23140d30,#1c0d0a99)',undefined,true);btns.push([close,()=>sheet('')]);
   el(.044,y,.818,.837-y,'z-index:204;background:linear-gradient(125deg,#fff2d4,#efdaa8);border:3px solid #643b27;border-radius:19px;box-shadow:inset 0 0 0 3px #ffebbb,0 6px 18px #18090566;pointer-events:none;max-width:none');
@@ -4039,10 +4099,10 @@ function options(s){
   });return true;
 }
 function homeScreen(s){
-  const night=sundown(s);campLight=night;noStick=true;
-  if(sub==='waitDusk'){bg(ART.camp,'filter:brightness(.65)');waitForDusk(s);return;}
+  const phase=lightPhase(s),night=phase===2;campLight=phase;noStick=true;
+  if(sub==='waitDusk'){bg(campArt(s),'filter:brightness(.65)');waitForDusk(s);return;}
   if(sub==='sleep'||sub==='roadLog'){
-    bg(ART.camp,'filter:brightness(.62);');sleepAsk();return;
+    bg(campArt(s),'filter:brightness(.62);');sleepAsk();return;
   }
   if(s.day<DAYS.daily&&['daily','pages','farm','cook','mirror','decor','home','diary','bag'].includes(sub)){dayHint(sub==='pages'||sub==='diary'?'劇情':'日常',DAYS.daily);sub='';}
   if(s.day<DAYS.guard&&['guard','supplies'].includes(sub)){dayHint('守夜',DAYS.guard);sub='';}
@@ -4058,7 +4118,7 @@ function homeScreen(s){
     if(sub==='home')homePanel();if(sub==='status')statusPanel();if(sub==='tales')talesPanel();if(sub==='rvs')rvsPanel();
     if(sub.startsWith('bond'))bondPanel(+sub.slice(4));
   }
-  if(night&&!sub)el(0,0,1,1,`pointer-events:none;z-index:${lens==='fire'&&!outside?4:151};background:linear-gradient(180deg,#19204b75,#dc663426 36%,#26153635 75%,#17173673);animation:campShade .7s ease-out;@keyframes campShade{from{opacity:0}}`);
+  if(phase&&!sub)el(0,0,1,1,`pointer-events:none;z-index:${lens==='fire'&&!outside?4:151};background:${night?'linear-gradient(180deg,#10174550,#19205320 50%,#0c153779)':'linear-gradient(180deg,#ed632f42,#ffb33926 41%,#6323294a)'};animation:campShade .7s ease-out;@keyframes campShade{from{opacity:0}}`);
   if(sub==='diary')diary();if(sub==='bag')bag();if(sub==='supplies')supplies();
   if(migPick){migPickUI(s);upd=null;}
   else if(sub==='leave'){sub='';moveAsk(s);sub='leave';upd=null;}
@@ -4099,7 +4159,7 @@ export function step(dt) {
   if(lastHero!==role()){lastHero=role();if(!draft)dirty=true;}
   // 不打斷在途駕駛、戰鬥或翻牌；已結算的戰利品等玩家自己收下。
   if(!cover&&!mini&&!mapTrip&&sundown(s)&&['map','expedition','drive'].includes(STEPS[s.step]))backAtDusk(s);
-  if(!cover&&hearth&&!mini&&!sub&&built===s.step&&campLight!==sundown(s))dirty=true;
+  if(!cover&&hearth&&!mini&&!sub&&built===s.step&&campLight!==lightPhase(s))dirty=true;
   const scene=STEPS[s.step], changedStep=s.step!==built;
   if(!cover&&!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
   if(!cover&&changedStep){
@@ -4110,6 +4170,7 @@ export function step(dt) {
       if(scene==='dayhub')s.here=0;
       if(scene==='chapter2end' && !(s.chap&1))s.chap|=1;
       returnFire();
+      if(wallAfterReturn&&scene==='dayhub'){wallAfterReturn=false;sheet('supplies');}
       if(old==='night'&&scene==='prep')sub='supplies';
       if(old==='report'&&scene==='outcome')logBook();
     }else if(scene==='alley')returnFire();
