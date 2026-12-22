@@ -1498,7 +1498,7 @@ function cutPaper(which,len){
   const flash=(x,y,w,color)=>add(x,y,w,w*R,`background:radial-gradient(closest-side,#fff6bbcf,${color}88 46%,transparent);animation:rBloom .63s ease-out both;@keyframes rBloom{0%{opacity:0;transform:scale(.1)}25%{opacity:1}100%{opacity:0;transform:scale(1.4)}}`);
   const cast=(n,x,y,r,items,size,fall,delay)=>{
     for(let i=0;i<n;i++){
-      const a=i*2.4-.4, f=.57+.43*((i*17)%13)/12, dx=Math.cos(a)*r*f, dy=Math.sin(a)*r*f*(fall? .65:1)-(fall?.19:0), d=delay+i%5*.027;
+      const a=i*2.4-.4, f=.57+.43*((i*17)%13)/12, dx=Math.cos(a)*r*f, dy=Math.sin(a)*r*f*(fall? .65:1)-(fall?.29:0), d=delay+i%5*.027;
       const id=items[i%items.length], name='toss'+which+i;
       pic(id,x,y,size*(.45+f*.67)*(id==='star'?.65:1),`filter:drop-shadow(0 2px 1px #57142b77);animation:${name} ${fall?1.04:.83}s ${d}s ease-out both;@keyframes ${name}{0%{opacity:0;transform:scale(.1)}12%{opacity:1}48%{opacity:1;transform:translate(${px(W*dx*.74)},${px(W*dy*.86)}) rotate(${i%2?26:-32}deg) scale(1.18)}100%{opacity:0;transform:translate(${px(W*dx)},${px(W*(dy+(fall?.44:-.13)))}) rotate(${i%2?65:-65}deg) scale(.42)}}`);
     }
@@ -1532,24 +1532,24 @@ function heartBeat(c,before,after){
   p.pic('heart',.46,.18,.36,'animation:bigHeart .59s ease-in both;filter:drop-shadow(0 0 12px #ff6f99);@keyframes bigHeart{0%{transform:scale(.12)}48%{transform:scale(1.03)}68%{transform:scale(.85)}100%{opacity:0;transform:scale(1.55)}}');
   p.cast(24,.46,.19,.57,['heart','star','heart'],.089,false,.32);
   const enter='animation:heartNote .34s .39s ease-out both;@keyframes heartNote{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:none}}';
-  p.add(.465,.224,.844,.158,`border-radius:17px;background:linear-gradient(115deg,#68273e,#391927 70%);border:3px solid #ffcf99;box-shadow:inset 0 0 0 2px #953c54,0 5px 0 #37162299;${enter}`);
-  p.who(c,.167,.201,.26,hopPaper+'animation-delay:.41s;');
-  p.say(.567,.18,.55,.041,.96,`${CARDS[c].name}  ♥  ${before} → ${after} 顆心`,'#ffadc3',enter);
-  p.say(.566,.226,.61,.04,.81,warmer[c][after-1],'#fff6dd',enter);
+  p.add(.465,.147,.844,.158,`border-radius:17px;background:linear-gradient(115deg,#68273e,#391927 70%);border:3px solid #ffcf99;box-shadow:inset 0 0 0 2px #953c54,0 5px 0 #37162299;${enter}`);
+  p.who(c,.167,.125,.243,hopPaper+'animation-delay:.41s;');
+  p.say(.567,.103,.55,.041,.96,`${CARDS[c].name}  ♥  ${before} → ${after} 顆心`,'#ffadc3',enter);
+  p.say(.566,.149,.61,.04,.81,warmer[c][after-1],'#fff6dd',enter);
   const msg=unlocked.length?'解鎖 · '+unlocked.join('、'):after===10?'十顆心都亮了':'♥  '+after+' ／ 10';
-  p.say(.47,.299,.803,.052,msg.length>18?.72:.83,msg,'#63223e','background:linear-gradient(#fff6ce,#ffcb92);border:2px solid #9f4856;border-radius:26px;box-shadow:0 3px #492138;'+popPaper+'animation-delay:.61s;');
-  for(let j=0;j<3;j++)p.pic(j===1?'heart':'star',[.046,.834,.886][j],[.166,.132,.28][j],.076,popPaper+'animation-delay:.55s;');
+  p.say(.47,.219,.803,.052,msg.length>18?.72:.83,msg,'#63223e','background:linear-gradient(#fff6ce,#ffcb92);border:2px solid #9f4856;border-radius:26px;box-shadow:0 3px #492138;'+popPaper+'animation-delay:.61s;');
+  for(let j=0;j<3;j++)p.pic(j===1?'heart':'star',[.046,.834,.886][j],[.089,.055,.203][j],.076,popPaper+'animation-delay:.55s;');
   p.show();sfx('magical-card-reveal-sparkle-chime',.7);haptic('heavy');keepsake('heart',CARDS[c].name+'的第'+after+'顆心');
 }
 function shower(m,s,it,slot){
-  const n=m.combo, c=companion(s), x=.035+Math.max(.5,slot-.5)*.84/m.cap;
+  const n=m.combo, c=companion(s), x=.26+Math.max(.5,slot-.5)*.42/m.cap;
   const p=cutPaper('loot',n>1?1.65:1.08);
   p.flash(x,.86,.49,'#ffac32');
-  p.cast(n>1?21:8,x,.817,n>1?.6:.36,n>1?[it,'coin',3,'star',6,'coin',4]:[it,'star'],n>1?.1:.07,true,0);
+  p.cast(n>1?21:8,x,.791,n>1?.6:.36,n>1?[it,'coin',3,'star',6,'coin',4]:[it,'star'],n>1?.1:.07,true,0);
   p.say(.45,.244,.37,.076,n>1?1.44:.91,n>1?'連消 ×'+n:'三個一組！','#ffed82',glintInk+popPaper+'background:radial-gradient(closest-side,#622418c9,transparent);');
   if(n>1){
-    p.who(c,.126,.142,.196,hopPaper);
-    p.say(.415,.114,.42,.046,.77,[['漂亮！再一組！','這手速，服了！'],['今晚加菜啦！','整桌都擺滿啦！'],['接得太準啦！','這也能連起來！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
+    p.who(c,.126,.113,.176,hopPaper);
+    p.say(.415,.105,.42,.046,.77,[['漂亮！再一組！','這手速，服了！'],['今晚加菜啦！','整桌都擺滿啦！'],['接得太準啦！','這也能連起來！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
     for(let i=0;i<3;i++)p.pic(i===1?'coin':'star',.31+i*.14,.197,.06,popPaper+'animation-delay:.13s;');
     sfx('coins-clinking-purchase',.48);keepsake('combo','翻櫃子連消！');
   }
@@ -3056,6 +3056,7 @@ function nightBurst(c,targets,centers,info){
 }
 
 function nightScene() {
+  noStick=true;
   const s = own.story;
   bg(ART.night);
   const laneX = (l, y) => [.2, .51, .82][l] + ([-.07, .01, .04][l]) * (y - .14) / .56;
@@ -3944,6 +3945,7 @@ const MINI = {
     covered(m, i) { return flipCov(m.tiles, i, (j) => m.tiles[j].alive); },
     draw(m, s) {
       if (m.phase === "pick") return MINI.flip.drawPick(m, s);
+      noStick=true;
       miniFrame(`對對碰・${FLIP_DIFF[m.diff].name}・${m.w.icon}${m.w.name}`, ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
       el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組`);
