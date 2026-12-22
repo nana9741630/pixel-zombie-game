@@ -1,6 +1,7 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
 export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement", "drive"];
 export const schema = {
+  company: "u8", // 畫面目前陪伴的隊友，1–3；0 依首救。不影響編隊與好感。
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
   items: "u16[13]", got: "u16[13]", site: "u8",
