@@ -1,6 +1,8 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
 export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement", "drive"];
 export const schema = {
+  // 睡前手帳：清晨的狀態、當日實收（不是背包淨差）、實際活捉次數
+  logDay: 'u8', dawnBond: 'u8[3]', dawnWall: 'u8', dawnCards: 'u16', dawnCook: 'u16', dawnWork: 'bool', foundRare: 'u16[4]', caughtToday: 'u16',
   company: "u8", // 畫面目前陪伴的隊友，1–3；0 依首救。不影響編隊與好感。
   move: "stick", step: "u8", dog: "u8", pick: "u8", helped: "u8", serum: "u8",
   day: "u8", minute: "u16", gold: "u16", energy: "u8",
@@ -151,7 +153,7 @@ export const price = (item, base, day) => base * ((item === 6 && day === 3) || (
 // 每顆心讓他守的那路弩塔 +4%（我的）
 export const BOND = { talk: 5, like: 10, gift: 3, perHeart: .04, likes: [6, 3, 1], invite: 5 }; // invite：幾顆心可以邀來同住（我的） // 警察愛罐頭、廚師愛蘿蔔、工程師愛金屬廢料
 // 地下室跑步機（雛形 FUEL_TRIAL_RULES）：一台最多一隻，跑 60 遊戲分鐘產燃油罐 ×1，第二章開放
-export const MILL = { minutes: 60, unlockDay: 2 };
+export const MILL = { minutes: 60, unlockDay: 3 };
 // 打怪（雛形的攻擊／防守反擊）：點一下 1 傷害，看到 ❗ 按防守會反擊 2 傷害（我的數字）
 export const BRAWL = { hit: 1, counter: 2, windup: .95, hurt: 5 };
 // 遊蕩屍群：在公路上來回晃（ROADS 的序號、晃的範圍、速度）。開車經過時按「加速撞」（我的設計與數字）
