@@ -63,6 +63,7 @@ function frame() { // 舞台外的邊
 // 連按同一選項、靜音與冷卻中也看得到按下的位置；光圈不攔下一次操作。
 let ripples=[];
 function touchEcho(){
+  if(toastBox){destroy(toastBox);toastBox=null;}
   const size=Math.max(24,W*.085);
   const b=spawn({style:`position:absolute;left:${px(pointer.x-size/2)};top:${px(pointer.y-size/2)};width:${px(size)};height:${px(size)};pointer-events:none;z-index:969;border:2px solid #ffe7ae;border-radius:50%;box-shadow:0 0 4px #7b391c,inset 0 0 5px #ffca65;animation:campTap .32s ease-out forwards;@keyframes campTap{from{transform:scale(.36);opacity:1}to{transform:scale(1.35);opacity:0}}`});
   ripples.push([b,now]);
@@ -1170,7 +1171,7 @@ function act(k, played, sure) {
 const DAYS={guard:2,daily:3,pages:3,recruit:4,store:5};
 function dayHint(label,day){
   sfx('soft-error-buzz',.3);
-  toast(`🔒 ${label} · 第 ${day} 日開放\n${own.story.day===1?'首次救援後，睡一覺就到第 2 日。':'守夜後睡一覺就能換日。'}`);
+  toast(`🔒 ${label} · 第 ${day} 日開放\n${own.story.day===1?(day===2?'首次救援後睡一覺就開放。':'首救後睡到第 2 日，守夜後再睡一晚。'):'守夜後睡一覺就能換日。'}`);
 }
 const firstRest=s=>s.day===1&&daylight(s)&&!s.here;
 const canRest=s=>firstRest(s)||nightAir(s);
@@ -1922,7 +1923,7 @@ function diary() {
   if (dDay !== s.day) { dDay = s.day; dPage = 0; dDir = 0; }
   const cards = [stationCard(s), ["", "#2c4a7a", "今日情報", "", "", true], ["?", "#7a6a55", "夾在頁間的散頁", s.day >= 4 ? "「這次，記得……」後半行被撕掉了。字跡很像你自己的。" : "字跡未乾，落款空白。筆跡很像你自己的。", "重生前"]], n = cards.length;
   dPage = Math.max(0, Math.min(n - 1, dPage));
-  if(s.day>=DAYS.pages){if(dPage===0)s.bookSeen|=s.region===1?8192:4096;if(dPage===2&&s.day>=4)s.bookSeen|=16384;}
+  if(s.day>=DAYS.pages){if(dPage===0)s.bookSeen|=(s.region===1?8192:4096);if(dPage===2&&s.day>=4)s.bookSeen|=16384;}
   const turn = (d) => { const p = dPage + d; if (p < 0 || p >= n) return toast(p<0?"已經是第一頁了。":"已經翻到最後一頁了。"); dPage = p; dDir = d; sfx("soft-paper-page-turn", .7); haptic("soft"); dirty = true; };
   const SER = `"Noto Serif TC","Songti TC","PMingLiU",serif`;
   el(0, 0, 1, 1, "background:rgba(10,8,6,.6);z-index:300");
@@ -3787,6 +3788,7 @@ function headHome(s){
 }
 function zoomCamp(next){
   if(next>=3.95){focusHome('fire');return;}
+  if(next<.268&&PZ.z<=.268)return toast('已經拉到最遠了，可以拖曳探索營地。');
   const z=Math.max(.268,next);
   const x=OUTX+(CAM.cx-VAN.x)*OUTV/VAN.s,y=OUTY+(CAM.cy-VAN.y)*OUTV/VAN.s/R;
   centerMap(x,y,z);dirty=true;
