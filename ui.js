@@ -97,7 +97,7 @@ function dialog(speaker, who, text, choices) {
   types.push({ b: tb, full: text, t: 0 });
   const list = choices || [["下一步 ▸", null]];
   const n = list.length, bwid = n === 1 ? .4 : (.86 - .03 * (n - 1)) / n;
-  list.forEach(([label, fn], i) => button(n === 1 ? .53 : .07 + i * (bwid + .03), y + .18, bwid, .065, label, () => { const ty = types[0]; if (ty && ty.t < ty.full.length) { ty.t = ty.full.length; ty.b.text = ty.full; return; } fn && fn(); }, i === 0 && n > 1 ? "hot" : "main", 420, n > 2 ? .82 : .95));
+  list.forEach(([label, fn], i) => button(n === 1 ? .53 : .07 + i * (bwid + .03), y + .18, bwid, .065, label, () => { const ty = types[0]; if (label!=="開始搜刮" && ty && ty.t < ty.full.length) { ty.t = ty.full.length; ty.b.text = ty.full; return; } fn && fn(); }, i === 0 && n > 1 ? "hot" : "main", 420, n > 2 ? .82 : .95));
 }
 // 上方狀態列：日期、時間、體力、金幣與今天的下一步
 function hud(goal) {
@@ -1728,7 +1728,7 @@ function cutPaper(which,len){
   };
   return {add,pic,say,who,flash,cast,show};
 }
-function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||q.which==='loot'&&!mini||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
+function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||q.which==='loot'&&!mini&&STEPS[own.story.step]!=='loot'||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
 const popPaper='animation:rPop .43s ease-out both;@keyframes rPop{0%{opacity:0;transform:scale(.25)}55%{transform:scale(1.18)}80%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}';
 const hopPaper='animation:rHop .72s ease-out both;transform-origin:center bottom;@keyframes rHop{0%{transform:scale(.8,.5)}30%{transform:translateY(-17%) rotate(-7deg)}54%{transform:scale(1.07,.9)}75%{transform:translateY(-7%) rotate(5deg)}100%{transform:none}}';
 const glintInk='text-shadow:0 3px #652436,0 0 8px #531514,1px 0 #43132a,-1px 0 #43132a;';
@@ -1762,12 +1762,12 @@ function heartBeat(c,before,after){
 function shower(m,s,it,slot){
   const n=m.combo, c=companion(s), x=.26+Math.max(.5,slot-.5)*.42/m.cap;
   const p=cutPaper('loot',n>1?1.65:1.08);
-  p.flash(x,.86,.49,'#ffac32');
-  p.cast(n>1?21:8,x,.791,n>1?.6:.36,n>1?[it,'coin',3,'star',6,'coin',4]:[it,'star'],n>1?.1:.07,true,0);
+  p.flash(x,m.trayY||.84,.49,'#ffac32');
+  p.cast(n>1?26:8,x,(m.trayY||.84)-.027,n>1?.69:.36,n>1?[it,'coin',it,'star',6,'coin',4]:[it,'star'],n>1?.1:.07,true,0);
   p.say(.45,.244,.37,.076,n>1?1.44:.91,n>1?'連消 ×'+n:'三個一組！','#ffed82',glintInk+popPaper+'background:radial-gradient(closest-side,#622418c9,transparent);');
   if(n>1){
-    p.who(c,.126,.113,.176,hopPaper);
-    p.say(.415,.105,.42,.046,.77,[['漂亮！再一組！','這手速，服了！'],['今晚加菜啦！','整桌都擺滿啦！'],['接得太準啦！','這也能連起來！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
+    p.who(c,.132,.107,.227,hopPaper);
+    p.say(.465,.104,.42,.046,.77,[['漂亮！再一組！','這手速，服了！'],['今晚加菜啦！','整桌都擺滿啦！'],['接得太準啦！','這也能連起來！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
     for(let i=0;i<3;i++)p.pic(i===1?'coin':'star',.31+i*.14,.197,.06,popPaper+'animation-delay:.13s;');
     sfx('coins-clinking-purchase',.48);keepsake('combo','翻櫃子連消！');
   }
@@ -2366,14 +2366,7 @@ const SCENE = {
       const b = el(.05, y, .9, .22, "background:#f1e2c2;border:3px solid #6b4423;border-radius:14px;z-index:10;&:active{filter:brightness(1.08)}", undefined, true);
       btns.push([b, () => {
         if (s.energy < site.energy) { toast("體力不夠"); return; }
-        for (let j = 0; j < 13; j++) s.got[j] = 0;
-        for (const [it, a, z] of site.sure) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
-        for (const [it, pr, a, z] of site.drops) if (Math.random() < pr) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
-        if (s.day === 3 && i === 0) s.got[6] = 0; // 超市被洗劫：今天沒有罐頭
-        if (s.day === 5 && i === 0) s.got[8] = 0; // 雨後藥局缺貨：今天沒有繃帶
-        for (let j = 0; j < 13; j++) receive(s,j,s.got[j]);
-        qInc(s, 0); s.site = i; s.scav = true; s.minute = Math.min(1060, Math.max(s.minute, 600) + site.minutes); s.energy -= site.energy;
-        sfx("rummaging-through-wooden-crate", .8); go("loot");
+        openSearch(s,i,true);
       }]);
       el(.07, y + .012, .3, .196, `background:url(${ART[site.art]}) center/cover;border-radius:10px;z-index:11;pointer-events:none`);
       el(.4, y + .02, .53, .045, `font:900 ${fs(1.1)} sans-serif;color:#3b2516;z-index:11;pointer-events:none`, site.name);
@@ -2384,20 +2377,7 @@ const SCENE = {
     button(.3, .88, .4, .06, "◂ 回房車", () => go("dayhub"), "ghost", 220, .9);
   },
   loot() {
-    const s = own.story, site = SITES[s.site], who = PICK[s.pick];
-    bg(ART[site.art]);
-    el(.06, .12, .88, .5, "background:rgba(241,226,194,.96);border:4px solid #6b4423;border-radius:14px;z-index:10");
-    el(.1, .14, .8, .05, `font:900 ${fs(1.15)} sans-serif;color:#4a2f1c;z-index:11`, `${site.name} · 帶回物資`);
-    let k = 0;
-    for (let i = 0; i < 13; i++) if (s.got[i] > 0) {
-      const x = .1 + (k % 4) * .2, y = .21 + Math.floor(k / 4) * .16;
-      el(x + .02, y, .14, .14 * W / H, `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;z-index:11;animation:pop .4s ${k * .12}s both;@keyframes pop{0%{transform:scale(0)}80%{transform:scale(1.15)}100%{transform:scale(1)}}`);
-      el(x, y + .085, .18, .04, `font:800 ${fs(.78)} sans-serif;color:#4a2f1c;text-align:center;z-index:11`, `${ITEMS[i]} +${s.got[i]}`);
-      k++;
-    }
-    const next = () => go(s.minute < 1020 ? "map" : "dayhub");
-    if (s.day>=DAYS.daily && s.site === 0 && !(s.played & 4)) dialog(CARDS[s.pick - 1].name, who, "「櫃台後面還有一排上鎖的小櫃子……要不要翻翻看？」", [["🃏 翻後面的櫃子", () => startMini("flip")], ["下一步 ▸", next]]);
-    else { dialog(CARDS[s.pick - 1].name, who, s.minute < 1020 ? "「收穫不錯。還有時間，可以再去別處看看。」" : "「這些夠撐今晚了。天快黑了，回去整備吧。」"); btns[btns.length - 1][1] = next; }
+    searchReceipt(own.story);
   },
   prep() { camper("整備今晚：背包列「手帳」→ 據點管理（招募與編隊）", null); if (sub === "diary") diary(); else if (sub === "bag") bag(); else if (sub === "supplies") supplies(); },
   night() { nightScene(); },
@@ -2456,6 +2436,71 @@ const mapXY = (u, v) => [MX + u * MW, MAPY + v * MAPH];
 let pickPlace = -1, mapTrip = null, roadOff = 0, ramB = null, ramRing = null;
 const spr = (f) => `background:url(${ART.roadside}) ${(f % 4) * 33.333}% ${Math.floor(f / 4) * 50}%/400% 300% no-repeat;image-rendering:pixelated;`;
 function crop(p, extra = "") { return el(0, 0, 1, 1, `background:url(${ART.map}) ${p.u * 100}% ${p.v * 100}%/330% auto no-repeat;image-rendering:pixelated;z-index:0;${extra}`); }
+// A live board is local. Only the transition to the receipt commits a visit and its one payout.
+function openSearch(s,i,legacy=false){
+  if(mini)return;
+  if(s.energy<SITES[i].energy)return toast('體力不夠，先回房車煮湯或休息');
+  mini={kind:'flip',t0:now,res:null,stars:0,search:{i,legacy,bit:legacy?0:1<<s.here,repeat:!!(s.played&4)}};
+  MINI.flip.init(mini,s);sub='';dockOpen='';dbg=false;dirty=true;
+  sfx('rummaging-through-wooden-crate',.8);
+}
+function settleSearch(m,s,skip){
+  if(m!==mini||m.committed)return;
+  m.committed=true;
+  const a=m.search,full=!skip&&!m.tiles.some(t=>t.alive), n=skip?0:m.found.length;
+  const start=s.minute;
+  s.visited|=a.bit;s.swept|=a.bit;
+  scav(s,a.i);
+  if(a.legacy)s.minute=Math.min(1060,Math.max(start,600)+SITES[a.i].minutes);
+  s.haulKind=skip?1:a.repeat?3:2;s.haulGroups=n;s.haulClear=full;s.haulGold=0;s.haulStars=0;
+  for(let j=0;j<13;j++)s.haulExtra[j]=0;
+  if(!skip){
+    if(a.repeat){
+      collectScore(s,n);s.haulStars=n;
+      s.minute=Math.max(s.minute,Math.min(1070,s.minute+20));
+    }else{
+      const old=Array.from({length:13},(_,i)=>s.items[i]),cash=s.gold;
+      s.played|=4;
+      MINI.flip.finish(m,s,false);
+      for(let i=0;i<13;i++)s.haulExtra[i]=s.items[i]-old[i];
+      s.haulGold=s.gold-cash;s.haulStars=m.stars||0;
+    }
+  }
+  sfx('coins-and-wood-reward-jingle',.64);haptic(full?'heavy':'soft');
+  if(full)keepsake('cleared','把'+SITES[a.i].name+'翻了個底朝天！');
+  mini=null;dirty=true;go('loot');
+}
+function searchReceipt(s){
+  noStick=true;
+  const site=SITES[s.site],kind=s.haulKind,c=companion(s);
+  bg(ART[site.art],'filter:brightness(.63)');hud('');
+  const write=(x,y,w,h,t,k,col,style='')=>el(x,y,w,h,ink+`font-size:${fs(k)};color:${col};pointer-events:none;z-index:216;${style}`,t);
+  const mode=kind<2?'基本物資':s.haulClear?'全櫃清空！':'暫存格滿了';
+  el(.042,.155,.822,.641,`background:linear-gradient(#fff0c9,#ebca92);border-radius:15px;border:4px solid #65351f;box-shadow:0 6px #32150e,inset 0 0 0 3px #ffecc7;z-index:201`);
+  el(.055,.09,.207,.156,`z-index:212;background:url(${fireImage(c)}) center bottom/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px #633c3355);${hopPaper}`);
+  write(.26,.172,.57,.047,site.name+' · 戰利品',1,'#532e20');
+  write(.265,.219,.56,.039,(kind===1?'速通 ・ ':'')+mode+(kind>=2?'  /  '+s.haulGroups+' 組':''),.78,'#ae4624');
+  const row=(y,t)=>write(.084,y,.739,.04,t,.78,'#fff0c6','border-radius:7px;background:#76472c;letter-spacing:1px;');
+  function goods(list,y,base){
+    const ids=Array.from({length:13},(_,i)=>i).filter(i=>list[i]>0);
+    const cols=base?3:4,dy=base?.077:.057;
+    ids.forEach((id,j)=>{
+      const x=.079+(j%cols)*.75/cols,yy=y+Math.floor(j/cols)*dy,w=base?.087:.061;
+      const anim=popPaper+`animation-delay:${.08+j*.039}s;`;
+      el(x,yy+(dy-w*R)/2,w,w*R,icoStyle(id)+'pointer-events:none;image-rendering:pixelated;z-index:215;'+anim);
+      write(x+w,yy,.75/cols-w,dy,ITEMS[id]+'\n×'+list[id],base?.71:.605,'#552b1c','text-align:center;white-space:pre;line-height:1.13;'+anim);
+    });return ids.length;
+  }
+  row(.27,'本站搜刮');goods(s.got,.311,true);
+  row(.473,kind===3?'翻櫃子  ·  收藏局':'翻櫃子  ·  額外收穫');
+  if(kind<2)write(.08,.54,.75,.093,'這趟只帶走基本物資',.87,'#784a31');
+  else if(!goods(s.haulExtra,.52,false))write(.08,.539,.75,.087,kind===3?'每組 1 收藏分':s.haulGroups?'物資額度已滿，改記收藏分':'沒有湊成三張',.79,'#754127');
+  const extra=[s.haulGold?'金幣 +'+s.haulGold:'',s.haulStars?'✦ 收藏分 +'+s.haulStars:''].filter(Boolean).join('　');
+  write(.08,.696,.75,.045,extra||(kind<2&&!(s.played&4)?'今日翻櫃子獎勵還在':'物資已放進背包'),.82,'#a53820');
+  write(.08,.741,.75,.036,playMeter(s),.69,'#643925');
+  const next=()=>go(s.minute<1020?'map':'dayhub');
+  button(.159,.832,.6,.075,s.minute<1020?'收好，回地圖 ▸':'收好，回營地 ▸',next,'hot',420,.95);
+}
 function scav(s, i) { // 搜刮：照雛形 sites 的保底與機率
   const site = SITES[i];
   for (let j = 0; j < 13; j++) s.got[j] = 0;
@@ -2463,7 +2508,7 @@ function scav(s, i) { // 搜刮：照雛形 sites 的保底與機率
   for (const [it, pr, a, z] of site.drops) if (Math.random() < pr) s.got[it] += a + Math.floor(Math.random() * (z - a + 1));
   if (s.day === 3 && i === 0) s.got[6] = 0; // 超市被洗劫：今天沒有罐頭
   if (s.day === 5 && i === 0) s.got[8] = 0; // 雨後藥局缺貨：今天沒有繃帶
-  for (let j = 0; j < 13; j++) receive(s,j,s.got[j]);
+  for (let j = 0; j < 13; j++) {s.got[j]=Math.min(s.got[j],65535-s.items[j]);receive(s,j,s.got[j]);}
   qInc(s, 0); s.site = i; s.scav = true; s.minute = Math.min(1070, s.minute + site.minutes); s.energy -= site.energy;
 }
 // 路線上經過的地點（雛形 roadItinerary：路邊 0.075 圖寬內的都算）
@@ -2846,8 +2891,8 @@ function placeScene() {
   if (p.kind === "scav") {
     const site = SITES[p.site];
     bg(ART[site.art]); hud(`${p.name}：搜刮一次`);
-    if (done) { dialog(p.name, null, "這裡今天已經翻過了，明天再來。", [...(s.day>=DAYS.daily && p.site === 0 && !(s.played & 4) ? [["🃏 翻後面的櫃子", () => startMini("flip")]] : []), ["◂ 回地圖", back]]); return; }
-    dialog(p.name, null, `${site.text}\n搜刮要 ${site.minutes} 分鐘、體力 ${site.energy}（你有 ${s.energy}）。`, [["開始搜刮", () => { if (s.energy < site.energy) { toast("體力不夠，先回房車煮湯或休息"); return; } s.visited |= bit; s.swept |= bit; scav(s, p.site); sfx("rummaging-through-wooden-crate", .8); go("loot"); }], ["◂ 回地圖", back]]);
+    if (done) { dialog(p.name, null, "這裡今天已經翻過了，明天再來。", [...(s.day>=DAYS.daily && !(s.played & 4) ? [["🃏 翻後面的櫃子", () => startMini("flip")]] : []), ["◂ 回地圖", back]]); return; }
+    dialog(p.name, null, `${site.text}\n搜刮要 ${site.minutes} 分鐘、體力 ${site.energy}（你有 ${s.energy}）。`, [["開始搜刮", () => openSearch(s,p.site)], ["◂ 回地圖", back]]);
     return;
   }
   crop(p, "filter:saturate(1.05)");
@@ -3532,7 +3577,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "camp-guidance-2"; let seenLayout = 0;
+const LAYOUT = "search-cutin-1"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3836,13 +3881,13 @@ function options(s){
     title='房車日常';hint=playMeter(s);
     item(isRipe(s)?'種植 · 可收成':'種植',()=>act('plants',true),isRipe(s));item('料理 · 菜譜',()=>act('kitchen',true));
     item('家具佈置',()=>{focusHome('van',false);sub='decor';decorSel=-1;});item('整理物資櫃',()=>startMini('cab'));
-    item('翻櫃子',()=>{if(s.played&4)return toast('今天已經翻過了。');if(s.visited&(1<<6))return startMini('flip');goTravel(6);});
+    item('翻櫃子',()=>{if(s.played&4)return toast('今天已經翻過了。');if(s.visited&224)return startMini('flip');goTravel(6);});
     item('背包 · 急救針',()=>sheet('bag'));item('落地鏡 · 改名換裝',()=>openMirror(false));item('回房車',()=>focusHome('van',false));
     item('居民木屋',()=>sheet('home'));item('營地散步',()=>{sheet('');goOut();});
     if(s.day>=DAYS.store)item('營火商城',()=>{shopTab=0;sheet('shop');});else item('🔒 營火商城',()=>dayHint('營火商城',DAYS.store));
     if(cur==='evening'||cur==='outcome')item('睡覺',()=>{focusHome('van',false);act('bed');});
     if(cur==='chapter2end')item('闔上手帳',()=>closeEvening(s));
-    if(!(s.visited&(1<<6))&&!(s.played&4))hint='翻櫃子 · '+PLACES[6].name+'搜刮後開放';
+    if(!(s.visited&224)&&!(s.played&4))hint='翻櫃子 · 任一搜刮點都能玩';
   } else if(sub==='trip'){
     title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱 ${s.fuel}/12 · 行車或遷徙消耗 ${oilTotal(s)-9} 格可產油`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
     if(['night','report'].includes(cur)){hint='還有一場守夜未結束';item(cur==='night'?'接續守夜':'領取戰報',next);}
@@ -4092,6 +4137,7 @@ function flipCov(T, i, alive) {
   if (t.pile !== undefined) return T.some((o, j) => o.pile === t.pile && o.z > t.z && alive(j));
   return T.some((o, j) => o.pile === undefined && o.z > t.z && Math.abs(o.gx - t.gx) < 2 && Math.abs(o.gy - t.gy) < 2 && alive(j));
 }
+const wShort=id=>({sun:'撤回一次',wind:'洗牌一次',rain:'成組加水',fog:'四組加 10 金幣'})[id];
 const weatherOf = (s) => WEATHER[(s.day * 7 + 2) % 4];
 const MINI_BIT = { jab: 1, m2048: 2, flip: 4, zuma: 8, cab: 16 };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -4228,6 +4274,10 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
   el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 45%,rgba(255,200,120,.1),rgba(10,6,4,.5));z-index:1;pointer-events:none");
   hud(title);
   el(.03,.077,.705,.046,ink+`z-index:205;pointer-events:none;color:#ffe7b2;background:#29182ce6;border-radius:10px;font-size:${fs(.703)};`,playMeter(own.story));
+  if(mini.search){
+    button(.756,.077,.211,.046,'速通 ▸',()=>{const m=mini;if(m.phase==='pick'||!m.found.length)return settleSearch(m,own.story,true);m.confirmSkip=true;dirty=true;},'ghost',210,.79);
+    return;
+  }
   button(.76, .078, .21, .045, "◂ 離開", () => { if (mini && !mini.res) mini.res = MINI[mini.kind].finish(mini, own.story, true); else mini = null; dirty = true; }, "ghost", 210, .8);
 }
 function miniResult() {
@@ -4243,7 +4293,8 @@ function miniResult() {
   text(.655,.045,.67,'#84522e',b?`累計 ${s.souvenir} 分　・　睡醒重計額度`:'超額每枚金幣 1 分，每份食材 5 分');
   button(.205,.723,.49,.071,'收下 ▸',()=>{mini=null;sfx('coins-and-wood-reward-jingle',.6);dirty=true;},'hot',620,1);
 }
-function miniScene() { upd = null; MINI[mini.kind].draw(mini, own.story); if (mini && mini.res) { upd = null; miniResult(); } }
+function miniScene() { upd = null; MINI[mini.kind].draw(mini, own.story); if(mini&&mini.confirmSkip){const m=mini;modal('速通搜刮？','只領基本物資，這局已消的 '+m.found.length+' 組不計獎勵。','繼續翻','速通',()=>{m.confirmSkip=false;dirty=true;},()=>settleSearch(m,own.story,true));}
+ else if (mini && mini.res) { upd = null; miniResult(); } }
 const icoStyle = (i) => `background:url(${ART.items}) ${(i % 4) * 33.333}% ${Math.floor(i / 4) * 33.333}%/400% 400% no-repeat;`;
 
 // 2048 的零件
@@ -4365,9 +4416,9 @@ const MINI = {
     draw(m, s) {
       if (m.phase === "pick") return MINI.flip.drawPick(m, s);
       noStick=true;
-      miniFrame(`對對碰・${FLIP_DIFF[m.diff].name}・${m.w.icon}${m.w.name}`, ART.store);
+      miniFrame('翻櫃子', m.search?ART[SITES[m.search.i].art]:ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
-      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `🗄 還有 ${left} 個　湊齊 ${m.found.length} 組`);
+      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `${m.search?SITES[m.search.i].name:'翻櫃子'} · ${m.w.icon}${FLIP_DIFF[m.diff].name}　剩 ${left} 張  /  ${m.found.length} 組`);
       const X0 = .03, Y0 = .315, tw = .14, th = tw * W / H * 1.18, cw = tw - .006, ch = th - .006;
       el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       const face = (i, x, y, z, cov, hid, t) => {
@@ -4394,6 +4445,7 @@ const MINI = {
       });
       if (m.fog) el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(200,210,220,.35));z-index:58;pointer-events:none;border-radius:14px");
       const ty = Y0 + th * 4 + ch + .055, sw = .84 / m.cap;
+      m.trayY=ty+.03;
       el(.03, ty - .008, .84, sw * W / H + .016, "background:rgba(40,27,18,.88);border:3px solid #c9a46a;border-radius:12px;z-index:60");
       for (let k = 0; k < m.cap; k++) {
         const x = .035 + k * sw, it = m.tray[k], warn = m.tray.length >= m.cap - 2;
@@ -4403,25 +4455,31 @@ const MINI = {
       const by = ty + sw * W / H + .03;
       if (m.w.id === "sun") button(.06, by, .38, .058, `↩ 撤回（${m.undo}）`, () => MINI.flip.doUndo(m), m.undo && m.lastTile >= 0 ? "hot" : "main", 220, .8);
       if (m.w.id === "wind") button(.06, by, .38, .058, `🌪 洗牌（${m.mix}）`, () => MINI.flip.doMix(m), m.mix ? "hot" : "main", 220, .8);
-      el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `三個一樣就消掉・格子滿了就收工\n${m.w.icon} ${m.w.tip}・灰色的被壓住`);
+      el(m.w.id === "sun" || m.w.id === "wind" ? .47 : .06, by, m.w.id === "sun" || m.w.id === "wind" ? .4 : .8, .07, `font:600 ${fs(.64)} sans-serif;color:#e9d6ae;line-height:1.45;z-index:205;white-space:pre-wrap`, `三張相同消除・格滿收工\n${m.w.icon} ${m.search&&m.search.repeat?'每組 1 收藏分':wShort(m.w.id)}・灰牌被壓住`);
 
     },
     drawPick(m, s) {
       const w = weatherOf(s);
-      miniFrame("對對碰：先選難度", ART.store);
+      noStick=true;
+      const site=m.search&&SITES[m.search.i], repeat=m.search&&m.search.repeat;
+      miniFrame('翻櫃子',site?ART[site.art]:ART.store, 'brightness(.74)');
       el(.06, .15, .8, .14, "background:rgba(40,27,18,.88);border:2px solid #c9a46a;border-radius:14px;z-index:205");
-      el(.09, .16, .74, .045, `font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:206`, `今天的天氣：${w.icon} ${w.name}`);
-      el(.09, .21, .74, .07, `font:600 ${fs(.78)} sans-serif;color:#f6ead2;line-height:1.5;z-index:206;white-space:pre-wrap`, w.tip);
+      el(.09, .16, .74, .045, `font:900 ${fs(1.1)} sans-serif;color:#ffd99a;z-index:206`, `${site?site.name+" · ":""}翻櫃子　${w.icon} ${w.name}`);
+      el(.09, .21, .74, .07, `font:600 ${fs(.78)} sans-serif;color:#f6ead2;line-height:1.5;z-index:206;white-space:pre-wrap`, repeat?'只計收藏分，天氣不加發物資或金幣。':w.tip);
       FLIP_DIFF.forEach((d, i) => {
         const y = .32 + i * .15;
         const b = el(.06, y, .8, .13, `z-index:210;border-radius:14px;background:${["#e3f2cf", "#fff0cc", "#ffd9cc"][i]};border:3px solid ${["#5b9a5a", "#c9a46a", "#b8432c"][i]};box-shadow:0 5px 0 ${["#3f6e3e", "#8a6a3e", "#7a3218"][i]};&:active{transform:translateY(4px);box-shadow:0 1px 0 #6b4423}`, undefined, true);
         btns.push([b, () => { MINI.flip.setup(m, s, i); dirty = true; }]);
         el(.1, y + .015, .7, .045, `font:900 ${fs(1.2)} sans-serif;color:#3b2516;z-index:211;pointer-events:none`, `${["🟢", "🟡", "🔴"][i]} ${d.name}`);
-        el(.1, y + .065, .72, .05, `font:700 ${fs(.72)} sans-serif;color:#5b4330;z-index:211;pointer-events:none;line-height:1.4;white-space:pre-wrap`, `${d.kinds} 種物資・${d.desc}`);
+        el(.1, y + .065, .72, .05, `font:700 ${fs(.72)} sans-serif;color:#5b4330;z-index:211;pointer-events:none;line-height:1.4;white-space:pre-wrap`, repeat?`${d.total} 張・${d.kinds} 種物資\n每組 1 收藏分・最多 ${d.total/3} 分`:`${d.kinds} 種物資・${d.desc}`);
       });
+      if(site){
+        el(.06,.785,.8,.072,ink+`text-align:center;white-space:pre-line;line-height:1.4;font-size:${fs(.746)};background:#25160eeb;color:#ffe5b5;z-index:209;border-radius:10px`,repeat?'今天已翻過 · 再玩一局 +20 分鐘\n本站基本物資照拿，額外只記收藏分':'疊牌三消 · 多花 20 分鐘，按消除組數加獎\n速通不占今天的翻櫃子獎勵');
+        button(.127,.877,.67,.068,'速通  ·  只拿基本物資',()=>settleSearch(m,s,true),'hot',221,.91);
+      }
     },
     tap(m, s, i) {
-      if (m.res || m.tray.length >= m.cap) return;
+      if (m.res || m.confirmSkip || m.tray.length >= m.cap) return;
       const t = m.tiles[i]; if (!t.alive || MINI.flip.covered(m, i)) return;
       t.alive = false; sfx("wooden-drawer-slide-open", .45); haptic("soft");
       let at = m.tray.lastIndexOf(t.it); at = at < 0 ? m.tray.length : at + 1;
@@ -4432,6 +4490,7 @@ const MINI = {
         shower(m,s,t.it,at);
         sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy");
       }
+      if(m.search&&(!m.tiles.some(q=>q.alive)||m.tray.length>=m.cap))return settleSearch(m,s,false);
       if (!m.tiles.some((q) => q.alive)) m.res = MINI.flip.finish(m, s);
       else if (m.tray.length >= m.cap) { sfx("sad-low-horn-defeat", .5); m.res = MINI.flip.finish(m, s); }
       dirty = true;
