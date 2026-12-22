@@ -1,6 +1,8 @@
 // 每位旅人自己的進度（per: player，離開再回來都保留）。數值照創作者雛形 content/*.js。
 export const STEPS = ["alley", "bitten", "waking", "camper", "dog", "shop", "dossier", "girl", "girlres", "jab", "rescued", "reunion", "dayhub", "expedition", "loot", "prep", "night", "report", "outcome", "evening", "day2", "morning", "rescue2", "chapter2end", "map", "place", "fight1", "basement", "drive"];
 export const schema = {
+  // 僅在這段故事裡使用的角色名，非玩家帳號。舊檔沒有角色名也能接續。
+  begun: 'bool', roleName: 'text', gender: 'u8', hairdo: 'u8', saveHintSeen: 'bool',
   // 睡前手帳：清晨的狀態、當日實收（不是背包淨差）、實際活捉次數
   logDay: 'u8', dawnBond: 'u8[3]', dawnWall: 'u8', dawnCards: 'u16', dawnCook: 'u16', dawnWork: 'bool', foundRare: 'u16[4]', caughtToday: 'u16',
   company: "u8", // 畫面目前陪伴的隊友，1–3；0 依首救。不影響編隊與好感。

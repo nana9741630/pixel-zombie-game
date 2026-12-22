@@ -1,5 +1,6 @@
 // 美術：大多是創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的原圖，其餘照它的畫風補畫。
 export const ART = {
+  duskTitle: 'cdn/value.b4654c47aceff991c6eecd1326abda1e8731434e7ae227b236d8f2d4faf9fb52.png',
   room0: "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp",   // 房車 正面 (四視角 room-0)
   roomFurn: "cdn/value.ccd124dd065a213b160abaf02c3d967a02624d5754401d81c1667abbade7cc56.png", // 正面房車＋家具：從車尾往前看，最裡面是駕駛座，兩邊是側牆（創作者：車頭車尾不能在同一側）。上一版 e6677c…。上一版像屋子 83ad6e…（有艙門版 99f600…；原版浮空島 c98d3b…）
   vanTop: "cdn/value.0a959a6c3eb03994216199d8db3abcdd2628ff9a88a660b679ebfa0e64b29ef4.png", // 俯視空車廂：車頭在上、車尾雙門在下（創作者：要能佈置，所以家具不畫在底圖上）
