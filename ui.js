@@ -60,7 +60,7 @@ function frame() { // 舞台外的邊
   const cw = canvas.width, ch = canvas.height;
   if (L > 1) { els.push(spawn({ style: `position:absolute;left:0;top:0;width:${px(L)};height:${px(ch)};background:#1b1410;z-index:900` })); els.push(spawn({ style: `position:absolute;right:0;top:0;width:${px(cw - L - W)};height:${px(ch)};background:#1b1410;z-index:900` })); }
 }
-function toast(text) { if (toastBox && toastBox.style !== undefined) destroy(toastBox); toastBox = spawn({ text, style: pos(.08, .44, .84, .08) + `display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(.95)} sans-serif;color:#fff3d6;background:rgba(40,26,16,.9);border:2px solid #e0b46a;border-radius:12px;z-index:950;pointer-events:none` }); toastUntil = now + 2.4; }
+function toast(text) { if (toastBox && toastBox.style !== undefined) destroy(toastBox); toastBox = spawn({ text, style: pos(.054, .436, .81, .093) + `max-width:calc(100vw - env(safe-area-inset-right) - ${px(L+.054*W)});padding:3px 9px;display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(.88)} sans-serif;color:#fff3d6;background:rgba(40,26,16,.9);border:2px solid #e0b46a;border-radius:12px;z-index:950;pointer-events:none` }); toastUntil = now + 2.4; }
 function go(name) { own.story.step = I(name); sfx("soft-paper-page-turn", .5); }
 
 // 頭像
@@ -1086,7 +1086,7 @@ function dock() {
 }
 function statusPanel() {
   const s = own.story; overlay("角色狀態");
-  const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} / 12 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
+  const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} / 12 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine&&oilBlocked(s)?"儲油空間不足":s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
   el(.12, .21, .18, .1, `background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;border:3px solid #c9a46a;border-radius:12px;background-color:#e9d6ae;z-index:320`);
   [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, s.av[k >= 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
   el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, `${role()} · ${s.gender?'男':'女'}`);
@@ -3055,8 +3055,8 @@ function basementScene() {
   const act = (label, fn, kind = "hot") => button(.07, .84, .52, .07, label, fn, kind, 320, .95);
   if(blocked)act('儲油空間不足',()=>toast(oilTip(s)),'ghost');
   else if (s.caught && s.machine === 0) act("綁到車尾 ▸", () => { s.caught = 0; s.machine = 1; s.mstart = s.minute; s.mday = s.day; sfx("chain-rattle-metal-clank", .8); haptic("heavy"); toast("牠被綁上車尾，盯著那塊肉開始跑！"); dirty = true; });
-  else if (s.machine === 1) act("等待 60 分 ▸", () => { if (s.minute + MILL.minutes > 1070) { toast("太晚了：睡一覺，明早就裝滿"); return; } s.minute += MILL.minutes; ripen(s); sfx("clock-ticking-fast", .5); dirty = true; });
-  else if (s.machine === 2) act("領取燃油罐 ▸", () => { if(s.machine!==2||oilBlocked(s))return; s.machine = 0; receive(s,12,1); const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(oilBlocked(s)?"燃油罐 +1！"+oilTip(s):first ? "燃油罐 +1！第二章教學完成：活捉 → 車尾追肉 → 汽油" : "燃油罐 +1"); dirty = true; });
+  else if (s.machine === 1) act(`等待 ${left} 分 ▸`, () => { if (s.minute + left > 1070) { toast("太晚了：睡一覺，明早就裝滿"); return; } s.minute += left; ripen(s); sfx("clock-ticking-fast", .5); dirty = true; });
+  else if (s.machine === 2) act("領取燃油罐 ▸", () => { if(s.machine!==2||oilBlocked(s))return; s.machine = 0; receive(s,12,1); const first = !(s.lesson & 2); s.lesson |= 2; sfx("liquid-pouring-into-metal-tank", .8); haptic("heavy"); toast(oilBlocked(s)?`燃油罐 +1！再用 ${oilTotal(s)-9} 格可產油`:first ? "燃油罐 +1！第二章教學完成：活捉 → 車尾追肉 → 汽油" : "燃油罐 +1"); dirty = true; });
   else act(s.day >= MILL.unlockDay ? "去村外公路活捉一隻" : "還沒開放", () => toast("回房車按「🗺 地圖」，去村外公路。打倒最後一隻時選「活捉」。"), "main");
   button(.6, .13, .37, .05, (s.played & 2) ? "🔧 今天修過了" : "🔧 修發電機（2048）", () => startMini("m2048"), (s.played & 2) ? "ghost" : "hot", 210, .78);
   button(.62, .84, .31, .07, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go(upstairs || "dayhub"); }, "main", 320, .9);
@@ -3267,7 +3267,7 @@ function victoryPage(s){
   label(.09,.212,.76,.04,'營地戰利品　／　只能帶走一份',.78,'#ffe3bd');
   const packed=s.upg[2]>=250;
   const desc=['','三路共用前 6 箭，每箭最多 +1','缺 3 點時自動修 3 點，限一次',packed?'庫存已滿，改收 20 收藏分':`武器零件 +1　・　持有 ${s.upg[2]} / 250`];
-  const tag=['','下次守夜','下次守夜','永久收藏'];
+  const tag=['','下次守夜','下次守夜','升級材料'];
   const detail=['點選一份，確認後回營地','只強化主目標，不突破單箭傷害上限',`不超過 ${NIGHT.base+3*s.wall} 點耐久，致命傷時提前修`,packed?'只記入收藏分，不會增加戰力':'存入升級材料，目前不增加戰力'];
   let pick=0,locked=false;
   const edge=[],marks=[];
@@ -3744,7 +3744,7 @@ function options(s){
     if(cur==='chapter2end')item('闔上手帳',()=>closeEvening(s));
     if(!(s.visited&(1<<6))&&!(s.played&4))hint='翻櫃子 · '+PLACES[6].name+'搜刮後開放';
   } else if(sub==='trip'){
-    title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱含備用 ${oilTotal(s)}/12 · 行車或遷徙騰出空間`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
+    title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱 ${s.fuel}/12 · 行車或遷徙消耗 ${oilTotal(s)-9} 格可產油`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
     if(['night','report'].includes(cur)){hint='還有一場守夜未結束';item(cur==='night'?'接續守夜':'領取戰報',next);}
     else if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
     else if(['map','place','drive','expedition','loot','basement','fight1','rescue2'].includes(cur)){hint='旅程還在原處';item('繼續旅程',next);}
