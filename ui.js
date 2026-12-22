@@ -1,6 +1,8 @@
 // 暮光小鎮 · 第一章：第一天到第一夜。照創作者雛形 (pixel-zombie-game, prototype/rv-two-view) 的流程、台詞與數值，
 // 畫在每台手機自己的畫面上（直式 9:16 舞台）。進度存在玩家自己的 story（story.js），離開再回來接著玩。
 import { sound } from "lib/sound";
+import { schema as storyFields, starts as storyStart } from "./story.js";
+import { BUNS } from "./hair.js";
 import { ART } from "./art.js";
 import { SHOP_TABS, DECO, SEED_SHOP, UPG, GIFTS, LOOKS, STEPS, ITEMS, CARDS, SITES, NIGHT, KINDS, kindOf, nightHp, nightCount, PLACES, tripMinutes, tripFuel, route, project, along, pathLen, ROADSIDE, MARKET, price, BOND, MILL, BRAWL, HORDES, RAM, hordeAt, DRIVE, COOK, FARM, absMin, plotState, SHOP, FREE, weekNo, weekEnds, LAB, DISHES } from "./story.js";
 
@@ -46,7 +48,7 @@ function move(b, x, y, w, h, style) { b.style = pos(x, y, w, h) + style; }
 let noStick = false; // 房車裡不用搖桿，點哪裡走哪裡（創作者要求）
 const RING0 = { x: 0, y: 0, r: 0 };
 function ringTick() { for (const c of having("input/control")) { const r = c["input/control"]; if (r.radius > 0 && !RING0.r) { RING0.x = r.x; RING0.y = r.y; RING0.r = r.radius; } if (noStick) { if (r.radius !== 0) { r.radius = 0; r.x = -5; r.y = -5; } } else if (r.radius === 0 && RING0.r) { r.x = RING0.x; r.y = RING0.y; r.radius = RING0.r; } } }
-function clear() { FAR = false; noStick = false; for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
+function clear() { rememberPen();pen=null; FAR = false; noStick = false; for (const b of els) if (b.style !== undefined) destroy(b); els = []; btns = []; types = []; upd = null; }
 const BTN = {
   main: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#4a2f1c;background:#f3e3c3;border:3px solid #6b4423;border-radius:12px;box-shadow:0 4px 0 #6b4423;&:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4423}`,
   hot: `display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;color:#fff7e6;background:#c8643c;border:3px solid #7a3218;border-radius:12px;box-shadow:0 4px 0 #7a3218;&:active{transform:translateY(3px);box-shadow:0 1px 0 #7a3218}`,
@@ -75,10 +77,13 @@ const PORTRAIT = {
 };
 // 對話框：說話者、頭像、字（逐字出現）、選項
 function dialog(speaker, who, text, choices) {
+  if(who&&who.startsWith('hero'))speaker=role();
+  if(['police','chef','engineer'].includes(who)&&text!==LINES.reunion_true&&text!==LINES.reunion_false) text=addressed(text);
+  if(speaker==='手帳')speaker=role()+'的手帳';
   const y = .7;
   el(.03, y, .94, .27, `background:rgba(40,27,18,.93);border:3px solid #c9a46a;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.5);z-index:400`);
   if (who && PORTRAIT[who]) { const pb = el(.05, y - .1, .2, .12, `${PORTRAIT[who]()};z-index:401;border-radius:12px;background-color:#e9d6ae;border:3px solid #c9a46a`);
-    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3, 4].forEach((k) => { const u = avU("hf", k, own.story.av[k === 4 ? 0 : k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
+    if (who.startsWith("hero")) { const ps = PORTRAIT[who]().replace(/background:url\([^)]*\)/, ""); [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, own.story.av[k === 4 ? 0 : k]); if (u) el(.05, y - .1, .2, .12, `background:url(${u})${ps};z-index:401;border-radius:12px;border:3px solid transparent;pointer-events:none`); }); } }
   el(who ? .27 : .06, y - .035, .6, .04, `font:800 ${fs(.95)} sans-serif;color:#ffd99a;text-shadow:0 2px 4px #000;z-index:402`, speaker);
   const tb = el(.07, y + .025, .86, .14, `font:500 ${fs(1)} sans-serif;line-height:1.55;color:#f6ead2;z-index:402;white-space:pre-wrap`, "");
   types.push({ b: tb, full: text, t: 0 });
@@ -465,7 +470,7 @@ const AV = [
 const avF = (k, i) => (AV[k].list[i] || AV[k].list[0])[2];
 // 重新調色好的那一塊（只有那個部位的像素，照原本明暗換色，不是疊色）；0 是原本
 const AVS = { hero4: "h4", heroActs: "ha", heroGather: "hg", faces: "hf" };
-const avU = (sh, k, i) => { const r = ART.avR && ART.avR[AVS[sh] || sh]; return r && r[k] ? r[k][i] || "" : ""; };
+const avU = (sh, k, i) => { if(k===5){const a=liveLook();return a.hairdo?BUNS[(AVS[sh]||sh)+a.hairdo][a.av[0]]:'';} const r = ART.avR && ART.avR[AVS[sh] || sh]; return r && r[k] ? r[k][i] || "" : ""; };
 // 每種組合在這台裝置上合成一次，之後直接用那張圖；合成好之前先用部位圖頂著
 const avBake = {};
 async function bakeAv(key, paths) {
@@ -483,12 +488,12 @@ async function bakeAv(key, paths) {
 // 把主角的盒子（底圖是 ART[sheet]）換成合成好的整張圖；還沒好時照同樣位置疊上改色部位；跟著 clear() 一起收掉
 function dress(b, sheet) {
   if (!own || b.style === undefined) return;
-  const s = own.story, st = b.style || "";
-  if (!b._ov) b._ov = [0, 1, 2, 3, 4].map(() => el(0, 0, 0, 0, "display:none"));
+  const s = liveLook(), st = b.style || "";
+  if (!b._ov) b._ov = [0, 1, 2, 3, 4, 5].map(() => el(0, 0, 0, 0, "display:none"));
   const night = /hue-rotate\(200deg\)/.test(st) ? " brightness(.7) hue-rotate(200deg) saturate(.8)" : "";
   const zm = /z-index:(\d+)/.exec(st), z = zm ? +zm[1] : 10;
   // 燒成一整張：底圖＋選好的改色部位在這台裝置上合成一張新圖，直接當主角的圖用（創作者：做出不一樣顏色的圖，不要疊上去）
-  const lays = [0, 1, 2, 3, 4].map((k) => avU(sheet, k, s.av[k === 4 ? 0 : k])).filter(Boolean);
+  const lays = [0, 1, 2, 3, 4, 5].map((k) => avU(sheet, k, s.av[k === 4 ? 0 : k])).filter(Boolean);
   if (lays.length && ART[sheet]) {
     const key = sheet + ":" + lays.join("|"), got = avBake[key];
     if (got === undefined) bakeAv(key, [ART[sheet], ...lays]);
@@ -498,7 +503,7 @@ function dress(b, sheet) {
       return;
     }
   }
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < 6; k++) {
     const o = b._ov[k]; if (!o || o.style === undefined) continue;
     const u = avU(sheet, k, s.av[k === 4 ? 0 : k]); // 第 5 層是眼睛，跟著髮色（創作者：髮色跟眼睛會同步）
     if (!u || /display:none|visibility:hidden/.test(st)) { if (o._off !== 1) { o.style = "display:none"; o._off = 1; } continue; }
@@ -511,12 +516,110 @@ let avDir = 0, avPv = null;
 // 照鏡子（創作者：不要倒影，直接看鏡子，在鏡子裡環狀轉）：畫面拉近對著全身鏡，鏡裡就是自己；左右滑或 ◀ ▶ 轉一圈
 const SPIN = [0, 2, 1, 3]; // 轉一圈的順序：正面 → 左 → 背面 → 右（hero4 列：0 正面 1 背面 2 左 3 右）
 let avDrag = 0;
+// 標題與鏡前都不寫進度：按下出發（舊檔還需最後確認）才存新角色。
+let cover='title', coverOwner=null, draft=null, pen=null, nameHelp=null, editTab=0, reminder=false, lastHero='';
+const namePool=['夏禾','南星','初晴','小滿','林鹿','阿岑','朝雨','暮川','拾光','春野','冬青','小嶼','晚梨','日和','星河','青葵','朝霧','安夏','清澄','禾風'];
+const hasTrip=s=>!!(s.begun||s.roleName||s.step||s.day>1||s.dog||s.pick||s.minute!==480||s.gold!==40||s.company||s.wall||s.kills||s.furnOn||s.wet||s.region||s.lootGot||s.visited||s.decoOwn||s.freeS||s.played||s.freeE||s.chap||[0,1,2,3].some(i=>s.av[i]||s.cards[i]||s.plots[i]||s.campN[i]));
+const role=()=>own.story.roleName || (me.name||'').replace(/[^\p{L}\p{N}]/gu,'').slice(0,8) || namePool[0];
+const addressed=t=>t&&t.includes('「')?t.replace('「',()=>`「${role()}，`):t;
+const liveLook=()=>draft||own.story;
+function openMirror(fresh){
+  const s=own.story;
+  draft={fresh,name:fresh?'':role(),av:fresh?[0,0,0,0]:[0,1,2,3].map(i=>s.av[i]),gender:fresh?0:s.gender,hairdo:fresh?0:s.hairdo};
+  avDir=0;avDrag=0;editTab=0;pen=null;
+  cover='mirror';sheet('mirror');sfx('soft-paper-page-turn',.52);
+}
+function leaveMirror(){const fresh=draft.fresh; draft=null;pen=null;cover=fresh?'title':'';sheet('');}
+function rememberPen(){if(pen&&draft&&pen.text!==undefined)draft.name=pen.text;}
+function titleAction(x,y,w,h,txt,action,bright=true,z=520,k=1){
+ const b=button(x,y,w,h,txt,action,'main',z,k);
+ b.style=pos(x,y,w,h)+ink+`font-size:${fs(k)};z-index:${z};color:${bright?'#482311':'#fff3d0'};background:${bright?'linear-gradient(#fff1c4,#fac574 87%,#eba85f)':'linear-gradient(#482e2d,#2b1f28)'};border:2px solid ${bright?'#fff4c0':'#e2b574'};border-radius:${px(W*.038)};box-shadow:0 0 0 2px #683a25,0 5px 0 #321c1f,inset 0 0 0 2px ${bright?'#c68043':'#744a37'};&:active{transform:translateY(3px);filter:brightness(.93)}`;
+ return b;
+}
+function coverPage(s){
+ noStick=true;
+ const prev=hasTrip(s);
+ bg(ART.duskTitle,'image-rendering:auto;');
+ el(0,.71,1,.29,'z-index:2;background:linear-gradient(transparent,#100e24cc);pointer-events:none');
+ el(.03,.091,.94,.114,ink+`z-index:4;font-family:"Songti TC","Noto Serif TC",serif;font-weight:900;letter-spacing:${fs(.23)};font-size:${fs(3.92)};color:#fff1c8;text-shadow:0 3px #b46736,0 6px #40213a,0 8px 12px #1c0c28`,'暮光小鎮');
+ el(.12,.202,.76,.046,ink+`z-index:4;letter-spacing:${fs(.16)};font-size:${fs(.8)};color:#ffe1a2;text-shadow:0 2px 4px #291425`,'✦　暮色裡，有盞燈等你　✦');
+ el(.52,.54,.26,.19,'z-index:3;pointer-events:none;background:radial-gradient(ellipse,#ffc1455c,transparent 68%);animation:cglow 1.1s ease-in-out infinite alternate;@keyframes cglow{to{opacity:.28;transform:scale(.9)}}');
+ for(let i=0;i<14;i++)el(.045+(i*.21)%.9,.41+(i*.123)%.33,.008,.0045,`z-index:5;pointer-events:none;border-radius:8px;background:#fff5ac;box-shadow:0 0 6px 2px #ffac1f;animation:duskflies ${3.1+i*.23}s ${-i*.89}s ease-in-out infinite;@keyframes duskflies{0%{opacity:0}40%{opacity:.96;transform:translate(9px,-17px)}100%{opacity:0;transform:translate(-8px,-52px)}}`);
+ if(prev){
+  el(.425,.716,.481,.052,brass+`font-size:${fs(.75)};z-index:9;`,`${role()}  ·  第 ${s.day} 日`);
+  titleAction(.191,.806,.618,.075,'繼續遊戲',()=>{
+    s.begun=true;cover='';returnFire();built=s.step;homeOwner=own;
+    if(s.step<=I('reunion'))resumeScene();
+    sfx('soft-paper-page-turn',.45);
+  },true,520,1.19);
+  titleAction(.295,.903,.41,.053,'新遊戲',()=>openMirror(true),false,520,.9);
+ }else titleAction(.188,.828,.624,.081,'開始遊戲',()=>openMirror(true),true,520,1.25);
+}
+function modal(title,body,no,yes,cancel,accept){
+ btns=[];upd=null;
+ el(0,0,1,1,'z-index:700;background:#180f23ad',undefined,true);
+ el(.064,.292,.798,.375,'z-index:702;border-radius:18px;background:linear-gradient(#fff3d2,#eed2a1);border:3px solid #784229;box-shadow:0 5px 24px #241518,inset 0 0 0 3px #cb8d55');
+ el(.101,.317,.724,.061,ink+`font-size:${fs(1.14)};color:#653221;z-index:703;`,title);
+ el(.12,.389,.68,.158,`z-index:703;display:flex;align-items:center;justify-content:center;font:600 ${fs(.81)} sans-serif;color:#58331f;line-height:1.5;text-align:center;white-space:pre-line`,body);
+ titleAction(.114,.563,.303,.067,no,cancel,false,705,.86);titleAction(.456,.563,.352,.067,yes,accept,true,705,.86);
+}
+function saveMirror(){
+ rememberPen();const d=draft;d.name=d.name.trim();
+ if(!/^[\p{L}\p{N}]{1,8}$/u.test(d.name)){
+   sfx('soft-error-buzz',.5);nameHelp.text='請取 1～8 字角色名，限文字或數字';nameHelp.style+=';color:#ffb6a4';return;
+ }
+ if(d.fresh&&hasTrip(own.story)){cover='overwrite';dirty=true;return;}
+ commitMirror();
+}
+function commitMirror(){
+ const s=own.story,d=draft;
+ if(d.fresh){
+  // 單一旅人檔。付費領取、成就及登入提醒不能因重開再發一次。
+  for(const key of Object.keys(storyFields)){
+   if(['move','paid','sentWon','sentLost','saveHintSeen'].includes(key))continue;
+   const kind=storyFields[key],init=storyStart[key],list=/\[(\d+)\]/.exec(kind);
+   if(list){for(let j=0;j<Number(list[1]);j++)s[key][j]=init?init[j]:0;}
+   else if(key!=='roleName')s[key]=init!==undefined?init:kind==='bool'?false:0;
+  }
+  heroU=.5;heroV=.55;face=1;walkT=0;farmSel=selCard=reveal=pickPlace=lastFor=farmerSeen=moveAskedDay=dDay=-1;
+  mateSt=[null,null,null];campSt=[null,null,null];actAnim=cook=mini=mig=drv=mapTrip=ramB=gath=talesSel=null;
+  chapterOpen=lessonOn=rearTalk=migPick=dbg=winHide=false;fightKey='';upstairs='dayhub';
+ }
+ s.roleName=d.name;s.gender=d.gender;s.hairdo=d.hairdo;for(let i=0;i<4;i++)s.av[i]=d.av[i];s.begun=true;
+ draft=null;pen=null;cover='';lastLine='';lastHero=d.name;
+ sfx('magical-card-reveal-sparkle-chime',.55);
+ if(d.fresh){homeOwner=own;built=I('alley');resumeScene();}
+ else {sheet('');toast(`${d.name}，新造型和名字已記在手帳裡。`);}
+}
+function mirrorControls(d){
+ const on=(x,y,w,h,label,active,fn,k=.8)=>button(x,y,w,h,label,()=>{fn();sfx('soft-pop-bubble-ui',.36);dirty=true;},active?'hot':'main',337,k);
+ button(.022,.021,.17,.046,d.fresh?'‹ 標題':'‹ 取消',leaveMirror,'ghost',339,.74);
+ el(.036,.603,.837,.365,'z-index:328;background:linear-gradient(#563927,#311e1c);border:2px solid #d8a868;border-radius:18px;box-shadow:inset 0 0 0 3px #744429,0 5px 12px #28152599');
+ nameHelp=el(.075,.614,.74,.035,`z-index:332;font:700 ${fs(.75)} sans-serif;color:#ffe7bc;display:flex;align-items:center`,'角色名  ·  必填，1～8 字');
+ pen=spawn({text:d.name,textInput:{},style:pos(.07,.655,.491,.058)+`z-index:339;display:flex;align-items:center;padding:0 10px;background:#fff3d7;color:#4e2819;font:700 ${fs(.97)} sans-serif;border:2px solid #dbb36e;border-radius:10px;white-space:nowrap;overflow:hidden`});els.push(pen);
+ button(.582,.655,.256,.056,'隨機名字',()=>{let i=Math.floor(Math.random()*namePool.length);if(namePool[i]===d.name)i=(i+1)%namePool.length;pen.text=d.name=namePool[i];nameHelp.text='角色名  ·  必填，1～8 字';sfx('soft-pop-bubble-ui',.55);},'main',339,.8);
+ ['造型','髮色','膚色','外套','圍巾'].forEach((n,i)=>on(.066+i*.157,.732,.145,.047,n,i===editTab,()=>editTab=i,.76));
+ if(!editTab){
+  ['女','男'].forEach((n,i)=>on(.069+i*.103,.802,.095,.052,n,i===d.gender,()=>d.gender=i,.76));
+  ['短髮','雙丸子','高髮髻'].forEach((n,i)=>on(.305+i*.181,.802,.17,.052,n,i===d.hairdo,()=>d.hairdo=i,.717));
+ }else{
+  const k=editTab-1;AV[k].list.forEach(([n,col],i)=>{
+   const b=el(.075+i*.096,.805,.08,.08*W/H,ink+`z-index:338;background:${col};border:3px solid ${i===d.av[k]?'#fff5ac':'#97684c'};border-radius:50%;font-size:${fs(.95)};color:white;text-shadow:0 1px 3px #371912`,i===d.av[k]?'✓':'',true);
+   btns.push([b,()=>{d.av[k]=i;sfx('soft-pop-bubble-ui',.4);dirty=true;}]);
+  });
+ }
+ button(.069,.88,.308,.058,'預設外觀',()=>{d.av=[0,0,0,0];d.gender=0;d.hairdo=0;avDir=editTab=0;dirty=true;sfx('soft-paper-page-turn',.4);},'ghost',338,.81);
+ titleAction(.407,.88,.431,.058,d.fresh?(hasTrip(own.story)?'下一步 ›':'進入序章 ›'):'儲存變更',saveMirror,true,338,.96);
+}
+
 function mirrorPanel() {
+  noStick=true;
+  if(!draft){openMirror(false);return;}
   const s = own.story, cw = canvas.width, ch = canvas.height;
   // 正面一面全身鏡，沒有房間透視（創作者：我就是一個鏡子要打扮自己，像廚房那樣）
-  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% ${px(-ch * .23)}/auto ${px(ch)} no-repeat,#3e2716;z-index:300` }); // 背景往上推：牆地交界在鏡子腰下，鏡腳踩在地毯上（創作者：鏡子飄起來很奇怪）
+  const full = spawn({ style: `position:absolute;left:0;top:0;width:${px(cw)};height:${px(ch)};background:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,200,120,.18),rgba(20,10,4,.35) 100%),url(${ART.dressBg}) 50% ${px(-ch * .33)}/auto ${px(ch)} no-repeat,#3e2716;z-index:300` }); // 背景往上推：牆地交界在鏡子腰下，鏡腳踩在地毯上（創作者：鏡子飄起來很奇怪）
   els.push(full);
-  const mH = .67, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .03;
+  const mH = .565, mW = mH * H / 1.5 / W, mx = .45 - mW / 2, my = .03;
   el(mx + mW * .08, my + mH * .955, mW * .84, mH * .06, "background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(20,10,4,.55),transparent 72%);z-index:301;pointer-events:none"); // 鏡腳落在地上的影子
   el(mx, my, mW, mH, `background:url(${ART.mirrorFlat}) center/100% 100% no-repeat;z-index:302;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))`);
   const gx0 = mx + mW * 272 / 1024, gx1 = mx + mW * 750 / 1024, gy0 = my + mH * 150 / 1536, gy1 = my + mH * 1345 / 1536; // 落地鏡的玻璃範圍
@@ -532,20 +635,7 @@ function mirrorPanel() {
   el(gx0, gy0, gx1 - gx0, gy1 - gy0, "background:linear-gradient(125deg,rgba(255,255,255,.16),transparent 26%,transparent 72%,rgba(255,255,255,.09) 84%,transparent 94%);z-index:306;pointer-events:none;border-radius:6%/4%");
   button(.015, .36, .12, .06, "◀", () => { avDir = (avDir + 3) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
   button(.755, .36, .12, .06, "▶", () => { avDir = (avDir + 1) % 4; sfx("soft-pop-bubble-ui", .4); dirty = true; }, "ghost", 309, 1.1);
-  // 顏色盤：收在下方，不蓋住人
-  const py = .71;
-  el(.03, py, .82, .28, "background:linear-gradient(rgba(74,52,36,.95),rgba(46,32,24,.97));border:3px solid #c9a46a;border-radius:16px;z-index:310;box-shadow:0 -4px 14px rgba(0,0,0,.45)");
-  AV.forEach((g, k) => {
-    const y = py + .014 + k * .048, n = g.list.length, sw = Math.min(.068, .6 / n - .006);
-    el(.06, y, .14, sw * W / H, `display:flex;align-items:center;font:800 ${fs(.78)} sans-serif;color:#f6ead2;z-index:311`, k === 0 ? "髮色👁" : g.n);
-    g.list.forEach(([name, col], i) => {
-      const on = s.av[k] === i;
-      const b = el(.2 + i * (sw + .006), y, sw, sw * W / H, `background:${col};border:${on ? "4px solid #ffd27a" : "2px solid #6b4423"};border-radius:50%;z-index:312;box-shadow:${on ? "0 0 10px #ffd27a" : "0 2px 0 #1a120c"};${i === 0 ? "background-image:linear-gradient(135deg,transparent 45%,rgba(255,255,255,.7) 45% 55%,transparent 55%);" : ""}&:active{transform:scale(.9)}`, undefined, true);
-      btns.push([b, () => { s.av[k] = i; sfx("soft-pop-bubble-ui", .5); haptic("soft"); dirty = true; }]);
-    });
-  });
-  button(.06, py + .21, .37, .05, "↺ 回到原本", () => { for (let k = 0; k < 4; k++) s.av[k] = 0; sfx("soft-paper-page-turn", .4); dirty = true; }, "main", 313, .8);
-  button(.45, py + .21, .37, .05, "好了 ✓", () => { sub = ""; sfx("magical-card-reveal-sparkle-chime", .5); dirty = true; }, "hot", 313, .85);
+  mirrorControls(draft);
 }
 function F(u, v) { return [FL[0] + FA[0] * u + FB[0] * v, FL[1] + FA[1] * u + FB[1] * v]; }
 function Finv(x, y) { const dx = x - FL[0], dy = y - FL[1], det = FA[0] * FB[1] - FB[0] * FA[1]; return [(dx * FB[1] - FB[0] * dy) / det, (FA[0] * dy - dx * FA[1]) / det]; }
@@ -957,7 +1047,7 @@ const DOCK = [
   ["home", 3, "房車", () => {
     const s = own.story, n = STEPS[s.step];
     return [["🪴", "房車佈置", "搬家具、擺飾", () => { outside = false; sub = "decor"; decorSel = -1; }],
-      ["🪞", "鏡子・捏角色", "髮色、膚色、外套、圍巾", () => { sub = "mirror"; }],
+      ["🪞", "鏡子・捏角色", "髮色、膚色、外套、圍巾", () => { openMirror(false); }],
       ["🎒", "背包", "看帶了什麼", () => { sub = "bag"; }],
       ["💉", `急救針（${s.items[9]}）`, "打針小遊戲", () => startMini("jab")],
       ["↺", "還原擺法", "家具搬回原位", () => { own.story.furnOn = false; toast("家具搬回原本的位置了。"); }]];
@@ -998,8 +1088,8 @@ function statusPanel() {
   const s = own.story; overlay("角色狀態");
   const rows = [["日期", `第 ${s.day} 日 ${hhmm(s.minute)}`], ["體力", `⚡ ${s.energy} / 100`], ["金幣", `🪙 ${s.gold}`], ["燃油", `⛽ ${s.fuel} 格`], ["招募券", `🎟 ${s.tickets}`], ["隊員", `${CARDS.filter((c, i) => s.cards[i] > 0).length} 人`], ["防線", `Lv${s.wall}・${NIGHT.base + 3 * s.wall}`], ["撞飛感染者", `${s.kills} 隻`], ["車尾", s.machine===2?"燃油可以領了":s.machine===1?"一隻在追肉":s.caught?"已活捉":"空著"]];
   el(.12, .21, .18, .1, `background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;border:3px solid #c9a46a;border-radius:12px;background-color:#e9d6ae;z-index:320`);
-  [0, 1, 2, 3, 4].forEach((k) => { const u = avU("hf", k, s.av[k === 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
-  el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, me && me.name ? me.name : "旅人");
+  [0, 1, 2, 3, 4, 5].forEach((k) => { const u = avU("hf", k, s.av[k === 4 ? 0 : k]); if (u) el(.12, .21, .18, .1, `background:url(${u}) 0% 0%/600% 300% no-repeat;border:3px solid transparent;border-radius:12px;z-index:320;pointer-events:none`); }); // 頭像也照捏好的顏色
+  el(.34, .23, .5, .04, `font:900 ${fs(1.05)} sans-serif;color:#3b2516;z-index:320`, `${role()} · ${s.gender?'男':'女'}`);
   el(.34, .27, .5, .03, `font:700 ${fs(.72)} sans-serif;color:#7a6a55;z-index:320`, s.dog === 2 ? "身邊飄著一隻鬼狗" : s.dog ? "小狗店長跟著你" : "");
   rows.forEach(([a, b], i) => { const y = .34 + i * .055; el(.1, y, .8, .048, `display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:#fff8e6;border:2px solid #c9a46a;border-radius:10px;font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, `${a}　　${b}`); });
 }
@@ -1128,7 +1218,7 @@ function sleepAsk(){
   paper(.052,0,.836,1-2*off,'background:linear-gradient(110deg,#fff4d7,#f6dfb2 84%,#ebcd99);border:3px solid #633920;box-shadow:inset 0 0 0 3px #ebbd77,0 8px 0 #4d2a1a,0 16px 24px #140c13a3;border-radius:16px;');
   paper(.094,-.014,.103,.132,'background:#ab4835;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);');
   note(.094,.012,.103,.06,'☾',1.65,'#ffdf8c');
-  note(.214,.019,.58,.036,`第 ${s.day} 日　·　${REGIONS[s.region].name}`,.74,'#97572f');
+  note(.214,.019,.58,.036,`${role()}　·　第 ${s.day} 日`,.74,'#97572f');
   note(.214,.054,.58,.06,'今天變強清單',1.23,'#4e3025','font-family:serif;letter-spacing:1px');
   paper(.137,.13,.655,.004,'border-top:2px dashed #cc965c');
   rows.forEach(([title,body,it],j)=>{
@@ -1682,7 +1772,7 @@ function doSocial(c, k) {
   if (n > 0) { if (s.social[c] >= SOCIAL_CAP) { n = 0; line += "\n（今天聊很多了，好感不再加）"; } else s.social[c] += 1; }
   if (n) bondGain(c, n);
   s.minute = Math.min(1430, s.minute + 10);
-  st.react = 4.2; st.line = line; st.ok = ok; st.burst = now;
+  st.react = 4.2; st.line = addressed(line); st.ok = ok; st.burst = now;
   sfx(SOC_SFX[snd] || "soft-pop-bubble-ui", .7); haptic(ok ? "heavy" : "soft");
   if (n > 0) toast(`${o.ic} ${CARDS[c].name} 好感 +${n}`); else if (n < 0) toast(`😅 冷場了… 好感 ${n}`);
   dirty = true;
@@ -1728,7 +1818,7 @@ function bondPanel(c) {
   const gs = GIFTS.map((g, i) => i).filter((i) => s.gifts[i] > 0);
   gs.forEach((gi, k) => { const g = GIFTS[gi];
     button(.09 + k * .275, .815, .26, .05, `${g.ic}${g.name}×${s.gifts[gi]}`, () => { s.gifts[gi] -= 1; gain(g.bond); lastLine = story || `「${g.name}……給我的？」他愣了一下，笑了。`; sfx("magical-card-reveal-sparkle-chime", .6); haptic("soft"); dirty = true; }, "hot", 330, .62); });
-  if (lastLine && lastFor === c) say.text = lastLine; else { lastLine = ""; lastFor = c; }
+  if (lastLine && lastFor === c) {say.text=addressed(lastLine);if(say.text.length>36)say.style+=`;font-size:${fs(.68)};line-height:1.34`;}  else { lastLine = ""; lastFor = c; }
 }
 let lastLine = "", lastFor = -1;
 // 營火夜話：好感劇情冊。每個救回來的隊友三段心事（♥3／♥6／♥8 解鎖），在「劇情」欄翻看（章名是我取的）
@@ -1759,7 +1849,7 @@ function talesPanel() {
   if (talesSel) {
     const [c, j] = talesSel, id = PICK[c + 1];
     el(.11, y0 + .015, .78, .035, `font:900 ${fs(.85)} sans-serif;color:#ffd99a;z-index:321`, `🔥 ${CARDS[c].name}・第 ${j + 1} 夜「${TALE_NAME[id][j]}」`);
-    el(.11, y0 + .06, .78, .895 - y0 - .07, `font:500 ${fs(.85)} sans-serif;color:#f6ead2;line-height:1.6;z-index:321;white-space:pre-wrap;animation:tin .5s ease-out both;@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`, `營火劈啪響了一聲。${CARDS[c].name}看著火，慢慢開口：\n\n${BOND_STORY[id][j].replace(/^\d+ 顆心・/, "")}`);
+    el(.11, y0 + .06, .78, .895 - y0 - .07, `font:500 ${fs(.85)} sans-serif;color:#f6ead2;line-height:1.6;z-index:321;white-space:pre-wrap;animation:tin .5s ease-out both;@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}`, `營火劈啪響了一聲。${CARDS[c].name}看著火，慢慢開口：\n\n${addressed(BOND_STORY[id][j].replace(/^\d+ 顆心・/, ""))}`);
   } else el(.11, y0 + .02, .78, .1, `font:600 ${fs(.78)} sans-serif;color:#d8c49a;line-height:1.5;z-index:321;white-space:pre-wrap`, "點一段已解鎖的心事來讀。\n還鎖著的，多陪他們聊聊、送喜歡的東西。");
 }
 // 隊友各住自己的房車（停在營地旁），好感夠了才能邀來同住
@@ -1822,7 +1912,7 @@ function diary() {
   el(.165, .135, .004, .745, "z-index:311;pointer-events:none;background:rgba(200,80,80,.45)");
   const [c, col, t, d, stampTx] = cards[dPage];
   el(.19, .155, .6, .04, `z-index:312;pointer-events:none;font:900 ${fs(1.05)} ${SER};color:#4a2f1c`, `旅行手帳・第 ${s.day} 日`);
-  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, dPage === 0 ? "我的日記" : cards[dPage][5] ? "今日情報" : "夾在頁間");
+  el(.19, .198, .6, .03, `z-index:312;pointer-events:none;font:600 ${fs(.66)} ${SER};color:#9a7e5c`, role()+'  ／  '+(dPage === 0 ? '日記' : cards[dPage][5] ? '今日情報' : '夾在頁間'));
   // 印章
   if (dPage && !cards[dPage][5]) el(.52, .245, .25, .07, `z-index:313;pointer-events:none;display:flex;align-items:center;justify-content:center;font:900 ${fs(1.05)} ${SER};color:${col};border:3px double ${col};border-radius:8px;transform:rotate(-9deg);opacity:.82;letter-spacing:2px;mix-blend-mode:multiply;${dDir ? "animation:stp .35s .35s ease-out both;@keyframes stp{from{transform:rotate(-9deg) scale(1.8);opacity:0}to{transform:rotate(-9deg) scale(1);opacity:.82}}" : ""}`, stampTx || `可信 ${c}`);
   if (cards[dPage][5]) intelPage(s, SER);
@@ -1983,7 +2073,7 @@ const LINES = {
   girl_other: "她點點頭，一個人走進巷子。你記住了她的樣子。",
   girl_helped: "她把餅乾分你一半，小聲說：「謝謝。」她似乎知道一條近路。",
   girl_chef: "你繞了遠路，路邊找到一袋零錢（已收下 30 金幣）。她還在找姐姐。",
-  rescued_police: "「欸，是你啊鄰居。這下欠你一頓飯了。」他又低聲補了一句：「……這次你來得比較快。」",
+  rescued_police: "「是你啊！這下欠你一頓飯了。」他又低聲補了一句：「……這次你來得比較快。」",
   rescued_chef: "「……我妹妹呢？」她醒來後，第一眼仍在找人。",
   rescued_engineer: "「我弟呢？」他勉強撐起身體，指向角落那些孩子塗鴉般的圖紙。",
   reunion_false: "廚師仍四處找妹妹。妹妹的故事還沒有結束，之後仍有重逢與修補信任的機會。",
@@ -2128,7 +2218,7 @@ const SCENE = {
       shade.style = pos(0, 0, 1, 1) + `z-index:9;pointer-events:none;background:radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(10,5,30,.7));${lunge ? "box-shadow:inset 0 0 160px rgba(200,20,20,.8)" : ""}`;
       if (!groaned && t > .6) { groaned = true; sfx("zombie-low-raspy-groan", .8); sfx("small-dog-whimpering-scared", .6); }
       if (t > 5.2 && t < 5.25) { haptic("heavy"); sfx("zombie-snarl-lunge", .8); }
-      if (!asked && t > 6) { asked = true; dialog("序章", "dog", LINES.alley, [["救下小狗", () => { own.story.dog = 1; go("bitten"); }], ["避開，先顧自己", () => { own.story.dog = 2; go("bitten"); }]]); }
+      if (!asked && t > 6) { asked = true; dialog("序章 · "+role(), "dog", LINES.alley, [["救下小狗", () => { own.story.dog = 1; go("bitten"); }], ["避開，先顧自己", () => { own.story.dog = 2; go("bitten"); }]]); }
     };
   },
   bitten() {
@@ -2160,7 +2250,7 @@ const SCENE = {
     const glow = el(.25, .38, .24, .2, "z-index:2;pointer-events:none");
     el(.5, .3, .34, .2, `${PORTRAIT[s.dog === 2 ? "ghostdog" : "dog"]()};z-index:3`);
     upd = () => { glow.style = pos(.25, .38, .24, .2) + `z-index:2;pointer-events:none;background:radial-gradient(circle, rgba(90,190,255,${.35 + .25 * Math.sin(now * 3)}), transparent 65%)`; };
-    const take = () => { s.serum = 1; sfx("glass-vial-clink-pickup", .8); toast("取得血清 ×1"); go("dossier"); };
+    const take = () => { s.serum = 1; sfx("glass-vial-clink-pickup", .8); toast(`${role()} 取得血清 ×1`); go("dossier"); };
     dialog("狗店長", s.dog === 2 ? "ghostdog" : "dog", LINES.shop + `\n（血清 60 金幣，你有 ${s.gold}）`, s.gold >= 60 ? [["買下（60 金幣）", () => { s.gold -= 60; take(); }]] : [["金幣不足 · 教學援助", take]]);
   },
   dossier() {
@@ -2197,7 +2287,7 @@ const SCENE = {
     const needle = el(.1, .69, .02, .08, "z-index:12");
     let p = 0, dir = 1, left = win;
     button(.25, .8, .5, .09, "💉 注射", () => {
-      if (p >= .38 && p <= .62) { s.cards[tgt - 1] = Math.max(1, s.cards[tgt - 1]); if (s.lanes[1] === 0) s.lanes[1] = tgt; else if (s.lanes[0] === 0) s.lanes[0] = tgt; else if (s.lanes[2] === 0) s.lanes[2] = tgt; s.serum = 0; sfx("syringe-injection-hiss-click", .9); haptic("heavy"); go("rescued"); }
+      if (p >= .38 && p <= .62) { if(!crewAt(s).length&&!s.saveHintSeen){reminder=!!me.guest;s.saveHintSeen=true;} s.cards[tgt - 1] = Math.max(1, s.cards[tgt - 1]); if (s.lanes[1] === 0) s.lanes[1] = tgt; else if (s.lanes[0] === 0) s.lanes[0] = tgt; else if (s.lanes[2] === 0) s.lanes[2] = tgt; s.serum = 0; sfx("syringe-injection-hiss-click", .9); haptic("heavy"); go("rescued"); }
       else { sfx("soft-error-buzz", .5); toast("再靠近亮色區域一些；教學不會消耗額外血清。"); }
     }, "hot", 420, 1.4);
     upd = (dt) => {
@@ -2298,7 +2388,7 @@ const SCENE = {
     el(.12, .21, .76, .25, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `我們一起走到了第五夜。\n隊員：${owned}\n防線 Lv${s.wall}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n手帳最後一頁被撕掉了，只剩半行：\n「這次，記得……」\n\n營火還在燒。大家都沒說話，但好像都在想同一件事。`);
     if (!(s.chap & 1)) { s.chap |= 1; }
     button(.15, .62, .7, .065, "闔上手帳 ▸", () => closeEvening(s), "hot", 420, 1);
-    button(.25, .47, .5, .055, "從序章重新開始", () => { s.step = I("day2"); dirty = true; }, "ghost", 420, .85);
+    button(.25, .47, .5, .055, "從序章重新開始", () => {cover="title";dirty=true;}, "ghost", 420, .85);
   },
   report() {
     const s = own.story; bg(ART.night, "filter:brightness(.7)");
@@ -2334,12 +2424,7 @@ const SCENE = {
     const owned = CARDS.filter((c, i) => s.cards[i] > 0).map((c) => c.name).join("、");
     el(.12, .37, .76, .18, `font:500 ${fs(.85)} sans-serif;color:#5b4330;line-height:1.6;z-index:11;white-space:pre-wrap`, `小狗：${s.dog === 1 ? "活狗店長" : "鬼狗店長"}\n小女孩：${s.helped ? "幫了她" : "沒停下"}\n隊員：${owned}\n體力 ${s.energy}・金幣 ${s.gold}・招募券 ${s.tickets}\n\n第二章・共同生活（第 2～5 日）`);
     button(.2, .56, .6, .06, "開始第 2 日 ▸", () => go("morning"), "hot", 420, 1);
-    button(.25, .66, .5, .05, "從序章重新開始", () => {
-      Object.assign(s, { step: 0, logDay: 0, dog: 0, pick: 0, helped: 0, serum: 0, day: 1, minute: 480, gold: 40, energy: 80, tickets: 1, site: 0, drew: 0, target: 0, read: false, scav: false, wall: 0, lesson: 0, caught: 0, machine: 0, mstart: 0, mday: 0, rammed: 0, kills: 0, invited: 0 });
-      for (let j = 0; j < 9; j++) s.shards[j] = 0;
-      for (let j = 0; j < 3; j++) s.bond[j] = 15; s.talked = 0; for (let q = 0; q < 3; q++) s.social[q] = 0; s.gifted = 0; s.visited = 0; s.here = 0; s.fuel = 6;
-      const st = [0, 0, 0, 2, 0, 0, 1, 2, 2, 1, 1, 0, 1]; for (let j = 0; j < 13; j++) { s.items[j] = st[j]; s.got[j] = 0; } for (let j = 0; j < 9; j++) s.cards[j] = 0; for (let j = 0; j < 3; j++) s.lanes[j] = 0;
-      t0 = now; dirty = true;
+    button(.25, .66, .5, .05, "從序章重新開始", () => {cover="title";dirty=true;
     }, "ghost", 420, .8);
     upd = () => { fade.style = pos(0, 0, 1, 1) + `z-index:2;pointer-events:none;background:rgba(0,0,0,${Math.max(0, 1 - (now - t0) / 2)})`; };
   },
@@ -2477,7 +2562,7 @@ function mapScene() {
       button(.5, .9, .33, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
     } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
-    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `你在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
+    el(.07, .78, .76, .1, `font:700 ${fs(.88)} sans-serif;color:#5b4330;line-height:1.5;z-index:201`, `${role()}在：${PLACES[from].name}\n點地點出發，或按「自由駕駛」\n自己開車到處撞感染者。`);
     button(.07, .9, .4, .065, "🚐 自由駕駛", () => {  if (!s.fuel && !s.items[12]) { toast("沒油了：去公路廢車找燃油罐"); return; } drv = null; sfx("old-van-engine-start-drive", .7); go("drive"); }, "hot", 210, .85);
     if (from !== 0) button(.5, .9, .33, .065, "◂ 回營地", () => { pickPlace = 0; dirty = true; }, "main", 210, .85);
     else button(.5, .9, .33, .065, "◂ 回房車", () => { sfx("car-door-close-thunk", .5); go("dayhub"); }, "main", 210, .85);
@@ -3340,7 +3425,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "growth-2"; let seenLayout = 0;
+const LAYOUT = "twilight-1"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3528,6 +3613,9 @@ function modeBar(s){
   });
 }
 function headHome(s){
+  hitBox(.042,.09,.428,.052,'',()=>openMirror(false),brass,235);
+  const badge=el(.058,.092,.086,.048,`background:url(${ART.faces}) 0% 0%/600% 300% no-repeat;pointer-events:none;z-index:236`);dress(badge,'faces');
+  el(.154,.09,.30,.052,ink+`pointer-events:none;z-index:237;color:#ffedc5;font-size:${fs(role().length>6?.74:.86)}`,role());
   hitBox(.042,.029,.428,.054,`第 ${s.day} 日　${hhmm(s.minute)}　⚡${s.energy}`,()=>sheet('status'),brass+`font-size:${fs(.74)};`);
   hitBox(.58,.029,.298,.054,lens==='fire'?'－  營地全圖':'＋  回到身邊',()=>focusHome(lens==='fire'?'map':'fire'),brass+`font-size:${fs(.79)};`);
   if(lens==='map'){
@@ -3582,7 +3670,7 @@ function options(s){
     item(isRipe(s)?'種植 · 可收成':'種植',()=>act('plants',true),isRipe(s));item('料理 · 菜譜',()=>act('kitchen',true));
     item('家具佈置',()=>{focusHome('van',false);sub='decor';decorSel=-1;});item('整理物資櫃',()=>startMini('cab'));
     item('翻櫃子',()=>{if(s.played&4)return toast('今天已經翻過了。');if(s.visited&(1<<6))return startMini('flip');goTravel(6);});
-    item('背包 · 急救針',()=>sheet('bag'));item('鏡子 · 捏角色',()=>sheet('mirror'));item('回房車',()=>focusHome('van',false));
+    item('背包 · 急救針',()=>sheet('bag'));item('落地鏡 · 改名換裝',()=>openMirror(false));item('回房車',()=>focusHome('van',false));
     item('居民木屋',()=>sheet('home'));item('營地散步',()=>{sheet('');goOut();});
     if(s.day>=DAYS.store)item('營火商城',()=>{shopTab=0;sheet('shop');});
     if(cur==='evening'||cur==='outcome')item('睡覺',()=>{focusHome('van',false);act('bed');});
@@ -3669,17 +3757,19 @@ let homeOwner=null,chapterOpen=false;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
-  if (sub === "mirror") { if (pointer.down && pointer.y < canvas.height * .7) { avDrag += pointer.dx || 0; if (avDrag !== 1e9 && Math.abs(avDrag) > 40) { avDir = (avDir + (avDrag > 0 ? 1 : 3)) % 4; avDrag = 1e9; sfx("soft-pop-bubble-ui", .3); dirty = true; } } else avDrag = 0; } // 鏡前左右滑：轉一圈
+  if(coverOwner!==own){coverOwner=own;cover='title';draft=null;pen=null;reminder=false;dirty=true;}
+  rememberPen();
+  if (cover === 'mirror') { if (pointer.down && pointer.y < T+H*.58) { avDrag += pointer.dx || 0; if (avDrag !== 1e9 && Math.abs(avDrag) > 40) { avDir = (avDir + (avDrag > 0 ? 1 : 3)) % 4; avDrag = 1e9; sfx("soft-pop-bubble-ui", .3); dirty = true; } } else avDrag = 0; } // 鏡前左右滑：轉一圈
   applyRegion(own.story);
   now += dt; fit(); sweepPaper();
   ringTick();
   const s = own.story;
   if (s.step >= STEPS.length) s.step = 0;
-  startLog(s);
-  shopDeliver(s);
+  if(!cover){startLog(s);shopDeliver(s);}
+  if(lastHero!==role()){lastHero=role();if(!draft)dirty=true;}
   const scene=STEPS[s.step], changedStep=s.step!==built;
-  if(!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
-  if(changedStep){
+  if(!cover&&!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
+  if(!cover&&changedStep){
     const old=STEPS[built];
     if(own!==homeOwner){homeOwner=own;returnFire();}
     else if(scene==='chapter2end'&&chapterOpen){chapterOpen=false;hearth=false;}
@@ -3697,7 +3787,13 @@ export function step(dt) {
     clear(); if (stepChanged) { t0 = now; if(!hearth)sub=""; }
     built = s.step; bw = canvas.width; bh = canvas.height; dirty = false;
     musicFor(s.step);
-    if (mini) miniScene();
+    if(cover==='title')coverPage(s);
+    else if(cover==='mirror')mirrorPanel();
+    else if(cover==='overwrite'){
+      noStick=true;bg(ART.duskTitle);
+      modal('確定覆蓋存檔？',`${role()} · 第 ${s.day} 日的旅程、物資和好感將被取代，無法復原。\n以「${draft.name}」重新開始？`,'返回修改','確認覆蓋',()=>{cover='mirror';dirty=true;},commitMirror);
+    }
+    else if (mini) miniScene();
     else if(hearth)homeScreen(s);
     else {
       SCENE[scene]();
@@ -3706,14 +3802,18 @@ export function step(dt) {
       }
 
     }
-    if (me.builds && (!sub || dbg) && !mini && !migPick) debugUI();
+    if(!cover&&reminder&&scene==='rescued'){
+      const close=()=>{reminder=false;dirty=true;};
+      modal('留住這段旅程',`${role()}，第一位隊友得救了！\n遊客進度跟著這個瀏覽器。登入 Spawn 可跨裝置續玩；若帳號已有存檔，會沿用帳號進度。`,'先不用','登入 Spawn',close,()=>{close();open('spawn:signin');});
+    }
+    else if (!cover && me.builds && (!sub || dbg) && !mini && !migPick) debugUI();
     frame();
   }
   for (let i = btns.length - 1; i >= 0; i--) { const [b, fn] = btns[i]; if (b.press && b.press.pressed) { btnT = now; fn(); break; } } // 最上面（最後畫的）先接
   for (const ty of types) if (ty.t < ty.full.length) { ty.t = Math.min(ty.full.length, ty.t + dt * 38); ty.b.text = ty.full.slice(0, Math.floor(ty.t)); }
   if (upd) upd(Math.min(dt, .1));
   if (toastBox && now > toastUntil) { destroy(toastBox); toastBox = null; }
-  migTick();
+  if(!cover)migTick();
 }
 
 // ---------- 營火商店：免費禮包每天領（遊戲日），付費禮包用 spoins（Spawn 收款、付給創作者）----------
