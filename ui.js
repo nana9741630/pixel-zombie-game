@@ -1725,7 +1725,7 @@ function heartBeat(c,before,after){
   const enter='animation:heartNote .34s .39s ease-out both;@keyframes heartNote{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:none}}';
   p.add(.465,.147,.844,.158,`border-radius:17px;background:linear-gradient(115deg,#68273e,#391927 70%);border:3px solid #ffcf99;box-shadow:inset 0 0 0 2px #953c54,0 5px 0 #37162299;${enter}`);
   p.who(c,.167,.125,.243,hopPaper+'animation-delay:.41s;');
-  p.say(.567,.103,.55,.041,.96,`${CARDS[c].name}  ♥  ${before} → ${after} 顆心`,'#ffadc3',enter);
+  p.say(.567,.103,.55,.041,role().length>5?.66:.85,`${role()} × ${CARDS[c].name}  ♥ ${before} → ${after}`,'#ffadc3',enter);
   p.say(.566,.149,.61,.04,.81,warmer[c][after-1],'#fff6dd',enter);
   const msg=unlocked.length?'解鎖 · '+unlocked.join('、'):after===10?'十顆心都亮了':'♥  '+after+' ／ 10';
   p.say(.47,.219,.803,.052,msg.length>18?.72:.83,msg,'#63223e','background:linear-gradient(#fff6ce,#ffcb92);border:2px solid #9f4856;border-radius:26px;box-shadow:0 3px #492138;'+popPaper+'animation-delay:.61s;');
