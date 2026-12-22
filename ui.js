@@ -389,7 +389,7 @@ function gatherTick() {
     if (f !== gath.f) { gath.f = f; if (f) gatherSnd(gath.i); }
   }
   if (t > 2.6) { const s = own.story, i = gath.i; gath = null;
-    s.energy = Math.max(0, s.energy - GATHER.energy); s.minute = Math.min(1070, s.minute + GATHER.minutes); s.campN[i] += 1;
+    s.energy = Math.max(0, s.energy - GATHER.energy); s.minute = Math.max(s.minute,Math.min(1070, s.minute + GATHER.minutes)); s.campN[i] += 1;
     if (st.item >= 0) { s.items[st.item] += 1; toast(`${st.ic} ${ITEMS[st.item]} +1（今天還能${st.verb} ${GATHER.perDay - s.campN[i]} 次）`); }
     else { const k = (s.day + i + s.campN[i]) % 3; s.seeds[k] += 1; toast(`🌱 翻出一顆${["蘿蔔", "藥草", "棉花"][k]}種子`); }
     haptic("soft"); dirty = true; }
@@ -2657,11 +2657,11 @@ function mapScene() {
     el(.07, .895, .37, .07, `font:800 ${fs(.7)} sans-serif;color:#6b4423;z-index:201;line-height:1.4;white-space:pre-wrap`, done ? "今天已經去過了" : cost);
     const late = sundown(s);
     button(.45, .895, .38, .07, late ? "天黑了，回營地" : here ? (pickPlace === 0 ? "回房車 ▸" : "進入此處 ▸") : "出發 ▸", () => {
-      if (mapTrip) return;
+      if (mapTrip) return toast("房車已在路上了。");
       if (sundown(s)) return backAtDusk(s);
+      if (fuel > s.fuel) return fuelHint(s,fuel);
       if (pickPlace!==0 && s.minute+min>=DUSK) return toast(`預計 ${hhmm(s.minute+min)} 抵達，17:00 已收車。\n可先回營地準備。`);
       if (here) { pickPlace = -1; if (p.kind === "home") go("dayhub"); else go("place"); return; }
-      if (fuel > s.fuel) { return fuelHint(s,fuel); }
       const path = route(from, pickPlace);
       const enc = [];
       HORDES.forEach((h, i) => { if ((s.rammed >> i) & 1) return; const q = project(path, hordeAt(h, now)); if (q.d < .04 && q.prog > .06 && q.prog < .94) enc.push({ i, n: h.n, q: Math.max(.18, Math.min(.82, q.prog)), done: 0, off: 0 }); });
@@ -2893,7 +2893,7 @@ let fightKey = "";
 function placeScene() {
   const s = own.story, p = PLACES[s.here] || PLACES[0], bit = 1 << s.here, done = (s.visited & bit) !== 0;
   const back = () => go("map");
-  if(sundown(s)&&!done){backAtDusk(s);return;}
+  if(sundown(s)&&(!done||p.kind==='scav')){backAtDusk(s);return;}
   if (p.kind === "scav") {
     const site = SITES[p.site];
     bg(ART[site.art]); hud(`${p.name}：搜刮一次`);
@@ -3623,7 +3623,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "sundown-1"; let seenLayout = 0;
+const LAYOUT = "four-modes-dusk-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3727,9 +3727,9 @@ function wallBrief(s){
   const empty=['左','中','右'].filter((_,i)=>!s.lanes[i]);
   const wood=s.wall>=3?'防線已滿級':s.items[0]<6?`加固缺 ${6-s.items[0]} 木材`:'木材足夠加固';
   const staff=empty.length?empty.join('、')+'路僅弩塔':'三路都有隊員';
-  const label=(y,msg,color)=>el(.088,y,.784,.034,ink+`color:${color};z-index:325;font-size:${fs(.713)};pointer-events:none`,msg);
+  const label=(y,msg,color)=>el(.088,y,.784,.034,ink+`color:${color};z-index:325;font-size:${fs(Math.min(.735,17.8/msg.length))};pointer-events:none`,msg);
   el(.084,.795,.79,.081,'background:#ead3a7;border:1px solid #bc965e;border-radius:10px;z-index:323;pointer-events:none');
-  label(.8,`預估 ${NIGHT.waves} 波・${count} 隻　${[...types].join('、')}`,'#60331e');
+  label(.8,`今晚預估 ${NIGHT.waves} 波・${count} 隻　${[...types].join('、')}`,'#60331e');
   label(.835,staff+'　·　'+wood,'#934024');
   if(canGuard(s)){
     button(.158,.887,.66,.064,'開始守夜　›',beginWatch,'hot',330,1);red(.776,.883,331);
@@ -3794,7 +3794,7 @@ function fireView(s,night){
     taps=[];tapFloor=null;
     // 手勢放開才算點人，兩指縮放不能同時送出互動。
     const react=mateSt[c], line=real && react && now-react.burst<4.2 ? react.line : '';
-    if(line&&!canGuard(s)){el(.045,.146,canRest(s)?.53:.81,.117,`z-index:35;pointer-events:none;${ink}font-size:${fs(canRest(s)?.676:.77)};line-height:1.3;white-space:pre-line;white-space:pre-wrap;text-align:center;padding:3px 8px;border:2px solid #90653e;border-radius:18px;background:#fff2d8f5;color:#512f20`,line);}
+    if(line&&!sundown(s)){el(.045,.146,canRest(s)?.53:.81,.117,`z-index:35;pointer-events:none;${ink}font-size:${fs(canRest(s)?.676:.77)};line-height:1.3;white-space:pre-line;white-space:pre-wrap;text-align:center;padding:3px 8px;border:2px solid #90653e;border-radius:18px;background:#fff2d8f5;color:#512f20`,line);}
     else chatPrompt(s,c);
     hitBox(.191,.762,.093,.057,'‹',()=>swapCompanion(-1),brass+`font-size:${fs(1.5)};`);
     hitBox(.298,.762,.355,.057,real?`${CARDS[c].name}　♡ ${Math.floor(s.bond[c]/10)}`:`${CARDS[c].name} · 初見`,()=>sheet('choose'),brass+`font-size:${fs(.87)};`);
@@ -3809,10 +3809,10 @@ function fireView(s,night){
     if(pointer.down){if(!tapS)tapS={x:pointer.x,y:pointer.y,t:now}; if(Math.hypot(pointer.x-tapS.x,pointer.y-tapS.y)>14)tapS.bad=true;return;}
     if(!tapS)return;const p=tapS;tapS=null;if(p.bad||now-p.t>.65||btnT>=p.t)return;
     const x=(p.x-L)/W,y=(p.y-T)/H;
-    if(x>.618&&x<.93&&y>.589&&y<.754){sfx(ghost?'soft-ghostly-whoosh':'small-dog-happy-bark',.6);toast(ghost?'鬼狗的尾巴輕輕晃了一下。':'小狗店長搖了搖尾巴。');}
-    else if(x>.18&&x<.765&&y>.265&&y<.735){sfx('soft-pop-bubble-ui',.45);visitFriend(c);}
+    if(x>.618&&x<.93&&y>.589&&y<.754){touchEcho();sfx(ghost?'soft-ghostly-whoosh':'small-dog-happy-bark',.6);toast(ghost?'鬼狗的尾巴輕輕晃了一下。':'小狗店長搖了搖尾巴。');}
+    else if(x>.18&&x<.765&&y>.265&&y<.735){touchEcho();sfx('soft-pop-bubble-ui',.45);visitFriend(c);}
     else if(y>.115&&y<.39&&(x<.34||x>.65)){
-      if(x<.34)focusHome('van');else {const friend=x>.76?1:0;if(s.cards[friend])visitFriend(friend);else sheet('choose');}
+      touchEcho();if(x<.34)focusHome('van');else {const friend=x>.76?1:0;if(s.cards[friend])visitFriend(friend);else sheet('choose');}
     }
   };
 }
@@ -3833,7 +3833,12 @@ function mapHome(s){
   pal(-.5,-.126,1,.15,'background:repeating-linear-gradient(90deg,#442416 0% 1%,#bc8046 1% 3%,#89512d 3% 5%);border-radius:4px;border:1px solid #46231a;');
   for(const y of [-.101,-.033])pal(-.51,y,1.02,.037,'background:linear-gradient(#ffc681,#784328 50%,#3e221a);border-radius:2px;');
   for(const x of [-.35,0,.35])pal(x-.14,-.295,.28,.299,`background:url(${ART.crossbow}) center bottom/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #301c17);`);
-  tag(wx,wy+.002,s.day<DAYS.guard?'🔒 防線':'營地防線',openWall,.205,canGuard(s));
+  for(const x of [-.505,.475]){
+    pal(x,-.34,.028,.385,'background:linear-gradient(90deg,#452814,#c07e46 45%,#503120);border-radius:2px;');
+    pal(x-.034,-.31,.108,.158,'background:linear-gradient(90deg,#a12e22,#e65832 62%,#a12e22);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);border-top:2px solid #ffcf73;');
+    pal(x-.009,-.275,.045,.045,'background:#ffdc85;transform:rotate(45deg);');
+  }
+  tag(wx,wy+.002,s.day<DAYS.guard?'🔒 防線 · 第2日':canGuard(s)?'營地防線':nightAir(s)?'防線 · 已守住':'營地防線 · 備戰',openWall,.26,canGuard(s));
   taps.push([{x:wx-.54*twall,y:wy-wh*.31,w:1.08*twall,h:wh*.33},198,openWall]);
   const [ax,ay]=OUT(1020,1360); tag(ax,ay-.02,'房車',()=>focusHome('van'),.152);
   taps.push([{x:ax-510*k,y:ay-480*k*R,w:1020*k,h:820*k*R},122,()=>focusHome('van')]);
@@ -3854,7 +3859,7 @@ function chapters(s){
   if((cur==='outcome'||cur==='evening')&&s.pick)add(1<<Math.min(5,s.day),'今晚的故事',()=>{if(cur==='outcome')resumeScene();else {chapterOpen=true;startScene('outcome');}});
   if(s.day===5&&nightAir(s)&&cur!=='chapter2end')add(64,'共同生活 · 尾聲',()=>{chapterOpen=true;startScene('chapter2end');});
   if(cur==='day2'||cur==='chapter2end')add(cur==='day2'?0:64,cur==='day2'?'第一章 · 尾聲':'共同生活 · 尾聲',resumeScene);
-  if(daylight(s)&&due)add(s.day===3?128:256,`救援 · ${CARDS[due-1].name}`,()=>{s.target=due;startScene('rescue2');});
+  if(daylight(s)&&!sundown(s)&&due)add(s.day===3?128:256,`救援 · ${CARDS[due-1].name}`,()=>{s.target=due;startScene('rescue2');});
   if(daylight(s)&&!sundown(s)&&!(s.lesson&1))add(512,'近戰教學',()=>startScene('fight1'));
   if(daylight(s)&&!sundown(s)&&s.day>=6&&s.region===1&&!(s.chap&4)){
     const turnIn=(s.chap&2)&&(s.caught||s.machine);
@@ -3872,11 +3877,11 @@ function nextChat(s,c){
   const cur=STEPS[s.step], daily=s.day>=DAYS.daily;
   const rest=['今天辛苦了，想早點睡嗎？',()=>logBook()];
   const talk=['想聊聊…',()=>sheet('bond'+c)];
-  const guard=['全圖的防線，去看看嗎？',()=>lens==='map'?openWall():focusHome('map')];
+  const guard=[lens==='map'?'看看今晚的防線嗎？':'去全圖看看防線嗎？',()=>lens==='map'?openWall():focusHome('map')];
   const plants=()=>act('plants',true), pot=()=>act('kitchen',true);
   const today=s.qDay===s.day, cooked=today&&s.qn[2], picked=today&&s.qn[1];
   const canCook=daily&&COOK.recipes.some(r=>r.need.every(([it,n])=>s.items[it]>=n));
-  if(!atHome(cur))return [cur==='report'?'戰報還在等你挑獎勵。':cur==='night'?'一起回防線嗎？':s.step<=I('reunion')?'還記得巷口的事嗎？':'要繼續剛才的旅程嗎？',()=>sheet(cur==='night'||cur==='report'?'guard':'trip')];
+  if(!atHome(cur))return [cur==='report'?'戰報還在等你挑獎勵。':cur==='night'?'一起回防線嗎？':s.step<=I('reunion')?'還記得巷口的事嗎？':'要繼續剛才的旅程嗎？',()=>cur==='night'||cur==='report'?resumeScene():sheet('trip')];
   if(nightAir(s))return rest;
   if(canGuard(s))return ['天快黑了，看看防線嗎？',openWall];
   if(sundown(s)&&firstRest(s))return ['天快黑了，今晚安心睡吧。',()=>logBook()];
@@ -3886,12 +3891,12 @@ function nextChat(s,c){
   if((s.scav||picked||s.visited&4)&&!cooked&&canCook)return ['材料夠了，一起煮鍋湯嗎？',pot];
   if(cooked&&s.items[5]&&s.energy<100)return ['熱湯還暖著，要喝一碗嗎？',pot];
   if(firstRest(s)&&(s.scav||s.visited))return rest;
-  if(canPrepare(s)&&(s.scav||cooked||s.minute>=960))return guard;
+  if(canPrepare(s)&&(s.scav||cooked))return guard;
   if(chatReady(s,c)&&!s.social[c]&&!(s.gifted&(1<<c)))return talk;
-  const spot=SWEEP.find(i=>!(s.visited&(1<<i))&&s.energy>=SITES[PLACES[i].site].energy&&s.fuel>=tripFuel(0,i)+tripFuel(i,0));
+  const spot=SWEEP.find(i=>!(s.visited&(1<<i))&&s.minute+tripMinutes(0,i)<DUSK&&s.energy>=SITES[PLACES[i].site].energy&&s.fuel>=tripFuel(0,i)+tripFuel(i,0));
   if(spot!==undefined&&daylight(s)&&!s.here)return [`一起去${PLACES[spot].name}搜刮嗎？`,()=>goTravel(spot)];
   if(daily&&canCook&&!cooked)return ['要一起煮鍋湯嗎？',pot];
-  if(s.items[12]&&s.fuel<=OIL_CAP-3&&daylight(s)&&!s.here&&s.energy>=Math.min(...SITES.map(p=>p.energy)))return ['還有備用油，要去加油嗎？',()=>goTravel()];
+  if(s.items[12]&&s.fuel<=OIL_CAP-3&&daylight(s)&&!s.here&&SWEEP.some(i=>!(s.visited&(1<<i))&&s.minute+tripMinutes(0,i)<DUSK&&s.energy>=SITES[PLACES[i].site].energy&&s.fuel<tripFuel(0,i)+tripFuel(i,0)))return ['還有備用油，要去加油嗎？',()=>goTravel()];
   if(canRest(s))return rest;
   if(canPrepare(s))return guard;
   return chatReady(s,c)?talk:['想一起坐一會兒嗎？',()=>sheet('friends')];
@@ -3935,7 +3940,7 @@ function headHome(s){
   if(lens==='map'){
     chatPrompt(s,companion(s),true);
     for(const [i,lab] of ['＋','－','⌂'].entries())hitBox(.023,.306+i*.066,.098,.055,lab,()=>{
-      if(i===2)return focusHome('map',false);
+      if(i===2){focusHome('map',false);return toast('已回到營地中央。');}
       zoomCamp(PZ.z*(i===0?1.45:1/1.45));
     },brass+`font-size:${fs(1.16)};`);
   }
@@ -3995,7 +4000,7 @@ function options(s){
     if(!(s.visited&224)&&!(s.played&4))hint='翻櫃子 · 任一搜刮點都能玩';
   } else if(sub==='trip'){
     title='出門';hint=daylight(s)?(oilBlocked(s)?`油箱 ${s.fuel}/12 · 行車或遷徙消耗 ${oilTotal(s)-9} 格可產油`:`油箱 ${s.fuel}/12　・　${REGIONS[s.region].name}`):nightAir(s)?'今晚已收車':'首次救援後開放行車';
-    if(['night','report'].includes(cur)){hint='還有一場守夜未結束';item(cur==='night'?'接續守夜':'領取戰報',next);}
+    if(['night','report'].includes(cur)){hint='今天已收車　·　明早 08:00 再出門';item('☾　外出已結束',shutRoad);}
     else if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
     else if(['map','place','drive','expedition','loot','basement','fight1','rescue2'].includes(cur)){hint='旅程還在原處';item('繼續旅程',next);}
     else{
@@ -4034,7 +4039,7 @@ function options(s){
   });return true;
 }
 function homeScreen(s){
-  const night=sundown(s);noStick=true;
+  const night=sundown(s);campLight=night;noStick=true;
   if(sub==='waitDusk'){bg(ART.camp,'filter:brightness(.65)');waitForDusk(s);return;}
   if(sub==='sleep'||sub==='roadLog'){
     bg(ART.camp,'filter:brightness(.62);');sleepAsk();return;
@@ -4074,7 +4079,7 @@ function homeScreen(s){
   }
 }
 
-let homeOwner=null,chapterOpen=false;
+let homeOwner=null,chapterOpen=false,campLight=false;
 export function step(dt) {
   if (!me) return;
   if (!own || own.story === undefined || own.player !== me) { own = null; for (const t of having("story")) if (t.player === me) { own = t; break; } if (!own) return; }
@@ -4094,6 +4099,7 @@ export function step(dt) {
   if(lastHero!==role()){lastHero=role();if(!draft)dirty=true;}
   // 不打斷在途駕駛、戰鬥或翻牌；已結算的戰利品等玩家自己收下。
   if(!cover&&!mini&&!mapTrip&&sundown(s)&&['map','expedition','drive'].includes(STEPS[s.step]))backAtDusk(s);
+  if(!cover&&hearth&&!mini&&!sub&&built===s.step&&campLight!==sundown(s))dirty=true;
   const scene=STEPS[s.step], changedStep=s.step!==built;
   if(!cover&&!changedStep && own!==homeOwner){homeOwner=own;returnFire();}
   if(!cover&&changedStep){
