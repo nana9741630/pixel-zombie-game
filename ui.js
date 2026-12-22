@@ -2038,7 +2038,7 @@ function supplies() {
   const s = own.story; overlay('防線 · 三路編隊');
   el(.05,.766,.9,.207,'background:#f1e2c2;border:4px solid #6b4423;border-top:0;border-radius:0 0 16px 16px;z-index:311;pointer-events:none');
   if(s.day>=DAYS.recruit){
-  el(.09, .2, .82, .04, `font:700 ${fs(.82)} sans-serif;color:#5b4330;z-index:320`, `招募券 ${s.tickets} 張　・　木材 ${s.items[0]}　防線 ${NIGHT.base+s.wall*3}`);
+  el(.09, .2, .82, .04, `font:700 ${fs(.82)} sans-serif;color:#5b4330;z-index:320`, `招募券 ${s.tickets}　木材 ${s.items[0]}　防線 Lv${s.wall}　耐久 ${NIGHT.base+s.wall*3}`);
   button(.09, .245, .4, .055, s.tickets > 0 ? "招募 · 抽卡" : "沒有招募券", () => {
     if (s.tickets === 0) return toast("招募需要 1 張招募券，目前沒有存券。");
     let total = 0; for (const c of CARDS) if (c.weight) total += c.weight;
@@ -2053,7 +2053,7 @@ function supplies() {
   } else {
     const count=CARDS.filter((_,i)=>s.cards[i]).length;
     pageCards=Math.max(0,Math.min(pageCards,Math.ceil(count/4)-1));
-    el(.09,.212,.76,.06,`font:800 ${fs(.8)} sans-serif;color:#674430;z-index:320`,`木材 ${s.items[0]}　・　防線耐久 ${NIGHT.base+s.wall*3}　・　${count} 名隊員`);
+    el(.09,.212,.76,.06,`font:800 ${fs(.8)} sans-serif;color:#674430;z-index:320`,`木材 ${s.items[0]}　・　防線 Lv${s.wall}　耐久 ${NIGHT.base+s.wall*3}　・　${count} 人`);
     button(.09,.255,.397,.045,'🔒 招募 · 第 '+DAYS.recruit+' 日',()=>dayHint('招募抽卡',DAYS.recruit),'main',330,.72);
     if(count>4)button(.55,.255,.33,.05,`換頁 ${pageCards+1} / ${Math.ceil(count/4)}`,()=>{pageCards=(pageCards+1)%Math.ceil(count/4);dirty=true;},'main',330,.75);
   }
@@ -2067,16 +2067,16 @@ function supplies() {
     btns.push([b, () => { if (selCard >= 0) { for (let j = 0; j < 3; j++) if (s.lanes[j] === selCard + 1) s.lanes[j] = 0; s.lanes[l] = selCard + 1; selCard = -1; sfx("wooden-block-place-click", .6); } else if(c<0)return toast("先選一張隊員卡，再點要守的路。");else s.lanes[l] = 0; dirty = true; }]);
     el(x, .58, .26, .03, `font:800 ${fs(.72)} sans-serif;color:#6b4423;text-align:center;z-index:321;pointer-events:none`, nm);
     el(x + .06, .605, .14, .07, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:321;pointer-events:none`);
-    el(x, .68, .26, .05, `font:800 ${fs(.72)} sans-serif;color:${c >= 0 ? "#b8432c" : "#8a7a60"};text-align:center;z-index:321;pointer-events:none;line-height:1.2`, c >= 0 ? `${CARDS[c].symbol} ${CARDS[c].name}\n${CARDS[c].skill || CARDS[c].role}` : "空位");
+    el(x, .68, .26, .05, `font:800 ${fs(.72)} sans-serif;color:${c >= 0 ? "#b8432c" : "#8a7a60"};text-align:center;z-index:321;pointer-events:none;white-space:pre-line;line-height:1.2`, c >= 0 ? `${CARDS[c].symbol} ${CARDS[c].name}\n${(CARDS[c].skill || CARDS[c].role).split("：").pop()}` : "空位");
   });
   if (selCard >= 0 && s.cards[selCard] > 0) {
     const lv = s.cards[selCard], useShards = s.shards[selCard] >= 2, cost = lv * 25;
-    button(.09, .745, .4, .045, lv >= 5 ? `${CARDS[selCard].name} 已滿級` : `⬆ ${CARDS[selCard].name} Lv${lv + 1}（${useShards ? "2 碎片" : cost + " 金幣"}）`, () => {
+    button(.09, .743, .378, .047, lv >= 5 ? `${CARDS[selCard].name} 已滿級` : `升 Lv${lv + 1} · ${useShards ? "2 碎片" : cost + " 金幣"}`, () => {
       if (lv >= 5) return toast("隊員已滿級，不會再消耗碎片或金幣。"); if (useShards) s.shards[selCard] -= 2; else if (s.gold >= cost) s.gold -= cost; else { toast("金幣不夠"); return; }
       s.cards[selCard] = lv + 1; sfx("magical-card-reveal-sparkle-chime", .6); toast(`${CARDS[selCard].name} 升到 Lv${lv + 1}`); dirty = true;
     }, "main", 330, .72);
   }
-  button(.51, .745, .4, .045, s.wall >= 3 ? "防線已加固到頂" : `🪵 加固防線 Lv${s.wall}（木材 6）`, () => {
+  button(.489, .743, .375, .047, s.wall >= 3 ? "防線已滿級" : `加固防線 · 木材 6`, () => {
     if (s.wall >= 3) return toast("防線耐久已達上限。"); if (s.items[0] < 6) { toast(`木材不夠（${s.items[0]}/6）`); return; }
     s.items[0] -= 6; s.wall += 1; sfx("hammering-wooden-planks", .7); toast(`防線 +3，現在 ${NIGHT.base + 3 * s.wall}`); dirty = true;
   }, "main", 330, .72);
@@ -2526,7 +2526,7 @@ function itinerary(path, a, b) {
 function fuelHint(s,need,where='map'){
   const at=where==='drive'?'右下「加油 +3」':where==='home'?'出門 → 地圖搜刮 → 右上「加油 +3」':'地圖右上「加油 +3」';
   sfx('soft-error-buzz',.38);
-  toast(`油料不足，還差${need-s.fuel}格\n${at}${s.items[12]?'':' · 缺燃油罐，市集有賣'}`);
+  toast(`油料不足，還差 ${need-s.fuel} 格\n${at}${s.items[12]?'':' · 缺燃油罐，市集有賣'}`);
 }
 function mapScene() {
   ramB = null; ramRing = null;
@@ -2638,7 +2638,7 @@ function mapScene() {
     if (mapTrip.enc.length) {
       el(.07, .835, .76, .04, `font:700 ${fs(.72)} sans-serif;color:#b8432c;z-index:201`, `路上有 ${mapTrip.enc.length} 群遊蕩感染者・撞上前按加速`);
       ramRing = el(.05, .875, .42, .095, "display:none");
-      ramB = button(.07, .885, .38, .075, "🚐 加速撞！", () => { const T = mapTrip; if (!T || T.cd > 0) return; T.boost = .8; T.cd = .9; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); const c = T.enc.find((q) => !q.done && packX(q, T.e || 0) < .8); if (c) resolve(c); }, "hot", 210, 1.05);
+      ramB = button(.07, .885, .38, .075, "🚐 加速撞！", () => { const T = mapTrip; if (!T) return toast("已抵達目的地。"); if(T.cd>0)return toast(`加速還要 ${T.cd.toFixed(1)} 秒`); T.boost = .8; T.cd = .9; sfx("old-van-engine-rev-roar-boost", .8); haptic("soft"); const c = T.enc.find((q) => !q.done && packX(q, T.e || 0) < .8); if (c) resolve(c); }, "hot", 210, 1.05);
       button(.5, .9, .33, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
     } else button(.45, .9, .38, .065, "跳過 ▸", () => { if (mapTrip) mapTrip.t = 1; }, "ghost", 210, .85);
   } else if (pickPlace < 0) {
@@ -3623,7 +3623,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "four-modes-dusk-2"; let seenLayout = 0;
+const LAYOUT = "four-modes-dusk-3"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3859,7 +3859,7 @@ function chapters(s){
   if((cur==='outcome'||cur==='evening')&&s.pick)add(1<<Math.min(5,s.day),'今晚的故事',()=>{if(cur==='outcome')resumeScene();else {chapterOpen=true;startScene('outcome');}});
   if(s.day===5&&nightAir(s)&&cur!=='chapter2end')add(64,'共同生活 · 尾聲',()=>{chapterOpen=true;startScene('chapter2end');});
   if(cur==='day2'||cur==='chapter2end')add(cur==='day2'?0:64,cur==='day2'?'第一章 · 尾聲':'共同生活 · 尾聲',resumeScene);
-  if(daylight(s)&&!sundown(s)&&due)add(s.day===3?128:256,`救援 · ${CARDS[due-1].name}`,()=>{s.target=due;startScene('rescue2');});
+  if(daylight(s)&&due)add(s.day===3?128:256,`救援 · ${CARDS[due-1].name}`,()=>{s.target=due;startScene('rescue2');});
   if(daylight(s)&&!sundown(s)&&!(s.lesson&1))add(512,'近戰教學',()=>startScene('fight1'));
   if(daylight(s)&&!sundown(s)&&s.day>=6&&s.region===1&&!(s.chap&4)){
     const turnIn=(s.chap&2)&&(s.caught||s.machine);
