@@ -3326,7 +3326,7 @@ function nightBurst(c,targets,centers,info,heal){
   }else{
     for(const [x,y] of targets){
       p.flash(x,y,.74,tone);
-      for(let i=0;i<5;i++)p.pic('fire',x+.1*Math.sin(i*2),y+.05*Math.cos(i*2),.245,`animation:blow .77s ${.04*i}s ease-out both;@keyframes blow{0%{transform:scale(.1)}27%{transform:scale(1.1)}67%{opacity:.86;filter:brightness(.88)}100%{opacity:0;transform:translateY(-52%) scale(.75);filter:grayscale(1) brightness(.3)}}`);
+      for(let i=0;i<5;i++)p.pic('fire',x+.086*Math.sin(i*2),Math.max(.192,y+.042*Math.cos(i*2)),.213,`animation:blow .77s ${.04*i}s ease-out both;@keyframes blow{0%{transform:scale(.1)}27%{transform:scale(1.1)}67%{opacity:.86;filter:brightness(.88)}100%{opacity:0;transform:translateY(-52%) scale(.75);filter:grayscale(1) brightness(.3)}}`);
       ring(x,y,.42);
       p.pic('burst',x,y,.39,'animation:qb .68s ease-out both;@keyframes qb{0%{transform:scale(.08)}35%{transform:scale(1.18)}100%{opacity:0;transform:rotate(15deg) scale(.7)}}');
       p.cast(8,x,y,.4,['star','burst'],.084,false,.06);
@@ -3338,9 +3338,9 @@ function nightBurst(c,targets,centers,info,heal){
   if(c!==1)targets.forEach(([x,v,h],i)=>rise(x,v+.012+(i&&Math.abs(targets[i-1][0]-x)<.12?-.043:0),c===2?'−'+h:'−40%',c===2?'#fff495':'#cafaff'));
   // Large face crop with two wipes, leaving skill controls, incoming bolts and hits visible.
   const wipe='animation:ultStrip 1.34s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
-  p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-block:4px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
+  p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-top:2px solid ${tone};border-bottom:2px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
   for(let i=0;i<9;i++)p.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .48s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
-  p.add(.221,y+.019,.508,.208,`background:url(${fireImage(c)}) center top / 100% auto no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 81%,0 91%);animation:ultFace 1.31s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.45)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
+  p.add(.221,y+(c===1?.001:.019),c===1?.478:.508,c===1?.228:.208,`background:url(${fireImage(c)}) center top / 100% auto no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 81%,0 91%);animation:ultFace 1.31s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.45)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
   const shout=glintInk+'animation:ultShout 1.25s .06s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
   p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
   p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
