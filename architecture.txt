@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 453,
-  "updatedAt": "2026-12-22T06:13:25.941Z",
-  "summary": "暮光小鎮是每位玩家各自保存進度的喪屍生存故事，現在以營火旁的陪伴角色和可切換全營地大地圖作為入口，故事章節由手帳主動開啟。ui.js 仍承載玩法、場景與介面，story.js 定義旅人資料和玩法目錄，art.js 提供像素風素材。",
+  "basedOnSpecVersion": 456,
+  "updatedAt": "2026-12-22T10:34:54.830Z",
+  "summary": "暮光小鎮是各玩家獨立保存進度的像素風喪屍生存故事。world.yml 依序執行音效庫、單一大型 UI/玩法工具、成就規則；story.js 定義旅人狀態與玩法目錄，art.js 提供場景素材。營地入口、社交與獎勵演出及各玩法畫面都由 ui.js 管理。",
   "scriptPaths": [],
   "places": [
     "Map place 1 (story.js PLACES[0]) - 停靠營地/home；房車、物資管理與休息互動。",
@@ -15,18 +15,19 @@
     "Map place 8 (PLACES[7]) - 公路廢車/roadside；搜刮及車輛路線互動，草原區域改為風車屋。"
   ],
   "kit": [
-    "介面 - ui.js button 用 BTN 的 main/ghost 等樣式，hitBox/ brass 用深木棕、黃銅框與奶油字；modeBar/headHome/options 是營地入口與導覽，文字直接寫在各函式。",
-    "畫面 - ui.js 營火近景 fireView／全圖 camper、friends/choose、daily、trip、guard、pages 分類；另有 story STEPS 場景、地圖、戰鬥、料理、鏡子與狀態頁。",
-    "角色 - story.js CARDS 三名主要隊友；ui.js companion/visitFriend 選擇陪伴者，campThings、fireView 與 ART 素材安排角色、營地和房車。",
-    "圖片 - art.js ART 收納原型像素喪屍遊戲風的場景、地圖、房車、角色、家具與主角部位圖；例 cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp。",
-    "聲音 - ui.js 用 lib/sound、sfx/musicFor；例 cdn/sfx-axe-chopping-wood-log.mp3，音樂用 eerie alley、night defense、quiet campfire、cozy camper loop。",
-    "重複玩法 - story.js CARDS/SITES/KINDS、night waves 與 ui.js 統一處理招募編隊、各站搜刮、夜戰敵人及道路近戰；物件屬性與獎勵依種類／地點不同。"
+    "介面 - ui.js button 用 BTN 的 main/ghost 等樣式，hitBox/brass 共用深木棕、黃銅框與奶油字；modeBar/headHome/options 是入口導覽，顏色、標籤直接寫在函式。",
+    "畫面 - ui.js fireView/camper 營火近景與營地全圖；friends/choose、daily、trip、guard、pages 分類，另有 STEPS 劇情、地圖、戰鬥、料理、鏡子及狀態頁。",
+    "角色 - story.js CARDS 有 3 名主要隊友；ui.js companion/visitFriend 管陪伴與拜訪，campThings/fireView 以 art.js 角色素材安排位置。",
+    "圖片 - art.js ART 收納原型像素喪屍遊戲風的場景、地圖、房車、角色、家具及主角部位圖；UI 愛心演出圖例 cdn/value.94c303ab7697f608fdd6fb7a99c3e1502573997ebd505fe08e308c35f0daea4a.png。",
+    "聲音 - ui.js sfx/musicFor 經 lib/sound 播放；例 cdn/sfx-axe-chopping-wood-log.mp3，配 eerie alley、night defense、quiet campfire、cozy camper loop 音樂。",
+    "效果 - ui.js cutPaper/heartBeat、shower、nightBurst 以像素圖章、DOM/CSS 粒子、閃光與動畫呈現升心、連消、夜戰大招；沒有獨立 shader/material 檔。",
+    "重複玩法 - story.js CARDS/SITES/KINDS 與 ui.js 招募編隊、各站搜刮、夜戰波次、道路近戰共用流程；角色、地點、敵人及掉落各異。連消獎勵共用 shower。"
   ],
   "roots": [
     "world.yml - tools 順序 [lib/sound, ui, rewards]；ui.js 先寫結果，rewards.js 後檢查成就。",
     "traveler.yml - traveler.story 以 per: player 建立各自保存的遊戲進度。",
-    "ui.js - 唯一遊戲工具 step；取自己的 traveler，hearth/homeScreen 呈現營火近景與營地圖入口，亦運行劇情、介面及持久狀態更新。",
-    "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、商城等遊戲資料。",
+    "ui.js - 唯一遊戲工具 step；取自己的 traveler，呈現營火近景／營地圖並運行劇情、玩法、介面及持久狀態更新。",
+    "story.js - traveler.story 的 schema/starts 與劇情、物品、卡牌、地點、夜戰、商城等遊戲資料。",
     "art.js - exports ART，供 ui.js 使用房車、營地、角色、家具、地圖與主角外觀素材。",
     "world.config.yaml - 遊戲名稱、won/lost 成就及商城 sell 商品定義。"
   ],
@@ -34,54 +35,55 @@
     "lib/sound - ui.js 匯入，播放音樂、劇情、遊戲及營地互動音效。",
     "story.js - traveler schema/starts 與 STEPS、物品、卡牌、地點、夜戰、料理、農作及商城資料；ui.js 匯入。",
     "art.js - ART 供 ui.js 使用；bigMap/bigMap2 是 4×4 列優先營地圖，avR 提供主角外觀部位圖。",
-    "art.js - dressBg 是換裝角落背景，mirrorFlat 是雕花木框落地鏡；ui.js dress/mirrorPanel 在鏡內左右反轉呈現 dressBg，並加鏡腳落地影子。",
+    "art.js - dressBg 是換裝角落背景，mirrorFlat 是雕花木框落地鏡；ui.js dress/mirrorPanel 在鏡內反轉 dressBg 並加落地影子。",
     "art.js - avR 的 h4、ha、hg、hf 有重新逐像素改色的外觀部位圖組；ha 用於睡覺／看書／煮飯，hg 用於採集，hf 用於頭像。",
     "art.js - map/mapGrass 與 siteBarn/siteGas/siteMill；ui.js 用於松林及金黃草原區域地圖、三個草原搜刮點。",
     "art.js - vanDrive、vanDriveUp、rvPoliceUp、rvChefUp、rvEngUp 與營地縮圖；ui.js 組成遷徙車隊動畫。",
-    "ui.js - focusHome/fireView/camper 共用營火近景、全營地圖和房車視圖；modeBar/options 組成新分類入口，原故事與各系統仍在同一工具。"
+    "ui.js - focusHome/fireView/camper 共用營火近景、全營地圖和房車視圖；modeBar/options 組成分類入口，原故事及系統也在此工具。"
   ],
   "ownership": [
     "story.js - traveler.story schema：每位玩家的劇情、資源、旅行、戰鬥、同伴、農作與每日狀態；region 記錄目前區域，here/visited 記地點及拜訪狀態。",
     "story.js - company:u8 記目前陪伴角色（1–3，0 時按首救／隊伍回退）；只供 UI 陪伴顯示選擇，不改編隊與好感。",
-    "story.js - furn:u8[10]、furnOn:bool 保存家具位置與狀態；decoOwn:u8、deco:u8[8] 保存擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8 保存升級、好感道具及車廂外觀；av:u8[4] 是主角髮色、膚色、外套、圍巾選項。",
+    "story.js - furn:u8[10]、furnOn:bool 保存家具位置與狀態；decoOwn:u8、deco:u8[8] 保存擺飾所有權與位置；upg:u8[4]、gifts:u8[3]、look:u8、av:u8[4] 保存升級、好感道具、車廂外觀及主角配色。",
     "story.js - campDay、campN:u8[4]、lootGot 保存營地日期、四個採集點今日次數及拾取位元；zUnlock、zSt:u8[4]、zAt:u32[4]、zBorn:u32[4] 保存喪屍勞動狀態。",
     "story.js - swept:u8 記錄本站已搜刮的 PLACES 位元（遷徙時清零）；chap:u8 記錄完成的地圖主線章節位元。",
-    "story.js - land:u8[6]、landCrop:u8[6]、landAt:u32[6] 是已移除開墾玩法留下的舊進度欄位，現 ui.js 不再使用。",
+    "story.js - land:u8[6]、landCrop:u8[6]、landAt:u32[6] 是移除開墾玩法留下的舊進度欄位，現 ui.js 不再使用。",
     "story.js - ITEMS、CARDS、SITES、NIGHT、KINDS、PLACES 及商城目錄定義旅人可用內容。",
-    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、料理、小遊戲、商城、家具、region 及 av；homeScreen/options/modeBar 繪新入口，REGION_OVER 與 farmerQuest 管區域覆寫及老農章節。"
+    "ui.js - 寫 own.story 的流程、選擇、資源、羈絆、編隊、旅行、戰鬥、小遊戲、商城、家具、region 及 av；也繪入口、場景、分類導航與獎勵演出。"
   ],
   "flows": [
     "traveler.yml 建立 per-player traveler.story → story.js 提供 schema/starts → ui.js 選 player === me 的旅人並操作自己的持久狀態。",
     "ui.js 讀寫 story.step → 以 story.js STEPS 選故事場景；營地入口可透過手帳主動選章節，不必由首頁強制推進。",
-    "ui.js 匯入 story.js 資料/helper 與 art.js ART → 執行玩法並繪製房車、角色、地圖、戰鬥及小遊戲；營地地圖以 bigMap 或 bigMap2 分塊繪製。",
+    "ui.js 匯入 story.js 資料/helper 與 art.js ART → 執行玩法並繪製房車、角色、地圖、戰鬥、小遊戲及獎勵演出；bigMap/bigMap2 分塊繪營地圖。",
     "ui.js modeBar → friends/daily/trip/guard/pages 對應陪伴、日常、出門、守夜、劇情分類；options(s) 根據故事／可用互動填各分類選項。",
     "ui.js focusHome('fire'|'map'|'van') 設 hearth/lens → homeScreen 以 fireView 顯示陪伴近景、以 camper 顯示營地全圖或房車；headHome 可切換近景與全圖。",
-    "ui.js 選擇或切換陪伴者 → 寫 story.company；companion(s) 優先使用有效的已入隊角色，並回退至首救／隊伍角色，不更動 story.pick 編隊。",
-    "story.js PLACES／路線資料 → ui.js 繪製地圖與旅程；applyRegion 以 story.region 的 REGION_OVER 覆寫 BASE_P/BASE_S；story.here/visited 記所在位置及拜訪狀態，PLACES[3] 不作獨立地圖節點。",
+    "ui.js 選擇或切換陪伴者 → 寫 story.company；companion(s) 優先使用有效已入隊角色，並回退至首救／隊伍角色，不更動 story.pick 編隊。",
+    "story.js PLACES／路線資料 → ui.js 繪地圖與旅程；applyRegion 以 story.region 的 REGION_OVER 覆寫 BASE_P/BASE_S；story.here/visited 記所在位置及拜訪狀態，PLACES[3] 不作獨立節點。",
     "ui.js DOCK/dock 讀 own.story、STEPS、qList 與 freeReady → 展開出門／夥伴／手帳／房車功能或商城；遷徙出門項目僅在 migReady(s) 時出現。",
-    "ui.js diary 的 stationCard 以 story.region、chap、swept、day 和 crew 寫成本站日記；SWEEP_MEM 依 swept 位元為已去地點寫回憶、未去地點寫傳聞，草原另用 SWEEP_MEM1。",
-    "ui.js scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
-    "evening 的 moveAsk 檢查 migReady、當日詢問旗標及 sub → 接受同伴提議後 migGo 開啟目的地選擇；migPickUI 選另一 REGIONS → migGoTo 換日、重置 visited/played 並呼叫 migStart(to)，遷徙動畫扣燃油與隊伍食物並清 swept。",
-    "ui.js brawl/故事結果寫旅人狀態 → rewards.js 在 world.yml 的後續工具步驟檢查並發放 won/lost 成就。"
+    "ui.js diary/stationCard 以 region、chap、swept、day、crew 寫本站日記；SWEEP_MEM 依 swept 位元寫回憶或傳聞，草原另用 SWEEP_MEM1；scav 更新 swept。",
+    "scav 寫 story.swept 對應地點位元 → 三個 SWEEP 地點全搜刮且 storyDone(s) 才使 migReady(s) 成立；草原 storyDone 要求 chap 的老農綁法位元。",
+    "evening/moveAsk 檢查 migReady、當日詢問旗標及 sub → migPickUI 選另一 REGIONS，migGoTo 換日並重置 visited/played；遷徙動畫扣燃油與隊伍食物並清 swept。",
+    "ui.js doSocial 的好感跨心 → heartBeat 播愛心與專屬話語；翻牌連消 → shower 飛出圖章及獎勵字樣；守夜累積六箭 → 點上陣角色施放其技能。",
+    "ui.js brawl／守夜結果寫旅人狀態 → rewards.js 在 world.yml 後續工具步驟檢查並發放 won/lost 成就。"
   ],
   "behaviorFamilies": [
     "story.js CARDS - 招募與編隊共用卡牌管理；職業、戰力、技能、稀有度與權重各異；ui.js companion/company 另選顯示陪伴角色。",
     "story.js SITES/PLACES - 地點共用搜刮與旅行流程；ui.js 按 region 覆寫名稱、用途、描述及素材，不同站的物資和用途不同。",
-    "story.js KINDS - 夜戰敵人共用波次模擬；血量、速度、傷害、色調與種類不同。",
-    "story.js 羈絆資料與 ui.js bondPanel/rvsPanel - 警察、廚師、工程師共用聊天、送禮及邀請流程；喜好、對話與心事不同。",
+    "story.js KINDS - 夜戰敵人共用波次模擬；血量、速度、傷害、色調與種類不同；ui.js 每六箭開啟上陣者各自的大招。",
+    "story.js 羈絆資料與 ui.js bondPanel/rvsPanel - 警察、廚師、工程師共用聊天、送禮及邀請流程；喜好、對話與心事不同，跨心有各自話語。",
     "ui.js mate routines - 房車同伴與營地隊友共用走動、閒置、想法及互動選單；位置和個別反應不同。",
     "ui.js brawl - 教學與道路喪屍共用點擊攻擊／防守反擊；教學暫停警告且不扣體力，道路戰可群戰及活捉或搜刮。",
     "story.js horde 與 ui.js mapScene/chaseScene - 路線遭遇共用隊伍配置及撞擊記錄；路段與遭遇提供不同結算。",
-    "ui.js dress/AV 與 art.js avR - 主角外觀選項跨鏡子、睡覺／看書／煮飯、採集及頭像使用；h4、ha、hg、hf 有改色部位圖組，ha/hg/hf 新圖依原像素明暗調色，頭像只露臉。"
+    "ui.js dress/AV 與 art.js avR - 主角外觀跨鏡子、睡覺／看書／煮飯、採集及頭像使用；h4/ha/hg/hf 有改色部位圖組，頭像只露臉。"
   ],
   "probableOrphans": [],
   "migrationNotes": [
     "保持 world.yml tools 順序 [lib/sound, ui, rewards]：ui.js 先寫結果，rewards.js 後檢查。",
     "traveler.yml 的進度是 per-player；ui.js 必須操作 player === me 的 traveler，不能共用 story。",
-    "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動使用，SWEEP 使用 PLACES 序號 5、6、7。",
+    "story.js ITEMS、CARDS、PLACES 以陣列順序作索引；items/got、cards/shards/pick、地圖 here/visited/swept 和路線端點需一致，卡牌 lane/card 為一基底；PLACES[3] visited 供居民互動，SWEEP 用序號 5、6、7。",
     "story.js STEPS 是持久化數字 story.step，不可重排既有項目；家具與擺飾次序需與 ui.js FURN 及 art.js 素材對齊。",
-    "ui.js 新入口的陪伴選擇只寫 story.company；保持 story.pick 作編隊索引，company 為 1–3（0 走既有回退），不要把陪伴顯示選擇耦合成隊伍或好感變更。",
-    "av 索引對應髮色／膚色／外套／圍巾，眼睛使用髮色索引；avR 仍按 [部位][顏色] 取圖。dress 的合成是本裝置快取的整張圖，部位圖保留載入 fallback；鏡面 dressBg 背景裁切／定位須與鏡中主角腳踩地毯的位置相配。"
+    "陪伴選擇只寫 story.company；保持 story.pick 作編隊索引，company 為 1–3（0 走回退），不要耦合成隊伍或好感變更。",
+    "av 索引對應髮色／膚色／外套／圍巾；avR 按 [部位][顏色] 取圖。dress 合成是本裝置快取整張圖，部位圖保留 fallback；新獎勵演出只呈現已結算資料，大招蓄箭／冷卻為當次守夜狀態，不另改永久數值。"
   ],
-  "basedOnManifest": "51092308774ab5517305fb58ddd9b03eb60f029596341c4df1726c76d087d845"
+  "basedOnManifest": "6022df84eec1ee4c4d73bb7e8b5af3859b4638e8e3ec8e7341ef98bd14c07ad6"
 }
