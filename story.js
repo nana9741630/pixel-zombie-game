@@ -22,6 +22,10 @@ export const schema = {
   plots: "u8[4]", sown: "u32[4]", wet: "u8", seeds: "u8[3]", farmInit: "bool", seedDay: "u8",
   // 小遊戲：今天玩過的（位元：1 打針 2 修發電機 4 翻櫃子 8 守院子 16 整理櫃子），睡覺重置
   played: "u8",
+  // 每日共用小遊戲額度；收藏分跨日。守夜戰利品只保留到下次勝利。
+  playGold:'u8', playFood:'u8', starsToday:'u32', souvenir:'u32', guardGift:'u8', victoryPick:'u8',
+  // 暫停時凍結已完成的生產分鐘，不能靠換日跳過容量。
+  oilPaused:'bool', oilWorked:'u8',
   // 隊友互動：今天和每人互動加過好感的次數（睡覺重置）
   social: "u8[3]",
   // 懸賞板：qDay 每日任務屬於哪一天、qk 當天開始時的 kills、qn 今天的 [搜刮, 收成, 料理] 次數、qd 今天領過的每日任務（位元）、qo 領過的長期目標（位元）、qOpen 左上任務小標展開
@@ -68,7 +72,7 @@ export const SITES = [
 ];
 // 守夜：content/zombies.js REBIRTH_DEFENSE_RULES 的第一夜
 export const NIGHT = { base: 12, hp: 16, waves: 3, perWave: 3, travel: 22, baseDps: 1.6, // 雛形 1.2；教學夜改 1.6（我的調整），三種首卡都守得住
-  damage: 2, support: 6, supportEvery: 8, slow: .7, splash: .35, healEvery: 6, rewardWood: 6, rewardTickets: 1, rewardGold: 20 };
+  damage: 2, support: 6, supportEvery: 8, slow: .7, splash: .35, healEvery: 6 };
 // 夜晚的感染者種類：content/zombies.js REBIRTH_ENEMIES；出現規則照 spawnRules（第 3 日疾跑、第 4 日跳躍、第 5 日沼氣）
 export const KINDS = {
   walk: { name: "普通", hp: 1, speed: 1, damage: 2, tint: "" },
