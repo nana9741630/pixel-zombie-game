@@ -2477,7 +2477,7 @@ function searchReceipt(s){
   const write=(x,y,w,h,t,k,col,style='')=>el(x,y,w,h,ink+`font-size:${fs(k)};color:${col};pointer-events:none;z-index:216;${style}`,t);
   const mode=kind<2?'基本物資':s.haulClear?'全櫃清空！':'暫存格滿了';
   el(.042,.155,.822,.641,`background:linear-gradient(#fff0c9,#ebca92);border-radius:15px;border:4px solid #65351f;box-shadow:0 6px #32150e,inset 0 0 0 3px #ffecc7;z-index:201`);
-  el(.055,.09,.207,.156,`z-index:212;background:url(${fireImage(c)}) center bottom/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px #633c3355);${hopPaper}`);
+  el(.105,.09,.173,.156,`z-index:212;background:url(${fireImage(c)}) center bottom/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 4px #633c3355);${hopPaper}`);
   write(.26,.172,.57,.047,site.name+' · 戰利品',1,'#532e20');
   write(.265,.219,.56,.039,(kind===1?'速通 ・ ':'')+mode+(kind>=2?'  /  '+s.haulGroups+' 組':''),.78,'#ae4624');
   const row=(y,t)=>write(.084,y,.739,.04,t,.78,'#fff0c6','border-radius:7px;background:#76472c;letter-spacing:1px;');
@@ -3303,8 +3303,12 @@ function newZ(S, first) {
 // 合計 6 次實射蓄一發，共用冷卻。只在這次守夜，沒有存檔欄位。
 const ultNeed=6, ultRest=12, ultSpan=4, ultHeal=2;
 const ultNames=['封鎖','暖鍋','爆破'];
-function nightBurst(c,targets,centers,info){
-  const p=cutPaper('night',1.7), tone=['#6cdaff','#73ffc7','#ff8c37'][c];
+// 守夜：命中浮字以當下傷害為準；不另一次扣血。角色特寫只佔最空的半邊。
+function nightBurst(c,targets,centers,info,heal){
+  const p=cutPaper('night',1.52), tone=['#6cdaff','#73ffc7','#ff8c37'][c];
+  const y=targets.some(t=>t[1]>.39)?.229:.532;
+  const ring=(x,v,w)=>p.add(x,v,w,w*R*.53,`border:4px solid ${tone};border-radius:50%;box-shadow:inset 0 0 10px white,0 0 15px ${tone};animation:shockRing .6s ease-out both;@keyframes shockRing{from{opacity:0;transform:scale(.1)}24%{opacity:1}to{opacity:0;transform:scale(1.62)}}`);
+  const rise=(x,v,t,col)=>p.say(Math.max(.13,Math.min(.82,x)),Math.max(.175,v),.27,.09,1.46,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.17s .09s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.5) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
   p.add(.5,.385,1,.62,`background:linear-gradient(transparent,${tone}38 42%,${tone}79 93%,transparent);animation:flare .97s ease-out both;@keyframes flare{0%,100%{opacity:0}18%{opacity:1}}`);
   if(c===0){
     for(const x of centers){
@@ -3323,16 +3327,24 @@ function nightBurst(c,targets,centers,info){
     for(const [x,y] of targets){
       p.flash(x,y,.74,tone);
       for(let i=0;i<5;i++)p.pic('fire',x+.1*Math.sin(i*2),y+.05*Math.cos(i*2),.245,`animation:blow .77s ${.04*i}s ease-out both;@keyframes blow{0%{transform:scale(.1)}27%{transform:scale(1.1)}67%{opacity:.86;filter:brightness(.88)}100%{opacity:0;transform:translateY(-52%) scale(.75);filter:grayscale(1) brightness(.3)}}`);
-      p.pic('burst',x,y,.39,popPaper+'animation-duration:.27s;');
+      ring(x,y,.42);
+      p.pic('burst',x,y,.39,'animation:qb .68s ease-out both;@keyframes qb{0%{transform:scale(.08)}35%{transform:scale(1.18)}100%{opacity:0;transform:rotate(15deg) scale(.7)}}');
       p.cast(8,x,y,.4,['star','burst'],.084,false,.06);
     }
     sfx('punchy-cartoon-cannon-explosion-debris',.78);
   }
-  const y=c===2&&targets.some(a=>a[1]>.37&&a[1]<.6)?.292:.505;
-  p.add(.438,y,.81,.092,`background:linear-gradient(105deg,#191527f7,#2f1a2aeb 70%,#180e22a6);border-top:3px solid ${tone};border-bottom:3px solid ${tone};transform:skew(-9deg);box-shadow:0 0 17px ${tone}99`);
-  p.who(c,.156,y-.032,.234,hopPaper);
-  p.say(.537,y-.019,.53,.048,1.09,['警察 · 全線封鎖','廚師 · 深夜暖鍋','工程師 · 連環爆破'][c],tone,glintInk+popPaper);
-  p.say(.534,y+.021,.54,.033,.75,info,'#fff6da');
+  if(c===1){ring(.5,.685,.92);rise(.5,.671,heal?'＋'+heal:'已滿','#afffd4');}
+  if(c===0)ring(.5,.39,.92);
+  if(c!==1)targets.forEach(([x,v,h],i)=>rise(x,v+.012+(i&&Math.abs(targets[i-1][0]-x)<.12?-.043:0),c===2?'−'+h:'−40%',c===2?'#fff495':'#cafaff'));
+  // Large face crop with two wipes, leaving skill controls, incoming bolts and hits visible.
+  const wipe='animation:ultStrip 1.34s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
+  p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-block:4px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
+  for(let i=0;i<9;i++)p.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .48s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
+  p.add(.221,y+.019,.508,.208,`background:url(${fireImage(c)}) center top / 100% auto no-repeat;image-rendering:pixelated;filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 81%,0 91%);animation:ultFace 1.31s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.45)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
+  const shout=glintInk+'animation:ultShout 1.25s .06s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
+  p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
+  p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:${SER};font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
+  p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
   p.show();haptic('heavy');keepsake('ult',CARDS[c].name+'的守夜大招');
 }
 
@@ -3401,9 +3413,9 @@ function nightScene() {
   el(.46, .03, .3, .03, "background:#2a1416;border-radius:6px;z-index:201");
   const hpBar = el(.46, .03, .3, .03, "z-index:202");
   const hpTxt = el(.46, .028, .3, .035, `font:800 ${fs(.7)} sans-serif;color:#fff;text-align:center;z-index:203`, "");
-  let speed = 1, paused = false;
+  let speed = 1.5, paused = false;
   const pauseB = button(.78, .02, .085, .05, "⏸", () => { paused = !paused; pauseB.text = paused ? "▶" : "⏸"; }, "ghost", 210, .9);
-  const spdB = button(.875, .02, .085, .05, "1×", () => { speed = speed === 1 ? 2 : 1; spdB.text = speed + "×"; }, "ghost", 210, .8);
+  const spdB = button(.875, .02, .116, .05, "1.5×", () => { speed = speed === 1 ? 1.5 : speed===1.5?2:1; spdB.text = speed + "×"; }, "ghost", 210, .67);
   const sup = button(.25, .9, .5, .065, "", () => toast(paused?'守夜暫停中。':supCd>0?`支援補刀還要 ${supCd.toFixed(1)} 秒`:'點有感染者的那條路就能支援補刀。'), "hot", 220, .95);
   const hint = el(.05, .085, .9, .04, `font:700 ${fs(.8)} sans-serif;color:#e8e4ff;text-align:center;text-shadow:0 2px 3px #000;z-index:200`, "弩塔自動射擊・冷卻好了點一條路支援補刀");
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
@@ -3419,16 +3431,29 @@ function nightScene() {
     if(rest>0||arrows<ultNeed){note(`${CARDS[c].name} · ${['三路減速 4 秒','防線回復 2 點','引爆最多 3 隻'][c]}　｜　射箭蓄力 ${arrows}/${ultNeed}`);return;}
     const live=zs.filter(z=>z.hp>0).sort((a,b)=>b.y-a.y);
     if(c!==1&&!live.length){note('等待感染者進場');return;}
-    let info='',targets=[];
+    let info='',targets=[],heal=0;
+    // 位移只有一小步，不延長減速、眩暈或加傷；致死也留半秒拋飛動作。
+    function repel(z,dmg){
+      const x=laneX(z.lane,z.y);
+      targets.push([x,z.y-.026,dmg]);
+      if(z.hp<=0){
+        const h=.13*(.55+.45*(z.y-.14)/.56),w=h*.744/R;
+        const ghost=el(x-w/2,z.y-h,w,h,'pointer-events:none;z-index:99');
+        fx.push({b:ghost,t:0,fall:true,x,y:z.y,h,face:Math.floor(z.f)%4,dir:x>.5?1:-1});
+        return;
+      }
+      z.fromY=z.y;z.kick=.44;z.y=Math.max(.105,z.y-.048);
+    }
     if(c===0){slowLeft=ultSpan;info='三路減速 40% · 4 秒';}
-    if(c===1){const n=Math.min(ultHeal,maxBase-base);base+=n;info=n?`全隊防線回復 ${n} 點`:'全隊防線已滿';}
+    if(c!==2)for(const z of live)repel(z,0);
+    if(c===1){const n=Math.min(ultHeal,maxBase-base);base+=n;heal=n;info=n?`全隊防線回復 ${n} 點`:'全隊防線已滿';}
     if(c===2){
       const z0=live[0], pack=live.filter(z=>Math.abs(z.y-z0.y)<=.2&&Math.abs(z.lane-z0.lane)<=1).slice(0,3);
-      for(const z of pack){z.hp-=NIGHT.support/pack.length;z.flash=.22;targets.push([laneX(z.lane,z.y),z.y-.028]);}
-      info=`範圍命中 ${pack.length} 隻 · 合計 ${NIGHT.support} 傷害`;
+      for(const z of pack){z.hp-=NIGHT.support/pack.length;z.flash=.22;repel(z,NIGHT.support/pack.length);}
+      info=`命中 ${pack.length} 隻 · 共 ${NIGHT.support} 傷害`;
     }
-    arrows=0;rest=ultRest;noticeTill=0;
-    nightBurst(c,targets,centers,info);
+    arrows=0;rest=ultRest;noticeTill=0;ultUntil=now+1.42;
+    nightBurst(c,targets,centers,info,heal);
   }
   available.forEach(t=>{
     const x=.019+t.l*.322;
@@ -3458,16 +3483,22 @@ function nightScene() {
   const order = [[0, 1, 2], [0, 0, 2], [2, 2, 1]]; // 第二、三波有一路連來兩隻：弩塔來不及，要補刀
   let k = 0, start = 2.5;
   for (let w = 0; w < NIGHT.waves; w++) { for (let i = 0; i < per; i++) plan.push({ t: start + i * (day === 1 ? 3.2 : 2.6), lane: day === 1 ? order[w][i] : (i * 2 + w) % 3, wave: w + 1, kind: kindOf(day, k++) }); start += per * (day === 1 ? 3.2 : 2.6) + 6; }
-  let wave = 0, next = 0; const zs = [], fx = [];
+  let wave = 0, next = 0,ultUntil=0; const zs = [], fx = [];
   banner.text = day === 1 ? "第一夜 · 18:00" : `第 ${day} 夜 · 18:00`; sfx("distant-zombie-horde-moans", .7);
   const strike = (l) => {
     if (supCd > 0 || ended) return toast(ended?'戰鬥已結束。':`支援補刀還要 ${supCd.toFixed(1)} 秒`);
+    if(paused)return toast('守夜暫停中。');
     let best = null; for (const z of zs) if (z.lane === l && z.hp > 0 && (!best || z.y > best.y)) best = z;
     if (!best) return toast('這條路上還沒有感染者。');
-    best.hp -= NIGHT.support; best.flash = .2; supCd = NIGHT.supportEvery; haptic("soft"); sfx("heavy-melee-whack-hit", .8);
+    hitValue(best,NIGHT.support,true);best.hp -= NIGHT.support; best.flash = .2; supCd = NIGHT.supportEvery; haptic("soft"); sfx("heavy-melee-whack-hit", .8);
     puff(laneX(l, best.y), best.y - .08, "💥");
   };
   laneTap.forEach((b, l) => btns.push([b, () => strike(l)]));
+  function hitValue(z,n,burst=false){
+    const x=laneX(z.lane,z.y),y=Math.max(.155,z.y-.085);
+    const tag=el(0,0,.1,.1,'pointer-events:none', '−'+Number(n.toFixed(2)));
+    fx.push({b:tag,t:0,x,y,number:true,burst});
+  }
   function puff(x, y, ch) { fx.push({ b: el(x - .06, y - .03, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none`, ch), t: 0, x, y }); }
   upd = (rdt) => {
     const dt = paused ? 0 : rdt * speed; clock += dt;
@@ -3484,6 +3515,7 @@ function nightScene() {
     }
     // 弩塔：每秒一箭打本路最前面的；隊員加成
     for (const tw of towers) {
+      if(paused||ended)break;
       tw.cd -= dt; if (tw.cd > 0) continue;
       let best = null; for (const z of zs) if (z.lane === tw.l && z.hp > 0 && z.y > .18 && (!best || z.y > best.y)) best = z;
       if (!best) continue;
@@ -3492,8 +3524,8 @@ function nightScene() {
       const dmg = (NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0)) * (tw.c >= 0 && tw.c < 3 ? 1 + Math.floor(s.bond[tw.c] / 10) * BOND.perHeart : 1);
       const extra=bright>0?Math.max(0,Math.min(1,maxShot-dmg)):0;
       if(bright>0){bright--;puff(laneX(tw.l,best.y),best.y-.04,'✦');}
-      best.hp -= dmg+extra; best.flash = .12;
-      if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0) z.hp -= dmg * NIGHT.splash;
+      hitValue(best,dmg+extra,extra>0);best.hp -= dmg+extra; best.flash = .12;
+      if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0){hitValue(z,dmg*NIGHT.splash);z.hp -= dmg * NIGHT.splash;}
       fx.push({ b: el(0, 0, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none"), t: 0, bolt: true, x0: laneX(tw.l, .72), y0: .72, x1: laneX(tw.l, best.y), y1: best.y - .05 });
       sfx("crossbow-bolt-twang", .35);
     }
@@ -3501,6 +3533,7 @@ function nightScene() {
     supCd = Math.max(0, supCd - dt);
     for (let i = zs.length - 1; i >= 0; i--) {
       const z = zs[i];
+      if(paused||ended)continue;
       if (z.hp <= 0) { puff(laneX(z.lane, z.y), z.y - .06, "✦"); sfx("cartoon-poof-small", .6); destroy(z.b); zs.splice(i, 1); continue; }
       const slow = slowLeft>0?.6:towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
       if (z.y < BASEY) { z.y = Math.min(BASEY, z.y + dt * (BASEY - .14) / NIGHT.travel * slow * z.kd.speed); z.f += dt * 5 * slow * z.kd.speed; if (z.kind === "jump" && !z.jumped && z.y > .4) { z.jumped = true; z.y = Math.min(BASEY, z.y + .09); puff(laneX(z.lane, z.y), z.y - .1, "↷"); sfx("cartoon-jump-boing", .4); } }
@@ -3512,11 +3545,18 @@ function nightScene() {
         sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
       z.flash = Math.max(0, z.flash - rdt);
       const k = .55 + .45 * (z.y - .14) / .56;
-      zombieAt(z.b, laneX(z.lane, z.y), z.y, .13 * k, Math.floor(z.f) % 4, `z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
+      z.kick=Math.max(0,(z.kick||0)-(paused?0:rdt));
+      const t=1-z.kick/.44, kick=Math.sin(t*Math.PI),zy=z.kick?z.y+(z.fromY-z.y)*Math.pow(1-t,4)-.036*kick:z.y;
+      zombieAt(z.b, laneX(z.lane,zy), zy, .13 * k, Math.floor(z.f) % 4, `transform:rotate(${(z.lane===2?1:-1)*kick*28}deg);z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
     }
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += rdt;
-      if (f.bolt) { const k = Math.min(1, f.t / .15); move(f.b, f.x0 + (f.x1 - f.x0) * k - .006, f.y0 + (f.y1 - f.y0) * k, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none;box-shadow:0 0 6px #ffe"); if (k >= 1) { destroy(f.b); fx.splice(i, 1); } }
+      if(f.fall||f.number){
+        const t=Math.min(1,f.t/(f.fall?.51:.5));
+        if(f.fall)zombieAt(f.b,f.x+f.dir*.083*t,f.y-.093*Math.sin(t*2.45),f.h*(1-.37*t),f.face,`z-index:125;transform:rotate(${f.dir*105*t}deg);opacity:${1-t*t};filter:brightness(${1.9-t});`);
+        else move(f.b,f.x-.102+.031*t,f.y-.019-.042*t,.204,.042,ink+`z-index:135;pointer-events:none;font-size:${fs(f.burst?1.22:.87)};color:${f.burst?'#ffda68':'#fff8ce'};text-shadow:0 2px #48182a,-1px -1px #2c0b15,1px 0 #2c0b15;opacity:${1-t*t};transform:scale(${1+Math.sin(t*5)*.28});`);
+        if(t===1){destroy(f.b);fx.splice(i,1);}
+      }else if (f.bolt) { const k = Math.min(1, f.t / .115); move(f.b, f.x0 + (f.x1 - f.x0) * k - .006, f.y0 + (f.y1 - f.y0) * k, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none;box-shadow:0 0 6px #ffe"); if (k >= 1) { destroy(f.b); fx.splice(i, 1); } }
       else { const k = f.t / .6; move(f.b, f.x - .06, f.y - .03 - k * .04, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none;opacity:${1 - k};transform:scale(${1 + k})`); if (k >= 1) { destroy(f.b); fx.splice(i, 1); } }
     }
     base = Math.max(0, base);
@@ -3529,7 +3569,7 @@ function nightScene() {
       button(.2, .45, .6, .075, "調整隊伍，重試", () => { sub = "supplies"; s.minute = 1050; go("prep"); }, "hot", 420, 1);
       button(.2, .54, .6, .075, "直接重試", () => { dirty = true; }, "main", 420, 1); }
     if (!ended && next >= plan.length && zs.length === 0) { ended = clock; banner.text = "守住了！"; bannerUntil = 99; sfx("victory-fanfare-short-brass", .8); haptic("heavy"); }
-    if (ended && !lost && clock - ended > 1.8) { s.minute = 1140; s.guardGift=0; go("report"); }
+    if (ended && !lost && clock - ended > 1.8 && now>=ultUntil) { s.minute = 1140; s.guardGift=0; go("report"); }
   };
 }
 
@@ -3577,7 +3617,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "search-cutin-1"; let seenLayout = 0;
+const LAYOUT = "search-cutin-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -4121,7 +4161,7 @@ let mini = null;
 const CAB_STEPS = 12; // 整理櫃子的步數上限（我的數字：最多要 9 步，留 3 步犯錯）
 // 對對碰的難度與天氣（我的數字）。天氣每天一種，由天數決定，大家同一天看到的一樣
 const FLIP_DIFF = [
-  { name: "簡單", kinds: 6, mult: .5, clear: 10, total: 48, pile: 2, desc: "48 張・四個牌堆各 2\n每兩組 1 個物資・清空 +10 金幣" },
+  { name: "簡單", kinds: 6, mult: .5, clear: 10, total: 48, pile: 2, desc: "48 張・四個牌堆各 2\n同類每兩組 1 份，單組也算・清空 +10 金幣" },
   { name: "普通", kinds: 9, mult: 1, clear: 30, total: 63, pile: 4, desc: "63 張・四個牌堆各 4\n每組 1 個物資・清空 +30 金幣" },
   { name: "困難", kinds: 12, mult: 1, clear: 80, total: 90, pile: 6, desc: "90 張亂疊・四個牌堆各 6\n每組 1 個物資・清空 +80 金幣" },
 ];
