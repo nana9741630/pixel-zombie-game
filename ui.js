@@ -1852,13 +1852,13 @@ const NOTES = {
   1: (s) => [["沒救那隻狗，牠後來成了鬼魂店長", s.dog === 1 ? "把狗從紙箱抱出來 → 牠活著當店長" : null],
     ["傍晚三個人被咬，一個也沒救到", s.pick ? `血清給了${CARDS[s.pick - 1].name} → 活下來了` : null],
     ["巷口的小女孩一個人走掉了", s.helped ? "分了她餅乾 → 她說知道一條近路" : null],
-    ["第一夜，防線被衝破", s.won >= 1 && s.day > 1 ? "守住第一夜 → 木材、招募券到手" : s.day>1?"第一晚平安睡過去了":null]],
+    ["第一夜，防線被衝破", s.day>1?"第一晚平安睡過去了":null]],
   2: (s) => [["車尾什麼也沒綁，油一直不夠", s.caught || s.machine || s.zSt.some((n) => n) ? "活捉一隻綁上車尾 → 追著肉跑產油" : null],
     ["第二夜，防線破了一角", s.won >= 1 && s.day > 2 ? "第二夜守住了 → 牆還完整" : null]],
   3: (s) => [["超市被洗劫，雜貨店沒罐頭", null],
     ["16:00 又有人被咬，我遲到了", s.day >= 3 && s.cards.slice(0, 3).filter((n) => n).length >= 2 ? "準時趕到 → 房車多一個人" : null],
     ["疾跑者衝得比誰都快", s.won >= 2 && s.day > 3 ? "第三夜擋下疾跑者" : null]],
-  4: (s) => [["跳躍者翻過了防線", s.won >= 4 && s.day > 4 ? "第四夜沒讓牠們跳進來" : null],
+  4: (s) => [["跳躍者翻過了防線", s.won >= 3 && s.day > 4 ? "第四夜沒讓牠們跳進來" : null],
     ["雨前沒囤夠東西", s.day > 4 && s.items[6] + s.items[7] >= 4 ? "雨前囤了罐頭和水" : null]],
   5: (s) => [["雨後雜貨店找不到繃帶", null],
     ["最後一個人沒救到，房車空一個位子", s.cards[0] && s.cards[1] && s.cards[2] ? "三個人都救回來 → 房車坐滿了" : null],
@@ -3340,7 +3340,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "growth-1"; let seenLayout = 0;
+const LAYOUT = "growth-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3590,11 +3590,12 @@ function options(s){
     if(!(s.visited&(1<<6))&&!(s.played&4))hint='翻櫃子 · '+PLACES[6].name+'搜刮後開放';
   } else if(sub==='trip'){
     title='出門';hint=daylight(s)?`燃油 ${s.fuel}　・　${REGIONS[s.region].name}`:nightAir(s)?'今晚已收車':'首次救援後開放行車';
-    if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
+    if(['night','report'].includes(cur)){hint='還有一場守夜未結束';item(cur==='night'?'接續守夜':'領取戰報',next);}
+    else if(first){hint='首位隊友由你決定，救回後可行車';item(firstLabel,next);}
     else if(['map','place','drive','expedition','loot','basement','fight1','rescue2'].includes(cur)){hint='旅程還在原處';item('繼續旅程',next);}
     else{
       item('地圖搜刮',()=>goTravel());item('自由駕駛',()=>goTravel(-1,true));item(s.day>=MILL.unlockDay?'公路近戰 · 活捉':'公路近戰',()=>goTravel(4));
-      if(s.day===1&&daylight(s)&&!(s.lesson&1))item('近戰教學',()=>startScene('fight1'));
+      if(s.day<DAYS.pages&&daylight(s)&&!(s.lesson&1))item('近戰教學',()=>startScene('fight1'));
       if(cur==='day2')item('第一章 · 尾聲',next);
       if(s.day>=MILL.unlockDay||s.machine)item('車尾 · 發電機',()=>{if(!atHome(cur))return toast('回到營地後開放。');sheet('');act('hatch');});
       item(PLACES[2].name,()=>goTravel(2));item('市集',()=>{farmerSeen=-1;goTravel(1);});
@@ -3612,7 +3613,7 @@ function options(s){
     if(s.day===5&&nightAir(s)&&cur!=='chapter2end')item('共同生活 · 尾聲',()=>{s.step=I('chapter2end');chapterOpen=true;resumeScene();});
     if(cur==='day2'||cur==='chapter2end')item(cur==='day2'?'第一章 · 尾聲':'共同生活 · 尾聲',next);
     if(daylight(s)&&due)item(`救援 · ${CARDS[due-1].name}`,()=>{s.target=due;startScene('rescue2');});
-    if(daylight(s)&&s.day===1&&!(s.lesson&1))item('近戰教學',()=>startScene('fight1'));
+    if(daylight(s)&&!(s.lesson&1))item('近戰教學',()=>startScene('fight1'));
     if(daylight(s)&&s.day>=6&&s.region===1&&!(s.chap&4))item('農莊 · 老農',()=>{farmerSeen=-2;goTravel(1);});
     item('本站日記',showBook);item('今日情報',()=>{showBook();dDay=s.day;dPage=1;});item('前世散頁',()=>{showBook();dDay=s.day;dPage=2;});
   } else return false;
