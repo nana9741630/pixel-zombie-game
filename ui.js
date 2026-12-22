@@ -2505,10 +2505,15 @@ function mapScene() {
   PLACES.forEach((p, i) => {
     if (p.kind === "outpost") return; // 居民搬到營地地圖上了（創作者：不要另外的居民據點）
     const [x, y] = mapXY(p.u, p.v), here = i === from, done = p.kind !== "home" && (s.visited >> i) & 1, sel = i === pickPlace;
-    const b = el(x - .105, y - .05, .21, .1, `border-radius:14px;z-index:${sel ? 40 : 30};${sel ? "background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;" : "background:rgba(255,245,220,.12);"}&:active{background:rgba(255,215,120,.4)}`, undefined, true);
-    btns.push([b, () => { if (mapTrip) return; pickPlace = i; sfx("soft-paper-page-turn", .4); dirty = true; }]);
-    const lx = Math.max(.01, Math.min(MX + MW - .2, x - .1));
-    el(lx, y + .02, .2, .026, `display:flex;align-items:center;justify-content:center;background:${here ? "#c8643c" : done ? "rgba(70,60,50,.85)" : "rgba(40,27,18,.85)"};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:31;pointer-events:none`, `${done ? "✓ " : ""}${p.name}`);
+    // 營地和市集在同一條街，觸控範圍以道路中點為界；名牌也各自可以點。
+    const choose=()=>{if(mapTrip)return toast('行車中，抵達後可以換路線。');pickPlace=i;sfx('soft-paper-page-turn',.4);dirty=true;};
+    const split=mapXY((PLACES[0].u+PLACES[1].u)/2,0)[0];
+    const left=i===1?split:x-.105,right=i===0?split:x+.105;
+    const b=el(left,y-.05,right-left,.1,`border-radius:14px;z-index:${sel?40:30};${sel?'background:rgba(255,215,120,.35);box-shadow:0 0 0 3px #ffd27a,0 0 16px #ffb340;':'background:rgba(255,245,220,.12);'}&:active{background:rgba(255,215,120,.4)}`,undefined,true);
+    btns.push([b,choose]);
+    const lx=i===0?.014:i===1?split+.006:Math.max(.01,Math.min(MX+MW-.2,x-.1));
+    const tag=el(lx,y+.016,.2,.033,`display:flex;align-items:center;justify-content:center;background:${here?'#c8643c':done?'rgba(70,60,50,.85)':'rgba(40,27,18,.85)'};color:#fff3d6;border-radius:8px;font:800 ${fs(.6)} sans-serif;z-index:43;&:active{filter:brightness(1.3)}`,`${done?'✓ ':''}${p.name}`,true);
+    btns.push([tag,choose]);
   });
   // 遊蕩屍群：公路上晃來晃去的紅色小群
   const hz = HORDES.map((h, i) => ({ h, i, halo: el(0, 0, .1, .1, "display:none"), zs: Array.from({ length: h.n }, () => el(0, 0, .1, .1, "display:none")) }));
@@ -3527,7 +3532,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "camp-guidance-1"; let seenLayout = 0;
+const LAYOUT = "camp-guidance-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3742,8 +3747,8 @@ function nextChat(s,c){
 }
 function chatPrompt(s,c,map=false){
   const [words,fn]=nextChat(s,c), small=words.length<7;
-  const wide=small?.293:map?.522:.609, x=map?.046:.475-wide/2;
-  const top=map?.157:canRest(s)?.22:.19;
+  const wide=small?.293:map?.56:.609, x=.475-wide/2;
+  const top=map?.796:canRest(s)?.22:.19;
   hitBox(x,top,wide,map?.049:.055,words+'  ›',fn,ink+`font-size:${fs(map?.687:.779)};color:#573623;background:linear-gradient(#fff9e8,#ffebca);border:1px solid #a97042;border-radius:18px 18px 18px 4px;box-shadow:0 3px 6px #411e1280;animation:tipOpen .22s ease-out;@keyframes tipOpen{from{opacity:0;transform:translateY(4px)}}`,230);
 }
 function modeBar(s){
