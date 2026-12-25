@@ -1761,7 +1761,7 @@ function heartBeat(c,before,after){
   p.show();sfx('magical-card-reveal-sparkle-chime',.7);haptic('heavy');keepsake('heart',CARDS[c].name+'的第'+after+'顆心');
 }
 // 陪伴隊友的歡呼與守夜特寫，分開兩套動作。連鎖讀取原本的時間窗，不發獎。
-const beats=[null,null,null,null,null,null];
+const beats=['cdn/value.782669a8e83545b0cc407f252df8f84863d8f88d027a295c975f0721f572990a.png', 'cdn/value.3e8be1155a77a6146fb6b1a70e22d3f66fbaeeacca668970f8271842bd2b0c01.png', 'cdn/value.2c3bd4b4e22206aaaf9d55bee12cc70b34d2ca83d698f08520f3bee810fa15d6.png', 'cdn/value.97366c00631b24488e6f678f2f68ecb47eb61897b7e06d618733602161b9ac4d.png', 'cdn/value.a27214c2a8a7f599102e3c3386de0c4972bad62093f2685e2093b3729143da19.png', 'cdn/value.a5da826582ff093a235675adc24fc8e7f530fc36e37dbdb24087b8289ac2401c.png'];
 function reactionArt(c,ult=false){
   const art=beats[c+(ult?3:0)];
   return `background:url(${art||fireImage(c)}) center ${art?'center':'top'} / ${art?'contain':'100% auto'} no-repeat;image-rendering:pixelated;`;
