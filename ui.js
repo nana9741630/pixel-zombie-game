@@ -1773,7 +1773,7 @@ function chainPocket(m){
   const css='pointer-events:none;z-index:121;';
   const label=el(.275,.198,.35,.059,css+ink+`font-size:${fs(streak?1.04:.72)};color:${streak?color:'#ffe8b7'};`+glintInk,streak?'連消 ×'+m.combo:'連消挑戰');
   el(.309,.257,.282,.011,css+'border:1px solid #cba05f;border-radius:8px;background:#241421');
-  const bar=el(.313,.259,.274,.007,css+`border-radius:6px;background:linear-gradient(90deg,#e77033,${color});transform-origin:left;animation:comboGlass ${Math.max(.01,left)}s linear both;@keyframes comboGlass{from{transform:scaleX(${left/2.5})}to{transform:scaleX(0)}}`);
+  const bar=el(.313,.259,.274*left/2.5,.007,css+`border-radius:6px;background:linear-gradient(90deg,#e77033,${color});transform-origin:left;animation:comboGlass ${Math.max(.01,left)}s linear both;@keyframes comboGlass{from{transform:scaleX(1)}to{transform:scaleX(0)}}`);
   const hint=m.search&&m.search.repeat?'收藏分 ＋'+m.found.length:m.found.length?'已收集 '+m.found.length+' 組':'湊齊三張';
   el(.263,.727,.374,.044,css+ink+`border-radius:12px;background:#211422c9;color:#ffe7bd;font-size:${fs(.73)};`,hint);
   upd=()=>{
@@ -3366,7 +3366,7 @@ function nightBurst(c,targets,centers,info,heal){
   const space=y=>targets.reduce((n,t)=>n+Math.max(0,.17-Math.abs(t[1]-.045-y)),0);
   const y=space(.233)<space(.536)?.233:.536;
   const ring=(x,v,w)=>p.add(x,v,w,w*R*.53,`border:4px solid ${tone};border-radius:50%;box-shadow:inset 0 0 10px white,0 0 15px ${tone};animation:shockRing .6s ease-out both;@keyframes shockRing{from{opacity:0;transform:scale(.1)}24%{opacity:1}to{opacity:0;transform:scale(1.62)}}`);
-  const rise=(x,v,t,col)=>p.say(Math.max(.13,Math.min(.82,x)),Math.max(.175,v),.27,.09,1.46,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.17s .09s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.5) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
+  const rise=(x,v,t,col)=>p.say(Math.max(.15,Math.min(.747,x)),Math.max(.175,v),.27,.09,1.46,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.17s .09s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.5) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
   p.add(.5,.385,1,.62,`background:linear-gradient(transparent,${tone}38 42%,${tone}79 93%,transparent);animation:flare .97s ease-out both;@keyframes flare{0%,100%{opacity:0}18%{opacity:1}}`);
   if(c===0){
     for(const x of centers){
