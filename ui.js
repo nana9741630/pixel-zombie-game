@@ -3731,7 +3731,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "pickup-pulse-2"; let seenLayout = 0;
+const LAYOUT = "pickup-pulse-3"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -4560,7 +4560,7 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
     for(let j=0;j<2;j++){
       const x=left+j*.357;
       el(x,.077,.35,.046,'z-index:205;pointer-events:none;background:linear-gradient(#473224,#24131b);border:1px solid #d6a76a;box-shadow:inset 0 2px #ffffff19;border-radius:13px;');
-      el(x+.016,.082,.064,.036,ink+`z-index:206;pointer-events:none;font-size:${fs(.88)};${j?`background:url(${repeat?stamp.star:stamp.coin}) center/contain no-repeat;image-rendering:pixelated;`:''}`,j?'':'🎒');
+      el(x+.016,.082,.064,.036,ink+`z-index:206;pointer-events:none;font-size:${fs(.88)};${j?`background:url(${repeat?stamp.star:stamp.coin}) center/contain no-repeat;image-rendering:pixelated;`:'background:linear-gradient(#ffc871,#ffc871) 50% 61%/20% 24% no-repeat,linear-gradient(#582218,#582218) 50% 62%/86% 9% no-repeat,linear-gradient(#b45224,#883717) 50% 84%/72% 32% no-repeat,linear-gradient(#ffa45c 12%,#df682e 13% 49%,#984023 50%);border:2px solid #3a170e;border-radius:7px 7px 4px 4px;box-shadow:inset 0 1px #ffdf82,0 -4px 0 -2px #eea24b;transform:scale(.84);'}`);
       el(x+.083,.077,.253,.046,ink+`z-index:206;pointer-events:none;font-size:${fs(.707)};color:${j?'#ffdd7a':'#fff1d7'};`,j?(repeat?'收藏 ＋'+mini.found.length:`金幣 ${s.playGold}/${PLAY_GOLD}`):(repeat?'基本物資':`食材 ${s.playFood}/${PLAY_FOOD}`));
     }
   }else
@@ -4639,7 +4639,7 @@ const MINI = {
     draw(m, s) {
       miniFrame("修發電機：滑動，同樣的零件會合起來", ART.vanRear, "brightness(.38) saturate(.7)");
       const bx = .05, bw = .78, by = .2, bh = bw * W / H, cw = bw / 4, chh = bh / 4, mx = Math.max(...m.g);
-      el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `得分 ${m.score}　目前最大：${PART[mx]} ${PARTN[mx]}`);
+      el(.06, .14, .88, .045, `display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:800 ${fs(.741)} sans-serif;white-space:nowrap;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `得分 ${m.score}　目前最大：${PART[mx]} ${PARTN[mx]}`);
       el(bx - .012, by - .006, bw + .024, bh + .012, "background:#5b3a22;border:3px solid #c9a46a;border-radius:14px;z-index:10;box-shadow:0 8px 18px rgba(0,0,0,.5)");
       for (let i = 0; i < 16; i++) {
         const x = bx + (i % 4) * cw + .008, y = by + Math.floor(i / 4) * chh + .008 * W / H, w = cw - .016, h = chh - .016 * W / H, v = m.g[i];
@@ -4709,7 +4709,7 @@ const MINI = {
       noStick=true;
       miniFrame('翻櫃子', m.search?ART[SITES[m.search.i].art]:ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
-      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.82)} sans-serif;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `${m.search?SITES[m.search.i].name:'翻櫃子'} · ${m.w.icon}${FLIP_DIFF[m.diff].name}　剩 ${left} 張  /  ${m.found.length} 組`);
+      el(.06, .14, .8, .045, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.741)} sans-serif;white-space:nowrap;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `${m.search?SITES[m.search.i].name:'翻櫃子'} · ${m.w.icon}${FLIP_DIFF[m.diff].name}　剩 ${left} 張  /  ${m.found.length} 組`);
       const X0 = .03, Y0 = .315, tw = .14, th = tw * W / H * 1.18, cw = tw - .006, ch = th - .006;
       el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       const face = (i, x, y, z, cov, hid, t) => {
