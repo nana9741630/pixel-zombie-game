@@ -1840,8 +1840,8 @@ function shower(m,s,t,slot){
   const punch=big?Math.min(1.59,1.39+.05*(n-2)):1.02;
   p.say(.45,.225,big?.35:.292,big?.061:.052,punch,'連消 ×'+n,big?'#fff493':'#fff9e5',glintInk+`background:linear-gradient(104deg,#59251c,${big?'#ce461a':'#965732'},#59251c);border:2px solid #ffc258;box-shadow:0 3px #58221b,0 0 10px #ff9f24;border-radius:13px;animation:chainPunch .77s ease-out both;@keyframes chainPunch{0%{opacity:0;transform:scale(.38)}17%{opacity:1;transform:scale(${big?1.26:1.11}) rotate(-5deg)}33%{transform:scale(.94)}49%,83%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20%)}}`);
   if(big){
-    p.say(.692,.153,.25,.048,.69,[['漂亮！','繼續衝！'],['加菜啦！','太棒了！'],['接得好！','完美！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 2px 15px;'+popPaper);
-    for(let i=0;i<3;i++)p.pic('star',.815+.063*i,.112-.012*(i%2),.044,popPaper+`animation-delay:${.08+i*.07}s;`);
+    p.say(.722,.157,.229,.045,.66,[['漂亮！','繼續衝！'],['加菜啦！','太棒了！'],['接得好！','完美！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 2px 15px;'+popPaper);
+    for(let i=0;i<3;i++)p.pic('star',.854+.057*i,.132-.012*(i%2),.04,popPaper+`animation-delay:${.08+i*.07}s;`);
     sound('cdn/sfx-coins-clinking-purchase.mp3',undefined,{gain:.49,rate:1+.065*Math.min(6,n-2)});keepsake('combo','翻櫃子連消！');
   }
   p.show();
@@ -4603,8 +4603,8 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
     const age=mini.found.length?now-mini.pop:10;
     const cheer=mini.combo>=2&&age<.76,c=companion(s);
     const badge='z-index:209;pointer-events:none;';
-    el(.826,.119,.137,.137*R,badge+'border:2px solid #f1bb67;box-shadow:0 3px #351926,inset 0 0 0 2px #643723;background:radial-gradient(#ffe5a7,#bc622c 75%);border-radius:50%;');
-    el(.822,.114,.145,.145*R,badge+(cheer?reactionArt(c)+hopPaper+`animation-delay:-${age}s;`:`background:url(${fireImage(c)}) center top/95% auto no-repeat;image-rendering:pixelated;clip-path:circle(47%);`));
+    el(.858,.13,.12,.12*R,badge+'border:2px solid #f1bb67;box-shadow:0 3px #351926,inset 0 0 0 2px #643723;background:radial-gradient(#ffe5a7,#bc622c 75%);border-radius:50%;');
+    el(.855,.127,.126,.126*R,badge+(cheer?reactionArt(c)+hopPaper+`animation-delay:-${age}s;`:`background:url(${fireImage(c)}) center top/95% auto no-repeat;image-rendering:pixelated;clip-path:circle(47%);`));
     for(let j=0;j<2;j++){
       const x=left+j*.357;
       el(x,.077,.35,.046,'z-index:205;pointer-events:none;background:linear-gradient(#473224,#24131b);border:1px solid #d6a76a;box-shadow:inset 0 2px #ffffff19;border-radius:13px;');
@@ -4762,7 +4762,7 @@ const MINI = {
       noStick=true;
       miniFrame('翻櫃子', m.search?ART[SITES[m.search.i].art]:ART.store);
       const left = m.tiles.filter((t) => t.alive).length;
-      el(.03, .135, .774, .047, `display:flex;align-items:center;justify-content:center;font:800 ${fs(.717)} sans-serif;white-space:nowrap;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `${m.search?SITES[m.search.i].name:'翻櫃子'} · ${m.w.icon}${FLIP_DIFF[m.diff].name}　剩 ${left} 張`);
+      el(.03, .135, .804, .047, `display:flex;align-items:center;justify-content:flex-start;padding-left:3%;font:800 ${fs(.678)} sans-serif;white-space:nowrap;color:#fff3d6;z-index:205;background:rgba(40,27,18,.75);border-radius:10px`, `${m.search?SITES[m.search.i].name:'翻櫃子'} · ${m.w.icon}${FLIP_DIFF[m.diff].name}　剩 ${left} 張`);
       const X0 = .03, Y0 = .315, tw = .14, th = tw * W / H * 1.18, cw = tw - .006, ch = th - .006;
       el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       const face = (i, x, y, z, cov, hid, t) => {
