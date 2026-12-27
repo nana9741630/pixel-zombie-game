@@ -68,7 +68,7 @@ function touchEcho(){
   const b=spawn({style:`position:absolute;left:${px(pointer.x-size/2)};top:${px(pointer.y-size/2)};width:${px(size)};height:${px(size)};pointer-events:none;z-index:969;border:2px solid #ffe7ae;border-radius:50%;box-shadow:0 0 4px #7b391c,inset 0 0 5px #ffca65;animation:campTap .32s ease-out forwards;@keyframes campTap{from{transform:scale(.36);opacity:1}to{transform:scale(1.35);opacity:0}}`});
   ripples.push([b,now]);
 }
-function toast(text) { if (toastBox && toastBox.style !== undefined) destroy(toastBox); toastBox = spawn({ text, style: pos(.054, .436, .81, .093) + `max-width:calc(100vw - env(safe-area-inset-right) - ${px(L+.054*W)});padding:3px 8px;white-space:pre-wrap;display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(text.length>30?.737:.84)} sans-serif;line-height:1.37;color:#fff3d6;background:rgba(40,26,16,.95);border:2px solid #e0b46a;border-radius:12px;z-index:950;pointer-events:none` }); toastUntil = now + 2.4; }
+function toast(text,hold=2.4) { if (toastBox && toastBox.style !== undefined) destroy(toastBox); toastBox = spawn({ text, style: pos(.054,hold>3?.377:.436,.81,hold>3?.157:.093) + `max-width:calc(100vw - env(safe-area-inset-right) - ${px(L+.054*W)});padding:3px 8px;white-space:pre-wrap;display:flex;align-items:center;justify-content:center;text-align:center;font:800 ${fs(text.length>30?.737:.84)} sans-serif;line-height:1.37;color:#fff3d6;background:rgba(40,26,16,.95);border:2px solid #e0b46a;border-radius:12px;z-index:950;pointer-events:none` }); toastUntil = now + hold; }
 function go(name) { own.story.step = I(name); sfx("soft-paper-page-turn", .5); }
 
 // 頭像
@@ -1729,7 +1729,7 @@ function cutPaper(which,len){
   };
   return {add,pic,say,who,flash,cast,show};
 }
-function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||q.which==='loot'&&!mini&&STEPS[own.story.step]!=='loot'||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
+function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||(q.which==='loot'||q.which.startsWith('haul'))&&!mini&&STEPS[own.story.step]!=='loot'||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
 const popPaper='animation:rPop .43s ease-out both;@keyframes rPop{0%{opacity:0;transform:scale(.25)}55%{transform:scale(1.18)}80%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}';
 const hopPaper='animation:rHop .72s ease-out both;transform-origin:center bottom;@keyframes rHop{0%{transform:scale(.8,.5)}30%{transform:translateY(-17%) rotate(-7deg)}54%{transform:scale(1.07,.9)}75%{transform:translateY(-7%) rotate(5deg)}100%{transform:none}}';
 const glintInk='text-shadow:0 3px #652436,0 0 8px #531514,1px 0 #43132a,-1px 0 #43132a;';
@@ -1782,23 +1782,37 @@ function chainPocket(m){
     }
   };
 }
-function shower(m,s,it,slot){
-  const n=m.combo,c=companion(s),x=.03+(slot-.5)*.84/m.cap,y=m.trayY||.84;
-  const big=n>1, p=cutPaper('loot',big?1.61:.85);
-  // Match collapses at the exact tray slot. The icons split into two flying arcs.
-  for(let j=-1;j<=1;j++)p.pic(it,x+j*.84/m.cap,y,.105,`animation:joinLoot${j+1} .23s ease-in both;@keyframes joinLoot${j+1}{0%{transform:scale(1.1)}45%{transform:translateY(-32%) scale(1.28)}100%{transform:translateX(${-j*115}%) scale(.25);opacity:0}}`);
-  p.flash(x,y,.51,'#ffac32');
-  p.cast(big?16:6,x,y-.027,big?.58:.36,[it,'star',it,'star','coin'],big?.092:.072,true,.09);
-  if(big){
-    for(let i=0;i<8;i++){
-      const dx=W*((i%2?.88:.056)-x),dy=H*(.19+(i%4)*.067-y),key='goldRush'+i;
-      p.pic(i%3===1?'coin':it,x,y,.089,`filter:drop-shadow(0 2px 1px #451c0b) drop-shadow(0 0 4px #ffe47c);animation:${key} .72s ${.1+i*.049}s ease-out both;@keyframes ${key}{0%{opacity:0;transform:scale(.25)}22%{opacity:1}58%{opacity:1;transform:translate(${px(dx*.72)},${px(dy*.83)}) rotate(${i%2?32:-32}deg) scale(1.15)}100%{opacity:0;transform:translate(${px(dx)},${px(dy)}) scale(.35)}}`);
+// 每個消除各跑一次飛行；下一組可以馬上接，不會把空中的前一組截掉。
+function shower(m,s,t,slot){
+  const it=t.it, n=m.combo, c=companion(s),big=n>1, x=t.cx,y=t.cy;
+  const slotX=.03+(slot-.5)*.84/m.cap,ty=m.trayY;
+  const p=cutPaper('loot',big?1.16:.86);
+  const q=cutPaper('haul'+(m.found.length%4),1.03);
+  const repeat=m.search&&m.search.repeat;
+  for(const j of [-1,0,1])p.pic(it,slotX+j*.84/m.cap,ty,.097,`animation:joinLoot${j+1} .22s ease-in both;@keyframes joinLoot${j+1}{0%{transform:scale(1)}45%{transform:translateY(-20%) scale(1.13)}100%{transform:translateX(${-j*110}%) scale(.1);opacity:0}}`);
+  p.flash(x,y,big?.39:.27,'#ffb137');
+  p.cast(Math.max(3,Math.round((big?9:5)*detail*detail)),x,y,.208,['star'],.06,false,0);
+  // 與上方兩個欄位的圖示對齊，飛行只顯示，不結算。
+  for(let j=0;j<2;j++){
+    const dest=j?.435:.078, gold=j===1, icon=repeat?'star':gold?'coin':it;
+    const dx=(dest-x)*W,dy=(.1-y)*H;
+    const count=big&&detail>.72?3:big?2:1;
+    for(let k=0;k<count;k++){
+      const a='stash'+m.found.length+'j'+j+'k'+k;
+      const side=(gold?1:-1)*(x>.76&&gold?-1:x<.18&&!gold?-1:1);
+      const arc=side*W*(.112-.037*k), delay=.055+.057*k+.043*j;
+      q.pic(icon,x,y,.098,`filter:drop-shadow(0 2px 1px #54261a) drop-shadow(0 0 4px #ffd978);animation:${a} .59s ${delay}s ease-out both;@keyframes ${a}{0%{opacity:0;transform:scale(.35)}15%{opacity:1;transform:translate(${px(arc*.72)},${px(dy*.078-9)}) rotate(${side*19}deg) scale(1.19)}49%{transform:translate(${px(dx*.42+arc)},${px(dy*.52)}) rotate(${-side*14}deg) scale(1.04)}91%{opacity:1;transform:translate(${px(dx)},${px(dy)}) scale(.68)}100%{opacity:0;transform:translate(${px(dx)},${px(dy)}) scale(.25)}}`);
     }
-    p.add(.447,.746,.38,.091,'background:radial-gradient(closest-side,#ffb43a,transparent);'+popPaper);
-    p.add(.332,.728,.183,.183*R,reactionArt(c)+'filter:drop-shadow(0 3px 0 #421625) drop-shadow(0 0 5px #ffd87f);'+hopPaper);
-    p.say(.524,.739,.226,.052,.662,[['漂亮！','繼續衝！'],['加菜啦！','太棒了！'],['接得好！','完美！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
-    p.say(.45,.225,.354,.059,1.16,'連消 ×'+n,'#ffef82',glintInk+'background:linear-gradient(100deg,#622218,#ad3b20,#622218);border:2px solid #ffc258;border-radius:13px;animation:chainPunch .94s ease-out both;@keyframes chainPunch{0%{opacity:0;transform:scale(.38)}20%{transform:scale(1.24) rotate(-6deg)}48%,77%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20%)}}');
-    for(let i=0;i<3;i++)p.pic('star',.336+.101*i,.683,.05,popPaper+`animation-delay:${.1+i*.06}s;`);
+    q.add(dest,.1,.102,.102*R,`border:3px solid #fff5a7;border-radius:50%;box-shadow:0 0 10px #ffbf4a,inset 0 0 12px #ffbf4a;animation:purseGlow .31s ${.56+.045*j}s both;@keyframes purseGlow{from{opacity:0;transform:scale(.24)}32%{opacity:1}to{opacity:0;transform:scale(1.52)}}`);
+    q.pic(gold?(repeat?'star':'coin'):it,dest,.1,.076,'animation:purseHit .33s .56s both;@keyframes purseHit{from{opacity:0;transform:scale(.44)}43%{opacity:1;transform:scale(1.17)}to{opacity:0;transform:scale(.59)}}');
+  }
+  q.show();
+  if(big){
+    p.add(.446,.737,.392,.091,'background:radial-gradient(closest-side,#ffb43a,transparent);'+popPaper);
+    p.add(.333,.731,.178,.178*R,reactionArt(c)+'filter:drop-shadow(0 3px 0 #421625) drop-shadow(0 0 5px #ffd87f);'+hopPaper);
+    p.say(.525,.739,.226,.052,.699,[['漂亮！','繼續衝！'],['加菜啦！','太棒了！'],['接得好！','完美！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 15px 2px;'+popPaper);
+    p.say(.45,.224,.383,.061,1.42,'連消 ×'+n,'#ffef82',glintInk+'background:linear-gradient(104deg,#622218,#b5411c,#622218);border:2px solid #ffc258;box-shadow:0 3px #58221b,0 0 12px #ff9f24;border-radius:13px;animation:chainPunch .88s ease-out both;@keyframes chainPunch{0%{opacity:0;transform:scale(.38)}16%{opacity:1;transform:scale(1.34) rotate(-6deg)}32%{transform:scale(.96)}48%,77%{opacity:1;transform:scale(1.03)}100%{opacity:0;transform:translateY(-20%)}}');
+    for(let i=0;i<3;i++)p.pic('star',.336+.101*i,.68,.049,popPaper+`animation-delay:${.1+i*.06}s;`);
     sound('cdn/sfx-coins-clinking-purchase.mp3',undefined,{gain:.49,rate:1+.065*Math.min(6,n-2)});keepsake('combo','翻櫃子連消！');
   }
   p.show();
@@ -2499,7 +2513,7 @@ function settleSearch(m,s,skip){
     }
   }
   sfx('coins-and-wood-reward-jingle',.64);haptic(full?'heavy':'soft');
-  if(skip)for(const f of flourishes)if(f.which==='loot')f.until=0;
+  if(skip)for(const f of flourishes)if(f.which==='loot'||f.which.startsWith('haul'))f.until=0;
   if(full)keepsake('cleared','把'+SITES[a.i].name+'翻了個底朝天！');
   mini=null;dirty=true;go('loot');
 }
@@ -2553,10 +2567,26 @@ function itinerary(path, a, b) {
   });
   return out.sort((x, y) => x.prog - y.prog);
 }
+function routeNeed(s){
+  return pickPlace>0&&pickPlace!==s.here?tripFuel(s.here,pickPlace):1;
+}
 function fuelHint(s,need,where='map'){
-  const at=where==='drive'?'右下「加油 +3」':where==='home'?'出門 → 地圖搜刮 → 右上「加油 +3」':'地圖右上「加油 +3」';
+  const gap=need-s.fuel, cans=s.items[12],home=where==='home',drive=where==='drive';
+  const title=gap>0?`油料不足，還差 ${gap} 格`:'沒有備用燃油罐';
+  const cost=gap>0?`需要 ${need} 格，油箱有 ${s.fuel} 格`:`油箱有 ${s.fuel} 格，已夠出發`;
+  const road=home?'出門 → 地圖搜刮 → ':drive?'推車返營 → 地圖搜刮 → ':s.here?'免費返營 → 地圖搜刮 → ':'';
+  const market=!s.fuel?road+'步行到市集':`${s.here?'免費返營後，':''}出門 → 市集`;
+  const at=drive?'右下「加油 +3」':(home?'出門 → 地圖搜刮 → ':'')+'右上「加油 +3」';
   sfx('soft-error-buzz',.38);
-  toast(`油料不足，還差 ${need-s.fuel} 格\n${!s.fuel&&!s.items[12]?(s.here?'可免費返營，再從地圖步行到市集':where==='home'?'地圖搜刮 → 步行到市集買油罐':'步行到市集買油罐，回地圖加油'):at}`);
+  toast(`${title}　·　${cost}\n${cans?`有 ${cans} 罐備用油，點${at}`:`${market}\n買燃油罐，回地圖點右上「加油 +3」`}`,4.6);
+}
+function addFuel(s,need,where='map'){
+  if(s.fuel>OIL_CAP-3)return toast(s.fuel===OIL_CAP?'油箱已滿，無需加油。':`一罐要空出 3 格，再用 ${s.fuel+3-OIL_CAP} 格才能加油。`);
+  if(!s.items[12])return fuelHint(s,need,where);
+  s.items[12]-=1;s.fuel=Math.min(OIL_CAP,s.fuel+3);dirty=true;
+  sfx('liquid-pouring-into-metal-tank',.7);
+  if(s.fuel<need)return fuelHint(s,need,where);
+  toast(`加油成功 ＋3 格　·　油箱 ${s.fuel}/${OIL_CAP}\n備用 ${s.items[12]} 罐`);
 }
 function mapScene() {
   ramB = null; ramRing = null;
@@ -2569,11 +2599,7 @@ function mapScene() {
   if (s.minute >= DUSK) el(MX, MAPY, MW, MAPH, `background:linear-gradient(rgba(255,120,60,.12),rgba(60,20,80,${s.minute >= 1020 ? .4 : .22}));z-index:2;pointer-events:none`);
   hud(mapTrip ? `開往${PLACES[mapTrip.to].name}…` : "17:00 收車　·　點地點，再按出發");
   el(.03, .13, .62, .035, `font:800 ${fs(.72)} sans-serif;color:#fff3d6;text-shadow:0 1px 3px #000;z-index:205;pointer-events:none`, `⛽ ${s.fuel}/12　備用 ${s.items[12]} 罐　撞飛 ${s.kills}`);
-  if (!mapTrip) button(.626, .124, .218, .044, "加油 +3", () => {
-    if(s.fuel>OIL_CAP-3)return toast('油箱還放不下一罐，需要空出 3 格。');
-    if(!s.fuel&&!s.items[12])return fuelHint(s,1);
-    if(!s.items[12])return toast('沒有燃油罐。市集可以買到。'+(s.day>=MILL.unlockDay?'\n也能在「出門 → 車尾」產油。':''));
-    s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); dirty = true; }, "main", 210, .7);
+  if (!mapTrip) button(.626, .124, .218, .044, "加油 +3", () => addFuel(s,routeNeed(s)), "main", 210, .7);
   if(pickPlace>=0)button(.038,.075,.286,.046,'免費返營',()=>safeHome(s),'main',212,.73);
   // 沒油、沒油罐也能在原市集買賣，不改售價、不憑空發油。
   if(!from&&!s.fuel&&!s.items[12])button(.34,.075,.315,.046,'步行到市集',()=>{
@@ -2704,7 +2730,7 @@ function mapScene() {
       if(pickPlace&&!confirmed){
         const reserve=tripFuel(pickPlace,0),total=fuel+reserve;
         if(s.fuel<total){
-          modal('油料可能不夠回來',`去程 ${fuel} 格＋回程預留 ${reserve} 格，油箱有 ${s.fuel} 格。\n${s.items[12]?`另有 ${s.items[12]} 罐備用油，尚未加入油箱。`:'沒有備用油罐。'}\n仍可免費返營，沒油就一起推車。`,'先不出發','照樣出發',()=>{dirty=true;},()=>launch(true));
+          modal('油料可能不夠回來',`去程 ${fuel} 格＋回程預留 ${reserve} 格，還差 ${total-s.fuel} 格。\n${s.items[12]?`備用 ${s.items[12]} 罐，可點右上「加油 +3」。`:'可去市集買燃油罐，再回地圖加油。'}\n仍可免費返營，沒油就一起推車。`,'先不出發','照樣出發',()=>{dirty=true;},()=>launch(true));
           return;
         }
       }
@@ -3295,7 +3321,7 @@ function driveScene() {
     const sp = Math.hypot(S.vu, S.vv);
     if (Math.abs(S.vu) > .01) S.face = S.vu < 0 ? -1 : 1;
     S.dist += sp * dt;
-    if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); toast(s.items[12]?'油用完了 · 可加油或免費返營':'油用完了 · 點「推車返營」不扣體力'); dirty = true; } }
+    if (S.dist >= D.fuelPer) { S.dist -= D.fuelPer; s.fuel = Math.max(0, s.fuel - 1); if (!s.fuel) { sfx("old-van-engine-sputter-stall", .7); fuelHint(s,1,'drive'); dirty = true; } }
     S.minAcc = (S.minAcc || 0) + sp * dt * D.minPer; if (S.minAcc >= 5) { const m = Math.floor(S.minAcc / 5) * 5; S.minAcc -= m; s.minute = Math.min(1070, s.minute + m); if (s.machine === 1&&!oilBlocked(s)) { s.mstart = Math.max(0, s.mstart - m); ripen(s); } if (sundown(s)) { backAtDusk(s); return; } }
     // 鏡頭跟著車
     const cu = Math.max(ZW / 2, Math.min(1 - ZW / 2, S.u)), cv = Math.max(ZH / 2, Math.min(1 - ZH / 2, S.v)); S.cu = cu; S.cv = cv;
@@ -3346,7 +3372,7 @@ function driveScene() {
     boostB.text = S.out ? "推車返營" : S.boost > 0 ? "💨 衝啊！" : S.cd > 0 ? `💨 ${S.cd.toFixed(1)}` : "💨 加速";
     const near = S.zs.some((z) => !z.dead && Math.hypot(z.u - S.u, z.v - S.v) < .07);
     ring.style = near && S.cd <= 0 && !S.out ? pos(.53, .835, .44, .12) + `border:4px solid #ffd27a;border-radius:16px;z-index:219;pointer-events:none;box-shadow:0 0 20px #ffb340;opacity:${.5 + .5 * Math.sin(now * 12)}` : "display:none";
-    if (S.out && !refuel && s.items[12] > 0) refuel = button(.55, .74, .4, .07, "🧺 加油 +3", () => { s.items[12] -= 1; s.fuel = Math.min(OIL_CAP, s.fuel + 3); sfx("liquid-pouring-into-metal-tank", .7); refuel = null; dirty = true; }, "main", 220, .9);
+    if(S.out&&!refuel)refuel=button(.55,.74,.4,.07,'加油 +3',()=>addFuel(s,1,'drive'),'main',220,.9);
   };
 }
 function newZ(S, first) {
@@ -3366,8 +3392,17 @@ function nightBurst(c,targets,centers,info,heal){
   const space=y=>targets.reduce((n,t)=>n+Math.max(0,.17-Math.abs(t[1]-.045-y)),0);
   const y=space(.233)<space(.536)?.233:.536;
   const ring=(x,v,w)=>p.add(x,v,w,w*R*.53,`border:4px solid ${tone};border-radius:50%;box-shadow:inset 0 0 10px white,0 0 15px ${tone};animation:shockRing .6s ease-out both;@keyframes shockRing{from{opacity:0;transform:scale(.1)}24%{opacity:1}to{opacity:0;transform:scale(1.62)}}`);
-  const rise=(x,v,t,col)=>p.say(Math.max(.15,Math.min(.747,x)),Math.max(.175,v),.27,.09,1.46,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.17s .09s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.5) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
+  const rise=(x,v,t,col)=>p.say(Math.max(.15,Math.min(.765,x)),Math.max(.19,v),.3,.09,c===2?2.18:c===1?1.94:1.53,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.16s .16s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.31) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
   p.add(.5,.385,1,.62,`background:linear-gradient(transparent,${tone}38 42%,${tone}79 93%,transparent);animation:flare .97s ease-out both;@keyframes flare{0%,100%{opacity:0}18%{opacity:1}}`);
+  // 一個切入、一記衝擊，再把戰場讓給敵人的退步。全部用畫面時鐘，不再扣血或位移。
+  const rim=['#abf1ff','#caff9f','#fff097'][c];
+  const punch=(x,v,size)=>{
+    const h=size*R;
+    p.add(x,v,size,h,`background:repeating-conic-gradient(from 12deg,#fffbea 0deg 3deg,${tone} 3deg 7deg,transparent 7deg 26deg);clip-path:polygon(50% 0,56% 31%,81% 7%,69% 38%,100% 34%,73% 52%,99% 69%,66% 65%,79% 97%,54% 72%,42% 100%,39% 69%,8% 88%,32% 59%,0 50%,28% 45%,4% 17%,37% 33%);animation:clash .42s .105s both;@keyframes clash{0%{opacity:0;transform:scale(.08)}22%{opacity:1;transform:scale(.96)}100%{opacity:0;transform:rotate(17deg) scale(1.49)}}`);
+    p.add(x,v,size*.71,h*.71,`border:4px solid ${rim};box-shadow:0 0 16px ${tone},inset 0 0 16px ${tone};border-radius:50%;animation:reverb .47s .13s both;@keyframes reverb{from{opacity:0;transform:scale(.2)}19%{opacity:1}to{opacity:0;transform:scale(1.78)}}`);
+  };
+  if(c===1)for(const x of centers)punch(x,.674,.31);
+  else for(const [x,v] of targets.slice(0,Math.max(3,Math.round(6*detail))))punch(x,v,c===2?.51:.33);
   if(c===0){
     for(const x of centers){
       p.add(x,.4,.24,.54,'border:2px solid #a1ecff;border-radius:42%;background:repeating-linear-gradient(145deg,#6dcfff15 0 8px,#b3fcff55 8px 11px);box-shadow:inset 0 0 25px #57ceff;animation:seal .94s ease-out both;@keyframes seal{0%{opacity:0;transform:scaleY(.1) translateY(250%)}30%{opacity:1;transform:scaleY(1)}100%{opacity:0}}');
@@ -3396,22 +3431,22 @@ function nightBurst(c,targets,centers,info,heal){
   targets.forEach(([x,v,h,dead,f],i)=>{
     const dir=x<.45?-1:1, ht=.13*(.55+.45*(v+.026-.14)/.56),w=ht*.744/R;
     const key='liftZ'+i;
-    p.add(x,v+.026-ht*.5,w,ht,`background:url(${ART.zombie}) ${f*33.333}% 0/400% 100% no-repeat;image-rendering:pixelated;filter:brightness(1.26) drop-shadow(0 0 4px ${tone});animation:${key} ${dead?.59:.39}s ease-out both;@keyframes ${key}{0%{opacity:.25;transform:scale(1.19,.74)}26%{opacity:1;transform:translate(0,-42%) rotate(${dir*14}deg)}74%{opacity:.94}100%{opacity:0;transform:translate(${dead?dir*94:dir*8}%,${dead?-134:-82}%) rotate(${dir*(dead?124:30)}deg)}}`);
+    p.add(x,v+.026-ht*.5,w,ht,`background:url(${ART.zombie}) ${f*33.333}% 0/400% 100% no-repeat;image-rendering:pixelated;filter:brightness(1.26) drop-shadow(0 0 4px ${tone});animation:${key} ${dead?.59:.39}s ease-out both;@keyframes ${key}{0%{opacity:.25;transform:scale(1.19,.74)}26%{opacity:1;transform:translate(0,-55%) rotate(${dir*14}deg)}74%{opacity:${dead?.94:.36}}100%{opacity:0;transform:translate(${dead?dir*94:dir*8}%,${dead?-134:-107}%) rotate(${dir*(dead?124:30)}deg)}}`);
     for(const d of [-1,1])p.add(x+w*d*.39,v+.017,.008,.09,`background:linear-gradient(${tone},#fff,transparent);animation:rake .36s ease-out both;@keyframes rake{from{opacity:0;transform:scaleY(.1)}30%{opacity:.95}to{opacity:0;transform:translateY(-116%) scaleY(1.18)}}`);
   });
   if(c===0)ring(.5,.39,.92);
 
   // Large face crop with two wipes, leaving skill controls, incoming bolts and hits visible.
-  const wipe='animation:ultStrip 1.34s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
+  const wipe='animation:ultStrip .81s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
   p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-top:2px solid ${tone};border-bottom:2px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
-  for(let i=0;i<9;i++)p.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .48s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
-  p.add(.204,y-.013,.443,.443*R,reactionArt(c,true)+`filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 86%,0 94%);animation:ultFace 1.31s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.4)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
-  const shout=glintInk+'animation:ultShout 1.25s .06s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
+  for(let i=0;i<Math.max(3,Math.round(9*detail*detail));i++)p.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .31s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
+  p.add(.204,y-.013,.443,.443*R,reactionArt(c,true)+`filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 86%,0 94%);animation:ultFace .79s ease-out both;@keyframes ultFace{0%{opacity:0;transform:translateX(-78%) scale(1.4)}17%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
+  const shout=glintInk+'animation:ultShout .76s .04s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
   p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
   p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
   p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
   // Float actual effects, never show fake damage for a heal or slow.
-  if(c===1)rise(.5,.723,heal?'＋'+heal:'已滿','#afffd4');
+  if(c===1)rise(.48,.714,heal?'＋'+heal:'已滿','#afffd4');
   else {
     const lanes=[0,0,0];
     for(const [x,v,h] of targets){
@@ -3625,8 +3660,8 @@ function nightScene() {
       z.flash = Math.max(0, z.flash - rdt);
       const k = .55 + .45 * (z.y - .14) / .56;
       z.kick=Math.max(0,(z.kick||0)-(paused?0:rdt));
-      const t=1-z.kick/.44, kick=Math.sin(t*Math.PI),zy=z.kick?z.y+(z.fromY-z.y)*Math.pow(1-t,4)-.036*kick:z.y;
-      zombieAt(z.b, laneX(z.lane,zy), zy, .13 * k, Math.floor(z.f) % 4, `transform:rotate(${(z.lane===2?1:-1)*kick*28}deg);z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
+      const t=1-z.kick/.44, kick=Math.sin(t*Math.PI),zy=z.kick?z.y+(z.fromY-z.y)*Math.pow(1-t,5)-.056*kick*(1.34-.79*t):z.y;
+      zombieAt(z.b, laneX(z.lane,zy), zy, .13 * k, Math.floor(z.f) % 4, `transform-origin:center bottom;transform:rotate(${(z.lane===2?1:-1)*kick*32}deg) scale(${1+kick*.12},${1-kick*.14});z-index:${70 + Math.round(z.y * 10)};${z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
     }
     for (let i = fx.length - 1; i >= 0; i--) {
       const f = fx[i]; f.t += rdt;
@@ -3696,7 +3731,7 @@ function debugUI() {
 }
 
 // ---------- 每一步 ----------
-const LAYOUT = "cheer-cut-1"; let seenLayout = 0;
+const LAYOUT = "pickup-pulse-2"; let seenLayout = 0;
 // ---------- 遷徙（創作者：從這張地圖遷徙到另一張，要看遷徙動畫，三個隊友的車跟在我們後面）----------
 // 整段一次排好的 CSS 動畫，不跟著畫面重畫；秒數、名字是我的
 // 通用：每張地圖一列，之後加新地圖只要在這裡加一列（縮圖 mini、到達說明 sub、揚塵色 dust）
@@ -3857,16 +3892,22 @@ function resetTouch(){ pie=-1; pending=null; socialQ=null; tapS=null;dragS=null;
 let panelTip='';
 function sheet(key){panelTip='';resetTouch();sub=key;dirty=true;}
 function recruitTip(s,i){
-  const name=CARDS[i].name,missing=[0,1,2].filter(k=>!s.cards[k]);
-  const due=rescueDue(s)===i+1;
-  let when=due?'今天':s.day<3&&missing[0]===i?'第 3 日':s.day<5&&(missing[0]===i||s.day<=3&&missing[1]===i)?'第 5 日':'';
-  if(when==='第 5 日'&&missing[0]!==i&&!due)when='先救'+CARDS[missing[0]].name+'，第 5 日';
-  const inProgress=s.target===i+1&&['rescue2','jab','girl','girlres'].includes(STEPS[s.step]);
-  if(inProgress)panelTip='出門 → 繼續救援，注射血清';
-  else if(!s.pick)panelTip=`出門 → 首次救援，選${name}打血清`;
-  else if(when)panelTip=`${when} · 劇情 → 救援 · ${name}`;
-  else panelTip='第 1、3、5 日救援入隊，這輪已錯過';
-  toast(`${name} · 完成救援並注射血清入隊\n${panelTip}`);
+  const name=CARDS[i].name, cur=STEPS[s.step], missing=[0,1,2].filter(k=>!s.cards[k]);
+  const due=rescueDue(s)===i+1, inProgress=s.target===i+1&&['rescue2','jab','girl','girlres'].includes(cur);
+  const tip='等指針進入綠色區，點「注射」就能入隊。';
+  let line='',action=null,cta='';
+  if(inProgress){line=`${name}的救援還沒結束。`;cta='繼續救援';action=resumeScene;}
+  else if(!s.pick){line=`從「出門」接續首次救援，在死者檔案點選${name}。`;cta='首次救援';action=resumeScene;}
+  else if(due&&daylight(s)){
+    line=`今天的手帳有「救援 · ${name}」。前往巷口拿出血清，時間會推進到至少 16:00。`;
+    cta='前往救援';action=()=>{s.target=i+1;startScene('rescue2');};
+  }else if(due)line=`今天先回到白天營地，點「劇情 → 救援 · ${name}」。`;
+  else if(s.day<3&&missing[0]===i)line=`第 3 日白天，點「劇情 → 救援 · ${name}」，到巷口拿出血清。`;
+  else if(s.day<5&&(missing[0]===i||(s.day<=3&&missing[1]===i)))line=(missing[0]!==i?`第 3 日先救${CARDS[missing[0]].name}。`:'')+`第 5 日白天，點「劇情 → 救援 · ${name}」。`;
+  else line=`這輪已錯過${name}。下次首次救援時，在死者檔案中選${name}。`;
+  const back=()=>sheet('choose');
+  modal(name+' · 救援提示',line+'\n'+tip,'返回',cta||'知道了',back,action||back);
+  el(.386,.202,.151,.108,`z-index:704;pointer-events:none;background:url(${fireImage(i)}) center top/100% auto no-repeat;image-rendering:pixelated;filter:drop-shadow(0 3px 1px #573123);`);
 }
 function centerMap(x,y,z){
   PZ.z=z; const t=Math.max(0,(z-.6)/3.35), [gx,hy]=F(heroU,heroV);
@@ -4088,7 +4129,7 @@ function options(s){
   if(sub==='friends'||sub==='choose'){
     title=sub==='choose'?'陪伴我的人':CARDS[c].name+' · 相處';
     if(sub==='choose'){
-      [0,1,2].forEach(i=>item(CARDS[i].name+(s.cards[i]?(i===c?' · 陪伴中':''):' · 未入隊'),()=>{if(!s.cards[i]){recruitTip(s,i);if(crewAt(s).length)return;}s.company=i+1;focusHome('fire',false);},chatReady(s,i)));
+      [0,1,2].forEach(i=>item(CARDS[i].name+(s.cards[i]?(i===c?' · 陪伴中':''):' · 未入隊'),()=>{if(!s.cards[i]){if(!crewAt(s).length)s.company=i+1;return sheet('rescueTip'+i);}s.company=i+1;focusHome('fire',false);},chatReady(s,i)));
       if(s.day>=DAYS.pages)item('旅行手帳',book);else if(first)item(firstLabel,next);
     }else if(!has){hint='還沒相遇 · 救回隊友後就能聊天、送禮與互動';item('看看隊友',()=>sheet('choose'));if(s.day>=DAYS.pages)item('旅行手帳',book);else if(first)item(firstLabel,next);}
     else{
@@ -4153,6 +4194,7 @@ function options(s){
 }
 function homeScreen(s){
   const phase=lightPhase(s),night=phase===2;campLight=phase;noStick=true;
+  if(sub.startsWith('rescueTip')){fireView(s,night);recruitTip(s,+sub.slice(9));return;}
   if(sub==='waitDusk'){bg(campArt(s),'filter:brightness(.65)');waitForDusk(s);return;}
   if(sub==='sleep'||sub==='roadLog'){
     bg(campArt(s),'filter:brightness(.62);');sleepAsk();return;
@@ -4512,6 +4554,16 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
   if (img) el(0, 0, 1, 1, `background:url(${img}) center/cover no-repeat;z-index:0;filter:${filt}`);
   el(0, 0, 1, 1, "background:radial-gradient(ellipse at 50% 45%,rgba(255,200,120,.1),rgba(10,6,4,.5));z-index:1;pointer-events:none");
   hud(title);
+  if(mini.kind==='flip'&&mini.phase==='play'){
+    const s=own.story,repeat=mini.search&&mini.search.repeat;
+    const left=.03;
+    for(let j=0;j<2;j++){
+      const x=left+j*.357;
+      el(x,.077,.35,.046,'z-index:205;pointer-events:none;background:linear-gradient(#473224,#24131b);border:1px solid #d6a76a;box-shadow:inset 0 2px #ffffff19;border-radius:13px;');
+      el(x+.016,.082,.064,.036,ink+`z-index:206;pointer-events:none;font-size:${fs(.88)};${j?`background:url(${repeat?stamp.star:stamp.coin}) center/contain no-repeat;image-rendering:pixelated;`:''}`,j?'':'🎒');
+      el(x+.083,.077,.253,.046,ink+`z-index:206;pointer-events:none;font-size:${fs(.707)};color:${j?'#ffdd7a':'#fff1d7'};`,j?(repeat?'收藏 ＋'+mini.found.length:`金幣 ${s.playGold}/${PLAY_GOLD}`):(repeat?'基本物資':`食材 ${s.playFood}/${PLAY_FOOD}`));
+    }
+  }else
   el(.03,.077,.705,.046,ink+`z-index:205;pointer-events:none;color:#ffe7b2;background:#29182ce6;border-radius:10px;font-size:${fs(.703)};`,playMeter(own.story));
   if(mini.search){
     button(.756,.077,.211,.046,'速通 ▸',()=>{const m=mini;if(m.phase==='pick'||!m.found.length)return settleSearch(m,own.story,true);m.confirmSkip=true;dirty=true;},'ghost',210,.79);
@@ -4661,6 +4713,7 @@ const MINI = {
       const X0 = .03, Y0 = .315, tw = .14, th = tw * W / H * 1.18, cw = tw - .006, ch = th - .006;
       el(X0 - .015, Y0 - .03, tw * 6 + .03, th * 4 + .045, "background:linear-gradient(#6b4423,#4a2f1c);border:3px solid #2a1a10;border-radius:14px;z-index:9;box-shadow:inset 0 0 0 3px #8a5a32,0 8px 18px rgba(0,0,0,.5)");
       const face = (i, x, y, z, cov, hid, t) => {
+        t.cx=x+cw/2;t.cy=y+ch/2-.003;
         const deal=now-m.dealtAt<.06?`animation:dealTile .26s ${.009*(i%17)}s ease-out both;@keyframes dealTile{from{transform:translateY(-18%) scale(.77);opacity:.3}65%{transform:translateY(4%) scale(1.02)}to{transform:none}}`:'';
         const b = el(x, y, cw, ch, `${deal}z-index:${z};border-radius:10px;background:${cov ? (hid ? "#6e7378" : "#8a8478") : "linear-gradient(#fffaf0,#efe2c4)"};border:2px solid ${cov ? "#4a4438" : "#8a6a3e"};box-shadow:0 ${cov ? 3 : 5}px 0 ${cov ? "#3a342a" : "#5a8a4a"},0 6px 8px rgba(0,0,0,.35);${cov ? "" : "&:active{transform:translateY(3px)}"}`, undefined, true);
         btns.push([b, () => cov?toast('這張還壓在下面，先拿上層的牌。'):MINI.flip.tap(m, s, i)]);
@@ -4728,7 +4781,7 @@ const MINI = {
       if (m.tray.filter((x) => x === t.it).length === 3) {
         m.tray = m.tray.filter((x) => x !== t.it); m.found.push(t.it); m.lastSlot = -1; m.lastTile = -1;
         m.combo = m.combo && now - m.pop < 2.5 ? m.combo + 1 : 1; m.pop = now;
-        shower(m,s,t.it,at);
+        shower(m,s,t,at);
         sfx("magical-card-reveal-sparkle-chime", .6); haptic("heavy");
       }
       if(m.search&&(!m.tiles.some(q=>q.alive)||m.tray.length>=m.cap))return settleSearch(m,s,false);
