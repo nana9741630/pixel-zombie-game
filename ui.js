@@ -2110,11 +2110,11 @@ function bag() {
   button(.09, .79, .4, .06, (s.played & 16) ? "🗄 今天整理過了" : "🗄 整理物資櫃", () => startMini("cab"), (s.played & 16) ? "main" : "hot", 330, .78);
   button(.51, .79, .4, .06, `💉 急救針（急救包 ${s.items[9]}）`, () => startMini("jab"), s.items[9] ? "hot" : "main", 330, .72);
 }
-function cardFace(i, x, y, w, h, sel, fn) {
+function cardFace(i, x, y, w, h, sel, fn, combat=false) {
   const c = CARDS[i], rare = c.rarity === "特別" ? "#c08a1e" : c.rarity === "稀有" ? "#4f7fae" : c.rarity === "主線" ? "#b8432c" : "#7a6a55";
   const b = el(x, y, w, h, `background:#fff8e6;border:3px solid ${sel ? "#e8902c" : rare};border-radius:10px;z-index:320;${sel ? "box-shadow:0 0 0 3px #ffd27a;" : ""}&:active{filter:brightness(1.1)}`, undefined, !!fn);
   if (fn) btns.push([b, fn]);
-  if (pack[i]) el(x + .01, y + .005, w - .02, h * .62, `background:url(${pack[i]}) center top/contain no-repeat;z-index:321;pointer-events:none`);
+  if (ART[c.id] || combat) el(x + .01, y + .005, w - .02, h * .62, `background:url(${combat?pack[i]:ART[c.id]}) center top/contain no-repeat;z-index:321;pointer-events:none`);
   else el(x, y + .01, w, h * .55, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:${rare};z-index:321;pointer-events:none`, c.symbol);
   el(x, y + h * .64, w, h * .18, `font:900 ${fs(.82)} sans-serif;color:#3b2516;text-align:center;z-index:321;pointer-events:none`, `${c.name}${own.story.cards[i] > 1 ? " Lv" + own.story.cards[i] : ""}`);
   el(x, y + h * .8, w, h * .18, `font:700 ${fs(.62)} sans-serif;color:${rare};text-align:center;z-index:321;pointer-events:none`, `${c.rarity}・${c.role}`);
@@ -2149,8 +2149,9 @@ function supplies() {
   }
   el(.09, .31, .82, .035, `font:800 ${fs(.82)} sans-serif;color:#4a2f1c;z-index:320`, "選隊員，再點下方位置上場");
   const inspect=formation(watchEnv(),s,selCard,i=>{selCard=i},()=>{dirty=true});
+  if(selCard>=0&&s.cards[selCard])button(.61,.306,.25,.041,'查看屬性',()=>inspect(selCard),'main',332,.69);
   let k = 0;
-  for (let i = 0; i < CARDS.length; i++) if (s.cards[i] > 0) { if(Math.floor(k/4)===pageCards)cardFace(i, .09 + (k%4) * .21, .35, .19, .17, selCard === i, () => { selCard = selCard === i ? -1 : i; dirty = true; }); k++; }
+  for (let i = 0; i < CARDS.length; i++) if (s.cards[i] > 0) { if(Math.floor(k/4)===pageCards)cardFace(i, .09 + (k%4) * .21, .35, .19, .17, selCard === i, () => { selCard = selCard === i ? -1 : i; dirty = true; },true); k++; }
   if (selCard >= 0 && s.cards[selCard] > 0) {
     const lv = s.cards[selCard], useShards = s.shards[selCard] >= 2, cost = lv * 25;
     button(.09, .743, .378, .047, lv >= 5 ? `${CARDS[selCard].name} 已滿級` : `升 Lv${lv + 1} · ${useShards ? "2 碎片" : cost + " 金幣"}`, () => {
