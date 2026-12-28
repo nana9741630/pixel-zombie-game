@@ -1,0 +1,2 @@
+export const mobs={'walk': 'cdn/value.f0c539e7f862974066b37d4b1c2deaf6091d387792f37de7e89c8716d5bddaf1.png', 'run': 'cdn/value.723e850a0e3835dcebc7b9583715d5a10605d7b78af03bfdb3ea19f5dd52d8bc.png', 'jump': 'cdn/value.f59aecdabdc90a9ae4d36e4ca13e8932ec0ebf8cbe6b46fa05c360d1ebb1da02.png', 'gas': 'cdn/value.579c84e8036176535f811430b0ec347f70e21f16dc768f72ad23ae9f899aea53.png'}
+export const camp="cdn/value.114271685fd0a8724f3507df8a49639234f7175c5bb22045e8485168ca230dc0.png"
