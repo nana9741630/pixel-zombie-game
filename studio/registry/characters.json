@@ -1,108 +1,217 @@
 [
   {
-    "legacyId": "npc_01",
-    "spawnId": null,
-    "name": "避難所居民",
-    "save": null,
-    "status": "待創作者確認"
-  },
-  {
-    "legacyId": "npc_02",
-    "spawnId": null,
-    "name": "隨行旅人",
-    "save": null,
-    "status": "待創作者確認"
-  },
-  {
-    "legacyId": "npc_03",
-    "spawnId": null,
-    "name": "小旅人",
-    "save": null,
-    "status": "待創作者確認"
-  },
-  {
     "legacyId": "police",
     "spawnId": "police",
     "name": "警察",
     "save": "cards/shards[0]，bond/social/dawnBond[0]，invited 位 0",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "police",
+    "codes": [
+      "police"
+    ],
+    "card": {
+      "id": "police",
+      "name": "警察",
+      "role": "前排",
+      "rarity": "主線",
+      "power": 2.6,
+      "skill": "掩護：本路敵人減速",
+      "symbol": "🛡"
+    }
   },
   {
     "legacyId": "chef",
     "spawnId": "chef",
     "name": "廚師",
     "save": "cards/shards[1]，bond/social/dawnBond[1]，invited 位 1",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "chef",
+    "codes": [
+      "chef"
+    ],
+    "card": {
+      "id": "chef",
+      "name": "廚師",
+      "role": "支援",
+      "rarity": "主線",
+      "power": 0.8,
+      "skill": "暖餐：每六秒修復基地",
+      "symbol": "♨"
+    }
   },
   {
     "legacyId": "engineer",
     "spawnId": "engineer",
     "name": "工程師",
     "save": "cards/shards[2]，bond/social/dawnBond[2]，invited 位 2",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "engineer",
+    "codes": [
+      "engineer"
+    ],
+    "card": {
+      "id": "engineer",
+      "name": "工程師",
+      "role": "範圍",
+      "rarity": "主線",
+      "power": 2,
+      "skill": "機關：本路追加範圍傷害",
+      "symbol": "⚙"
+    }
   },
   {
     "legacyId": "scout",
     "spawnId": "scout",
     "name": "斥候",
     "save": "cards/shards[3]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "scout",
+    "codes": [
+      "scout"
+    ],
+    "card": {
+      "id": "scout",
+      "name": "斥候",
+      "role": "速攻",
+      "rarity": "普通",
+      "power": 1.6,
+      "weight": 35,
+      "symbol": "➶"
+    }
   },
   {
     "legacyId": "guard",
     "spawnId": "guard",
     "name": "守衛",
     "save": "cards/shards[4]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "guard",
+    "codes": [
+      "guard"
+    ],
+    "card": {
+      "id": "guard",
+      "name": "守衛",
+      "role": "前排",
+      "rarity": "普通",
+      "power": 1.7,
+      "weight": 35,
+      "symbol": "◈"
+    }
   },
   {
     "legacyId": "medic",
     "spawnId": "medic",
     "name": "醫護",
     "save": "cards/shards[5]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "medic",
+    "codes": [
+      "medic"
+    ],
+    "card": {
+      "id": "medic",
+      "name": "醫護",
+      "role": "支援",
+      "rarity": "稀有",
+      "power": 1.6,
+      "weight": 12.5,
+      "symbol": "✚"
+    }
   },
   {
     "legacyId": "mechanic",
     "spawnId": "mechanic",
     "name": "修理師",
     "save": "cards/shards[6]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "mechanic",
+    "codes": [
+      "mechanic"
+    ],
+    "card": {
+      "id": "mechanic",
+      "name": "修理師",
+      "role": "範圍",
+      "rarity": "稀有",
+      "power": 2.4,
+      "weight": 12.5,
+      "symbol": "⚒"
+    }
   },
   {
     "legacyId": "ranger",
     "spawnId": "ranger",
     "name": "巡林者",
     "save": "cards/shards[7]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "ranger",
+    "codes": [
+      "ranger"
+    ],
+    "card": {
+      "id": "ranger",
+      "name": "巡林者",
+      "role": "遠程",
+      "rarity": "特別",
+      "power": 3.1,
+      "weight": 2.5,
+      "symbol": "✦"
+    }
   },
   {
     "legacyId": "artisan",
     "spawnId": "artisan",
     "name": "製械師",
     "save": "cards/shards[8]",
-    "status": "舊 cards.js 同 ID，角色頁無此人"
+    "status": "Spawn 卡牌",
+    "studioId": "artisan",
+    "codes": [
+      "artisan"
+    ],
+    "card": {
+      "id": "artisan",
+      "name": "製械師",
+      "role": "範圍",
+      "rarity": "特別",
+      "power": 3.2,
+      "weight": 2.5,
+      "symbol": "❖"
+    }
   },
   {
     "legacyId": "hero",
     "spawnId": "hero",
     "name": "主角",
     "save": "roleName",
-    "status": "演出代號，非卡牌"
+    "status": "演出代號，非卡牌",
+    "studioId": "hero",
+    "codes": [
+      "hero"
+    ]
   },
   {
     "legacyId": "dog",
     "spawnId": "dog",
     "name": "狗店長",
     "save": "dog",
-    "status": "演出代號，非卡牌"
+    "status": "演出代號，非卡牌",
+    "studioId": "dog",
+    "codes": [
+      "dog",
+      "ghostdog"
+    ]
   },
   {
     "legacyId": "girl",
     "spawnId": "girl",
     "name": "小女孩",
     "save": "helped",
-    "status": "演出代號，非卡牌"
+    "status": "演出代號，非卡牌",
+    "studioId": "girl",
+    "codes": [
+      "girl"
+    ]
   },
   {
     "legacyId": "book",
@@ -116,20 +225,39 @@
     "spawnId": "ghostdog",
     "name": "鬼魂店長",
     "save": "dog=2",
-    "status": "僅 Spawn"
+    "status": "狗店長的鬼魂形態"
   },
   {
     "legacyId": null,
     "spawnId": "farmerQuest",
     "name": "老農",
     "save": "chap 位 1、2",
-    "status": "函式定位"
+    "status": "函式定位",
+    "studioId": "farmer",
+    "codes": [
+      "farmerQuest()"
+    ]
   },
   {
     "legacyId": null,
     "spawnId": "ui.js#L408",
     "name": "鄰居阿姨",
     "save": "visited 位 3",
-    "status": "程式定位，無人物 ID"
+    "status": "程式定位，無人物 ID",
+    "studioId": "neighbor_aunt",
+    "codes": [
+      "HOMESTEAD[1].npc=2"
+    ]
+  },
+  {
+    "legacyId": null,
+    "spawnId": "HOMESTEAD[2]",
+    "name": "鄰居大叔",
+    "save": null,
+    "status": "地圖演出",
+    "studioId": "neighbor_uncle",
+    "codes": [
+      "HOMESTEAD[2].npc=0"
+    ]
   }
 ]

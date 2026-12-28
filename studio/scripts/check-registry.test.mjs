@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {checkRefs,checkRoutes,checkItems,checkImage,audit} from './check-registry.mjs';
 
 test('人物關係、出場名單、刪除角色與台詞',()=>{
- const ids=new Set(['npc_01']);
- assert.deepEqual(checkRefs({actor:'npc_01',text:'{{npc_01}}'},ids,'story'),[]);
+ const ids=new Set(['test_actor']);
+ assert.deepEqual(checkRefs({actor:'test_actor',text:'test_actor'},ids,'story'),[]);
  assert.equal(checkRefs({knows:['x'],people:['y'],cast:['{{z}}'],text:'{{deleted}}'},ids,'story').length,4);
 });
 test('遺失檔案、空白圖片及無效 CDN',()=>{

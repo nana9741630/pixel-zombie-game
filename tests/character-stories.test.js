@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {validateCharacters,validateCharacterStories} from '../src/npc-content.js';
 import {createAuthorServer} from '../scripts/author-server.mjs';
-const sample={biography:'以前的故事\n與基礎人設分開。',sideStories:[{id:'event_memory',title:'第一次談心',hearts:2.5,text:'# 第一次談心\n{{npc_01}}：那是很久以前的事了。\n選項：繼續聆聽｜木材+0'}]};
+const sample={biography:'以前的故事\n與基礎人設分開。',sideStories:[{id:'event_memory',title:'第一次談心',hearts:2.5,text:'# 第一次談心\n{{police}}：那是很久以前的事了。\n選項：繼續聆聽｜木材+0'}]};
 const source=await readFile(new URL('../content/characters.json',import.meta.url),'utf8');
 test('character stories round-trip independently of profiles, greetings and images',()=>{
  const original=validateCharacters(JSON.parse(source)),draft=structuredClone(original);draft.characters[0].stories=structuredClone(sample);const saved=validateCharacters(draft);assert.deepEqual(saved.characters[0].stories,sample);const {stories,...unchanged}=saved.characters[0];assert.deepEqual(unchanged,original.characters[0]);
@@ -14,8 +14,8 @@ test('story validators reject invalid thresholds, duplicated events, multiple ch
  assert.throws(()=>validateCharacterStories({...sample,biography:'a'.repeat(10001)}));assert.throws(()=>validateCharacterStories({...sample,sideStories:[sample.sideStories[0],sample.sideStories[0]]}));
  assert.throws(()=>validateCharacterStories({...sample,sideStories:[{...sample.sideStories[0],text:sample.sideStories[0].text+'\n'+sample.sideStories[0].text}]}));
  const draft=JSON.parse(source);draft.characters[0].stories={...sample,biography:'{{missing_character}} 的故事'};assert.throws(()=>validateCharacters(draft),/missing_character/);
- draft.characters[0].stories=sample;draft.characters=draft.characters.filter(c=>c.id!=='npc_01');assert.doesNotThrow(()=>validateCharacters(draft));
- const reference=JSON.parse(source);reference.characters[1].stories=sample;reference.characters=reference.characters.filter(c=>c.id!=='npc_01');assert.throws(()=>validateCharacters(reference),/npc_01/);
+ draft.characters[0].stories=sample;draft.characters=draft.characters.filter(c=>c.id!=='police');assert.doesNotThrow(()=>validateCharacters(draft));
+ const reference=JSON.parse(source);reference.characters[1].stories=sample;reference.characters=reference.characters.filter(c=>c.id!=='police');assert.throws(()=>validateCharacters(reference),/police/);
 });
 test('character API persists authored stories and protects stale saves',async t=>{
  let text=source;const server=createAuthorServer({readCharacters:async()=>text,writeCharacters:async next=>{text=next;},buildCharacters:async()=>{}});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));t.after(()=>new Promise(resolve=>server.close(resolve)));const base=`http://127.0.0.1:${server.address().port}`,html=await fetch(base+'/').then(r=>r.text()),token=html.match(/name="author-token" content="([^"]+)"/)[1],data=await fetch(base+'/api/characters').then(r=>r.json());data.config.characters[0].stories=sample;

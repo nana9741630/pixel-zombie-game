@@ -224,27 +224,6 @@
     "status": "僅舊版"
   },
   {
-    "legacyId": "npc_01.chronicles[0]",
-    "spawnId": null,
-    "name": "留下火光的人",
-    "save": null,
-    "status": "僅舊版"
-  },
-  {
-    "legacyId": "npc_02.chronicles[0]",
-    "spawnId": null,
-    "name": "多留一個位置",
-    "save": null,
-    "status": "僅舊版"
-  },
-  {
-    "legacyId": "npc_03.chronicles[0]",
-    "spawnId": null,
-    "name": "紙上的路標",
-    "save": null,
-    "status": "僅舊版"
-  },
-  {
     "legacyId": null,
     "spawnId": "TALE_NAME.police[0]",
     "name": "早安的記憶",

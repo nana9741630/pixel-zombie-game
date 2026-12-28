@@ -99,7 +99,7 @@ export function audit(){
    if(!ids.has(row.legacyId)||row.spawnId!==null)errors.push('舊角色缺失或未確認已綁定 '+row.legacyId);
   }
  }
- for(const npc of npcs)if(!tables.characters.some(x=>x.legacyId===npc.id))warnings.push('尚未登錄 '+npc.id);
+ for(const npc of npcs)if(!tables.characters.some(x=>(x.studioId??x.legacyId)===npc.id))warnings.push('尚未登錄 '+npc.id);
  for(const [i,id] of lock.arrays.cards.slots.entries()){
   if(!REBIRTH_CARDS.some(x=>x.id===id)||!tables.characters.some(x=>x.spawnId===id&&x.save?.startsWith('cards/shards['+i+']')))
    errors.push('缺少角色卡或索引不符 '+id);
@@ -141,8 +141,26 @@ export function audit(){
  for(const row of tables.stories){
   if(row.legacyId?.includes('.chronicles[')&&!ids.has(row.legacyId.split('.')[0]))errors.push('人物誌角色不存在 '+row.legacyId);
  }
+ const imported=tables.characters.filter(r=>r.studioId);
+ const actorsById=new Map(imported.map(r=>[r.studioId,r]));
+ if(imported.length!==15||actorsById.size!==15)errors.push('快照角色缺漏或重複');
+ for(const row of imported){
+  if(!ids.has(row.studioId)||!row.codes?.length)errors.push('缺少角色或演出代號 '+row.studioId);
+ }
+ for(const [i,id] of lock.arrays.cards.slots.entries()){
+  const row=actorsById.get(id);
+  const expected='cards/shards['+i+']'+(i<3?'，bond/social/dawnBond['+i+']，invited 位 '+i:'');
+  if(row?.card?.id!==id||row.spawnId!==id||row.save!==expected||npcs.find(n=>n.id===id)?.combat?.cardId!==id)
+   errors.push('卡牌綁定錯誤 '+id);
+ }
+ for(const row of tables.images.filter(r=>r.spawnId)){
+  if(!row.screen||!row.source||!Array.isArray(row.characters)||row.characters.some(id=>!actorsById.has(id)))
+   errors.push('圖片用途或角色錯誤 '+row.spawnId);
+  const pack=/^pack\[(\d+)\]$/.exec(row.spawnId);
+  if(pack&&row.characters?.[0]!==lock.arrays.cards.slots[Number(pack[1])])errors.push('戰鬥圖索引錯誤 '+row.spawnId);
+ }
  const imageKeys=tables.images.filter(x=>x.spawnId).map(x=>x.spawnId+'='+x.url).sort();
- if(digest(imageKeys.join('\n'))!=='e3de98b6a3021e874f3ba1f9a49afcb27383c16f54553be1871a400aee099411')errors.push('Spawn 圖片引用與固定快照不符');
+ if(digest(imageKeys.join('\n'))!=='7d6582ac49be3cebb83425813b0f603fd324237fd55cfc19a1c7ba7d0debf8b5')errors.push('Spawn 圖片引用與固定快照不符');
  const embedded=new Set(),assets=new Set();
  function scan(value,key){
   if(typeof value==='string'){
