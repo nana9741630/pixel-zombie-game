@@ -1,0 +1,459 @@
+[
+  {
+    "legacyId": "alley",
+    "spawnId": "alley",
+    "name": "巷口",
+    "save": "step=0",
+    "status": "對照"
+  },
+  {
+    "legacyId": "bitten",
+    "spawnId": "bitten",
+    "name": "被咬",
+    "save": "step=1",
+    "status": "對照"
+  },
+  {
+    "legacyId": "waking",
+    "spawnId": "waking",
+    "name": "醒來",
+    "save": "step=2",
+    "status": "對照"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "camper",
+    "name": "房車",
+    "save": "step=3",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "dog",
+    "name": "狗店長",
+    "save": "step=4",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": "shop",
+    "spawnId": "shop",
+    "name": "商店",
+    "save": "step=5",
+    "status": "對照"
+  },
+  {
+    "legacyId": "dossier",
+    "spawnId": "dossier",
+    "name": "檔案",
+    "save": "step=6",
+    "status": "對照"
+  },
+  {
+    "legacyId": "girl",
+    "spawnId": "girl",
+    "name": "小女孩",
+    "save": "step=7",
+    "status": "對照"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "girlres",
+    "name": "回應",
+    "save": "step=8",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "jab",
+    "name": "注射",
+    "save": "step=9",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "rescued",
+    "name": "救援成功",
+    "save": "step=10",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "reunion",
+    "name": "重逢",
+    "save": "step=11",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "dayhub",
+    "name": "白天",
+    "save": "step=12",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "expedition",
+    "name": "出征",
+    "save": "step=13",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "loot",
+    "name": "戰利品",
+    "save": "step=14",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "prep",
+    "name": "備戰",
+    "save": "step=15",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "night",
+    "name": "守夜",
+    "save": "step=16",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "report",
+    "name": "戰報",
+    "save": "step=17",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": "outcome",
+    "spawnId": "outcome",
+    "name": "結果",
+    "save": "step=18",
+    "status": "對照"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "evening",
+    "name": "夜晚",
+    "save": "step=19",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "day2",
+    "name": "次日",
+    "save": "step=20",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "morning",
+    "name": "清晨",
+    "save": "step=21",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "rescue2",
+    "name": "再救援",
+    "save": "step=22",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "chapter2end",
+    "name": "共同生活尾聲",
+    "save": "step=23",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "map",
+    "name": "地圖",
+    "save": "step=24",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "place",
+    "name": "地點",
+    "save": "step=25",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "fight1",
+    "name": "近戰",
+    "save": "step=26",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "basement",
+    "name": "地下室",
+    "save": "step=27",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "drive",
+    "name": "駕駛",
+    "save": "step=28",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": "story.txt#1",
+    "spawnId": null,
+    "name": "第一章 · 抵達後的清晨",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "story.txt#2",
+    "spawnId": null,
+    "name": "第二章 · 收音機裡的聲音",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "story.txt#3",
+    "spawnId": null,
+    "name": "第三章 · 燈火不熄",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "npc_01.chronicles[0]",
+    "spawnId": null,
+    "name": "留下火光的人",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "npc_02.chronicles[0]",
+    "spawnId": null,
+    "name": "多留一個位置",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "npc_03.chronicles[0]",
+    "spawnId": null,
+    "name": "紙上的路標",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.police[0]",
+    "name": "早安的記憶",
+    "save": "bond[0] ≥ 30",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.police[0]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.police[1]",
+    "name": "不想再失去",
+    "save": "bond[0] ≥ 60",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.police[1]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.police[2]",
+    "name": "有你在的房車",
+    "save": "bond[0] ≥ 80",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.police[2]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.chef[0]",
+    "name": "沒問出口的事",
+    "save": "bond[1] ≥ 30",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.chef[0]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.chef[1]",
+    "name": "最後一句話",
+    "save": "bond[1] ≥ 60",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.chef[1]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.chef[2]",
+    "name": "多留一份",
+    "save": "bond[1] ≥ 80",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.chef[2]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.engineer[0]",
+    "name": "塗鴉的圖紙",
+    "save": "bond[2] ≥ 30",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.engineer[0]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.engineer[1]",
+    "name": "不是為了逃避",
+    "save": "bond[2] ≥ 60",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.engineer[1]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "TALE_NAME.engineer[2]",
+    "name": "去任何地方",
+    "save": "bond[2] ≥ 80",
+    "status": "僅 Spawn",
+    "textSource": "BOND_STORY.engineer[2]"
+  },
+  {
+    "legacyId": "dog_living",
+    "spawnId": "LINES.dog_living",
+    "name": "「汪！我是店長！」牠叼來你的工作證。",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "girl_other",
+    "spawnId": "LINES.girl_other",
+    "name": "她點點頭，一個人走進巷子。你記住了她",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "girl_helped",
+    "spawnId": "LINES.girl_helped",
+    "name": "她把餅乾分你一半，小聲說：「謝謝。」",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "girl_chef",
+    "spawnId": "LINES.girl_chef",
+    "name": "你繞了遠路，路邊找到一袋零錢（已收下",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "jab_police",
+    "spawnId": null,
+    "name": "血清已準備好。看準亮色區域，按下注射",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "jab_chef",
+    "spawnId": null,
+    "name": "血清已準備好。看準亮色區域，按下注射",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "jab_engineer",
+    "spawnId": null,
+    "name": "血清已準備好。看準亮色區域，按下注射",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "rescued_police",
+    "spawnId": "LINES.rescued_police",
+    "name": "「欸，是你啊鄰居。這下欠你一頓飯了。",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "rescued_chef",
+    "spawnId": "LINES.rescued_chef",
+    "name": "「……我妹妹呢？」她醒來後，第一眼仍",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "rescued_engineer",
+    "spawnId": "LINES.rescued_engineer",
+    "name": "「我弟呢？」他勉強撐起身體，指向角落",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "reunion_false",
+    "spawnId": "LINES.reunion_false",
+    "name": "廚師仍四處找妹妹。妹妹的故事還沒有結",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "reunion_true",
+    "spawnId": "LINES.reunion_true",
+    "name": "「姐姐！！」小女孩撲了上去。兩個人抱",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": "dog_ghost",
+    "spawnId": "LINES.dog_ghost",
+    "name": "「……你醒了。這裡是商城，別亂摸。」",
+    "save": null,
+    "status": "變體，需核對分支"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "LINES.night_police",
+    "name": "夜談 · police",
+    "save": "pick=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "LINES.night_chef",
+    "name": "夜談 · chef",
+    "save": "pick=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "LINES.night_engineer",
+    "name": "夜談 · engineer",
+    "save": "pick=3",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "EVENINGS[2]",
+    "name": "第 2 夜故事",
+    "save": "day=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "EVENINGS[3]",
+    "name": "第 3 夜故事",
+    "save": "day=3",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "EVENINGS[4]",
+    "name": "第 4 夜故事",
+    "save": "day=4",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "EVENINGS[5]",
+    "name": "第 5 夜故事",
+    "save": "day=5",
+    "status": "僅 Spawn"
+  }
+]

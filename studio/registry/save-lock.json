@@ -1,0 +1,652 @@
+{
+  "source": "fc40c2d65c218bfb5bf251d622e4f7a2bc31bf52",
+  "arrays": {
+    "items": {
+      "type": "u16[13]",
+      "slots": [
+        "wood",
+        "scrap_metal",
+        "cloth",
+        "carrot",
+        "herbs",
+        "vegetable_soup",
+        "canned_food",
+        "drinking_water",
+        "bandage",
+        "first_aid_kit",
+        "rusty_knife",
+        "iron_pipe",
+        "fuel_canister"
+      ]
+    },
+    "got": {
+      "type": "u16[13]",
+      "slots": [
+        "wood",
+        "scrap_metal",
+        "cloth",
+        "carrot",
+        "herbs",
+        "vegetable_soup",
+        "canned_food",
+        "drinking_water",
+        "bandage",
+        "first_aid_kit",
+        "rusty_knife",
+        "iron_pipe",
+        "fuel_canister"
+      ]
+    },
+    "haulExtra": {
+      "type": "u8[13]",
+      "slots": [
+        "wood",
+        "scrap_metal",
+        "cloth",
+        "carrot",
+        "herbs",
+        "vegetable_soup",
+        "canned_food",
+        "drinking_water",
+        "bandage",
+        "first_aid_kit",
+        "rusty_knife",
+        "iron_pipe",
+        "fuel_canister"
+      ]
+    },
+    "foundRare": {
+      "type": "u16[4]",
+      "slots": [
+        "first_aid_kit",
+        "rusty_knife",
+        "iron_pipe",
+        "fuel_canister"
+      ]
+    },
+    "cards": {
+      "type": "u8[9]",
+      "slots": [
+        "police",
+        "chef",
+        "engineer",
+        "scout",
+        "guard",
+        "medic",
+        "mechanic",
+        "ranger",
+        "artisan"
+      ]
+    },
+    "shards": {
+      "type": "u8[9]",
+      "slots": [
+        "police",
+        "chef",
+        "engineer",
+        "scout",
+        "guard",
+        "medic",
+        "mechanic",
+        "ranger",
+        "artisan"
+      ]
+    },
+    "bond": {
+      "type": "u8[3]",
+      "slots": [
+        "police",
+        "chef",
+        "engineer"
+      ]
+    },
+    "dawnBond": {
+      "type": "u8[3]",
+      "slots": [
+        "police",
+        "chef",
+        "engineer"
+      ]
+    },
+    "social": {
+      "type": "u8[3]",
+      "slots": [
+        "police",
+        "chef",
+        "engineer"
+      ]
+    },
+    "lanes": {
+      "type": "u8[3]",
+      "slots": [
+        "左",
+        "中",
+        "右"
+      ]
+    },
+    "plots": {
+      "type": "u8[4]",
+      "slots": [
+        "盆1",
+        "盆2",
+        "盆3",
+        "盆4"
+      ]
+    },
+    "sown": {
+      "type": "u32[4]",
+      "slots": [
+        "盆1",
+        "盆2",
+        "盆3",
+        "盆4"
+      ]
+    },
+    "seeds": {
+      "type": "u8[3]",
+      "slots": [
+        "蘿蔔",
+        "藥草",
+        "棉花"
+      ]
+    },
+    "qn": {
+      "type": "u8[3]",
+      "slots": [
+        "搜刮",
+        "收成",
+        "料理"
+      ]
+    },
+    "paid": {
+      "type": "u8[8]",
+      "slots": [
+        "starter",
+        "campfire",
+        "roadking",
+        "energy",
+        "goldbag",
+        null,
+        null,
+        null
+      ]
+    },
+    "rHint": {
+      "type": "u8[8]",
+      "slots": [
+        "藥草茶",
+        "營火烤蘿蔔",
+        "草本蘿蔔湯",
+        "罐頭雜燴粥",
+        "罐頭燉菜",
+        "營火藥膳鍋",
+        null,
+        null
+      ]
+    },
+    "dish": {
+      "type": "u8[8]",
+      "slots": [
+        "藥草茶",
+        "營火烤蘿蔔",
+        "草本蘿蔔湯",
+        "罐頭雜燴粥",
+        "罐頭燉菜",
+        "營火藥膳鍋",
+        null,
+        null
+      ]
+    },
+    "furn": {
+      "type": "u8[10]",
+      "slots": [
+        "bed.u",
+        "bed.v",
+        "kitchen.u",
+        "kitchen.v",
+        "plants.u",
+        "plants.v",
+        "chair.u",
+        "chair.v",
+        "basket.u",
+        "basket.v"
+      ]
+    },
+    "deco": {
+      "type": "u8[8]",
+      "slots": [
+        "rug.u",
+        "rug.v",
+        "shelf.u",
+        "shelf.v",
+        "plant.u",
+        "plant.v",
+        "lamp.u",
+        "lamp.v"
+      ]
+    },
+    "upg": {
+      "type": "u8[4]",
+      "slots": [
+        "車體鋼板",
+        "引擎零件",
+        "武器零件",
+        "強化弩箭"
+      ]
+    },
+    "gifts": {
+      "type": "u8[3]",
+      "slots": [
+        "手寫信",
+        "熱可可",
+        "野花束"
+      ]
+    },
+    "av": {
+      "type": "u8[4]",
+      "slots": [
+        "髮色",
+        "膚色",
+        "外套",
+        "圍巾"
+      ]
+    },
+    "land": {
+      "type": "u8[6]",
+      "slots": [
+        "土地1",
+        "土地2",
+        "土地3",
+        "土地4",
+        "土地5",
+        "土地6"
+      ]
+    },
+    "landCrop": {
+      "type": "u8[6]",
+      "slots": [
+        "土地1",
+        "土地2",
+        "土地3",
+        "土地4",
+        "土地5",
+        "土地6"
+      ]
+    },
+    "landAt": {
+      "type": "u32[6]",
+      "slots": [
+        "土地1",
+        "土地2",
+        "土地3",
+        "土地4",
+        "土地5",
+        "土地6"
+      ]
+    },
+    "campN": {
+      "type": "u8[4]",
+      "slots": [
+        "saw",
+        "pump",
+        "line",
+        "compost"
+      ]
+    },
+    "zSt": {
+      "type": "u8[4]",
+      "slots": [
+        "saw",
+        "pump",
+        "line",
+        "compost"
+      ]
+    },
+    "zAt": {
+      "type": "u32[4]",
+      "slots": [
+        "saw",
+        "pump",
+        "line",
+        "compost"
+      ]
+    },
+    "zBorn": {
+      "type": "u32[4]",
+      "slots": [
+        "saw",
+        "pump",
+        "line",
+        "compost"
+      ]
+    }
+  },
+  "indices": {
+    "step": [
+      "alley",
+      "bitten",
+      "waking",
+      "camper",
+      "dog",
+      "shop",
+      "dossier",
+      "girl",
+      "girlres",
+      "jab",
+      "rescued",
+      "reunion",
+      "dayhub",
+      "expedition",
+      "loot",
+      "prep",
+      "night",
+      "report",
+      "outcome",
+      "evening",
+      "day2",
+      "morning",
+      "rescue2",
+      "chapter2end",
+      "map",
+      "place",
+      "fight1",
+      "basement",
+      "drive"
+    ],
+    "here": [
+      "home",
+      "street",
+      "farm",
+      "outpost",
+      "explore",
+      "woods",
+      "store",
+      "roadside"
+    ],
+    "site": [
+      "store",
+      "roadside",
+      "woods"
+    ],
+    "region": [
+      "松林營地",
+      "金黃草原"
+    ],
+    "look": [
+      "原木車廂",
+      "胡桃深木",
+      "薄荷車廂",
+      "星夜藍"
+    ],
+    "pick": [
+      "未選",
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "company": [
+      "依首救",
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "target": [
+      "未選",
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "dog": [
+      "未決",
+      "活狗",
+      "鬼魂"
+    ],
+    "haulKind": [
+      "無",
+      "跳過",
+      "首次",
+      "重複"
+    ],
+    "victoryPick": [
+      "無",
+      "攻擊強化",
+      "修防線",
+      "稀有武器零件",
+      "收藏分 +20"
+    ],
+    "guardGift": [
+      "無",
+      "攻擊強化",
+      "修防線"
+    ],
+    "gender": [
+      "女",
+      "男"
+    ],
+    "hairdo": [
+      "短髮",
+      "雙丸子",
+      "高髮髻"
+    ],
+    "land": [
+      "樹林",
+      "空地",
+      "田"
+    ],
+    "plots": [
+      "空",
+      "蘿蔔",
+      "藥草",
+      "棉花"
+    ],
+    "lanes": [
+      "空",
+      "police",
+      "chef",
+      "engineer",
+      "scout",
+      "guard",
+      "medic",
+      "mechanic",
+      "ranger",
+      "artisan"
+    ],
+    "av[0]": [
+      "原本",
+      "烏黑",
+      "淺金",
+      "酒紅",
+      "櫻粉",
+      "霧藍",
+      "銀白",
+      "墨綠"
+    ],
+    "av[1]": [
+      "原本",
+      "白皙",
+      "小麥",
+      "蜜糖",
+      "深棕"
+    ],
+    "av[2]": [
+      "原本",
+      "磚紅",
+      "海軍藍",
+      "芥末黃",
+      "灰藍",
+      "葡萄紫",
+      "炭黑"
+    ],
+    "av[3]": [
+      "原本",
+      "紅",
+      "天藍",
+      "草綠",
+      "粉紅",
+      "深灰"
+    ],
+    "landCrop": [
+      "空",
+      "蘿蔔",
+      "藥草",
+      "棉花"
+    ],
+    "machine": [
+      "空",
+      "製油中",
+      "可領"
+    ]
+  },
+  "bits": {
+    "invited": [
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "talked": [
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "gifted": [
+      "police",
+      "chef",
+      "engineer"
+    ],
+    "rearSlots": [
+      "左",
+      "中",
+      "右"
+    ],
+    "bookSeen": [
+      null,
+      "第1夜",
+      "第2夜",
+      "第3夜",
+      "第4夜",
+      "第5夜及以後",
+      "共同生活尾聲",
+      "第3日救援",
+      "其他追加救援",
+      "近戰教學",
+      "老農初見",
+      "老農交付",
+      "松林日記",
+      "草原日記",
+      "前世散頁"
+    ],
+    "wet": [
+      "盆1",
+      "盆2",
+      "盆3",
+      "盆4"
+    ],
+    "rcp": [
+      "藥草茶",
+      "營火烤蘿蔔",
+      "草本蘿蔔湯",
+      "罐頭雜燴粥",
+      "罐頭燉菜",
+      "營火藥膳鍋",
+      null,
+      null
+    ],
+    "decoOwn": [
+      "rug",
+      "shelf",
+      "plant",
+      "lamp"
+    ],
+    "qd": [
+      "出門搜刮兩次",
+      "打倒五隻感染者",
+      "種植架收成一次",
+      "在小廚房煮一鍋",
+      "和隊友互動兩次",
+      "玩一個小遊戲"
+    ],
+    "qo": [
+      "第一次撞飛感染者",
+      "清理十隻感染者",
+      "存下五根蘿蔔",
+      "邀一位隊友搬進房車",
+      "撐過第三夜"
+    ],
+    "visited": [
+      "home",
+      "street",
+      "farm",
+      "outpost",
+      "explore",
+      "woods",
+      "store",
+      "roadside"
+    ],
+    "swept": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      "woods",
+      "store",
+      "roadside"
+    ],
+    "lesson": [
+      "近戰教學",
+      "首桶油",
+      "地下室教學"
+    ],
+    "chap": [
+      "第一站完成",
+      "老農接任",
+      "老農交付"
+    ],
+    "rammed": [
+      "road 1",
+      "road 2",
+      "road 3",
+      "road 4",
+      "road 6"
+    ],
+    "played": [
+      "jab",
+      "m2048",
+      "flip",
+      "zuma",
+      "cab",
+      "翻木屋旁雜物"
+    ],
+    "lootGot": [
+      "1220,2290",
+      "95,2440",
+      "1820,2790",
+      "300,1000",
+      "850,760",
+      "2070,1720",
+      "470,2850",
+      "1550,1050"
+    ],
+    "dawnCards": [
+      "police",
+      "chef",
+      "engineer",
+      "scout",
+      "guard",
+      "medic",
+      "mechanic",
+      "ranger",
+      "artisan"
+    ],
+    "dawnCook": [
+      "藥草茶",
+      "營火烤蘿蔔",
+      "草本蘿蔔湯",
+      "罐頭雜燴粥",
+      "罐頭燉菜",
+      "營火藥膳鍋",
+      null,
+      null
+    ]
+  }
+}

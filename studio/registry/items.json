@@ -1,0 +1,100 @@
+[
+  {
+    "legacyId": "wood",
+    "spawnId": "ITEMS[0]",
+    "name": "木材",
+    "save": 0,
+    "status": "對照"
+  },
+  {
+    "legacyId": "scrap_metal",
+    "spawnId": "ITEMS[1]",
+    "name": "金屬廢料",
+    "save": 1,
+    "status": "對照"
+  },
+  {
+    "legacyId": "cloth",
+    "spawnId": "ITEMS[2]",
+    "name": "布料",
+    "save": 2,
+    "status": "對照"
+  },
+  {
+    "legacyId": "carrot",
+    "spawnId": "ITEMS[3]",
+    "name": "蘿蔔",
+    "save": 3,
+    "status": "對照"
+  },
+  {
+    "legacyId": "herbs",
+    "spawnId": "ITEMS[4]",
+    "name": "藥草",
+    "save": 4,
+    "status": "對照"
+  },
+  {
+    "legacyId": "vegetable_soup",
+    "spawnId": "ITEMS[5]",
+    "name": "蔬菜熱湯",
+    "save": 5,
+    "status": "對照"
+  },
+  {
+    "legacyId": "canned_food",
+    "spawnId": "ITEMS[6]",
+    "name": "罐頭食品",
+    "save": 6,
+    "status": "對照"
+  },
+  {
+    "legacyId": "drinking_water",
+    "spawnId": "ITEMS[7]",
+    "name": "飲用水",
+    "save": 7,
+    "status": "對照"
+  },
+  {
+    "legacyId": "bandage",
+    "spawnId": "ITEMS[8]",
+    "name": "繃帶",
+    "save": 8,
+    "status": "對照"
+  },
+  {
+    "legacyId": "first_aid_kit",
+    "spawnId": "ITEMS[9]",
+    "name": "急救包",
+    "save": 9,
+    "status": "對照"
+  },
+  {
+    "legacyId": "rusty_knife",
+    "spawnId": "ITEMS[10]",
+    "name": "求生小刀",
+    "save": 10,
+    "status": "對照"
+  },
+  {
+    "legacyId": "iron_pipe",
+    "spawnId": "ITEMS[11]",
+    "name": "鐵管",
+    "save": 11,
+    "status": "對照"
+  },
+  {
+    "legacyId": "fuel_canister",
+    "spawnId": "ITEMS[12]",
+    "name": "燃油罐",
+    "save": 12,
+    "status": "對照"
+  },
+  {
+    "legacyId": "battery",
+    "spawnId": null,
+    "name": "電池",
+    "save": null,
+    "status": "僅舊版"
+  }
+]

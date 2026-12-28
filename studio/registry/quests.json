@@ -1,0 +1,167 @@
+[
+  {
+    "legacyId": "TUTORIAL_TASKS:street",
+    "spawnId": null,
+    "name": "下車認識村莊",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "TUTORIAL_TASKS:talk",
+    "spawnId": null,
+    "name": "認識一位居民",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "TUTORIAL_TASKS:supplies",
+    "spawnId": null,
+    "name": "帶回第一份物資",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "TUTORIAL_TASKS:harvest",
+    "spawnId": null,
+    "name": "收穫第一根蘿蔔",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "TUTORIAL_TASKS:cook",
+    "spawnId": null,
+    "name": "煮出第一碗熱湯",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "TUTORIAL_TASKS:meal",
+    "spawnId": null,
+    "name": "分享一頓晚餐",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "QUEST_DEFINITIONS:main:settle",
+    "spawnId": null,
+    "name": "在松林安頓下來",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "QUEST_DEFINITIONS:side:clear-road",
+    "spawnId": null,
+    "name": "清理村外公路",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "QUEST_DEFINITIONS:daily:",
+    "spawnId": null,
+    "name": "今天的補給行程",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "QUEST_DEFINITIONS:loop:",
+    "spawnId": null,
+    "name": "讓鍋裡一直有熱湯",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": "QUEST_DEFINITIONS:bond:shared-meal",
+    "spawnId": null,
+    "name": "有人一起吃的晚餐",
+    "save": null,
+    "status": "僅舊版"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d0",
+    "name": "出門搜刮兩次",
+    "save": "qd 位 0",
+    "status": "僅 Spawn",
+    "source": "QDAY[0]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d1",
+    "name": "打倒五隻感染者",
+    "save": "qd 位 1",
+    "status": "僅 Spawn",
+    "source": "QDAY[1]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d2",
+    "name": "種植架收成一次",
+    "save": "qd 位 2",
+    "status": "僅 Spawn",
+    "source": "QDAY[2]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d3",
+    "name": "在小廚房煮一鍋",
+    "save": "qd 位 3",
+    "status": "僅 Spawn",
+    "source": "QDAY[3]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d4",
+    "name": "和隊友互動兩次",
+    "save": "qd 位 4",
+    "status": "僅 Spawn",
+    "source": "QDAY[4]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "d5",
+    "name": "玩一個小遊戲",
+    "save": "qd 位 5",
+    "status": "僅 Spawn",
+    "source": "QDAY[5]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "g0",
+    "name": "第一次撞飛感染者",
+    "save": "qo 位 0",
+    "status": "僅 Spawn",
+    "source": "QGOAL[0]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "g1",
+    "name": "清理十隻感染者",
+    "save": "qo 位 1",
+    "status": "僅 Spawn",
+    "source": "QGOAL[1]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "g2",
+    "name": "存下五根蘿蔔",
+    "save": "qo 位 2",
+    "status": "僅 Spawn",
+    "source": "QGOAL[2]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "g3",
+    "name": "邀一位隊友搬進房車",
+    "save": "qo 位 3",
+    "status": "僅 Spawn",
+    "source": "QGOAL[3]"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "g4",
+    "name": "撐過第三夜",
+    "save": "qo 位 4",
+    "status": "僅 Spawn",
+    "source": "QGOAL[4]"
+  }
+]

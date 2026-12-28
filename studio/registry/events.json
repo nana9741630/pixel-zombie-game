@@ -1,0 +1,215 @@
+[
+  {
+    "legacyId": "REBIRTH_EVENTS[0]",
+    "spawnId": "NOTES[3][0]",
+    "name": "超市被洗劫",
+    "save": "day=3",
+    "status": "依日期觸發",
+    "intel": "DIARY[3][1]",
+    "confidence": "中"
+  },
+  {
+    "legacyId": "REBIRTH_EVENTS[1]",
+    "spawnId": "NOTES[5][0]",
+    "name": "雨後藥局缺貨",
+    "save": "day=5",
+    "status": "依日期觸發",
+    "intel": "DIARY[5][1]",
+    "confidence": "中"
+  },
+  {
+    "legacyId": "REBIRTH_EVENTS[2]",
+    "spawnId": null,
+    "name": "第一次大屍潮",
+    "save": "day=7",
+    "status": "未找到同等價格規則"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[1][0]",
+    "name": "沒救那隻狗，牠後來成了鬼魂店長",
+    "save": "day=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[1][1]",
+    "name": "傍晚三個人被咬，一個也沒救到",
+    "save": "day=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[1][2]",
+    "name": "巷口的小女孩一個人走掉了",
+    "save": "day=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[1][3]",
+    "name": "第一夜，防線被衝破",
+    "save": "day=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[2][0]",
+    "name": "車尾什麼也沒綁，油一直不夠",
+    "save": "day=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[2][1]",
+    "name": "第二夜，防線破了一角",
+    "save": "day=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[3][1]",
+    "name": "16:00 又有人被咬，我遲到了",
+    "save": "day=3",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[3][2]",
+    "name": "疾跑者衝得比誰都快",
+    "save": "day=3",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[4][0]",
+    "name": "跳躍者翻過了防線",
+    "save": "day=4",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[4][1]",
+    "name": "雨前沒囤夠東西",
+    "save": "day=4",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[5][1]",
+    "name": "最後一個人沒救到，房車空一個位子",
+    "save": "day=5",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "NOTES[5][2]",
+    "name": "第五夜之後，就再也沒有字了",
+    "save": "day=5",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[1][0]",
+    "name": "入夜有感染者接近",
+    "save": "day=1",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "高"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[1][1]",
+    "name": "雜貨店仍可能找到補給",
+    "save": "day=1",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "中"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[1][2]",
+    "name": "狗店長的店還開著",
+    "save": "day=1",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "低"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[2][0]",
+    "name": "今晚仍需留意防線",
+    "save": "day=2",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "高"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[2][1]",
+    "name": "車尾的吊肉桿裝好了",
+    "save": "day=2",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "中"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[2][2]",
+    "name": "第 3 日・超市被洗劫",
+    "save": "day=2",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "低"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[3][0]",
+    "name": "今晚出現疾跑者",
+    "save": "day=3",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "高"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[3][2]",
+    "name": "16:00 又有人會被咬",
+    "save": "day=3",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "低"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[4][0]",
+    "name": "今晚出現跳躍者",
+    "save": "day=4",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "高"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[4][1]",
+    "name": "雜貨店仍可能找到補給",
+    "save": "day=4",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "中"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[4][2]",
+    "name": "前世寫的正在改變",
+    "save": "day=4",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "低"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[5][0]",
+    "name": "今晚出現沼氣者",
+    "save": "day=5",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "高"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "DIARY[5][2]",
+    "name": "16:00 最後一個人",
+    "save": "day=5",
+    "status": "情報定義，未驗證顯示",
+    "confidence": "低"
+  }
+]

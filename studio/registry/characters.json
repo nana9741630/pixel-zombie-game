@@ -1,0 +1,135 @@
+[
+  {
+    "legacyId": "npc_01",
+    "spawnId": null,
+    "name": "避難所居民",
+    "save": null,
+    "status": "待創作者確認"
+  },
+  {
+    "legacyId": "npc_02",
+    "spawnId": null,
+    "name": "隨行旅人",
+    "save": null,
+    "status": "待創作者確認"
+  },
+  {
+    "legacyId": "npc_03",
+    "spawnId": null,
+    "name": "小旅人",
+    "save": null,
+    "status": "待創作者確認"
+  },
+  {
+    "legacyId": "police",
+    "spawnId": "police",
+    "name": "警察",
+    "save": "cards/shards[0]，bond/social/dawnBond[0]，invited 位 0",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "chef",
+    "spawnId": "chef",
+    "name": "廚師",
+    "save": "cards/shards[1]，bond/social/dawnBond[1]，invited 位 1",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "engineer",
+    "spawnId": "engineer",
+    "name": "工程師",
+    "save": "cards/shards[2]，bond/social/dawnBond[2]，invited 位 2",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "scout",
+    "spawnId": "scout",
+    "name": "斥候",
+    "save": "cards/shards[3]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "guard",
+    "spawnId": "guard",
+    "name": "守衛",
+    "save": "cards/shards[4]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "medic",
+    "spawnId": "medic",
+    "name": "醫護",
+    "save": "cards/shards[5]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "mechanic",
+    "spawnId": "mechanic",
+    "name": "修理師",
+    "save": "cards/shards[6]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "ranger",
+    "spawnId": "ranger",
+    "name": "巡林者",
+    "save": "cards/shards[7]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "artisan",
+    "spawnId": "artisan",
+    "name": "製械師",
+    "save": "cards/shards[8]",
+    "status": "舊 cards.js 同 ID，角色頁無此人"
+  },
+  {
+    "legacyId": "hero",
+    "spawnId": "hero",
+    "name": "主角",
+    "save": "roleName",
+    "status": "演出代號，非卡牌"
+  },
+  {
+    "legacyId": "dog",
+    "spawnId": "dog",
+    "name": "狗店長",
+    "save": "dog",
+    "status": "演出代號，非卡牌"
+  },
+  {
+    "legacyId": "girl",
+    "spawnId": "girl",
+    "name": "小女孩",
+    "save": "helped",
+    "status": "演出代號，非卡牌"
+  },
+  {
+    "legacyId": "book",
+    "spawnId": "book",
+    "name": "手帳（旁白道具）",
+    "save": null,
+    "status": "演出代號，非卡牌"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ghostdog",
+    "name": "鬼魂店長",
+    "save": "dog=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "farmerQuest",
+    "name": "老農",
+    "save": "chap 位 1、2",
+    "status": "函式定位"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ui.js#L408",
+    "name": "鄰居阿姨",
+    "save": "visited 位 3",
+    "status": "程式定位，無人物 ID"
+  }
+]

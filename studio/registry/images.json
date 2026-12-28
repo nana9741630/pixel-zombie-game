@@ -1,0 +1,4092 @@
+[
+  {
+    "legacyId": null,
+    "spawnId": "ART.campNoon",
+    "name": "日間營地",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0408b3510ff87b942bd02e833b60e7e2f27817b1c6aa0c2aedbdd8232fdd5903.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.campNight",
+    "name": "夜間營地",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.aabdac722b27b2c60479910326333c0f5d71566722c389bcafbc13cc774c883f.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.duskTitle",
+    "name": "開場封面",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b4654c47aceff991c6eecd1326abda1e8731434e7ae227b236d8f2d4faf9fb52.png"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-0.webp",
+    "spawnId": "ART.room0",
+    "name": "房車正面",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.d0401916169764bf6b29fa6f88025c21c21347ff9b102ed65d493fb9ec0ac08a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.roomFurn",
+    "name": "roomFurn",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ccd124dd065a213b160abaf02c3d967a02624d5754401d81c1667abbade7cc56.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanTop",
+    "name": "vanTop",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0a959a6c3eb03994216199d8db3abcdd2628ff9a88a660b679ebfa0e64b29ef4.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.furnBed",
+    "name": "furnBed",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b47a7d2be52d4eda085a19442886ace853919f17ee20d948225a6ffcec41594a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.furnKitchen",
+    "name": "furnKitchen",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3af54b2e28b9ac99b379eb8d609761b932dda5ea3708751c4a1a21fae97f4dc8.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.furnChair",
+    "name": "furnChair",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6e623de9bad8812750720dbd7d4680edf9a451b837aa950ac7d4fd9fbfdd3cd3.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.furnBasket",
+    "name": "furnBasket",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.12765d290c60c01105684cc854853c5b4b5eb5d183ce1b751553ba7d05c718d0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.furnPlants",
+    "name": "furnPlants",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8834a853738fa54af9313f5ce3465c2c5fa352bc41e989808c8d58b1538f6ee1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanIso",
+    "name": "vanIso",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c7c9fc06b8407031a9d8a1e4ac9fd6a4678cc7bcdcaebf6322e135b596cc535a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outside4[0]",
+    "name": "outside4[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e47ea3bc12e8ed7e869c9912cf7f63bd831c348257a61466c9d4e26d61b0a857.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outside4[1]",
+    "name": "outside4[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ac66e3733426a03264bfe8f1e58ac71b1bb8c925e9f57c2fbb0e0633b80cb5b3.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outside4[2]",
+    "name": "outside4[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1078adfc38598d0cfa55e723b2963d475a811cccb6ce3364488b8607ff648022.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outside4[3]",
+    "name": "outside4[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.9478bf1519b8cc326a06161ed538beb3335d1828bcae06a77744604dab6b9e84.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanDrive",
+    "name": "vanDrive",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.62c915c2d4872964ca1f8fc958c97cda723fd3baf5a4faa1fe345f99586c2d9c.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanDriveUp",
+    "name": "vanDriveUp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e703129ef3dfc5d09d7a856f2541ff966f2b26846cd4f3f2e9e14b0b844b73ac.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvPoliceUp",
+    "name": "rvPoliceUp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.41bd0970ce7ce5afc12c474f4f15cf8808ce2a27eae27dba95566f59e797da5b.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvChefUp",
+    "name": "rvChefUp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e39b3c12af4771208d7f695faecfca7a0fd0ef677f02154acc8dffc781b4a292.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvEngUp",
+    "name": "rvEngUp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.12011cb67ed95970f3176a10fe3134957fa4dfa529dc4d1fc6852b9e682066c0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[0]",
+    "name": "bigMap2[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4f30768b6da1247075d431a6c19f6218c5d25c4b7931c37f58b1d3ce29bc495a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[1]",
+    "name": "bigMap2[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.44360a4c908cad438b0d7fe4880d62f26795ed93c12c0ab7461dba4d8f0556f7.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[2]",
+    "name": "bigMap2[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f93026578ba65d1b54e1dc420189fd751e885b726fcea4d7ee5f9b1dfdc9b846.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[3]",
+    "name": "bigMap2[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0eaa1123725a14bdd4d4e7049a48ba412652aaa455c1924b616ff0b140803369.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[4]",
+    "name": "bigMap2[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.9a7c981ce47371f2b5b130b38a1d6d1bed5a9cce9fbf799b83f8eb837a0c5988.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[5]",
+    "name": "bigMap2[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.bf5da0b98bf9a4e19eeeb670a1e1981752e8e74b4428d674d4790bf16a265e35.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[6]",
+    "name": "bigMap2[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ad9aac23ae1fa15682fad07296707d65a65d240ce4093e765a382317e469b227.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[7]",
+    "name": "bigMap2[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.72fc546e255fa3787aecb575878c2f11a1a55a7728a6ed18a4f605f578b85526.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[8]",
+    "name": "bigMap2[8]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ee27068183f2d8d5c167c3cd1e2cdbf3376da316241974ae7881925fd8eee68c.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[9]",
+    "name": "bigMap2[9]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.83e9a531ab0872734a913b6d468cac45a8c642f157655ef16c93ca4651da548b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[10]",
+    "name": "bigMap2[10]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.808fc039f8bfdf08e0131dfba6b10f59b89fc9b5f6dc87b1f1bc52f7ade0ba61.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[11]",
+    "name": "bigMap2[11]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a6721945609233496c83fa5bb83656703a21031c382dd08ffba0524c9db82457.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[12]",
+    "name": "bigMap2[12]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.33250136383e6396219bdd88b9926d766cb6a6571bda92a3d8ce7d197f24e99e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[13]",
+    "name": "bigMap2[13]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.46ff05bb9c281c467601fe88d05b4903f8fa689f32fd9f3adda1e20630a8bed8.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[14]",
+    "name": "bigMap2[14]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4e6b901a389a54c68fbc893fe9fd16b129fd99b7c4a098ebf8d5562050a02b77.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap2[15]",
+    "name": "bigMap2[15]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a43fbcc22181f807491a8140a61a675263669a4da28027eeb32c96c2578f76e3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.migMap1",
+    "name": "migMap1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7927ba15cd8206d0c3febae3cde09024098dbcde12c30db8685a2570fdb7ab34.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.migMap2",
+    "name": "migMap2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.53ac907e74757cecb8793b3910a1652adccb92c7adac0cdad3ddc6b01a4c86e1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[0]",
+    "name": "bigMap[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4aa840614c0ff9748e6f3e0217ed71951ade7ea3526ef548591f7b6cd7cd337f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[1]",
+    "name": "bigMap[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4232a0701f4f814b69f08a4b9b9edaf98a0380474dc50fbca7dbe1081048ac1d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[2]",
+    "name": "bigMap[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a21d0e0075a223aa5613dbba924c2b05c6df5757e15c400d0462c7bf6b942865.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[3]",
+    "name": "bigMap[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.03a0ad28387208c97a031a493deb997a558159e0b164eb5f6b83caaa7ff920b9.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[4]",
+    "name": "bigMap[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.98c98b31eac77d8c484dee7f9b043129b1beaa6c1c82b03bb582ba943ef2174f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[5]",
+    "name": "bigMap[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d3089b526beeac05b46920b559ab004cea0c4dfa136e70bca8b8bd8621bb43ad.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[6]",
+    "name": "bigMap[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5975db406ec3c07202ea80f292aee0557ef7b3f2ffc629c2dedbd140ee7ca2ee.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[7]",
+    "name": "bigMap[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.21a6861522b7d1a944ce214c1fc7ca12f8885d477e20f7dc1e4f29dbabc4fbd2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[8]",
+    "name": "bigMap[8]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.fb6e141ddb1d186535768db5ff281d5fe65f215561d8a73c56c8f628d20ed408.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[9]",
+    "name": "bigMap[9]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f5fafc17ad6a3c67fc0a018d02e1402475847433a3375d21648eaae7d133c4cc.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[10]",
+    "name": "bigMap[10]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.195c55e2bf6b0f1cd9ecbc3d1e3433d6b2e382630e907e2a75dd4b6b59f83460.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[11]",
+    "name": "bigMap[11]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d3fa40156961e704e84dbb2505edc1f4950aaeb51f479bc5b25fdb18001d2b63.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[12]",
+    "name": "bigMap[12]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3f49e2c9eacfdcaf527496735adbbd583d6ef628a0f81d0a3252f096c752feb5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[13]",
+    "name": "bigMap[13]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.14b22366079a47b0f3e992028fb80c80e57950a3938fd57938b3ff16ff0a79db.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[14]",
+    "name": "bigMap[14]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d3a3fa94f2f160f185b1d59dcac847fd3c50b8f8665dbb2d69484a156ad6d374.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bigMap[15]",
+    "name": "bigMap[15]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.24ca910928e6ddf91b6551e5d0053dac8d2fc854b6c5dd8dee853e06b075c58b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outsideRing",
+    "name": "outsideRing",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.446512c502d6e22c7f6c5e2074ae3c632682adff3363e4cc4465980f899afcf9.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outside",
+    "name": "outside",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a60b15239b6a999c18ccc83b79dcc47aea5e364da3139e2da0d0b240b170f1a4.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanExt",
+    "name": "vanExt",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a3c4c9b3ea835277c99b71db597c345007c6c3ca8ab1423009bb528e492a5580.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanShell",
+    "name": "vanShell",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5592868e2a9c16f4ee3195735e923c2ae2bb3e16e83381ec2bcda3e176a721ca.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.outsideOld",
+    "name": "outsideOld",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.02641b31fd0871e2bd028e8d7389b45de26da63927a9905ba7a08729a215e2d1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.deco0",
+    "name": "deco0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c03f197dee29f8171006cbb02922476b1f69d7225b0b1613a0545691a5391da7.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.deco1",
+    "name": "deco1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f76ee94f3d8c6e80079e1566d20c24aeee8e60780ea590cad4083968c5efe99a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.deco2",
+    "name": "deco2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6035687b29ef266d6d9323cd9cd77aa39c9b047e771bb95cb7b309123f26ef1f.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.deco3",
+    "name": "deco3",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d4e617e3c49ddf0d04470b2b062dc33f5c894a5350d0c60eeda122122302dd63.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.camp",
+    "name": "camp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.349305899468ed5c788598586886814bfecaba429f3860d8082c8d31977e88a8.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.kitchenScene",
+    "name": "kitchenScene",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.621a065f755d990ab3eaa5e144984fdd93bebb0f93978ab9f051885ffe25ac25.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.farmScene",
+    "name": "farmScene",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.053f77d4f18da1978a587fffc0bcc88d6f8a1197717b342cb1f89cb627585c5a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.crops",
+    "name": "crops",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0ef6539915745e7d9669f7fb5d333317e12f6a6a8d9a7f192df0b5eb76ee6437.png"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-180.webp",
+    "spawnId": "ART.room180",
+    "name": "房車反面",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.36a5d71e1872ebbd0a9fe646b012af2bf629073c3d9154ffb04fef28d0ac4f16.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.bed",
+    "name": "bed",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.49b94c934bc314e1800a137b1c028198bdb7255097cbfc7afd6a7dec9cf685dd.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.basket",
+    "name": "basket",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3ec4e67c2f932f4945b33497bb9cc45405139f54c13b1b048e1566f42755f436.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.chair",
+    "name": "chair",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ee6a3a5be8365e61b99ff7b7ad9ac40518effefd98c92e89586f29ea98c04085.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.kitchen",
+    "name": "kitchen",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4f9434f238259ced8917535dabe7d176033c174a261131515599179a0b0e1a93.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.plants",
+    "name": "plants",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a1b096bdfb99ad428adf0046b0c3b1138e33a18574bd2f26bae00d6620b64c8f.webp"
+  },
+  {
+    "legacyId": "assets/directions/sides-female.webp",
+    "spawnId": "ART.hero",
+    "name": "旅人",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.b5240b49f4f3eafff4e82448c2f3234c19818797accf5b5369ed38e362bc53ee.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.hero4",
+    "name": "hero4",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6d2f538038fce008e8387aa20b64958e47b7cd577e8a76cdbd1243332bffbf7d.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.dressBg",
+    "name": "dressBg",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a16faa56e6348a0ec165548457fbfe1947e232443d7b6b0c2d6093f534003c50.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.mirrorFlat",
+    "name": "mirrorFlat",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0cc124b805835a1742822f6382d80a2bf605b3122a3e05da8c6cd8c7d3b6fa2b.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.mirrorBg",
+    "name": "mirrorBg",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0fbfd7cb21ceb16f4743f8da1222eba4367c7f4aef9db1d022b6d4012312ffa8.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][1]",
+    "name": "avR.h4[0][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f379dc27482a5a64658467eeb442039f334aa9b1d72720e68f72507c6209a945.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][2]",
+    "name": "avR.h4[0][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.578315b954bc62d4a3cffcab24fca3ddc80a2a832f93cb279d1ee93f7cacc386.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][3]",
+    "name": "avR.h4[0][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.189e765d0b04a7cbc4ae173ecac5a37a6b65dc45e4e118cfa25352e848f370e8.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][4]",
+    "name": "avR.h4[0][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5f7c310c1f30501506d33af70a7604eb4dc5a7b2a456a2638ad3f332cdf0aa16.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][5]",
+    "name": "avR.h4[0][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.797631d4ca500dd74c9cb95e87bd20238d552cbbc8375192c080ca56c3bb28cb.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][6]",
+    "name": "avR.h4[0][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2d10f39554961745b4e4dc5c7914b9dbe6b0cf2e0e1139856e9094e782e0d4f3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[0][7]",
+    "name": "avR.h4[0][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.25e547da8b202ac8e653ca50be8fa11ad4c4b7da716018b93c2251054cb3bc20.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[1][1]",
+    "name": "avR.h4[1][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.effbb48f7004f4255d9271f0325b469a10ab5242b8fc1ee054521753609c9807.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[1][2]",
+    "name": "avR.h4[1][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b78ea93947a8051d3777a22c59043723a96918b420af8c44063f57b47e766ab2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[1][3]",
+    "name": "avR.h4[1][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ab2780da34ab5c7062433d8d79ff65db59424a85282446968e98120efacaab3b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[1][4]",
+    "name": "avR.h4[1][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4efa963fdc9da152a4e9019d7a0f888775cedae93833737cf4ee4e5812a33b3a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][1]",
+    "name": "avR.h4[2][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.459fa9d9a4b772ec809b21f39a2c418c41d2f05c0db2b45bd3f0a135773e7358.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][2]",
+    "name": "avR.h4[2][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c6fe4e533471823dae620348d64b7f78a0291fc63dd2e421b72d430b07ccc07b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][3]",
+    "name": "avR.h4[2][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d73cd23e13d5733e43219fd74d41f7f6febfe092392d1232a3cc819805470a70.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][4]",
+    "name": "avR.h4[2][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1b287173e679f6d19038fd57e7711a22b6698f88617715dd759b92154a0081cc.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][5]",
+    "name": "avR.h4[2][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.070daef7d5a7066e1ed0f4cd65d5024a0fc7c7d8fb45e941d7915fdbadffb050.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[2][6]",
+    "name": "avR.h4[2][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5ac21b622ae748302a334eaccd339178ee30a295392fecb4839bd093da9a7557.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[3][1]",
+    "name": "avR.h4[3][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1cecce646d41e5294110012d25aa4d430f8592959463d73464036b34a60a7c33.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[3][2]",
+    "name": "avR.h4[3][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.65e3105e6e83c48facb6a4429a083f66b872ee0a369cc9f6a6c2c9d706171646.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[3][3]",
+    "name": "avR.h4[3][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.915a55fd931b8bb743644c46a7275f2e332617d7aa6bac0d19bf59b32b685ee0.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[3][4]",
+    "name": "avR.h4[3][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e27a4c10e13ed7e38c6eade4336b42a66400439003269426faa357ec04028dac.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[3][5]",
+    "name": "avR.h4[3][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.46a88d61ea06ca3ea32978adfc2b14b6becac6b767751e8a9b5b42a24c98817a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][1]",
+    "name": "avR.h4[4][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b33239748152317b682aff5e50be0c9ddf5f623b93d2dc06879a4618bc012f07.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][2]",
+    "name": "avR.h4[4][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6d2963ff7e521a0b002563d5499c3a11429a1b9f89e6a867f846dd28eeeec05a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][3]",
+    "name": "avR.h4[4][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b1a16fef389a74f2f26768b83b01eb3e07366c5366aa0f5d7c835945c09d3248.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][4]",
+    "name": "avR.h4[4][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.bb243e42a5e2b89ffbcb3533f2373728b64c7a4329044a34df6aceeb504e5c0e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][5]",
+    "name": "avR.h4[4][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.94fc431c67f786e3434a4d91bed77bc23715fcd864966fcc20c27f0a70963941.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][6]",
+    "name": "avR.h4[4][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.baf0756c4225a0b76f2a622a09932f26a308d8c00ca127ee625d74556d609010.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.h4[4][7]",
+    "name": "avR.h4[4][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.86cca90c0729338e4d119f9b6c0c45d9017c46e9d1e9cd51ad5f88c5fef52940.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][0]",
+    "name": "avR.ha[0][0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.399fae5fed4281546042608cd94999be6891247b315d7a4cd9335909ffdbbc21.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][1]",
+    "name": "avR.ha[0][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.13d524784b952fa318251b793fb59e4530b33dbb4005d635e5f52c7e78d6291f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][2]",
+    "name": "avR.ha[0][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1370b48951c8053c61c83694a804a084f9e088e7594382231274e17b5256067e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][3]",
+    "name": "avR.ha[0][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4ce45d2736192e162340cda7f8ba698ef66b1ba40b11aae6cfb2edc11a80520b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][4]",
+    "name": "avR.ha[0][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0f7fcd0a83abb1048fc9fd29c0793c28c86dc8ac620fe2d587c49f5b5332dc48.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][5]",
+    "name": "avR.ha[0][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e06744dfff88f4747aa6cfa037ea324c5129eff95ac11f2373146d5fee26737e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][6]",
+    "name": "avR.ha[0][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.394f150ae2edd8c1fff7c084705cced05bac1d4f59353b6a474605af1b0c6903.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[0][7]",
+    "name": "avR.ha[0][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.074bea6e460d0ab6204ee3e426a4e910adc73cb21dfc3c09a19a612234a03333.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[1][1]",
+    "name": "avR.ha[1][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.474f9a9aba4179f0a6efa4dd048f3004f1255bd25f546e5fc1d422d501fbfcda.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[1][2]",
+    "name": "avR.ha[1][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.686c45517ee8c61917224731b7a5de5ebec1283bbb4fb7473207297eab6327de.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[1][3]",
+    "name": "avR.ha[1][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b68c6e1e492af5af1b28e03b1a258af5f8c066d8bc89ce0922ef800881e2e067.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[1][4]",
+    "name": "avR.ha[1][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.aae4ae2cadd89f1278347712104e84f76fe51c5cb71b1c86ae6df3d55004557f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][1]",
+    "name": "avR.ha[2][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.46d8a152bb60498a8ed10b11c54f249f4bae8f2dc9d16f1b1cc1ba20c1fe0065.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][2]",
+    "name": "avR.ha[2][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.da831e0f09036e86c22a98790281bc1d7153b681d26c2556afd2368ffd4f1a3f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][3]",
+    "name": "avR.ha[2][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.64ac9f38b49c4bf2abc8193fa71abed370c9dc42455a2aa4a20b02f5ff41389b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][4]",
+    "name": "avR.ha[2][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.65efd3706882b21f105283f8c85948dd8bacdeebc7ca40af78a34844d523cb82.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][5]",
+    "name": "avR.ha[2][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a6b6ef93d17e3da8bf257d841b64d24046f614aa539094cbe42e297da160fe18.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[2][6]",
+    "name": "avR.ha[2][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cae131d76926d6c9f4408b919257c461c887a3ba2f30fd94207d99e5759d5911.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[3][1]",
+    "name": "avR.ha[3][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4a402698fbb2708ec9c4c76e7911fa3c955c2d0c430363ded9adc0b0ec645faf.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[3][2]",
+    "name": "avR.ha[3][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.96a52e7a28c8c8293582d6214f6107b2299881cecc70322c34336c15329e0be1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[3][3]",
+    "name": "avR.ha[3][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.01edafcb0016f10118bfe84e1311e36ea8b5f685ab34c48cea5298c3497a9143.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[3][4]",
+    "name": "avR.ha[3][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.165cee587c12fddf8757eeebc7e38c3a47e953f1421be4e9546d6ba8eaac7ce9.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[3][5]",
+    "name": "avR.ha[3][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a7d426fc613e36fbf2e2c5247537edf43ee65900e6eb9a476ebd34500343cbfd.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][0]",
+    "name": "avR.ha[4][0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b42cf31ac7f2df94cf8c5ddcc2f5ca56b9069d3c4b9606f6c6fbf9c7bf0c427d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][1]",
+    "name": "avR.ha[4][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.be9b511a89759d7909c2a6c91b97deca839e1225f07b10bee92362212ed42c4a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][2]",
+    "name": "avR.ha[4][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7d56707990bd2afc75f5bf662a7c92854e2af38d340e474c33a287ef714ac9f3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][3]",
+    "name": "avR.ha[4][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a6ab02ac4adbe9a2f1a8657ccf8b4cc8ff502d216fc03b065e84c2e53621cf51.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][4]",
+    "name": "avR.ha[4][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b454f69353efb7b6161ff16e4f9141523c494ed455a2c34af1784dded685a666.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][5]",
+    "name": "avR.ha[4][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1c2ff7965912c85920f93786f5bcc1d27974d8f78cd22c9c69a07f64a9df6e57.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][6]",
+    "name": "avR.ha[4][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.67e43bb81b74f65da15b5eb244e01282e507081c318b6a3efff53da3901595a0.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.ha[4][7]",
+    "name": "avR.ha[4][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.06d55fc9c6cfd7d82860a634a4347097984cb3064261c742584b7c1bc39747d1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][1]",
+    "name": "avR.hg[0][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d6fad0d3417ef0a39138ec71f9ed15f43cda99825a79afadf7efbb7be5cec826.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][2]",
+    "name": "avR.hg[0][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.9858cd6cfdfe8be55ef4f6b0f9f65496d32c392ec6b3317ab3c976a6aa4b538d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][3]",
+    "name": "avR.hg[0][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.589748653cc1ba57ca0ebb0d21f310fb8ea28598aeec765573efc8a243257853.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][4]",
+    "name": "avR.hg[0][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.52ac1ecdee53c7d3e16f97b17c023bf0f7d6d22b947bef6b631bd6c6727c64ce.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][5]",
+    "name": "avR.hg[0][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f784e968fc68743081eb889ee4db426209e31b855c565b16a87e967c55087d2c.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][6]",
+    "name": "avR.hg[0][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.20c6f8c6479717369ca81dba3b543c9537d7510d2289e5266de7f0bd5089fb47.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[0][7]",
+    "name": "avR.hg[0][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.00d8b725977623d30ea548afa468afe3aa2ce9516dfde4878f088044ff090491.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[1][1]",
+    "name": "avR.hg[1][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.fc3b3a518081502031b6bebc810ee97ac6c344ce4384622a5040c031723dfaf7.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[1][2]",
+    "name": "avR.hg[1][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1c5468a5e09edd03dbddfded87151bc560153887e94363fe4b165f75ce9b9ff4.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[1][3]",
+    "name": "avR.hg[1][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.827b53d8058a833bd003a74a37eebb876ffc52eb0865b1de5b9b950fdbf083ad.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[1][4]",
+    "name": "avR.hg[1][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7af342f7ea3e9bbcd07bcbafc3ce8806561ca01ea134e8f976f056570dc3609e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][1]",
+    "name": "avR.hg[2][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e3662725b4248764475296c33d36f162b7d0d070ffcaf0ff41e4b2ec20f8170d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][2]",
+    "name": "avR.hg[2][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3b497c23ffce436ae816358ae0594a38ac0202c4a976fa3641cbd935dad28e17.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][3]",
+    "name": "avR.hg[2][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5b6cc9c1830bed786edbec303dcdff02f97cc463a0a957895ea50da57a3c0514.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][4]",
+    "name": "avR.hg[2][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8b8f4f8746b9104d38ca790b29230ec954d9b4406ff318f48fdc07eb2e3a905a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][5]",
+    "name": "avR.hg[2][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.dcfe57a953735ecda326d51e77acb2e47bf7a750c05ba60d0d510335aee32f2d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[2][6]",
+    "name": "avR.hg[2][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.43a08b62243e231474ffeebb0cc791bfa8ce5f3991efa36a2d72aa006de9824d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[3][1]",
+    "name": "avR.hg[3][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.79d466e32131976dd25f9aa8084abaebdd6fcf2c4eae0e45d186390378693bea.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[3][2]",
+    "name": "avR.hg[3][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d8ce836b64085fb763efdb0ecd8c6fe8e3da6cdfa58c49da19c91da269779ad0.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[3][3]",
+    "name": "avR.hg[3][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5f3e7c93820a208bcd64062061c803dced7cf9cd8ac73a5e98fdc24b4ad35e48.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[3][4]",
+    "name": "avR.hg[3][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.894b7bb1c7d4e0f63236ff8f470394d24db7352382504eb3bac782fe562d3e4f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[3][5]",
+    "name": "avR.hg[3][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3388806c6425e3984a0bc34cdec073e150bc80eb3b2596d4bc4256952c1f731e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][1]",
+    "name": "avR.hg[4][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4dac029019369f6733289cde3378c2db5f92ea7f3550435a4fb46bb1cb871b2d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][2]",
+    "name": "avR.hg[4][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.55dce41d9d77406e93faea0d16e3e1654c5fdbd3f3e16f4ffad771565f9d70af.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][3]",
+    "name": "avR.hg[4][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a0bf42041bf3f03daf3f7307d3174fadbc649b75bec00a09be5ab10825aa02e2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][4]",
+    "name": "avR.hg[4][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f67c52d26e12744bf2eafa6ce1db8a157f397525f84bd64ba2ee11591b10c7bc.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][5]",
+    "name": "avR.hg[4][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0676a85ccf719697b25a74b5c60f712ffaa9d0d1a9bbf7cdf578a50b25c27c7f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][6]",
+    "name": "avR.hg[4][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ee149c5a5b132c597166e231bddab7442b6fb7a2c14233683ffe1feaa2d9801f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hg[4][7]",
+    "name": "avR.hg[4][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e21845f0e6067e1f684d92b772edb329521c421cfd0057aa4304303491ee7ba8.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][1]",
+    "name": "avR.hf[0][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.47332027729b8432d3c672d70fc57d2c030aeb562bece21a6af0d696c8e36750.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][2]",
+    "name": "avR.hf[0][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6f274b6d9e39226cb52454602a75c4cc68cc2f554f12c0a5dec7ee176fba1928.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][3]",
+    "name": "avR.hf[0][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7df3b18208237055243e38ed912de45e96cd69c5b9224dcaa26e44647a264af1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][4]",
+    "name": "avR.hf[0][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3bc269a8dd5c1e42618dd0c1bed41ba9e1c212b58b9190047ad0ec8cf4a81611.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][5]",
+    "name": "avR.hf[0][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4759ba537a1f829c96418a051598ace67d43a082acedae36cd85d3bdbb626c38.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][6]",
+    "name": "avR.hf[0][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2855752c68dde361f45d50cf856c3517c94f5baa82be6f7eca22a102396044ab.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[0][7]",
+    "name": "avR.hf[0][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4af3bd00f5c2994f408889fc0df6f3496f825ef50d2008538926353b7511417e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[1][1]",
+    "name": "avR.hf[1][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6547587ea881d2a63255e20d88a72fb79326ee6e2711d5ecaf0f400f05bf0fbf.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[1][2]",
+    "name": "avR.hf[1][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.26e34d98228c13f368b703ae25a61936aaf204fde5609e451c9c49156f25be3d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[1][3]",
+    "name": "avR.hf[1][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.66a89e21ed2cebf05e6298a30f0fe57e54a04f097cd5971f38f088401b1c27cf.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[1][4]",
+    "name": "avR.hf[1][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a03900d91ffcf6e99703d33c70d7cef33a6f16a01bb6ac5b8428e7fbcf00477e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][1]",
+    "name": "avR.hf[4][1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.59104ff45fe8f3f42b1662af91399f812d2e20cf81cd8820cdbebee0974ed588.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][2]",
+    "name": "avR.hf[4][2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1fd67e3625e9c908b4a7be7dd07f41e9aaab6e977ec1bc74e55bf391f91638c3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][3]",
+    "name": "avR.hf[4][3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2c3deb10af7417b7c7da8588302f462a1edd2da278a5a7bd531decfa44516434.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][4]",
+    "name": "avR.hf[4][4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.01a2c87e81ffb8e03fac097a36a8b4642b88994bb25e921d5671a5c49f09adf6.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][5]",
+    "name": "avR.hf[4][5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2f446c77bc90f58cc7c2bca0422c8c320d65b63c49daab68db7e5a32ba4d3552.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][6]",
+    "name": "avR.hf[4][6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.865608b1c8dfcb0e713e3a2942821b3b8d2ec272a86f6a5a4f99a38864931f93.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avR.hf[4][7]",
+    "name": "avR.hf[4][7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c78ffb87fc51b0b7800598b1fb2c0f6511ad0016ac9a5f1523c64f866b14beb9.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.hero4[0]",
+    "name": "avL.hero4[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.eee45d74a1f4dedfe8d1be81afacdc06a340ba50b5d9254012dd8442fccb89c0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.hero4[1]",
+    "name": "avL.hero4[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.584d13a83cc510586df9272305157d9b9f3f8b520e0e3acc1472139a567c3eef.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.hero4[2]",
+    "name": "avL.hero4[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e43b13c53043f2c075b640f487b0df00543f0e0ce68d6235528f8db546af0d14.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.hero4[3]",
+    "name": "avL.hero4[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.08b8f4bbd85a2ab0a1bb5462b9c2f9d4cf2c233e5ee7f8b4f183b43f4989c171.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroActs[0]",
+    "name": "avL.heroActs[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6761c839bee15e0ef75ce12ab47ce433d2989fa0723c94e5e94d1e34ddb3c766.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroActs[1]",
+    "name": "avL.heroActs[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.125d17d9934d610ac737ab3ae4059f01f7e1c7d8e7d20cb76a3dc4e064e9b9fd.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroActs[2]",
+    "name": "avL.heroActs[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f832610dfbce775ed24e6660da8bfbf782588e3d89b9ec55751999d56be53c7e.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroActs[3]",
+    "name": "avL.heroActs[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cc96c11544d988d2112b607ccfa0226efdbd1c86985104c39c2be013c7f7d331.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroGather[0]",
+    "name": "avL.heroGather[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2ba5fa81f2bf67855e6a6a5742532cb50490f51126a0269a6be2cebc96a89a28.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroGather[1]",
+    "name": "avL.heroGather[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cfa1dd81fe39db74db2c4c6141d2fab396d5784753beac16088af3b5063a6c96.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroGather[2]",
+    "name": "avL.heroGather[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5580725af07940e3e8dea44305bd6449e13a3f8832d6a84e218922d76d318d30.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.heroGather[3]",
+    "name": "avL.heroGather[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.94fe269bccd62684bc163209d36c7bfaae1c5e84f5bc4c9de53ad491c703cba9.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.faces[0]",
+    "name": "avL.faces[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.09847234bf48c50d411a6f24d4ab75736dbb715d55a5570a264cb92df95a8b05.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.avL.faces[1]",
+    "name": "avL.faces[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ebf212f8f7aa8296c74e32beb39f3cde0a3a7ed788d363718a4c192a4f70e735.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.heroActs",
+    "name": "heroActs",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0fed5538ae35773b2022d5c09171bfe4fdeca7bf40c4ed043c9507540615d525.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.faces",
+    "name": "faces",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4603261fafe6458de4517e34d7710e3e2553935e08c8f467b4462ceb2f5aeed7.webp"
+  },
+  {
+    "legacyId": "assets/characters/dog/portrait-mobile.webp",
+    "spawnId": "ART.dog",
+    "name": "狗店長",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.a1c1b808e80e1e81e61deed3bf8ebb33e915fe82a398a8312725ed30567f5b48.webp"
+  },
+  {
+    "legacyId": "items.json.art.image",
+    "spawnId": "ART.items",
+    "name": "物品圖集",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.78d9948c4125073a62465f21bf56e7aa40193ad55d28c1aeefad3b37167f3c23.webp"
+  },
+  {
+    "legacyId": "assets/items/items.webp",
+    "spawnId": "ART.items",
+    "name": "物品圖集",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.78d9948c4125073a62465f21bf56e7aa40193ad55d28c1aeefad3b37167f3c23.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.road",
+    "name": "road",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.03e10e2bb30e6d9574d2807c4fc5f3fc15482186d9768654c13523b2d7dfbd9c.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.woods",
+    "name": "woods",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ef1f33951fbf28912d0eb28b995e5202b55a62ff92cbb3babb510e7dca7ab5f8.webp"
+  },
+  {
+    "legacyId": "art.json.entry.slides[1].image",
+    "spawnId": "ART.cg",
+    "name": "cg",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.8c742412402a0674abbe5394904aa5df55bbc3daf1d38f7222453845ad5cc53f.webp"
+  },
+  {
+    "legacyId": "assets/entry-cg/combat.webp",
+    "spawnId": "ART.cg",
+    "name": "cg",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.8c742412402a0674abbe5394904aa5df55bbc3daf1d38f7222453845ad5cc53f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.alley",
+    "name": "alley",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4caa8dce9ca82ab4b2a2f596fff5b480b649d151c0c447e1168eb7e50ebe774b.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.shop",
+    "name": "shop",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.100d0dbd3f85a26d20cd6cf8120fcce13a702c94689ca5be91a4f65c409a0b19.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.store",
+    "name": "store",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cea903f9544db031a270bf1d10caefa573dea65f9b6336a4f06bec2f422d5d76.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.night",
+    "name": "night",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.158df0ad493541ef56f0be3d6c1f6788465502605223af045fb5cf56cf566552.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zombie",
+    "name": "zombie",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4b9ebac9aaac3959a1a605d6dc0f6dde6a1415eb115eac3a47a6453e86b617b3.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.crossbow",
+    "name": "crossbow",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d5aa43ded4920e598dd21925bcaf358819f6d88b953f3a69b915bd44ce5125fb.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.police",
+    "name": "警察",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ee391faea9509710ac6e9b6548dda6c9199ecd840e6ceec3d4dcdc64d2d8ab1c.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.chef",
+    "name": "廚師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e3753fc0e618f8cdc24149005c81ecb12b02eb040616f748baf46a4abfe1f2e1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.engineer",
+    "name": "工程師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.685e33a29a4805b08e8828ef03a80b55cdf8fa33cc647f472a352c104a805fe3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvPolice",
+    "name": "rvPolice",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.981f1b68713f99f71585244733e0bd7e69581a5cb7812f6bda161c905c521422.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvChef",
+    "name": "rvChef",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b2f40b22614cddb1c7eb3c05c5a9c1deebf0346466439b1786237031efdd98ee.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rvEng",
+    "name": "rvEng",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a3608326276917b415d6cf7d30f45fe8e7ed3f7150829c59367c0b0c13c9c2ca.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwork",
+    "name": "zwork",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0e8e873e9d28cff5d2381e768035a272e5cac357c5c09f072da33d89c2550598.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsaw",
+    "name": "zsaw",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6574b1750ffda99401e59f7f8e1592a25ed710ad82ceea669ffceb1842c68af5.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zpump",
+    "name": "zpump",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cdffcb9eab0d3ef2dff2328a3f83a0aeb56a634999cb9b3ff4eca86cc14f4eb8.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zline",
+    "name": "zline",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5934e5989827ad0c87982dc9d33111ef34c565afb64b5287b49469d288af3dd1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zcompost",
+    "name": "zcompost",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a1bc83ec876db9c248e5b7bec0a3f1dc0e32a314586630a80a1e44625300d6f0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.sawArm",
+    "name": "sawArm",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.fe3db3fcdfe3576a0861006c4aedc5f47342b853c13b8b51c43a35cd9c422c86.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.lineCrank",
+    "name": "lineCrank",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.fc32cc204681ca2c6cb44f6809bd1793d12990a87fd373902dc3097a43601f83.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.compDisc",
+    "name": "compDisc",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8f62678ed006c857e1fd5b483b100c8fd37b279e51109dbb49053a4d0a212fb1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.compFront",
+    "name": "compFront",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f9f5c9953fda8e7d26ba52e8c4fbe7c48c2b79ab6f727618ac64fd724182bd70.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwSaw0",
+    "name": "zwSaw0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.43dc6a1b9d85623abbd33139e2a002ac52e94592b188e26f5afe30fc7db75bdd.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwSaw1",
+    "name": "zwSaw1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.88592a400c672c3abe46f7d06fdffdb5c2e9f3fb2adf5917e9363afb0eadc5d8.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwSaw2",
+    "name": "zwSaw2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.30e0c2b8f938725bfa28c307e9f369650179fdeb3eb12c578fcc15fb1561a859.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwLine0",
+    "name": "zwLine0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f540cdb65361783b42a3aaf13a0e1c709eb15364dd8c601e14047b511d2179c1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwLine1",
+    "name": "zwLine1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8589ef18f7662cb5bed2d81d3039c205efaf25bc77237468a021b990732137f7.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwLine2",
+    "name": "zwLine2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e17d37e91dfc0c110c2980c0fc64643480f250d65a245ecdf3acff48c5525432.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwComp0",
+    "name": "zwComp0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.5035a8e4321e9e52d809588bbd418a854c996316857d4c6690e6d643ca8bde2a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwComp1",
+    "name": "zwComp1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d5a3fcfb1846c0028d9a6512a36eac15473a11b84a0690ad2f2505b63b24adfd.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwPump0",
+    "name": "zwPump0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.73f89f9ae58ad43a5f392a370c699c8d425a3acf8e7d66f3900903a85950473a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsSaw0",
+    "name": "zsSaw0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.db36528ddafc03971aeeb079cfee9152824c09cea4a36b338dc5b1fec1eb75ad.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsSaw1",
+    "name": "zsSaw1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ea9ab7fa6686c976825a2609da9cf13886505a14a5aa8a2a93b3034581d4b107.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsSaw2",
+    "name": "zsSaw2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8cba3cee64a655088db3ec44a09cac0212c832159ffa6644293060d6202988c1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsPump0",
+    "name": "zsPump0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2ec81f5d713b4493994449fa511ce6e428d529e59a55a92bde676efa34a4723f.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsLine0",
+    "name": "zsLine0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c932c892db1858639790230a755ead9d2ef4712f62158c7fc317aa824bce53a3.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsLine1",
+    "name": "zsLine1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.bbe836ee0533b3042d0318dcb201556cc81c21cb435b465515871782dbd1db3c.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsLine2",
+    "name": "zsLine2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cfed193b8e9545fdabc1e2ad4c5a752e7af4f4dc49e37675ed14c8063475f98a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsComp0",
+    "name": "zsComp0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.dca56ea69eb3a54a94ff16a10479206e7f00dcbcd24fa9a9c5c02eaae94cac5c.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zsComp1",
+    "name": "zsComp1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.78c3d8ceafe0cf3369f4d6e964c396b05f97715f5c65bdfdf9d3a3eef315bc34.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zacts",
+    "name": "zacts",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.35bb30bcabea6e86140c5145fa86968359b579202866687710d7be4fed06cc3c.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zwork8",
+    "name": "zwork8",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2f359b87a2b92bf5dca3716a33edee74f1b63ec2706bc2c18f24c17dfc5fb51d.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zrun2",
+    "name": "zrun2",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.67831db5be876494d774706199f4280ea9652b1297d62a07a3cdf966b5096762.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zrun8",
+    "name": "zrun8",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1668596de360aac1519af50c12d82c4af9ee9e8f023f0254eca8c04627913120.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zrunIso",
+    "name": "zrunIso",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.8eca3187ffbfe06e3904739924d6c3a93eaa11deefd81dc7891a2bb5cbe25e22.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rearRig",
+    "name": "rearRig",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2b0cae28b77d17dfd081e44f6e5a70272c06d56a5f539ae44cb2789c9f9985b1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zrunBack",
+    "name": "zrunBack",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c61b72f3c5cd8faae2a64aa2427faf12f7c38729ae202b6dda9e81c2d4e5c5ca.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.rearWin",
+    "name": "rearWin",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.643e1d763c51ee2a61eb293ba7a824fb31dcdafcf67db2224985d62d04c13e31.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.meathook",
+    "name": "meathook",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.684d0e82bf4f57c1530ffc69f16fd58cb594d5bcb1d3bd8d70c3156c99675887.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.zrun",
+    "name": "zrun",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.124cda00a59a65b4157d6eada3aed28fb1f0c5e728af96bc004fc0835e93e1e1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.heroGather",
+    "name": "heroGather",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7550dd780f8f17e4e528c463f01a1ae8bde43747315c834adc380e84a55530a0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.neighbors",
+    "name": "neighbors",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e836c81945553f4e80e3fb8cf07df70b2ec06734278702b0d25c0b854494bc20.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.girl",
+    "name": "小女孩",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.4c0ac401962cc433b7ec581801ee1d9230515fb5aa0f76716ba81286d73dd755.webp"
+  },
+  {
+    "legacyId": "assets/region-map/roadside/atlas.png",
+    "spawnId": "ART.roadside",
+    "name": "roadside",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.d90595d8ef2d63d1b07f808b31db4a549833ddb9019ef34a097aa627136eda6b.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.basement",
+    "name": "basement",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.717e4c848f7c96c71b4fe9540e1563d7a3dba84e34b153c9fd16ec8ba882fb97.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.vanRear",
+    "name": "vanRear",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.37e99d79448e823401eae35256165338e1764f396c4060a34cfc64d11678330e.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.menuIcons",
+    "name": "menuIcons",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.41ea631b9c92a979e75e24070271301b57c264c5353217101e7629db95f33deb.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.chest0",
+    "name": "chest0",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.31fb469d9a6c7425022efc127e337f54eae5884411936b63b235ca40f3b54977.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.chest1",
+    "name": "chest1",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.aba9ad78c7175aadcc55bbcfde822666d11dc9e430cdef426b41b596e53e09ce.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.plotClear",
+    "name": "plotClear",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cd451c97cbb14fe45fb608b5f1c8352224eb32079e9a88616361ca6f2f3fd5cd.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.plotField",
+    "name": "plotField",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1e3c0de2ecadcf55ffcd2acb6295d6e20fd3d9dec040b295958253a5a042e083.png"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-chibi.webp",
+    "spawnId": "ART.map",
+    "name": "地區地圖",
+    "save": null,
+    "status": "檔名雜湊相符，未比圖",
+    "url": "cdn/value.e9cba2a94153300e5f4d1b632fa73f534973506a127ca7fdc130b3303b5d4af5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.mapGrass",
+    "name": "mapGrass",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.939546d14f34e9f4f7881d4c081bd8e28b54ac82008bb21b18567a8b746326b9.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.siteBarn",
+    "name": "siteBarn",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e6cc6e74d61ff0628bba5148e286ad65e8a040c1541e3df21984613ffbd9ca86.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.siteGas",
+    "name": "siteGas",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2730f171fddfffd1350c0374a6a5f8f64fd22cebdfe07c6f4e09859e65b428ef.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "ART.siteMill",
+    "name": "siteMill",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a229ef08546e710fea6fa254548f9d640b5fafda6da150c8fce76266c239be26.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[0]",
+    "name": "戰鬥卡圖 · 警察",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.aa8a639b4f971c98df2318392efabd12a73b5bda49f545a2c3a734d5b8733bc1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[1]",
+    "name": "戰鬥卡圖 · 廚師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0567cc14b1a509260cbbd11be9cedc8eab2c9ca06c086584ba3b8217dac0ce24.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[2]",
+    "name": "戰鬥卡圖 · 工程師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2544b6d6fa4c80ba0f7da27fb1967a192379498788ef9274b5e6fff4fbd26e26.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[3]",
+    "name": "戰鬥卡圖 · 斥候",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cd1175fa14bf09b4aad4926c5144070c068babf7e0b0990ff0cfd4af9a8e6a0a.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[4]",
+    "name": "戰鬥卡圖 · 守衛",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.83420015a104b01e4e3ad25ef334efbff5e78f036d3141109eeeb4a446337227.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[5]",
+    "name": "戰鬥卡圖 · 醫護",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e1e45238ed3085a93048fbd267804a46403c827cc48521fa090377dd47aeb6d4.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[6]",
+    "name": "戰鬥卡圖 · 修理師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.06a7bf48ecbbac1ba6f4ffb2c362d006b3a59fc7f9e6459b1ba527446464a982.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[7]",
+    "name": "戰鬥卡圖 · 巡林者",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2bd781946608dc66d48c7bf585361f6b16139ef940408f61964377e947628cd3.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "pack[8]",
+    "name": "戰鬥卡圖 · 製械師",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e1964aa3b7d085afebba0919357224cdf18c0444cf29d3a5c44ade757a59c3e0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[0]",
+    "name": "BUNS.h41[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b94e219b97f71cf14fe4c8b1a4d0863fe2a1cfb4edb3336b72cc73497775d203.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[1]",
+    "name": "BUNS.h41[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d78693fc7e15f5bbbcb67a0cb1f35cf76f12d4dd2be12118fafda8b6af0fbbee.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[2]",
+    "name": "BUNS.h41[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2fd5d0da2bc1f717bef23a9426994d128664269a6e733a37f7af86a5e18c2fdb.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[3]",
+    "name": "BUNS.h41[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3efa240e800e6c4df2732514ff21029db2e1020ee5e38fa5b1ed51ee2dd8b70f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[4]",
+    "name": "BUNS.h41[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e2ba1528bbe80e85c5efcbef0f2d4d6ac25b2952bd0dd0326edb940d16712da2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[5]",
+    "name": "BUNS.h41[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7b198b70986b1bce2fae8b9d2ecac60951c5e85a69664556820d8c20eb5143e3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[6]",
+    "name": "BUNS.h41[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cc40e8e3909921d7f0efa99fbedeca69c5e283c9bd2a99c1611d89dfd2c28f07.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h41[7]",
+    "name": "BUNS.h41[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.9452289559dbf7baf28967ab2e9204f81f805a86c162557cc03f46bf1bbdb7b0.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[0]",
+    "name": "BUNS.h42[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b6be565abd86004a6769856e5ab9cbc5cb78a894374a251a071ec8d7281d048d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[1]",
+    "name": "BUNS.h42[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7286f09d12f36e1f1485ab2ba2332e99e059e349a477e72b9ebab65b9cd29afa.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[2]",
+    "name": "BUNS.h42[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.328ce53c395bd0cd89892de6298186c36252665f107301abc69ecc7aff5d6bf3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[3]",
+    "name": "BUNS.h42[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.232a23c7de88d072d3f5b5727cca1beea2582b22a6d9e8c171ca12ddd8a9fd9a.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[4]",
+    "name": "BUNS.h42[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f1551013e67499e7810c074910e45952f620748aa5c032d69890fb051ef5ed23.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[5]",
+    "name": "BUNS.h42[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.faef8969294b6a678143a1b5f491ec645565f10ac800de39c906de01dd260dc4.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[6]",
+    "name": "BUNS.h42[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.35a6f21d2357608e41383a0068971f8256c836940b46d671ca83dd29868e40a5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.h42[7]",
+    "name": "BUNS.h42[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f3fe57169eef8b74d76d3080cd158ab2806f37ef04ab6d82048207382799c100.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[0]",
+    "name": "BUNS.ha1[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b05c85567db4ac09d509cd33f96770edb52bc7e323947c0c00233e96fce73d33.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[1]",
+    "name": "BUNS.ha1[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e95c43786ac69594beb11e8e44324c6d3985dd7ebf2c3f450f38d67eb9526cb3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[2]",
+    "name": "BUNS.ha1[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0e6b97da91ae09bd7f1045cfa6d3d01fadb886e180dc0c7b3ba5ce36cf7562eb.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[3]",
+    "name": "BUNS.ha1[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.619f90e916143d83eeaa1cc3b9bcc8a085d25ad184d66577d6c8707542619c99.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[4]",
+    "name": "BUNS.ha1[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.84b3568e5e8be795815cd5d461c7342ac204f7d2818a1b62bf5658cb9c212f30.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[5]",
+    "name": "BUNS.ha1[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2acc61693cf62ecf30932f5dbc5c6e3dc74c4839397fd281ae958356b1da37f2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[6]",
+    "name": "BUNS.ha1[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.2dcf2cd4ba1e76073abe326ee203c14c343da8c02b2b3941e6dafe2a2c33f125.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha1[7]",
+    "name": "BUNS.ha1[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b1cb35d35e984612bbad8b6a6f8e1cf4b78632f7673823c4b2472ebdb0509167.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[0]",
+    "name": "BUNS.ha2[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.c93a3b277137ce77ccbca8f6e65bd4e61261b21e6e0d68597094ab8ad4f9498b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[1]",
+    "name": "BUNS.ha2[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.223f8d3823e18ffa4024400d3c9dfea941c4d913e8f8ab485cfc0489b894fef3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[2]",
+    "name": "BUNS.ha2[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.091c2a9ef401b3faff8c59791c5b3b04027edf5522f2a6f914dd29ef4ba31895.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[3]",
+    "name": "BUNS.ha2[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0b48d75ba9f49cd4cd331f60f5d2beaf105d0fa1e2449304e61e126a6e406621.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[4]",
+    "name": "BUNS.ha2[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d72f53c2e2436c3a1fb8ffe49b9db5527ad33763bf054e3a9584558dd3d601ac.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[5]",
+    "name": "BUNS.ha2[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d16c9af9f50410a05c7e5d73a3a9fbedd025b6656a36d954f8cff4d0b5e4d88d.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[6]",
+    "name": "BUNS.ha2[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e157c733c68366ada58fca7a88302b05bc592b14511b10deaee89fd4a5e495a5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.ha2[7]",
+    "name": "BUNS.ha2[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6e2e117a21ee836d0aba524b179745b5bb6a353e7c56851370384b4c1f0f1dc2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[0]",
+    "name": "BUNS.hg1[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.be997d609ca85bfdbcea0bca2ece81fb8aa43cf836152d704c7bfa74b385f8fa.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[1]",
+    "name": "BUNS.hg1[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.42f1f48875fc6a9e62d6feae421f418bc3c02b028b51bd7d464868db186bb2a2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[2]",
+    "name": "BUNS.hg1[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.72b9694d48b64c0757e4c7b3bae69094562d7e93d415eb57dd8e7efb9252e81e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[3]",
+    "name": "BUNS.hg1[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6907eef66a1eb75b15ed33cbc18487df180e6535b2059b436363f2dc36571950.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[4]",
+    "name": "BUNS.hg1[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.66008397cb0de88b4c43cd3389032ba5685bfb5222bb5c4cbd774cc084a5da63.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[5]",
+    "name": "BUNS.hg1[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.148dc2bceca88f749fe1e5ad0190e06efe7bd18564524378e56273efd885d19e.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[6]",
+    "name": "BUNS.hg1[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.0b0756161d2c26961894819bb8ff53fc987bcfea60fb7bc90d06dc2abe488d67.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg1[7]",
+    "name": "BUNS.hg1[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.7dfb7b251e7e2e5a5f605089f3b7d1d8c0b8c15f50925840cdb2d24cfb75852b.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[0]",
+    "name": "BUNS.hg2[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e739904c13169ffb4d74dd4216f054b0b1b59db701796eb9463bdaf049e96563.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[1]",
+    "name": "BUNS.hg2[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b82d25860917cf2526f1fab3f1f9a11a27372df3660cb961aede459769bbbaa5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[2]",
+    "name": "BUNS.hg2[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ef687179624ea6b940ed27cd50a564bbc6062cd89368441a56ddedc919f400a4.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[3]",
+    "name": "BUNS.hg2[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.ff71a2dc6b0fd937f6ec52c9bbbab31f23032728dfb339af064b6be53778e943.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[4]",
+    "name": "BUNS.hg2[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6b6bbae27337b32219e4b19f45a9b461f0fbce94e9adc51cd710505ce4959363.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[5]",
+    "name": "BUNS.hg2[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e5ec477f0945db4f18bb90909a8e5a5f240ce68d85f61b62c5b2288521037604.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[6]",
+    "name": "BUNS.hg2[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.6c49950909d22089425e2f0401b70f03128f899f83a384f1131df187610ab456.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hg2[7]",
+    "name": "BUNS.hg2[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.e941e1f0c46aeffe1de9e309486ec282255cc692aae07e61d6dfc24a602b2cd5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[0]",
+    "name": "BUNS.hf1[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.21ab06243a962c7c66159cba0581b49a69e8d05d0f266a5e63fbcae7647f17d3.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[1]",
+    "name": "BUNS.hf1[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.747bf690231a23084d34d4ef0445d483825c9758c825ec741339c7e29497f911.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[2]",
+    "name": "BUNS.hf1[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.019edb7f40c9ab87273cee0c841f0fbdf819250557737fca6066973c559dde1f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[3]",
+    "name": "BUNS.hf1[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.03685477f4b25cc4ee05e159cc8b381f539fd568d88fa1f513fe6f9e51e306af.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[4]",
+    "name": "BUNS.hf1[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.186169de99a601fbee06926599c25c80db14675cda56e1327d61ee79b77370a2.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[5]",
+    "name": "BUNS.hf1[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.36e8e6447f89c1cd4b4e67ccf374f7420a6b52c991a64df3c83f08c973e9a00f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[6]",
+    "name": "BUNS.hf1[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.9ba73f8b5b755eae0a5848b9810eb53b260a3bbb6417c6731dd3fd5675c24383.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf1[7]",
+    "name": "BUNS.hf1[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.a1da2fe439bfbf1801bfac10ed3d82158d12a15da11041544d6a48f9176d3fc1.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[0]",
+    "name": "BUNS.hf2[0]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.075f63c5c7ae3e6c198d6ff40546dfc1e64466331e3fc1efbafe53c65514e0cf.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[1]",
+    "name": "BUNS.hf2[1]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.1587dde976040f38c13585ed6a845bf15a648968cd68031ead1d51e08004b4f4.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[2]",
+    "name": "BUNS.hf2[2]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.dd111a4c62c5f73f8d9c3cfc0b13871f4a43cf1e1df29e615317560e2d825ac4.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[3]",
+    "name": "BUNS.hf2[3]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.b3490c2f6397ebb90977a5884c816409915cf9d2371936524df418bb30b1e48f.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[4]",
+    "name": "BUNS.hf2[4]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.d5270e7b725d2bebd1dbc7754e8586a07c51ef45d6dd8631a5fc98735e5d882c.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[5]",
+    "name": "BUNS.hf2[5]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.147985d7ed79265a5ef3bdeaac80c78e71956f5345631c71fb49956c906decd9.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[6]",
+    "name": "BUNS.hf2[6]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.3f87fab5fc2c701ed0d70239384c9ff94632a05d5e26d3c6febbeedb0f52b2a5.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "BUNS.hf2[7]",
+    "name": "BUNS.hf2[7]",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.cb0e6fd06b1957ad8428fdfa0182a21050d1e547c35a4d3662cfea1136d5e152.webp"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "camp",
+    "name": "camp",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.114271685fd0a8724f3507df8a49639234f7175c5bb22045e8485168ca230dc0.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "mobs.walk",
+    "name": "mobs.walk",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f0c539e7f862974066b37d4b1c2deaf6091d387792f37de7e89c8716d5bddaf1.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "mobs.run",
+    "name": "mobs.run",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.723e850a0e3835dcebc7b9583715d5a10605d7b78af03bfdb3ea19f5dd52d8bc.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "mobs.jump",
+    "name": "mobs.jump",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.f59aecdabdc90a9ae4d36e4ca13e8932ec0ebf8cbe6b46fa05c360d1ebb1da02.png"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "mobs.gas",
+    "name": "mobs.gas",
+    "save": null,
+    "status": "Spawn 素材",
+    "url": "cdn/value.579c84e8036176535f811430b0ec347f70e21f16dc768f72ad23ae9f899aea53.png"
+  },
+  {
+    "legacyId": "art.json.portraits.linmu",
+    "spawnId": null,
+    "name": "art.json.portraits.linmu",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "art.json.portraits.traveler",
+    "spawnId": null,
+    "name": "art.json.portraits.traveler",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "art.json.entry.slides[0].image",
+    "spawnId": null,
+    "name": "art.json.entry.slides[0].image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "avatar-art.json.female.image",
+    "spawnId": null,
+    "name": "avatar-art.json.female.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "avatar-art.json.male.image",
+    "spawnId": null,
+    "name": "avatar-art.json.male.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "characters.json.characters[1].portrait",
+    "spawnId": null,
+    "name": "characters.json.characters[1].portrait",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.scenes.image",
+    "spawnId": null,
+    "name": "visuals.json.scenes.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.walk.image",
+    "spawnId": null,
+    "name": "visuals.json.walk.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.heads.image",
+    "spawnId": null,
+    "name": "visuals.json.heads.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.objects.image",
+    "spawnId": null,
+    "name": "visuals.json.objects.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.viewsA.image",
+    "spawnId": null,
+    "name": "visuals.json.viewsA.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.viewsB.image",
+    "spawnId": null,
+    "name": "visuals.json.viewsB.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.travel.image",
+    "spawnId": null,
+    "name": "visuals.json.travel.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.room.image",
+    "spawnId": null,
+    "name": "visuals.json.room.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.backs.image",
+    "spawnId": null,
+    "name": "visuals.json.backs.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.materials.image",
+    "spawnId": null,
+    "name": "visuals.json.materials.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.sidesFemale.image",
+    "spawnId": null,
+    "name": "visuals.json.sidesFemale.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.sidesMale.image",
+    "spawnId": null,
+    "name": "visuals.json.sidesMale.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.camperFixtures.image",
+    "spawnId": null,
+    "name": "visuals.json.camperFixtures.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.roomLayout.image",
+    "spawnId": null,
+    "name": "visuals.json.roomLayout.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.roomBack.image",
+    "spawnId": null,
+    "name": "visuals.json.roomBack.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.roomLeft.image",
+    "spawnId": null,
+    "name": "visuals.json.roomLeft.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.roomRight.image",
+    "spawnId": null,
+    "name": "visuals.json.roomRight.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.dogPortrait.image",
+    "spawnId": null,
+    "name": "visuals.json.dogPortrait.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.composedRoom.image",
+    "spawnId": null,
+    "name": "visuals.json.composedRoom.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.camperRest.image",
+    "spawnId": null,
+    "name": "visuals.json.camperRest.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.camperClimb.image",
+    "spawnId": null,
+    "name": "visuals.json.camperClimb.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.gardenGrowth.image",
+    "spawnId": null,
+    "name": "visuals.json.gardenGrowth.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.quiltCloth.image",
+    "spawnId": null,
+    "name": "visuals.json.quiltCloth.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.roadside.image",
+    "spawnId": null,
+    "name": "visuals.json.roadside.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.gardenPlanter.image",
+    "spawnId": null,
+    "name": "visuals.json.gardenPlanter.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.decorRoom.image",
+    "spawnId": null,
+    "name": "visuals.json.decorRoom.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.decorDirections.image",
+    "spawnId": null,
+    "name": "visuals.json.decorDirections.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.isoFurniture.image",
+    "spawnId": null,
+    "name": "visuals.json.isoFurniture.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "visuals.json.isoRoom.image",
+    "spawnId": null,
+    "name": "visuals.json.isoRoom.image",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/avatar/characters.png",
+    "spawnId": null,
+    "name": "characters.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/avatar/expressions-female.png",
+    "spawnId": null,
+    "name": "expressions-female.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/avatar/expressions-male.png",
+    "spawnId": null,
+    "name": "expressions-male.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/avatar/features.png",
+    "spawnId": null,
+    "name": "features.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/avatar/reference-variants.png",
+    "spawnId": null,
+    "name": "reference-variants.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/chibi-preview/gardener.png",
+    "spawnId": null,
+    "name": "gardener.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/chibi-preview/survivor.png",
+    "spawnId": null,
+    "name": "survivor.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/chibi-preview/traveler.png",
+    "spawnId": null,
+    "name": "traveler.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/backs-detailed-original.png",
+    "spawnId": null,
+    "name": "backs-detailed-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/backs-detailed.webp",
+    "spawnId": null,
+    "name": "backs-detailed.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/backs-original.png",
+    "spawnId": null,
+    "name": "backs-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/backs.webp",
+    "spawnId": null,
+    "name": "backs.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-female-detailed-original.png",
+    "spawnId": null,
+    "name": "sides-female-detailed-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-female-detailed.webp",
+    "spawnId": null,
+    "name": "sides-female-detailed.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-female-original.png",
+    "spawnId": null,
+    "name": "sides-female-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-male-detailed-original.png",
+    "spawnId": null,
+    "name": "sides-male-detailed-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-male-detailed.webp",
+    "spawnId": null,
+    "name": "sides-male-detailed.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-male-original.png",
+    "spawnId": null,
+    "name": "sides-male-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/directions/sides-male.webp",
+    "spawnId": null,
+    "name": "sides-male.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/entry-cg/combat-original.png",
+    "spawnId": null,
+    "name": "combat-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/entry-cg/cooking-original.png",
+    "spawnId": null,
+    "name": "cooking-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/entry-cg/cooking.webp",
+    "spawnId": null,
+    "name": "cooking.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth-green.webp",
+    "spawnId": null,
+    "name": "growth-green.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth-legacy.webp",
+    "spawnId": null,
+    "name": "growth-legacy.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth-muted-original.png",
+    "spawnId": null,
+    "name": "growth-muted-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth-original.png",
+    "spawnId": null,
+    "name": "growth-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth-refined-original.png",
+    "spawnId": null,
+    "name": "growth-refined-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/growth.webp",
+    "spawnId": null,
+    "name": "growth.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/planter-original.png",
+    "spawnId": null,
+    "name": "planter-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/planter.png",
+    "spawnId": null,
+    "name": "planter.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/planter.webp",
+    "spawnId": null,
+    "name": "planter.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/items/items-original.png",
+    "spawnId": null,
+    "name": "items-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-chibi-original.png",
+    "spawnId": null,
+    "name": "pine-region-chibi-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-muted-original.png",
+    "spawnId": null,
+    "name": "pine-region-muted-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-muted.webp",
+    "spawnId": null,
+    "name": "pine-region-muted.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-original.png",
+    "spawnId": null,
+    "name": "pine-region-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-roads-original.png",
+    "spawnId": null,
+    "name": "pine-region-roads-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region-roads.webp",
+    "spawnId": null,
+    "name": "pine-region-roads.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/pine-region.webp",
+    "spawnId": null,
+    "name": "pine-region.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/room-3d/materials-detailed-original.png",
+    "spawnId": null,
+    "name": "materials-detailed-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/room-3d/materials-detailed.webp",
+    "spawnId": null,
+    "name": "materials-detailed.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/room-3d/materials-mobile.webp",
+    "spawnId": null,
+    "name": "materials-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/room-3d/materials-original.png",
+    "spawnId": null,
+    "name": "materials-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/room-3d/materials.webp",
+    "spawnId": null,
+    "name": "materials.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/fixtures-original.png",
+    "spawnId": null,
+    "name": "fixtures-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/fixtures-two-point-original.png",
+    "spawnId": null,
+    "name": "fixtures-two-point-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/fixtures-two-point.webp",
+    "spawnId": null,
+    "name": "fixtures-two-point.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/fixtures.webp",
+    "spawnId": null,
+    "name": "fixtures.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a-integrated-original.png",
+    "spawnId": null,
+    "name": "furniture-a-integrated-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a-integrated.webp",
+    "spawnId": null,
+    "name": "furniture-a-integrated.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a-original.png",
+    "spawnId": null,
+    "name": "furniture-a-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a-two-point-original.png",
+    "spawnId": null,
+    "name": "furniture-a-two-point-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a-two-point.webp",
+    "spawnId": null,
+    "name": "furniture-a-two-point.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-a.webp",
+    "spawnId": null,
+    "name": "furniture-a.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b-integrated-original.png",
+    "spawnId": null,
+    "name": "furniture-b-integrated-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b-integrated.webp",
+    "spawnId": null,
+    "name": "furniture-b-integrated.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b-original.png",
+    "spawnId": null,
+    "name": "furniture-b-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b-two-point-original.png",
+    "spawnId": null,
+    "name": "furniture-b-two-point-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b-two-point.webp",
+    "spawnId": null,
+    "name": "furniture-b-two-point.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/furniture-b.webp",
+    "spawnId": null,
+    "name": "furniture-b.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior-level-original.png",
+    "spawnId": null,
+    "name": "interior-level-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior-level.webp",
+    "spawnId": null,
+    "name": "interior-level.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior-original.png",
+    "spawnId": null,
+    "name": "interior-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior-two-point-original.png",
+    "spawnId": null,
+    "name": "interior-two-point-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior-two-point.webp",
+    "spawnId": null,
+    "name": "interior-two-point.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interior.webp",
+    "spawnId": null,
+    "name": "interior.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/layout-surfaces-original.png",
+    "spawnId": null,
+    "name": "layout-surfaces-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/layout-surfaces.webp",
+    "spawnId": null,
+    "name": "layout-surfaces.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/expressions.png",
+    "spawnId": null,
+    "name": "expressions.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/furniture-views-a.png",
+    "spawnId": null,
+    "name": "furniture-views-a.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/furniture-views-b.png",
+    "spawnId": null,
+    "name": "furniture-views-b.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/objects.png",
+    "spawnId": null,
+    "name": "objects.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/room-portrait.png",
+    "spawnId": null,
+    "name": "room-portrait.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/scenes.png",
+    "spawnId": null,
+    "name": "scenes.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/travel-map.png",
+    "spawnId": null,
+    "name": "travel-map.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/visual-pack/walk-outfits.png",
+    "spawnId": null,
+    "name": "walk-outfits.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/bed-climb/poses-original.png",
+    "spawnId": null,
+    "name": "poses-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/bed-climb/poses.webp",
+    "spawnId": null,
+    "name": "poses.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/camper-rest/poses-original.png",
+    "spawnId": null,
+    "name": "poses-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/camper-rest/poses.webp",
+    "spawnId": null,
+    "name": "poses.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/dog/portrait-original.png",
+    "spawnId": null,
+    "name": "portrait-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/characters/dog/portrait.webp",
+    "spawnId": null,
+    "name": "portrait.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/entry/mobile/slide-0.webp",
+    "spawnId": null,
+    "name": "slide-0.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/entry/mobile/slide-1.webp",
+    "spawnId": null,
+    "name": "slide-1.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/integrated-soil/four-stages-original.png",
+    "spawnId": null,
+    "name": "four-stages-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/integrated-soil/states.png",
+    "spawnId": null,
+    "name": "states.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/garden/integrated-soil/states.webp",
+    "spawnId": null,
+    "name": "states.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/roadside/atlas-original.png",
+    "spawnId": null,
+    "name": "atlas-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/region-map/roadside/atlas.webp",
+    "spawnId": null,
+    "name": "atlas.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_back.png",
+    "spawnId": null,
+    "name": "bg_back.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_back.webp",
+    "spawnId": null,
+    "name": "bg_back.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_left.png",
+    "spawnId": null,
+    "name": "bg_left.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_left.webp",
+    "spawnId": null,
+    "name": "bg_left.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_right.png",
+    "spawnId": null,
+    "name": "bg_right.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/backgrounds/bg_right.webp",
+    "spawnId": null,
+    "name": "bg_right.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/composed/room-original.png",
+    "spawnId": null,
+    "name": "room-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/composed/room.webp",
+    "spawnId": null,
+    "name": "room.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/decor/directions-compact.webp",
+    "spawnId": null,
+    "name": "directions-compact.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/decor/directions-mobile.webp",
+    "spawnId": null,
+    "name": "directions-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/decor/directions.webp",
+    "spawnId": null,
+    "name": "directions.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/decor/empty-room-mobile.webp",
+    "spawnId": null,
+    "name": "empty-room-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/decor/empty-room.webp",
+    "spawnId": null,
+    "name": "empty-room.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/fixtures-source.png",
+    "spawnId": null,
+    "name": "fixtures-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/fixtures.webp",
+    "spawnId": null,
+    "name": "fixtures.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-0-source.png",
+    "spawnId": null,
+    "name": "room-0-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-180-source.png",
+    "spawnId": null,
+    "name": "room-180-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-270-source.png",
+    "spawnId": null,
+    "name": "room-270-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-270.webp",
+    "spawnId": null,
+    "name": "room-270.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-90-source.png",
+    "spawnId": null,
+    "name": "room-90-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/four-view/room-90.webp",
+    "spawnId": null,
+    "name": "room-90.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/garden-empty/room-mobile.webp",
+    "spawnId": null,
+    "name": "room-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/garden-empty/room-original.png",
+    "spawnId": null,
+    "name": "room-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/garden-empty/room.webp",
+    "spawnId": null,
+    "name": "room.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/quilt-golden.webp",
+    "spawnId": null,
+    "name": "quilt-golden.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/quilt-muted-original.png",
+    "spawnId": null,
+    "name": "quilt-muted-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/quilt-original.png",
+    "spawnId": null,
+    "name": "quilt-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/quilt.webp",
+    "spawnId": null,
+    "name": "quilt.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-blocky.webp",
+    "spawnId": null,
+    "name": "room-blocky.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-chibi-original.png",
+    "spawnId": null,
+    "name": "room-chibi-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-detailed-mobile.webp",
+    "spawnId": null,
+    "name": "room-detailed-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-detailed.webp",
+    "spawnId": null,
+    "name": "room-detailed.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-legacy-compact.webp",
+    "spawnId": null,
+    "name": "room-legacy-compact.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-mobile.webp",
+    "spawnId": null,
+    "name": "room-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-original.png",
+    "spawnId": null,
+    "name": "room-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-refined-original.png",
+    "spawnId": null,
+    "name": "room-refined-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-single-original.png",
+    "spawnId": null,
+    "name": "room-single-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room-wide.webp",
+    "spawnId": null,
+    "name": "room-wide.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-bed/room.webp",
+    "spawnId": null,
+    "name": "room.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-objects/basket.png",
+    "spawnId": null,
+    "name": "basket.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-objects/bed.png",
+    "spawnId": null,
+    "name": "bed.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-objects/chair.png",
+    "spawnId": null,
+    "name": "chair.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-objects/kitchen.png",
+    "spawnId": null,
+    "name": "kitchen.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/interactive-objects/plants.png",
+    "spawnId": null,
+    "name": "plants.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/furniture-mobile.webp",
+    "spawnId": null,
+    "name": "furniture-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/furniture-source.png",
+    "spawnId": null,
+    "name": "furniture-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/furniture.webp",
+    "spawnId": null,
+    "name": "furniture.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/room-mobile.webp",
+    "spawnId": null,
+    "name": "room-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/room-source.png",
+    "spawnId": null,
+    "name": "room-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/isometric/room.webp",
+    "spawnId": null,
+    "name": "room.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/muted-natural/room-atlas-legacy-compact.webp",
+    "spawnId": null,
+    "name": "room-atlas-legacy-compact.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/muted-natural/room-atlas-mobile.webp",
+    "spawnId": null,
+    "name": "room-atlas-mobile.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/muted-natural/room-atlas-original.png",
+    "spawnId": null,
+    "name": "room-atlas-original.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/muted-natural/room-atlas.webp",
+    "spawnId": null,
+    "name": "room-atlas.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/two-view/room-180-source.png",
+    "spawnId": null,
+    "name": "room-180-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/two-view/room-180.webp",
+    "spawnId": null,
+    "name": "room-180.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/two-view/table-rug-source.png",
+    "spawnId": null,
+    "name": "table-rug-source.png",
+    "save": null,
+    "status": "舊素材，未配對"
+  },
+  {
+    "legacyId": "assets/rv/two-view/table-rug.webp",
+    "spawnId": null,
+    "name": "table-rug.webp",
+    "save": null,
+    "status": "舊素材，未配對"
+  }
+]

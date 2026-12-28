@@ -1,0 +1,121 @@
+[
+  {
+    "legacyId": "home",
+    "spawnId": "home",
+    "name": "停靠營地",
+    "save": "here=0，visited 位 0",
+    "status": "地圖 ID"
+  },
+  {
+    "legacyId": "street",
+    "spawnId": "street",
+    "name": "松林村",
+    "save": "here=1，visited 位 1",
+    "status": "地圖 ID"
+  },
+  {
+    "legacyId": "farm",
+    "spawnId": "farm",
+    "name": "村東菜園",
+    "save": "here=2，visited 位 2",
+    "status": "地圖 ID"
+  },
+  {
+    "legacyId": "outpost",
+    "spawnId": "outpost",
+    "name": "居民據點",
+    "save": "here=3，visited 位 3",
+    "status": "地圖 ID"
+  },
+  {
+    "legacyId": "explore",
+    "spawnId": "explore",
+    "name": "村外公路",
+    "save": "here=4，visited 位 4",
+    "status": "地圖 ID"
+  },
+  {
+    "legacyId": "woods",
+    "spawnId": "woods",
+    "name": "林間補給點",
+    "save": "here=5，visited 位 5，swept 位 5，site=2",
+    "status": "舊 sites.js 搜刮點"
+  },
+  {
+    "legacyId": "store",
+    "spawnId": "store",
+    "name": "廢棄雜貨店",
+    "save": "here=6，visited 位 6，swept 位 6，site=0",
+    "status": "舊 sites.js 搜刮點"
+  },
+  {
+    "legacyId": "roadside",
+    "spawnId": "roadside",
+    "name": "公路廢車",
+    "save": "here=7，visited 位 7，swept 位 7，site=1",
+    "status": "舊 sites.js 搜刮點"
+  },
+  {
+    "legacyId": "house",
+    "spawnId": "camper()",
+    "name": "房車內",
+    "save": null,
+    "status": "場景函式，無獨立地圖槽"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGIONS[0]",
+    "name": "松林營地",
+    "save": "region=0",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGIONS[1]",
+    "name": "金黃草原",
+    "save": "region=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[1]",
+    "name": "草原農莊",
+    "save": "region=1，here=1",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[2]",
+    "name": "農莊麥田",
+    "save": "region=1，here=2",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[4]",
+    "name": "草原公路",
+    "save": "region=1，here=4",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[5]",
+    "name": "紅穀倉",
+    "save": "region=1，here=5",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[6]",
+    "name": "路邊加油站",
+    "save": "region=1，here=6",
+    "status": "僅 Spawn"
+  },
+  {
+    "legacyId": null,
+    "spawnId": "REGION_OVER[1].places[7]",
+    "name": "風車屋",
+    "save": "region=1，here=7",
+    "status": "僅 Spawn"
+  }
+]
