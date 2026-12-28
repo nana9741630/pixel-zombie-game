@@ -3491,7 +3491,7 @@ function nightBurst(c,targets,centers,info,heal){
   p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
   p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
   p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
-  p.say(.192,y+.051,.254,.071,1.87,'大招', '#fff5b1',`font-family:serif;font-style:italic;background:linear-gradient(106deg,#bd1620,#e8431c 79%,transparent 80%);text-shadow:2px 3px #7e1410,-1px -1px #52111b;animation:slamTitle .79s both;@keyframes slamTitle{0%{opacity:0;transform:rotate(-14deg) scale(3.2)}16%{opacity:1;transform:rotate(-10deg) scale(.88)}25%{transform:rotate(-10deg) scale(1.12)}36%,78%{opacity:1;transform:rotate(-10deg)}100%{opacity:0;transform:translateX(-80%) rotate(-10deg)}}`);
+  p.say(.144,y+.061,.231,.062,1.65,'大招', '#fff5b1',`font-family:serif;font-style:italic;background:linear-gradient(106deg,#bd1620,#e8431c 79%,transparent 80%);text-shadow:2px 3px #7e1410,-1px -1px #52111b;animation:slamTitle .79s both;@keyframes slamTitle{0%{opacity:0;transform:rotate(-14deg) scale(3.2)}16%{opacity:1;transform:rotate(-10deg) scale(.88)}25%{transform:rotate(-10deg) scale(1.12)}36%,78%{opacity:1;transform:rotate(-10deg)}100%{opacity:0;transform:translateX(-80%) rotate(-10deg)}}`);
   // Float actual effects, never show fake damage for a heal or slow.
   if(c===1)rise(.48,.714,heal?'＋'+heal:'已滿','#afffd4');
   else {
@@ -3598,7 +3598,7 @@ function nightScene() {
     // 位置與定身沿用原戰鬥規則；旋轉、落地、回彈只在畫面上演出。
     function repel(z,dmg){
       const x=laneX(z.lane,z.y);
-      z.flare=tick+4; z.tapped=-100; z.launched=true;
+      z.flare=tick+4; z.tapped=Infinity; z.bounce=-1; z.launched=true;
       targets.push([x,z.y-.026,dmg,z.hp<=0,Math.floor(z.f)%4]);
       if(z.hp<=0){
         const h=.13*(.55+.45*(z.y-.14)/.56),w=h*.744/R;
@@ -3702,7 +3702,7 @@ function nightScene() {
       sound('cdn/sfx-crossbow-bolt-twang.mp3',undefined,{gain:.31,rate});
     }
     const tag=el(0,0,.1,.1,'pointer-events:none', '−'+Math.max(1,Math.round(n)));
-    fx.push({b:tag,t:0,x,y:y-.051,number:true,burst,dir:z.lane===2?-1:1});
+    fx.push({b:tag,t:0,x,y:y+.021,number:true,burst,dir:z.lane===2?-1:1});
     const count=detail<=.25?0:Math.ceil((splash?3:7)*detail**2);
     const slope=Math.atan2((x-laneX(z.lane,.72))*R,.72-y);
     for(let i=0;i<count;i++){
@@ -3723,7 +3723,7 @@ function nightScene() {
     const h=.13*(.55+.45*(z.y-.14)/.56), k=z.kick||0;
     const flight=k?Math.min(1,(.5-k)/.18):1,d=z.lane===2?-1:1;
     const arc=Math.sin(Math.PI*flight), land=k?Math.sin(Math.min(1,Math.max(0,.32-k)/.105)*Math.PI):0;
-    if(z.bounce<0&&tick>=z.tapped)z.bounce=now;
+    if(z.bounce<0&&tick>=z.tapped&&tick>=thaw)z.bounce=now;
     const a=z.bounce>=0?Math.min(1,(now-z.bounce)/.24):1;
     const recoil=Math.sin(2*Math.PI*a)*(1-a)**2;
     const zy=(k?z.y+(z.fromY-z.y)*(1-flight)**2-.064*arc:z.y)-.032*recoil;
@@ -3803,8 +3803,8 @@ function nightScene() {
         if(f.t>=.67)expire();
       }else if(f.number){
         const t=Math.min(1,f.t/.66),jump=1-(1-t)**3, scale=t<.14?.54+.93*t/.14:t<.31?1.47-.57*(t-.14)/.17:1-.1*t+.13*Math.sin((t-.31)*9);
-        const x=Math.min(.835,Math.max(.13,X(f.x)+f.dir*.068*jump));
-        move(f.b,x-.1,Math.max(.107,Y(f.y)-.02)-.049*jump+.022*t*t,.2,.06,ink+`z-index:135;pointer-events:none;font-weight:1000;font-size:${fs(f.burst?2.04:1.68)};color:${f.burst?'#ffca42':'#fff3c4'};text-shadow:0 3px #43132d,2px 0 #421326,-2px 0 #421326,0 -2px #421326,0 0 7px #cd4816;opacity:${Math.min(1,3*(1-t))};transform:scale(${scale}) rotate(${f.dir*(9*jump-6)}deg);`);
+        const x=Math.min(.835,Math.max(.13,X(f.x)+f.dir*(.137+.033*jump)));
+        move(f.b,x-.1,Math.max(.114,Y(f.y)-.031-.036*jump+.019*t*t),.2,.06,ink+`z-index:135;pointer-events:none;font-weight:1000;font-size:${fs(f.burst?2.04:1.68)};color:${f.burst?'#ffca42':'#fff3c4'};text-shadow:0 3px #43132d,2px 0 #421326,-2px 0 #421326,0 -2px #421326,0 0 7px #cd4816;opacity:${Math.min(1,3*(1-t))};transform:scale(${scale}) rotate(${f.dir*(9*jump-6)}deg);`);
         if(t===1)expire();
       }else if(f.bolt){
         const t=Math.min(1,f.t/.113),dx=X(f.x1)-X(f.x0),dy=Y(f.y0)-Y(f.y1);
