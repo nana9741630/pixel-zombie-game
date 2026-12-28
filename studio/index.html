@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暮光小鎮・創作工作室</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f3ee;color:#293e34;font:15px/1.65 system-ui,sans-serif}
+main{width:min(1120px,92%);margin:4vh auto}
+header small{color:#8c613a;letter-spacing:.18em;font-weight:650}
+h1{font:700 clamp(27px,4vw,42px)/1.4 serif;margin:6px 0 26px}
+section{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+article,a.card{background:#fffefa;border:1px solid #dfded5;border-radius:18px;overflow:hidden;min-width:0}
+.card{color:inherit;text-decoration:none;transition:box-shadow .2s}
+.card:hover{box-shadow:0 6px 20px #2e463023}
+img{width:100%;aspect-ratio:1.42;display:block;object-fit:cover;background:#e3e6d9}
+h2{font-size:20px;margin:0}
+.card h2{margin:16px 18px 2px}
+.card h2::after{content:'→';float:right;color:#96643e}
+p{margin:4px 0;color:#627065;font-size:14px}
+.card p{margin:0 18px 20px}
+.activity{grid-template-columns:1fr 2fr;margin-top:24px}
+article{padding:22px}
+#status{color:#43664c;font-size:18px;font-weight:600}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:8px 0;border-top:1px solid #ebe8dd;overflow-wrap:anywhere}
+time{color:#706d61;font-size:14px}
+@media(max-width:880px){section{grid-template-columns:repeat(2,1fr);gap:12px}.activity{grid-template-columns:1fr}.card h2{margin:12px 10px 2px;font-size:18px}.card p{margin:0 10px 14px;font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><small>AFTERLIGHT HAVEN　/　STUDIO</small><h1>暮光小鎮・創作工作室</h1></header>
+<section aria-label="工作室入口">
+<a class="card" href="/studio/art.html"><img alt="" src="/assets/entry/mobile/slide-0.webp"><h2>美術</h2><p>背景、立繪與房車美術</p></a>
+<a class="card" href="/studio/characters.html"><img alt="" src="/assets/characters/dog/portrait-mobile.webp"><h2>角色</h2><p>人設、關係與日常對話</p></a>
+<a class="card" href="/studio/maps.html"><img alt="" src="/assets/region-map/pine-region-muted.webp"><h2>地圖</h2><p>場景、入口與開放時段</p></a>
+<a class="card" href="/studio/author.html"><img alt="" src="/assets/entry/mobile/slide-1.webp"><h2>劇情</h2><p>主線、角色支線與人物誌</p></a>
+</section>
+<section class="activity" aria-live="polite">
+<article><h2>草稿狀態</h2><p id="status"></p><p>只顯示此瀏覽器暫存的主線與角色故事。</p></article>
+<article><h2>最近修改紀錄</h2><p id="note"></p><ul></ul></article>
+</section>
+</main>
+<script type="module">
+import {mountStudioNav} from '/src/studio-nav.js';
+import {createStudioDraftStore} from '/src/studio-drafts.js';
+mountStudioNav('home');
+
+function refresh(){
+ const prefix='afterlight-studio-draft-v1:project:';
+ const status=document.querySelector('#status'),note=document.querySelector('#note');
+ const list=document.querySelector('ul');
+ list.replaceChildren();
+ try{
+  const store=createStudioDraftStore(localStorage,prefix.slice(0,-1));
+  const drafts=[];
+  let invalid=false;
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key?.startsWith(prefix))continue;
+   const id=key.slice(prefix.length);
+   if(id!=='main'&&!/^personal:.+/.test(id))continue;
+   const {record}=store.read(id);
+   if(!record){invalid=true;continue;}
+   drafts.push({name:id==='main'?'主線章節':'角色故事 · '+id.slice(9),at:record.savedAt});
+  }
+  drafts.sort((a,b)=>b.at-a.at);
+  status.textContent=(drafts.length?drafts.length+' 份草稿':'尚無草稿')+(invalid?'（部分紀錄無法讀取）':'');
+  note.textContent=drafts.length?'依各份草稿最後暫存時間排列，最多顯示五筆。':'尚無修改紀錄';
+  for(const {name,at} of drafts.slice(0,5)){
+   const row=document.createElement('li'),time=document.createElement('time');
+   const date=new Date(at);
+   time.dateTime=date.toISOString();
+   time.textContent=date.toLocaleString('zh-TW',{dateStyle:'medium',timeStyle:'short'});
+   row.append(name,time);
+   list.append(row);
+  }
+ }catch{
+  status.textContent='無法讀取瀏覽器暫存';
+  note.textContent='請確認此網站的儲存權限。';
+ }
+}
+refresh();
+addEventListener('pageshow',refresh);
+addEventListener('storage',refresh);
+</script>
+</body>
+</html>
