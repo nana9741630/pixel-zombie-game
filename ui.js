@@ -1708,7 +1708,7 @@ const stamp = {
 };
 const flourishes=[], filmed=new Set();
 function keepsake(key,title){if(!filmed.has(key)){filmed.add(key);page.moment(title,4,3);}}
-function cutPaper(which,len){
+function cutPaper(which,len,layer=940){
   const kids=[];
   const add=(x,y,w,h,css,text)=>kids.push({style:`position:absolute;pointer-events:none;left:${px((x-w/2)*W)};top:${px((y-h/2)*H)};width:${px(w*W)};height:${px(h*H)};${css}`,...(text===undefined?{}:{text})});
   const pic=(id,x,y,w,css='')=>add(x,y,w,w*R,(typeof id==='number'?icoStyle(id):`background:url(${stamp[id]}) center/contain no-repeat;`)+`image-rendering:pixelated;${css}`);
@@ -1724,12 +1724,12 @@ function cutPaper(which,len){
   };
   const show=()=>{
     for(let i=flourishes.length-1;i>=0;i--)if(flourishes[i].which===which){destroy(flourishes[i].root);flourishes.splice(i,1);}
-    const root=spawn({style:pos(0,0,1,1)+`overflow:hidden;pointer-events:none;z-index:940;animation:rExit ${len}s linear both;@keyframes rExit{0%,82%{opacity:1}100%{opacity:0}}`,children:kids});
+    const root=spawn({style:pos(0,0,1,1)+`overflow:hidden;pointer-events:none;z-index:${layer};animation:rExit ${len}s linear both;@keyframes rExit{0%,82%{opacity:1}100%{opacity:0}}`,children:kids});
     flourishes.push({which,until:now+len+.05,root});
   };
   return {add,pic,say,who,flash,cast,show};
 }
-function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||(q.which==='loot'||q.which.startsWith('haul'))&&!mini&&STEPS[own.story.step]!=='loot'||q.which==='night'&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
+function sweepPaper(){for(let i=flourishes.length-1;i>=0;i--){const q=flourishes[i];if(now>=q.until||(q.which==='loot'||q.which.startsWith('haul'))&&!mini&&STEPS[own.story.step]!=='loot'||q.which.startsWith('night')&&STEPS[own.story.step]!=='night'||q.which==='love'&&(mini||STEPS[own.story.step]==='night')){destroy(q.root);flourishes.splice(i,1);}}}
 const popPaper='animation:rPop .43s ease-out both;@keyframes rPop{0%{opacity:0;transform:scale(.25)}55%{transform:scale(1.18)}80%{transform:scale(.94)}100%{opacity:1;transform:scale(1)}}';
 const hopPaper='animation:rHop .72s ease-out both;transform-origin:center bottom;@keyframes rHop{0%{transform:scale(.8,.5)}30%{transform:translateY(-17%) rotate(-7deg)}54%{transform:scale(1.07,.9)}75%{transform:translateY(-7%) rotate(5deg)}100%{transform:none}}';
 const glintInk='text-shadow:0 3px #652436,0 0 8px #531514,1px 0 #43132a,-1px 0 #43132a;';
@@ -3427,12 +3427,12 @@ const ultNeed=6, ultRest=12, ultSpan=4, ultHeal=2;
 const ultNames=['封鎖','暖鍋','爆破'];
 // 守夜：命中浮字以當下傷害為準；不另一次扣血。角色特寫只佔最空的半邊。
 function nightBurst(c,targets,centers,info,heal){
-  const p=cutPaper('night',1.52), tone=['#6cdaff','#73ffc7','#ff8c37'][c];
+  const p=cutPaper('night',1.52,116), tone=['#6cdaff','#73ffc7','#ff8c37'][c];
   // Pick a strip away from the victims. Keep the three skill keys live under the cut-in.
   const space=y=>targets.reduce((n,t)=>n+Math.max(0,.17-Math.abs(t[1]-.045-y)),0);
   const y=space(.233)<space(.536)?.233:.536;
   const ring=(x,v,w)=>p.add(x,v,w,w*R*.53,`border:4px solid ${tone};border-radius:50%;box-shadow:inset 0 0 10px white,0 0 15px ${tone};animation:shockRing .6s ease-out both;@keyframes shockRing{from{opacity:0;transform:scale(.1)}24%{opacity:1}to{opacity:0;transform:scale(1.62)}}`);
-  const rise=(x,v,t,col)=>p.say(Math.max(.15,Math.min(.765,x)),Math.max(.19,v),.3,.09,c===2?2.18:c===1?1.94:1.53,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.16s .16s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.31) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
+  const rise=(x,v,t,col)=>front.say(Math.max(.15,Math.min(.765,x)),Math.max(.19,v),.3,.09,c===2?2.18:c===1?1.94:1.53,t,col,`text-shadow:2px 2px #371129,-2px 2px #371129,0 -2px #371129,0 4px #280a17,0 0 10px #000;animation:ultN 1.16s .16s both;@keyframes ultN{0%{opacity:0;transform:scale(.1)}18%{opacity:1;transform:translateY(-8%) scale(1.31) rotate(-8deg)}35%,65%{opacity:1;transform:translateY(-24%) scale(1.12)}100%{opacity:0;transform:translateY(-60%) scale(.92)}}`);
   p.add(.5,.385,1,.62,`background:linear-gradient(transparent,${tone}38 42%,${tone}79 93%,transparent);animation:flare .97s ease-out both;@keyframes flare{0%,100%{opacity:0}18%{opacity:1}}`);
   // 一個切入、一記衝擊，再把戰場讓給敵人的退步。全部用畫面時鐘，不再扣血或位移。
   const rim=['#abf1ff','#caff9f','#fff097'][c];
@@ -3481,17 +3481,19 @@ function nightBurst(c,targets,centers,info,heal){
   // 大招才有放射速度線；特寫與文字不跟鏡頭一起震動。
   const focus=targets[0]||[.5,.66];
   const ox=focus[0],oy=focus[1];
-  p.add(ox,oy,2.45,2.45*R,`background:repeating-conic-gradient(from 5deg,transparent 0deg 8deg,#fff7e0ad 8.15deg 8.65deg,transparent 8.8deg 12deg,${tone}cc 12deg 13deg,transparent 13.3deg 19deg);mask-image:radial-gradient(closest-side,transparent 18%,#000 53%,transparent 99%);animation:watchRush .62s both;@keyframes watchRush{0%{opacity:0;transform:scale(1.65)}25%{opacity:.87;transform:scale(.89)}100%{opacity:0;transform:scale(1.25)}}`);
+  p.add(ox,oy,2.45,2.45*R,`background:repeating-conic-gradient(from 5deg,transparent 0deg 8deg,#fff7e0ad 8.15deg 8.65deg,transparent 8.8deg 12deg,${tone}cc 12deg 13deg,transparent 13.3deg 19deg);animation:watchRush .62s both;@keyframes watchRush{0%{opacity:0;transform:scale(1.65)}25%{opacity:.87;transform:scale(.89)}100%{opacity:0;transform:scale(1.25)}}`);
+  p.show();
+  const front=cutPaper('nightFace',1.52);
   // Large face crop with two wipes, leaving skill controls, incoming bolts and hits visible.
   const wipe='animation:ultStrip .81s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
-  p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-top:2px solid ${tone};border-bottom:2px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
-  for(let i=0;i<Math.max(3,Math.round(9*detail*detail));i++)p.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .31s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
-  p.add(.204,y-.013,.443,.443*R,reactionArt(c,true)+`filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 86%,0 94%);animation:ultFace .79s ease-out both;@keyframes ultFace{0%{opacity:.85;transform:translateX(-55%) scale(1.23)}12%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
+  front.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-top:2px solid ${tone};border-bottom:2px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
+  for(let i=0;i<Math.max(3,Math.round(9*detail*detail));i++)front.add(.5,y+(i%2?1:-1)*(.082+.004*i),.14+i*.042,.002+i%3*.0018,`background:linear-gradient(90deg,transparent,${tone},#fffdd6,transparent);animation:ultLine .31s ${.03*i}s linear 2 both;@keyframes ultLine{0%{transform:rotate(-4deg) translateX(-360%)}100%{transform:rotate(-4deg) translateX(370%)}}`);
+  front.add(.204,y-.013,.443,.443*R,reactionArt(c,true)+`filter:drop-shadow(4px 1px #30142b) drop-shadow(-3px -2px ${tone});clip-path:polygon(0 0,100% 0,100% 86%,0 94%);animation:ultFace .79s ease-out both;@keyframes ultFace{0%{opacity:.85;transform:translateX(-55%) scale(1.23)}12%{opacity:1;transform:scale(1)}79%{opacity:1;transform:scale(1.08)}100%{opacity:0;transform:translateX(40%) scale(1.2)}}`);
   const shout=glintInk+'animation:ultShout .76s .04s ease-out both;@keyframes ultShout{0%{opacity:0;transform:translateX(80%) scale(1.6)}18%{opacity:1;transform:rotate(-4deg) scale(.89)}26%,83%{opacity:1;transform:rotate(-4deg)}100%{opacity:0;transform:rotate(-4deg) translateX(70%)}}';
-  p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
-  p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
-  p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
-  p.say(.144,y+.061,.231,.062,1.65,'大招', '#fff5b1',`font-family:serif;font-style:italic;background:linear-gradient(106deg,#bd1620,#e8431c 79%,transparent 80%);text-shadow:2px 3px #7e1410,-1px -1px #52111b;animation:slamTitle .79s both;@keyframes slamTitle{0%{opacity:0;transform:rotate(-14deg) scale(3.2)}16%{opacity:1;transform:rotate(-10deg) scale(.88)}25%{transform:rotate(-10deg) scale(1.12)}36%,78%{opacity:1;transform:rotate(-10deg)}100%{opacity:0;transform:translateX(-80%) rotate(-10deg)}}`);
+  front.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
+  front.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
+  front.say(.646,y+.031,.452,.038,.691,info,tone,shout);
+  front.say(.144,y+.061,.231,.062,1.65,'大招', '#fff5b1',`font-family:serif;font-style:italic;background:linear-gradient(106deg,#bd1620,#e8431c 79%,transparent 80%);text-shadow:2px 3px #7e1410,-1px -1px #52111b;animation:slamTitle .79s both;@keyframes slamTitle{0%{opacity:0;transform:rotate(-14deg) scale(3.2)}16%{opacity:1;transform:rotate(-10deg) scale(.88)}25%{transform:rotate(-10deg) scale(1.12)}36%,78%{opacity:1;transform:rotate(-10deg)}100%{opacity:0;transform:translateX(-80%) rotate(-10deg)}}`);
   // Float actual effects, never show fake damage for a heal or slow.
   if(c===1)rise(.48,.714,heal?'＋'+heal:'已滿','#afffd4');
   else {
@@ -3504,7 +3506,7 @@ function nightBurst(c,targets,centers,info,heal){
       rise(x,Math.min(.72,ty),c===2?'−'+Math.round(h):'−40%',c===2?'#fff495':'#cafaff');
     }
   }
-  p.show();haptic('heavy');keepsake('ult'+c,CARDS[c].name+'的守夜大招');
+  front.show();haptic('heavy');keepsake('ult'+c,CARDS[c].name+'的守夜大招');
 }
 
 // 三選一。先預覽再收下，畫面重繪與重進戰報都不入帳。
@@ -3730,11 +3732,11 @@ function nightScene() {
     const x=X(laneX(z.lane,zy)+d*(.034*arc+.009*recoil)),y=Y(zy),height=h*zoom;
     const white=tick<z.flare;
     const filter=white?'brightness(0) invert(1) drop-shadow(0 0 4px #ffc460)':k?'brightness(1.3) drop-shadow(0 0 5px #ffe18e)':`brightness(.97) ${z.kd.tint} ${slowLeft>0?'drop-shadow(0 0 5px #6cf)':''}`;
-    zombieAt(z.b,x,y,height,k?z.still:Math.floor(z.f)%4,`transform-origin:center 68%;transform:rotate(${d*(flight*360+recoil*14)}deg) scale(${1+.2*land+.14*recoil},${1-.22*land-.17*recoil});z-index:${70+Math.round(z.y*10)};filter:${filter};`);
+    zombieAt(z.b,x,y,height,k?z.still:Math.floor(z.f)%4,`transform-origin:center 68%;transform:rotate(${d*(flight*360+recoil*14)}deg) scale(${1+.2*land+.14*recoil},${1-.22*land-.17*recoil});z-index:${k?124:70+Math.round(z.y*10)};filter:${filter};`);
     if(z.hp<z.prev){z.delay=now+.16;z.prev=z.hp;}
     if(now>z.delay)z.white=Math.max(z.hp,z.white-z.max*rdt*1.02);
     const value=Math.max(0,z.hp/z.max)*100,lag=Math.max(0,z.white/z.max)*100;
-    move(z.bar,x-.05*zoom,Math.max(.125,y-height-.016),.1*zoom,.009,`z-index:90;pointer-events:none;border:1px solid #211222;border-radius:2px;background:linear-gradient(to right,#fd624d ${value}%,#fff3cc ${value}% ${lag}%,#311a29 ${lag}%);opacity:${arc>.1?0:1}`);
+    move(z.bar,x-.05*zoom,y-height-.016<.124?y+.006:y-height-.016,.1*zoom,.009,`z-index:90;pointer-events:none;border:1px solid #211222;border-radius:2px;background:linear-gradient(to right,#fd624d ${value}%,#fff3cc ${value}% ${lag}%,#311a29 ${lag}%);opacity:${arc>.1?0:1}`);
   }
   function puff(x, y, ch) { fx.push({ b: el(x - .06, y - .03, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none`, ch), t: 0, x, y }); }
   upd = (rdt) => {
@@ -3804,7 +3806,7 @@ function nightScene() {
       }else if(f.number){
         const t=Math.min(1,f.t/.66),jump=1-(1-t)**3, scale=t<.14?.54+.93*t/.14:t<.31?1.47-.57*(t-.14)/.17:1-.1*t+.13*Math.sin((t-.31)*9);
         const x=Math.min(.835,Math.max(.13,X(f.x)+f.dir*(.137+.033*jump)));
-        move(f.b,x-.1,Math.max(.114,Y(f.y)-.031-.036*jump+.019*t*t),.2,.06,ink+`z-index:135;pointer-events:none;font-weight:1000;font-size:${fs(f.burst?2.04:1.68)};color:${f.burst?'#ffca42':'#fff3c4'};text-shadow:0 3px #43132d,2px 0 #421326,-2px 0 #421326,0 -2px #421326,0 0 7px #cd4816;opacity:${Math.min(1,3*(1-t))};transform:scale(${scale}) rotate(${f.dir*(9*jump-6)}deg);`);
+        move(f.b,x-.1,Math.max(.114,Y(f.y)-.031-.036*jump+.019*t*t),.2,.06,ink+`z-index:${lens?114:135};pointer-events:none;font-weight:1000;font-size:${fs(f.burst?2.04:1.68)};color:${f.burst?'#ffca42':'#fff3c4'};text-shadow:0 3px #43132d,2px 0 #421326,-2px 0 #421326,0 -2px #421326,0 0 7px #cd4816;opacity:${Math.min(1,3*(1-t))};transform:scale(${scale}) rotate(${f.dir*(9*jump-6)}deg);`);
         if(t===1)expire();
       }else if(f.bolt){
         const t=Math.min(1,f.t/.113),dx=X(f.x1)-X(f.x0),dy=Y(f.y0)-Y(f.y1);
