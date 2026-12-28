@@ -18,7 +18,7 @@ export function partyCard(s,c,index,role){
  const element=hero?'poison':c===0?'volt':c===1?'fire':'blunt',melee=[2,4,6].includes(c)
  // 舊式每秒輸出按一回合約四秒折算，原成長、好感、強度與加固上限不變。
  const shot=(NIGHT.baseDps+power*.6*(1+(lv-1)*.18))*(1+bond)
- const max=NIGHT.base+3*s.wall
+ const max=NIGHT.base+3*s.wall+(hero?NIGHT.support:0)
  return {c,index,name:hero?role:data.name,hero,lv,bond,element,melee,front:front(s,index),shot,atk:Math.round(4*shot),max,hp:max,spd:[14,10,9,16,8,11,9,14,12,13][c],def:[24,8,18,8,24,10,15,9,12,12][c],crit:[10,8,12,15,8,8,12,16,13,12][c],move:arts[c],desc:tricks[c],charge:0}
 }
 const tags={walk:['步行','blunt'],run:['疾跑','blunt'],jump:['跳躍','blunt'],gas:['沼氣','poison'],fat:['胖子','blunt']}
@@ -85,7 +85,7 @@ export function strike(w,p,rnd=Math.random){
   if(gift&&a.shot<(NIGHT.baseDps+CARDS[0].power*.6*1.72)*(1+10*BOND.perHeart))raw++
   let n=Math.max(1,Math.round(raw)),note=''
   if(a.enemy){
-   if(n>1&&w.wall>0){blocked=1;w.wall--;n--}
+   if(w.wall>0){blocked=1;w.wall--;n--}
    if(w.patch&&w.max-w.wall>=3){w.patch=false;w.wall+=3;repair=3}
    if(e==='poison'&&!u.hero&&!u.poison){u.poison=1;note='中毒'}
   }else{
