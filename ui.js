@@ -9,7 +9,7 @@ import { SHOP_TABS, DECO, SEED_SHOP, UPG, GIFTS, LOOKS, STEPS, ITEMS, CARDS, SIT
 const I = (n) => STEPS.indexOf(n);
 let winHide = false; // 車尾窗收起來了（這台裝置自己的）
 let own = null, built = -1, bw = 0, bh = 0, dirty = false, L = 0, T = 0, W = 0, H = 0;
-dirty = true; // 換圖後重畫一次 v3
+dirty = true; // 守夜鏡頭與櫃子動效 v4
 let els = [], btns = [], types = [], upd = null, now = 0, t0 = 0;
 let sub = "", view = 0, heroU = .5, heroV = .55, goU = .5, goV = .55, pending = null, face = 1, walkT = 0;
 let toastBox = null, toastUntil = 0, music = null, musicName = "", selCard = -1, reveal = -1;
@@ -1787,11 +1787,13 @@ function flipMeter(m,s){
   }
   return {bag:`食材 +${food}  物資 +${bag}`,coins:`+${cash}  ·  ${n}/${total}組`,extra:stars?`✦ 收藏 +${stars}`:`清空 +${FLIP_DIFF[m.diff].clear} 金幣`,n,total};
 }
-const chainSize=n=>n>1?Math.min(1.43,1.22+.052*(n-2)):1;
+// 大跳字前幾組差距最明顯，之後仍隨組數增長，兩位數不撞左右牌堆。
+const chainSize=n=>n<=1?1:1.17+.31*(1-Math.exp(-(n-2)*.4))+.003*(n-2);
+const heatInk=n=>n<3?'#ffdf64':n<5?'#ff9336':'#ff5143';
 function chainPocket(m){
   const streak=m.combo>0&&now-m.pop<2.5;
   const left=streak?2.5-(now-m.pop):0;
-  const color=m.combo>2?'#ff9460':'#ffdb65';
+  const color=heatInk(m.combo);
   const css='pointer-events:none;z-index:121;';
   const style=css+ink+glintInk;
   const label=el(.286,.195,.328,.062,style+`font-size:${fs(streak?chainSize(m.combo):.76)};color:${streak?color:'#ffe8b7'};`,streak?'連消 ×'+m.combo:'連消挑戰');
@@ -1829,16 +1831,25 @@ function shower(m,s,t,slot){
     for(let k=0;k<count;k++){
       const a='stash'+m.found.length+'j'+j+'k'+k;
       const side=(gold?1:-1)*(x>.76&&gold?-1:x<.18&&!gold?-1:1);
-      const arc=side*W*(.112-.037*k), delay=.055+.057*k+.043*j;
-      q.pic(icon,x,y,.098,`filter:drop-shadow(0 2px 1px #54261a) drop-shadow(0 0 4px #ffd978);animation:${a} .59s ${delay}s ease-out both;@keyframes ${a}{0%{opacity:0;transform:scale(.35)}15%{opacity:1;transform:translate(${px(arc*.72)},${px(dy*.078-9)}) rotate(${side*19}deg) scale(1.19)}49%{transform:translate(${px(dx*.42+arc)},${px(dy*.52)}) rotate(${-side*14}deg) scale(1.04)}91%{opacity:1;transform:translate(${px(dx)},${px(dy)}) scale(.68)}100%{opacity:0;transform:translate(${px(dx)},${px(dy)}) scale(.25)}}`);
+      const arc=side*W*(.144-.045*k), delay=.018+.061*k+.04*j;
+      // 先彈出牌面，沿貝茲弧先緩後急再煞住。兩顆尾光同軌晚到。
+      let path='';
+      for(let r=0;r<=12;r++){
+        const u=r/12, v=u*u*(3-2*u),b=1-v;
+        const X=dx*v+arc*(.53*b*b+3.1*b*v), Y=dy*v-W*(.125*b*b+.26*b*v);
+        path+=`${19+r*6}%{opacity:1;transform:translate(${px(X)},${px(Y)}) rotate(${side*(22-38*v)}deg) scale(${1.23-.56*v})}`;
+      }
+      const keys=`@keyframes ${a}{0%{opacity:.45;transform:scale(.46)}9%{opacity:1;transform:translate(${px(.34*arc)},${px(-W*.095)}) scale(1.1)}${path}100%{opacity:0;transform:translate(${px(dx)},${px(dy)}) scale(.17)}}`;
+      if(!k&&detail>.44)for(let h=2;h>0;h--)q.add(x,y,.029-h*.006,(.029-h*.006)*R,`background:#fff6bd;border-radius:50%;box-shadow:0 0 6px #ffb22a;animation:${a} .61s ${delay+.026*h}s linear both;`+keys);
+      q.pic(icon,x,y,.105,`filter:drop-shadow(0 2px 1px #54261a) drop-shadow(0 0 4px #ffd978);animation:${a} .61s ${delay}s linear both;`+keys);
     }
     q.add(dest,.1,.102,.102*R,`border:3px solid #fff5a7;border-radius:50%;box-shadow:0 0 10px #ffbf4a,inset 0 0 12px #ffbf4a;animation:purseGlow .31s ${.56+.045*j}s both;@keyframes purseGlow{from{opacity:0;transform:scale(.24)}32%{opacity:1}to{opacity:0;transform:scale(1.52)}}`);
     q.pic(gold?(repeat?'star':'coin'):it,dest,.1,.076,'animation:purseHit .33s .56s both;@keyframes purseHit{from{opacity:0;transform:scale(.44)}43%{opacity:1;transform:scale(1.17)}to{opacity:0;transform:scale(.59)}}');
   }
   q.show();
   // 第一組也起跳，後續連消逐級加大。角落同伴不佔用任何牌堆。
-  const punch=big?Math.min(1.59,1.39+.05*(n-2)):1.02;
-  p.say(.45,.225,big?.35:.292,big?.061:.052,punch,'連消 ×'+n,big?'#fff493':'#fff9e5',glintInk+`background:linear-gradient(104deg,#59251c,${big?'#ce461a':'#965732'},#59251c);border:2px solid #ffc258;box-shadow:0 3px #58221b,0 0 10px #ff9f24;border-radius:13px;animation:chainPunch .77s ease-out both;@keyframes chainPunch{0%{opacity:0;transform:scale(.38)}17%{opacity:1;transform:scale(${big?1.26:1.11}) rotate(-5deg)}33%{transform:scale(.94)}49%,83%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20%)}}`);
+  const punch=chainSize(n)+.065;
+  p.say(.45,.225,big?.384:.292,big?.067:.052,punch,'連消 ×'+n,n>2?'#ffed8f':'#fff9e5',glintInk+`background:linear-gradient(104deg,#59251c,${n>=5?'#b41430':big?'#ce461a':'#965732'},#59251c);border:2px solid #ffc258;box-shadow:0 3px #58221b,0 0 10px #ff9f24;border-radius:13px;animation:chainPunch .77s ease-out both;@keyframes chainPunch{0%{opacity:0;transform:scale(.38)}17%{opacity:1;transform:scale(${big?1.22+.15*(1-Math.exp(-(n-2)*.3)):1.11}) rotate(-5deg)}33%{transform:scale(.94)}49%,83%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-20%)}}`);
   if(big){
     p.say(.722,.157,.229,.045,.66,[['漂亮！','繼續衝！'],['加菜啦！','太棒了！'],['接得好！','完美！']][c][n%2],'#582a17','background:#fff0c6;border:2px solid #c88139;border-radius:15px 15px 2px 15px;'+popPaper);
     for(let i=0;i<3;i++)p.pic('star',.854+.057*i,.132-.012*(i%2),.04,popPaper+`animation-delay:${.08+i*.07}s;`);
@@ -3467,6 +3478,10 @@ function nightBurst(c,targets,centers,info,heal){
   });
   if(c===0)ring(.5,.39,.92);
 
+  // 大招才有放射速度線；特寫與文字不跟鏡頭一起震動。
+  const focus=targets[0]||[.5,.66];
+  const ox=focus[0],oy=focus[1];
+  p.add(ox,oy,2.45,2.45*R,`background:repeating-conic-gradient(from 5deg,transparent 0deg 8deg,#fff7e0ad 8.15deg 8.65deg,transparent 8.8deg 12deg,${tone}cc 12deg 13deg,transparent 13.3deg 19deg);mask-image:radial-gradient(closest-side,transparent 18%,#000 53%,transparent 99%);animation:watchRush .62s both;@keyframes watchRush{0%{opacity:0;transform:scale(1.65)}25%{opacity:.87;transform:scale(.89)}100%{opacity:0;transform:scale(1.25)}}`);
   // Large face crop with two wipes, leaving skill controls, incoming bolts and hits visible.
   const wipe='animation:ultStrip .81s cubic-bezier(.16,.8,.3,1) both;@keyframes ultStrip{0%{opacity:0;transform:translateX(-105%) skewY(-4deg)}17%,80%{opacity:1;transform:skewY(-4deg)}100%{opacity:0;transform:translateX(105%) skewY(-4deg)}}';
   p.add(.5,y,1.12,.173,`background:repeating-linear-gradient(169deg,transparent 0 16px,${tone}19 16px 18px,transparent 19px 24px),linear-gradient(110deg,#141128,${tone} 34%,#222039 48%,#171326 83%,${tone});border-top:2px solid ${tone};border-bottom:2px solid ${tone};box-shadow:0 0 20px ${tone}bd,inset 0 3px #fff9ca,inset 0 -3px #fff9ca;`+wipe);
@@ -3476,6 +3491,7 @@ function nightBurst(c,targets,centers,info,heal){
   p.say(.625,y-.061,.45,.034,.77,CARDS[c].name+'  /  '+['別過來！','趁熱喝！','引爆！'][c],tone,shout);
   p.say(.639,y-.018,.466,.069,2.06,['全線封鎖','深夜暖鍋','連環爆破'][c],'#fff5cf',shout+`font-family:serif;font-style:italic;text-shadow:0 2px ${tone},0 5px #38172c,0 0 13px ${tone};`);
   p.say(.646,y+.031,.452,.038,.691,info,tone,shout);
+  p.say(.192,y+.051,.254,.071,1.87,'大招', '#fff5b1',`font-family:serif;font-style:italic;background:linear-gradient(106deg,#bd1620,#e8431c 79%,transparent 80%);text-shadow:2px 3px #7e1410,-1px -1px #52111b;animation:slamTitle .79s both;@keyframes slamTitle{0%{opacity:0;transform:rotate(-14deg) scale(3.2)}16%{opacity:1;transform:rotate(-10deg) scale(.88)}25%{transform:rotate(-10deg) scale(1.12)}36%,78%{opacity:1;transform:rotate(-10deg)}100%{opacity:0;transform:translateX(-80%) rotate(-10deg)}}`);
   // Float actual effects, never show fake damage for a heal or slow.
   if(c===1)rise(.48,.714,heal?'＋'+heal:'已滿','#afffd4');
   else {
@@ -3545,20 +3561,24 @@ function victoryPage(s){
 function nightScene() {
   noStick=true;
   const s = own.story;
-  const field=bg(ART.night);
+  const field=bg(ART.night), scenery=[[field,field.style,0,0]];
+  function prop(x,y,w,h,css,txt){const b=el(x,y,w,h,css,txt);scenery.push([b,b.style,x,y]);return b;}
   const laneX = (l, y) => [.2, .51, .82][l] + ([-.07, .01, .04][l]) * (y - .14) / .56;
   const BASEY = .68;
   const day = s.day, maxBase = NIGHT.base + 3 * s.wall, zhp = nightHp(day), count = nightCount(day), per = count / 3;
-  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); el(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 3) { if (ART[CARDS[c].id]) el(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); el(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null, lv: c >= 0 ? s.cards[c] : 1 }; });
+  const towers = [0, 1, 2].map((l) => { const c = s.lanes[l] - 1; const x = laneX(l, .76); prop(x - .075, .7, .15, .1, `background:url(${ART.crossbow}) center/contain no-repeat;z-index:80`); if (c >= 3) { if (ART[CARDS[c].id]) prop(x - .05, .76, .1, .08, `background:url(${ART[CARDS[c].id]}) center top/contain no-repeat;z-index:81`); prop(x - .08, .835, .16, .03, `font:800 ${fs(.7)} sans-serif;color:#ffe2a8;text-align:center;text-shadow:0 2px 3px #000;z-index:82`, `${CARDS[c].symbol}${CARDS[c].name}`); } return { l, c, cd: .5 + l * .2, card: c >= 0 ? CARDS[c] : null, lv: c >= 0 ? s.cards[c] : 1 }; });
   const laneTap = [0, 1, 2].map((l) => { const b = el(laneX(l, .4) - .14, .12, .28, .58, "z-index:60", undefined, true); return b; });
   el(.03, .015, .94, .06, "background:rgba(20,18,40,.8);border:2px solid #8a8ac0;border-radius:12px;z-index:200");
   const waveTxt = el(.06, .022, .4, .045, `font:900 ${fs(1)} sans-serif;color:#e8e4ff;z-index:201;display:flex;align-items:center`, "");
   el(.46, .03, .3, .03, "background:#2a1416;border-radius:6px;z-index:201");
+  const trail=el(.46,.03,.3,.03,'z-index:201;background:#fff5de;border-radius:6px;');
+  const chain=el(.265,.016,.188,.057,'display:none','');
   const hpBar = el(.46, .03, .3, .03, "z-index:202");
   const hpTxt = el(.46, .028, .3, .035, `font:800 ${fs(.7)} sans-serif;color:#fff;text-align:center;z-index:203`, "");
-  let speed = 1, paused = false; // 每次守夜由原速開始，手動加速
+  const defaultSpeed=1; // 進場、重試一律原速，只有右上手動加速
+  let speed=defaultSpeed, paused=false;
   const pauseB = button(.78, .02, .085, .05, "⏸", () => { paused = !paused; pauseB.text = paused ? "▶" : "⏸"; }, "ghost", 210, .9);
-  const spdB = button(.875, .02, .116, .05, "1×", () => { speed = speed === 1 ? 1.5 : speed===1.5?2:1; spdB.text = speed + "×"; }, "ghost", 210, .67);
+  const spdB = button(.875, .02, .116, .05, defaultSpeed+"×", () => { speed = speed === 1 ? 1.5 : speed===1.5?2:1; spdB.text = speed + "×"; }, "ghost", 210, .67);
   const sup = button(.25, .9, .5, .065, "", () => toast(paused?'守夜暫停中。':supCd>0?`支援補刀還要 ${supCd.toFixed(1)} 秒`:'點有感染者的那條路就能支援補刀。'), "hot", 220, .95);
   const hint = el(.05, .085, .9, .04, `font:700 ${fs(.8)} sans-serif;color:#e8e4ff;text-align:center;text-shadow:0 2px 3px #000;z-index:200`, "弩塔自動射擊・冷卻好了點一條路支援補刀");
   const banner = el(0, .3, 1, .1, `display:flex;align-items:center;justify-content:center;font:900 ${fs(2.2)} sans-serif;color:#ffcf7a;text-shadow:0 0 18px #c84a1c, 0 3px 6px #000;z-index:250;pointer-events:none`, "");
@@ -3575,14 +3595,15 @@ function nightScene() {
     const live=zs.filter(z=>z.hp>0).sort((a,b)=>b.y-a.y);
     if(c!==1&&!live.length){note('等待感染者進場');return;}
     let info='',targets=[],heal=0;
-    // 我選 0.18 戰鬥秒退到落點，再定住 0.32 秒。陣亡者只飛走一次。
+    // 位置與定身沿用原戰鬥規則；旋轉、落地、回彈只在畫面上演出。
     function repel(z,dmg){
       const x=laneX(z.lane,z.y);
+      z.flare=tick+4; z.tapped=-100; z.launched=true;
       targets.push([x,z.y-.026,dmg,z.hp<=0,Math.floor(z.f)%4]);
       if(z.hp<=0){
         const h=.13*(.55+.45*(z.y-.14)/.56),w=h*.744/R;
         const ghost=el(x-w/2,z.y-h,w,h,'pointer-events:none;z-index:99');
-        fx.push({b:ghost,t:0,fall:true,x,y:z.y,h,face:Math.floor(z.f)%4,dir:x>.5?1:-1});
+        fx.push({b:ghost,t:0,fall:true,x,y:z.y,h,face:Math.floor(z.f)%4,dir:x>.5?-1:1});
         return;
       }
       z.fromY=z.y;z.kick=.5;z.y=Math.max(.105,z.y-.048);z.still=Math.floor(z.f)%4;
@@ -3592,11 +3613,14 @@ function nightScene() {
     if(c===1){const n=Math.min(ultHeal,maxBase-base);base+=n;heal=n;info=n?`全隊防線回復 ${n} 點`:'全隊防線已滿';}
     if(c===2){
       const z0=live[0], pack=live.filter(z=>Math.abs(z.y-z0.y)<=.2&&Math.abs(z.lane-z0.lane)<=1).slice(0,3);
-      for(const z of pack){z.hp-=NIGHT.support/pack.length;z.flash=.22;repel(z,NIGHT.support/pack.length);}
+      for(const z of pack){z.hp-=NIGHT.support/pack.length;repel(z,NIGHT.support/pack.length);}
       info=`命中 ${pack.length} 隻 · 共 ${NIGHT.support} 傷害`;
     }
     arrows=0;rest=ultRest;noticeTill=0;ultUntil=now+1.42;
-    field.style=pos(0,0,1,1)+`background:url(${ART.night}) center/cover no-repeat;z-index:0;image-rendering:pixelated;animation:laneKick .34s ease-out both;@keyframes laneKick{0%{transform:scale(1.043);filter:brightness(1.38)}26%{transform:scale(1.026) translate(.8%,-.74%)}54%{transform:scale(1.02) translate(-.59%,.55%)}100%{transform:none}}`;
+    const focus=targets[0]||[.5,.67];
+    lens={x:focus[0],y:focus[1],start:now};hitStop(9,true);
+    sound('cdn/sfx-heavy-melee-whack-hit.mp3',undefined,{gain:.97,rate:.61});
+    sound('cdn/sfx-wooden-barricade-hit-thud.mp3',undefined,{gain:.74,rate:.71});
     nightBurst(c,targets,centers,info,heal);
   }
   available.forEach(t=>{
@@ -3643,19 +3667,78 @@ function nightScene() {
     if(paused)return toast('守夜暫停中。');
     let best = null; for (const z of zs) if (z.lane === l && z.hp > 0 && (!best || z.y > best.y)) best = z;
     if (!best) return toast('這條路上還沒有感染者。');
-    hitValue(best,NIGHT.support,true);best.hp -= NIGHT.support; best.flash = .2; supCd = NIGHT.supportEvery; haptic("soft"); sfx("heavy-melee-whack-hit", .8);
-    puff(laneX(l, best.y), best.y - .08, "💥");
+    hitValue(best,NIGHT.support,true);best.hp -= NIGHT.support; supCd = NIGHT.supportEvery; haptic("soft");
   };
   laneTap.forEach((b, l) => btns.push([b, () => strike(l)]));
-  function hitValue(z,n,burst=false){
-    const x=laneX(z.lane,z.y),y=Math.max(.155,z.y-.085);
+  // Tick 0 是命中的第一幀。所有塔、敵人、蓄力、冷卻一起停；鏡頭和跳字走實時。
+  let tick=0,thaw=0,lens=null,shakeAt=-10,strong=false,zoom=1,sx=0,sy=0,moving=false;
+  let hits=0,lastHit=-10,hitAt=-10,wallWhite=maxBase,lastBase=base,wallDelay=0;
+  const X=x=>x+(x-(lens?.x??.5))*(zoom-1)+sx;
+  const Y=y=>y+(y-(lens?.y??.4))*(zoom-1)+sy;
+  function hitStop(frames,ult=false){
+    thaw=Math.max(thaw,tick+frames);
+    if(ult||!strong||now-shakeAt>.26){shakeAt=now;strong=ult;}
+  }
+  function cameraBeat(){
+    const a=now-shakeAt, decay=Math.max(0,1-a/(strong?.29:.122))**2, amp=(strong?.021:.006)*decay;
+    sx=amp*Math.cos(a*148);sy=-R*amp*.76*Math.cos(a*111);
+    if(lens&&now-lens.start>=.74)lens=null;
+    const u=lens?now-lens.start:1;
+    zoom=1+.20*(u<.12?1-(1-u/.12)**3:u<.24?1:Math.max(0,1-(u-.24)/.50)**2);
+    const active=!!lens||decay>0;
+    if(active||moving)for(const [b,style,x,y] of scenery){
+      // 平移和推鏡各用獨立 CSS 屬性，角色由同一投影算，HUD 不晃。
+      b.style=style+(active?`;translate:${px(sx*W)} ${px(sy*H)};transform-origin:${px(((lens?.x??.5)-x)*W)} ${px(((lens?.y??.4)-y)*H)};transform:scale(${zoom+(b===field?.015*decay:0)});`:'');
+    }
+    moving=active;
+  }
+  function hitValue(z,n,burst=false,splash=false){
+    const x=laneX(z.lane,z.y), y=z.y-.043;
+    z.flare=tick+4;z.tapped=tick+2;z.bounce=-1;
+    if(!splash){
+      hits=clock-lastHit<1.36?hits+1:1;lastHit=clock;hitAt=now;hitStop(2);
+      const rate=.91*Math.pow(2,Math.min(11,hits-1)/12);
+      sound('cdn/sfx-heavy-melee-whack-hit.mp3',undefined,{gain:burst?.66:.36,rate});
+      sound('cdn/sfx-crossbow-bolt-twang.mp3',undefined,{gain:.31,rate});
+    }
     const tag=el(0,0,.1,.1,'pointer-events:none', '−'+Math.max(1,Math.round(n)));
-    fx.push({b:tag,t:0,x,y,number:true,burst});
+    fx.push({b:tag,t:0,x,y:y-.051,number:true,burst,dir:z.lane===2?-1:1});
+    const count=detail<=.25?0:Math.ceil((splash?3:7)*detail**2);
+    const slope=Math.atan2((x-laneX(z.lane,.72))*R,.72-y);
+    for(let i=0;i<count;i++){
+      const a=slope+[.13,-.43,.69,-.91,1.08,-.22,.44][i%7],r=.088+.058*((i*7+hits)%9)/8;
+      const len=(.024+.025*(i%3)),width=.005+.003*(i%3);
+      const spark=el(0,0,.01,.01,'pointer-events:none;');
+      fx.push({b:spark,t:0,x,y,spark:true,a,len,width,r,life:.19+.021*(i%5)});
+    }
+  }
+  function drawChain(){
+    const a=now-hitAt;
+    if(hits<2||clock-lastHit>=1.36||a>1.4){if(chain.text){chain.text='';chain.style='display:none';}return;}
+    const col=heatInk(hits),scale=1+.29*Math.sin(Math.min(1,a/.21)*Math.PI);
+    chain.text='連擊×'+hits;
+    move(chain,.244,.015,.203,.058,ink+`z-index:212;pointer-events:none;color:${col};font-size:${fs(.75+.29*(1-Math.exp(-(hits-2)/5)))};font-style:italic;transform:rotate(-7deg) scale(${scale});opacity:${Math.min(1,Math.max(0,(1.4-a)*4))};text-shadow:0 2px #461328,1px -1px #370814,-1px 0 #2a0812,0 0 8px ${col}99;`);
+  }
+  function paintZombie(z,rdt){
+    const h=.13*(.55+.45*(z.y-.14)/.56), k=z.kick||0;
+    const flight=k?Math.min(1,(.5-k)/.18):1,d=z.lane===2?-1:1;
+    const arc=Math.sin(Math.PI*flight), land=k?Math.sin(Math.min(1,Math.max(0,.32-k)/.105)*Math.PI):0;
+    if(z.bounce<0&&tick>=z.tapped)z.bounce=now;
+    const a=z.bounce>=0?Math.min(1,(now-z.bounce)/.24):1;
+    const recoil=Math.sin(2*Math.PI*a)*(1-a)**2;
+    const zy=(k?z.y+(z.fromY-z.y)*(1-flight)**2-.064*arc:z.y)-.032*recoil;
+    const x=X(laneX(z.lane,zy)+d*(.034*arc+.009*recoil)),y=Y(zy),height=h*zoom;
+    const white=tick<z.flare;
+    const filter=white?'brightness(0) invert(1) drop-shadow(0 0 4px #ffc460)':k?'brightness(1.3) drop-shadow(0 0 5px #ffe18e)':`brightness(.97) ${z.kd.tint} ${slowLeft>0?'drop-shadow(0 0 5px #6cf)':''}`;
+    zombieAt(z.b,x,y,height,k?z.still:Math.floor(z.f)%4,`transform-origin:center 68%;transform:rotate(${d*(flight*360+recoil*14)}deg) scale(${1+.2*land+.14*recoil},${1-.22*land-.17*recoil});z-index:${70+Math.round(z.y*10)};filter:${filter};`);
+    if(z.hp<z.prev){z.delay=now+.16;z.prev=z.hp;}
+    if(now>z.delay)z.white=Math.max(z.hp,z.white-z.max*rdt*1.02);
+    const value=Math.max(0,z.hp/z.max)*100,lag=Math.max(0,z.white/z.max)*100;
+    move(z.bar,x-.05*zoom,Math.max(.125,y-height-.016),.1*zoom,.009,`z-index:90;pointer-events:none;border:1px solid #211222;border-radius:2px;background:linear-gradient(to right,#fd624d ${value}%,#fff3cc ${value}% ${lag}%,#311a29 ${lag}%);opacity:${arc>.1?0:1}`);
   }
   function puff(x, y, ch) { fx.push({ b: el(x - .06, y - .03, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none`, ch), t: 0, x, y }); }
   upd = (rdt) => {
-    const dt = paused ? 0 : rdt * speed; clock += dt;
-    if(now>=ultUntil&&field.style.includes('laneKick'))field.style=pos(0,0,1,1)+`background:url(${ART.night}) center/cover no-repeat;z-index:0;image-rendering:pixelated`;
+    const frozen=tick<thaw,dt=paused||frozen?0:rdt*speed;clock+=dt;
     if(!ended){rest=Math.max(0,rest-dt);slowLeft=Math.max(0,slowLeft-dt);}
     slowStrips.forEach((b,l)=>{if(b._active!==(slowLeft>0)){
       b._active=slowLeft>0;move(b,centers[l]-.119,.14,.238,.548,`z-index:50;pointer-events:none;${slowLeft>0?'border-radius:50px;background:linear-gradient(transparent,#4caeff55,#84eaff48);box-shadow:inset 0 -6px 16px #8cf;':''}`);
@@ -3665,11 +3748,11 @@ function nightScene() {
       const p = plan[next++];
       if (p.wave !== wave) { wave = p.wave; banner.text = `第 ${wave} 波`; bannerUntil = 1.6; sfx("zombie-low-raspy-groan", .7); }
       const kd = KINDS[p.kind];
-      zs.push({ lane: p.lane, y: .14, hp: zhp * kd.hp, kind: p.kind, kd, b: el(0, 0, .1, .1, ""), atk: 0, flash: 0, f: Math.random() * 4 });
+      zs.push({ lane: p.lane, y: .14, hp: zhp * kd.hp,max:zhp*kd.hp,prev:zhp*kd.hp,white:zhp*kd.hp,delay:0,bar:el(0,0,.1,.01,"pointer-events:none"), kind: p.kind, kd, b: el(0, 0, .1, .1, ""), atk: 0, flare:0,bounce:-1, f: Math.random() * 4 });
     }
     // 弩塔：每秒一箭打本路最前面的；隊員加成
     for (const tw of towers) {
-      if(paused||ended)break;
+      if(paused||ended||frozen)break;
       tw.cd -= dt; if (tw.cd > 0) continue;
       let best = null; for (const z of zs) if (z.lane === tw.l && z.hp > 0 && z.y > .18 && (!best || z.y > best.y)) best = z;
       if (!best) {tw.cd=0;continue;}
@@ -3678,17 +3761,22 @@ function nightScene() {
       const dmg = (NIGHT.baseDps + (tw.card ? tw.card.power * .6 * (1 + (tw.lv - 1) * .18) : 0)) * (tw.c >= 0 && tw.c < 3 ? 1 + Math.floor(s.bond[tw.c] / 10) * BOND.perHeart : 1);
       const extra=bright>0?Math.max(0,Math.min(1,maxShot-dmg)):0;
       if(bright>0){bright--;puff(laneX(tw.l,best.y),best.y-.04,'✦');}
-      hitValue(best,dmg+extra,extra>0);best.hp -= dmg+extra; best.flash = .12;
-      if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0){hitValue(z,dmg*NIGHT.splash);z.hp -= dmg * NIGHT.splash;}
+      hitValue(best,dmg+extra,extra>0);best.hp -= dmg+extra;
+      if (tw.card && ["engineer", "mechanic", "artisan"].includes(tw.card.id)) for (const z of zs) if (z !== best && z.lane === tw.l && z.hp > 0){hitValue(z,dmg*NIGHT.splash,false,true);z.hp -= dmg * NIGHT.splash;}
       fx.push({ b: el(0, 0, .012, .04, "background:linear-gradient(#fff,#c9a46a);border-radius:3px;z-index:110;pointer-events:none"), t: 0, bolt: true, x0: laneX(tw.l, .72), y0: .72, x1: laneX(tw.l, best.y), y1: best.y - .05 });
-      sfx("crossbow-bolt-twang", .35);
     }
+    cameraBeat();drawChain();
     if (towers.some((tw) => tw.card && ["chef", "medic"].includes(tw.card.id))) { healT += dt; if (healT >= NIGHT.healEvery) { healT = 0; if (base < maxBase) { base += 1; puff(.5, .72, "♨"); } } }
     supCd = Math.max(0, supCd - dt);
     for (let i = zs.length - 1; i >= 0; i--) {
       const z = zs[i];
       if(paused||ended)continue;
-      if (z.hp <= 0) { puff(laneX(z.lane, z.y), z.y - .06, "✦"); sfx("cartoon-poof-small", .6); destroy(z.b); zs.splice(i, 1); continue; }
+      if(z.hp<=0){
+        if(!z.launched&&tick<z.flare){paintZombie(z,rdt);continue;}
+        if(!z.launched){puff(laneX(z.lane,z.y),z.y-.06,'✦');sfx('cartoon-poof-small',.42);}
+        destroy(z.bar);destroy(z.b);zs.splice(i,1);continue;
+      }
+      if(frozen){paintZombie(z,rdt);continue;}
       const slow = slowLeft>0?.6:towers[z.lane].card && ["police", "guard"].includes(towers[z.lane].card.id) ? NIGHT.slow : 1;
       z.kick=Math.max(0,(z.kick||0)-dt);
       if(z.kick>0){ /* 落地前後都不移動、不攻擊 */ }
@@ -3699,23 +3787,36 @@ function nightScene() {
           const fx=cutPaper('patch',.96);fx.flash(.49,.68,.63,'#83eac2');fx.cast(12,.49,.68,.3,['guard','star'],.069,false,0);fx.show();
         }
         sfx("wooden-barricade-hit-thud", .8); haptic(30); puff(laneX(z.lane, BASEY) + .04, BASEY - .02, "💢"); } z.f += dt * 3; }
-      z.flash = Math.max(0, z.flash - rdt);
-      const k = .55 + .45 * (z.y - .14) / .56;
-      const t=Math.min(1,(.5-z.kick)/.18), kick=Math.sin(Math.PI*t);
-      const zy=z.kick?z.y+(z.fromY-z.y)*(1-t)**3-.009*kick:z.y;
-      zombieAt(z.b, laneX(z.lane,zy), zy, .13 * k, z.kick?z.still:Math.floor(z.f)%4, `transform-origin:center bottom;transform:rotate(${(z.lane===2?1:-1)*kick*32}deg) scale(${1+kick*.12},${1-kick*.14});z-index:${70 + Math.round(z.y * 10)};${z.kick>0&&t===1?"filter:brightness(1.25) drop-shadow(0 0 4px #fff2b7);":z.flash > 0 ? "filter:brightness(2.2) saturate(.2);" : `filter:brightness(.9) ${z.kd.tint} ${slowLeft>0?"drop-shadow(0 0 5px #6cf)":""};`}`);
+      paintZombie(z,rdt);
+      if(!z.kick)z.launched=false;
     }
-    for (let i = fx.length - 1; i >= 0; i--) {
-      const f = fx[i]; f.t += rdt;
-      if(f.fall||f.number){
-        const t=Math.min(1,f.t/(f.fall?.51:.5));
-        if(f.fall)zombieAt(f.b,f.x+f.dir*.083*t,f.y-.093*Math.sin(t*2.45),f.h*(1-.37*t),f.face,`z-index:125;transform:rotate(${f.dir*105*t}deg);opacity:${1-t*t};filter:brightness(${1.9-t});`);
-        else move(f.b,f.x-.102+.031*t,f.y-.019-.042*t,.204,.042,ink+`z-index:135;pointer-events:none;font-size:${fs(f.burst?1.65:1.23)};color:${f.burst?'#ffda68':'#fff8ce'};text-shadow:0 2px #48182a,-1px -1px #2c0b15,1px 0 #2c0b15;opacity:${1-t*t};transform:scale(${1+Math.sin(t*5)*.28});`);
-        if(t===1){destroy(f.b);fx.splice(i,1);}
-      }else if (f.bolt) { const k = Math.min(1, f.t / .103); move(f.b, f.x0 + (f.x1 - f.x0) * k - .006, f.y0 + (f.y1 - f.y0) * k, .012, .092, `background:linear-gradient(#fff 0 12%,#ffdf7d 18%,#ff941d75 59%,transparent);transform-origin:top;transform:rotate(${Math.atan2(f.x1-f.x0,(f.y0-f.y1)/R)}rad);border-radius:3px;z-index:110;pointer-events:none;filter:drop-shadow(0 0 3px #ffbb43)`); if (k >= 1) { destroy(f.b); fx.splice(i, 1); } }
+    for(let i=fx.length-1;i>=0;i--){
+      const f=fx[i];if(!f.fall||tick>=thaw)f.t+=rdt;
+      const expire=()=>{destroy(f.b);fx.splice(i,1);};
+      if(f.spark){
+        const t=Math.min(1,f.t/f.life),r=f.r*(1-(1-t)**2),w=f.width,h=f.len*R;
+        move(f.b,X(f.x)+Math.sin(f.a)*r-w/2,Y(f.y)-Math.cos(f.a)*r*R+.019*t*t,w,h,`pointer-events:none;z-index:119;transform-origin:top;transform:rotate(${f.a}rad) scale(${1-.54*t},${1-.4*t});background:linear-gradient(#fff 0 10%,#ffdb65 22%,#ff752299 52%,transparent);opacity:${1-t*t};border-radius:30%;`);
+        if(t===1)expire();
+      }else if(f.fall){
+        const u=Math.min(1,f.t/.44),bounce=Math.sin(Math.min(1,Math.max(0,f.t-.44)/.15)*Math.PI);
+        zombieAt(f.b,X(f.x+f.dir*.11*u),Y(f.y-.128*4*u*(1-u)+.026*u-.018*bounce),f.h*zoom*(1-.17*u),f.face,`pointer-events:none;z-index:125;transform:rotate(${f.dir*441*u}deg);opacity:${Math.min(1,(.67-f.t)/.16)};filter:${tick<thaw-5?'brightness(0) invert(1)':'brightness(1.25)'};`);
+        if(f.t>=.67)expire();
+      }else if(f.number){
+        const t=Math.min(1,f.t/.66),jump=1-(1-t)**3, scale=t<.14?.54+.93*t/.14:t<.31?1.47-.57*(t-.14)/.17:1-.1*t+.13*Math.sin((t-.31)*9);
+        const x=Math.min(.835,Math.max(.13,X(f.x)+f.dir*.068*jump));
+        move(f.b,x-.1,Math.max(.107,Y(f.y)-.02)-.049*jump+.022*t*t,.2,.06,ink+`z-index:135;pointer-events:none;font-weight:1000;font-size:${fs(f.burst?2.04:1.68)};color:${f.burst?'#ffca42':'#fff3c4'};text-shadow:0 3px #43132d,2px 0 #421326,-2px 0 #421326,0 -2px #421326,0 0 7px #cd4816;opacity:${Math.min(1,3*(1-t))};transform:scale(${scale}) rotate(${f.dir*(9*jump-6)}deg);`);
+        if(t===1)expire();
+      }else if(f.bolt){
+        const t=Math.min(1,f.t/.113),dx=X(f.x1)-X(f.x0),dy=Y(f.y0)-Y(f.y1);
+        move(f.b,X(f.x1)-.005,Y(f.y1),.01,Math.hypot(dx*R,dy)*(1-t*t),`background:linear-gradient(#fff,#ffcb60 13%,#fc813244 74%,transparent);transform-origin:top;transform:rotate(${Math.atan2(dx,dy/R)}rad);opacity:${1-t};border-radius:4px;z-index:110;pointer-events:none;`);if(t===1)expire();
+      }
       else { const k = f.t / .6; move(f.b, f.x - .06, f.y - .03 - k * .04, .12, .06, `display:flex;align-items:center;justify-content:center;font:900 ${fs(1.6)} sans-serif;z-index:120;pointer-events:none;opacity:${1 - k};transform:scale(${1 + k})`); if (k >= 1) { destroy(f.b); fx.splice(i, 1); } }
     }
+    tick++;
     base = Math.max(0, base);
+    if(base<lastBase)wallDelay=now+.23;
+    wallWhite=Math.max(base,wallWhite-(now>wallDelay?rdt*maxBase*.39:0));lastBase=base;
+    move(trail,.46,.03,.3*wallWhite/maxBase,.03,'z-index:201;background:#fff8df;border-radius:6px;');
     waveTxt.text = `第 ${Math.max(1, wave)}/${NIGHT.waves} 波`;
     hpBar.style = pos(.46, .03, .3 * base / maxBase, .03) + `background:${base < 5 ? "#ff4a3a" : "#e0703c"};border-radius:6px;z-index:202`;
     hpTxt.text = `防線 ${base}/${maxBase}`;
@@ -4602,14 +4703,15 @@ function miniFrame(title, img, filt = "brightness(.42) saturate(.8)") {
     // 第三張按下即更新，牌飛抵時再彈一下。重繪不重播：從經過時間接續。
     const age=mini.found.length?now-mini.pop:10;
     const cheer=mini.combo>=2&&age<.76,c=companion(s);
+    const leap=`animation:lootLeap .73s -${age}s ease-out both;transform-origin:center bottom;@keyframes lootLeap{0%{transform:scale(1.1,.78)}24%{transform:translateY(-32%) rotate(-11deg) scale(1.22)}50%{transform:scale(1.12,.87)}70%{transform:translateY(-15%) rotate(8deg) scale(1.07)}100%{transform:none}}`;
     const badge='z-index:209;pointer-events:none;';
     el(.858,.13,.12,.12*R,badge+'border:2px solid #f1bb67;box-shadow:0 3px #351926,inset 0 0 0 2px #643723;background:radial-gradient(#ffe5a7,#bc622c 75%);border-radius:50%;');
-    el(.855,.127,.126,.126*R,badge+(cheer?reactionArt(c)+hopPaper+`animation-delay:-${age}s;`:`background:url(${fireImage(c)}) center top/95% auto no-repeat;image-rendering:pixelated;clip-path:circle(47%);`));
+    el(.855,.127,.126,.126*R,badge+(cheer?reactionArt(c)+leap:`background:url(${fireImage(c)}) center top/95% auto no-repeat;image-rendering:pixelated;clip-path:circle(47%);`));
     for(let j=0;j<2;j++){
       const x=left+j*.357;
       el(x,.077,.35,.046,'z-index:205;pointer-events:none;background:linear-gradient(#473224,#24131b);border:1px solid #d6a76a;box-shadow:inset 0 2px #ffffff19;border-radius:13px;');
       el(x+.016,.082,.064,.036,ink+`z-index:206;pointer-events:none;font-size:${fs(.88)};${j?`background:url(${repeat?stamp.star:stamp.coin}) center/contain no-repeat;image-rendering:pixelated;`:'background:linear-gradient(#ffc871,#ffc871) 50% 61%/20% 24% no-repeat,linear-gradient(#582218,#582218) 50% 62%/86% 9% no-repeat,linear-gradient(#b45224,#883717) 50% 84%/72% 32% no-repeat,linear-gradient(#ffa45c 12%,#df682e 13% 49%,#984023 50%);border:2px solid #3a170e;border-radius:7px 7px 4px 4px;box-shadow:inset 0 1px #ffdf82,0 -4px 0 -2px #eea24b;transform:scale(.84);'}`);
-      const bounce=age<.98?`animation:tallyPop .94s -${age}s ease-out both;transform-origin:center;@keyframes tallyPop{0%{transform:scale(.78)}12%{transform:scale(1.13);color:#fff}30%,56%{transform:none}70%{transform:translateY(-7%) scale(1.1);color:#fffca9;text-shadow:0 0 6px #ff9311}100%{transform:none}}`:'';
+      const bounce=age<.98?`animation:tallyPop .94s -${age}s ease-out both;transform-origin:center;@keyframes tallyPop{0%{transform:scale(.78)}12%{transform:translateY(-8%) scale(1.17);color:#fff;text-shadow:0 0 7px #ffb448}32%,58%{transform:none}70%{transform:translateY(-7%) scale(1.15);color:#fffca9;text-shadow:0 0 6px #ff9311}100%{transform:none}}`:'';
       el(x+.077,.076,.265,.042,ink+`z-index:206;pointer-events:none;font-size:${fs(j?.737:.662)};color:${j?'#ffdf7c':'#fff1d7'};`+bounce,j?meter.coins:meter.bag);
       if(j){
         el(x+.08,.115,.241,.005,'z-index:207;pointer-events:none;border-radius:5px;background:#190f16');
