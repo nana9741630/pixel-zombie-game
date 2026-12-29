@@ -1,4 +1,4 @@
-"""Read-only image checks for the chef portrait and its CDN reference."""
+"""Read-only image checks for portraits and its CDN reference."""
 import io
 import hashlib
 import json
@@ -18,8 +18,8 @@ try:
         sys.exit("圖檔須介於 1 位元組與 4 MiB。")
     with Image.open(io.BytesIO(data), formats=["PNG", "WEBP"]) as image:
         w, h = image.size
-        if not (220 <= w <= 2200 and w * 15 == h * 11) or image.is_animated:
-            sys.exit("請用 220 × 300 至 2200 × 3000 的 11:15 靜態圖。")
+        if not (220 <= w <= 2200 and (w * 15 == h * 11 or w * 4 == h * 3 or w == h)) or image.is_animated:
+            sys.exit("請用 寬 220 至 2200 的 11:15、3:4 或 1:1 靜態圖。")
         image.load()
         rgba = image.convert("RGBA")
         alpha = rgba.getchannel("A")

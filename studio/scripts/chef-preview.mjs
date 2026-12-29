@@ -11,10 +11,9 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const base='fc40c2d65c218bfb5bf251d622e4f7a2bc31bf52';
 const origin='https://git.spawn.co/@nana870419/game-2.git';
 const branch='studio/integration';
-const data=join(root,'.studio-data/chef');
-const backup='studio/backups/chef.json';
+const data=join(root,'.studio-data/portraits');
 const registry=JSON.parse(await readFile(join(root,'studio/registry/images.json'),'utf8'));
-const original=registry.find(r=>r.spawnId==='ART.chef').url;
+
 const cdn=/^cdn\/value\.[0-9a-f]{64}\.(webp|png)$/;
 const run=promisify(execFile);
 async function git(...args){
@@ -39,7 +38,7 @@ export function inspect(bytes,url){
   p.stdin.end(bytes);
  });
 }
-async function saveBackup(draft){
+async function saveBackup(draft,backup){
  const target='refs/heads/'+branch;
  const remote=await git('remote','get-url','origin');
  if(!/^(https:\/\/github.com\/|git@github.com:)nana9741630\/pixel-zombie-game(\.git)?$/.test(remote)||await git('branch','--show-current')!==branch)
@@ -51,7 +50,7 @@ async function saveBackup(draft){
  await atomic(join(root,backup),draft);
  if(await git('status','--porcelain','--',backup)){
   await git('add','--',backup);
-  await git('-c','user.email=351520033+nana9741630@users.noreply.github.com','commit','--only','-m','備份廚師正面立繪草稿','--',backup);
+  await git('-c','user.email=351520033+nana9741630@users.noreply.github.com','commit','--only','-m','備份角色立繪草稿','--',backup);
   await git('push','origin','HEAD:'+target).catch(()=>{
    throw Error('已在本機提交，GitHub 推送失敗。請確認權限和遠端版本，保留本機提交，勿強制推送。');
   });
@@ -59,7 +58,7 @@ async function saveBackup(draft){
  return {message:'GitHub 備份完成 · '+await git('rev-parse','--short','HEAD')};
 }
 async function copyGame(){
- const dir=await mkdtemp(join(tmpdir(),'chef-preview-'));
+ const dir=await mkdtemp(join(tmpdir(),'portrait-preview-'));
  await git('init','--quiet',dir);
  const source=await git('cat-file','-t',base).then(()=>root,()=> 'https://github.com/nana9741630/pixel-zombie-game.git');
  await git('-C',dir,'fetch','--quiet','--depth=1',source,base);
@@ -90,62 +89,145 @@ function preview(dir){
  });
 }
 process.once('exit',()=>live?.child.kill());
-async function sync(draft,meta,restore){
+const scenes={chef:'reunion',police:'rescued',engineer:'rescued',hero:'waking',dog:'dog'};
+export function slot(actor,variant){
+ if(typeof actor!=='string'||!Object.hasOwn(scenes,actor)||!['female','male'].includes(variant))
+  throw Error('角色或立繪版本不支援。');
+ const id=actor+'-'+variant;
+ const spawnId='ART.'+(actor==='hero'?'faces':actor);
+ const original=registry.find(r=>r.spawnId===spawnId).url;
+ const legacy=id==='chef-female';
+ return {actor,variant,id,original,spawnId,scene:scenes[actor],
+  backup:'studio/backups/'+(legacy?'chef':id)+'.json',
+  folder:legacy?join(root,'.studio-data/chef'):join(data,id)};
+}
+function replaceOnce(text,needle,value){
+ if(text.split(needle).length!==2)throw Error('快照場景定位已改變，已停止。');
+ return text.replace(needle,()=>value);
+}
+export function prepare(art,screen,s,url){
+ if(!cdn.test(url)||!art.includes(s.original))throw Error('快照或圖片引用不符。');
+ const {actor,scene,variant}=s;
+ const target={police:1,engineer:3}[actor];
+ const setup=target?'own.story.target='+target+';':actor==='hero'?'own.story.gender='+(variant==='male'?1:0)+';':'';
+ screen=replaceOnce(screen,"coverOwner=own;cover='title';",
+  "coverOwner=own;homeOwner=own;hearth=false;cover='';"+setup+"own.story.step=I('"+scene+"');");
+ if(url!==s.original){
+  if(actor==='hero'){
+   // A single portrait replaces dialogue only, never a walking or expression atlas.
+   for(const key of ['hero','heroSad','heroWow']){
+    const line=screen.split('\n').find(l=>l.startsWith('  '+key+': () => ')&&l.includes('ART.faces'));
+    if(!line)throw Error('主角表情定位失效。');
+    screen=replaceOnce(screen,line,'  '+key+': () => "background:url('+url+') center top/contain no-repeat",');
+   }
+   const layers=screen.split('\n').find(l=>l.trimStart().startsWith('if (who.startsWith("hero")) { const ps'));
+   if(!layers?.endsWith('} }'))throw Error('主角造型圖層定位失效。');
+   screen=replaceOnce(screen,layers,'  }');
+   screen=replaceOnce(screen,'  waking() {','  waking() {\n    el(.12,.34,.4,.36,"background:url('+url+') center bottom/contain no-repeat;z-index:3");');
+  }else if(actor==='dog'){
+   for(const key of ['dog','ghostdog']){
+    const prefix='  '+key+': () => ';
+    const line=screen.split('\n').find(l=>l.startsWith(prefix)&&l.includes('ART.dog'));
+    if(!line)throw Error('狗店長立繪定位失效。');
+    screen=replaceOnce(screen,line,line.replace('$'+'{ART.dog}',url));
+   }
+  }else{
+   art=replaceOnce(art,actor+': "'+s.original+'"',actor+': "'+url+'"');
+  }
+  if(!(art+screen).includes(url))throw Error('立繪引用未套用。');
+ }
+ return {art,screen};
+}
+async function sync(s,draft,restore){
  const dir=await copyGame();
  const file=join(dir,'art.js'),ui=join(dir,'ui.js');
  const art=await readFile(file,'utf8'),screen=await readFile(ui,'utf8');
- const needle='chef: "'+original+'"',start="coverOwner=own;cover='title';";
- if(art.split(needle).length!==2||screen.split(start).length!==2||!screen.includes('ART.chef'))
-  throw Error('快照與角色引用不符，已停止。');
  const table=join(data,'images.json');
- const index=await load(table,{uploads:{}});
- let url=restore?original:index.uploads[meta.sha]||registry.find(r=>r.url?.startsWith('cdn/value.'+meta.sha+'.'))?.url;
+ const index=await load(table,{uploads:{},slots:{}});
+ let url=restore?s.original:index.uploads[draft.sha]||registry.find(r=>r.url?.startsWith('cdn/value.'+draft.sha+'.'))?.url;
  const reuse=!!url;
+ if(!restore)prepare(art,screen,s,'cdn/value.'+draft.sha+'.'+draft.ext);
  if(!url){
-  const path=join(data,meta.sha+'.'+meta.ext);
+  const path=join(data,draft.sha+'.'+draft.ext);
   await writeFile(path,Buffer.from(draft.image,'base64'));
-  const {stdout}=await run(client,['upload',path],{cwd:dir,timeout:90000}).catch(()=>{
+  const {stdout}=await run(client,['upload',path],{cwd:dir,timeout:90000,maxBuffer:16000000}).catch(()=>{
    throw Error('Spawn 上傳失敗，請檢查登入與素材庫是否已有這張圖，再重試。');
   });
   const keys=[...new Set(stdout.match(/value\.[a-f0-9]{64}\.(png|webp)/g))];
   if(keys.length!==1)throw Error('無法辨識上傳回傳值，請先核對 Spawn 素材庫。');
   url='cdn/'+keys[0];
- }
- const remote=await inspect(null,url);
- if(restore&&!original.includes(remote.sha))throw Error('原圖與快照不符，已保留目前測試版。');
- if(!restore&&(remote.width!==meta.width||remote.height!==meta.height||remote.pixels!==meta.pixels))
-  throw Error('遠端圖片與草稿像素不符，已停止套用。');
- await writeFile(file,art.replace(needle,'chef: "'+url+'"'));
- await writeFile(ui,screen.replace(start,"coverOwner=own;homeOwner=own;hearth=false;cover='';own.story.step=I('reunion');"));
- if(!restore){
-  index.uploads[meta.sha]=url;
+  index.uploads[draft.sha]=url;
   await atomic(table,index);
  }
+ if(restore&&s.actor==='hero'){
+  // Original faces are a 6×3 sheet, not an uploadable single portrait.
+  const {stdout}=await run('python3',['-c','import urllib.request,hashlib,sys;print(hashlib.sha256(urllib.request.urlopen(sys.argv[1],timeout=15).read(4194305)).hexdigest())','https://www.spawn.co/'+url]);
+  if(!url.includes(stdout.trim()))throw Error('主角原始圖集與快照不符。');
+ }else{
+  const remote=await inspect(null,url);
+  if(restore?!url.includes(remote.sha):remote.width!==draft.width||remote.height!==draft.height||remote.pixels!==draft.pixels)
+   throw Error('遠端圖片與草稿或快照不符，已停止套用。');
+ }
+ const next=prepare(art,screen,s,url);
+ await writeFile(file,next.art);
+ await writeFile(ui,next.screen);
  const candidate=await preview(dir);
- index['ART.chef']={url,original,sha:remote.sha,source:'art.js',screen:'reunion',base};
+ const test={revision:draft?.revision,url,original:s.original,spawnId:s.spawnId,sha:restore?null:draft.sha,scene:s.scene,base,at:new Date().toISOString()};
+ index.slots[s.id]=test;
  try{await atomic(table,index)}catch(err){candidate.child.kill();throw err}
  live?.child.kill();
- live=candidate;
- return {url:candidate.url,message:(restore?'已還原原圖':reuse?'雜湊相符，沿用 CDN 圖片':'新圖已上傳並核對')+' · 測試版編譯成功，請開啟重逢場景確認。'};
+ live={...candidate,id:s.id};
+ return {test,url:candidate.url,message:(restore?'已還原原圖':reuse?'沿用 CDN 圖片':'首次上傳並核對成功')+' · 私人測試已編譯，請開啟遊戲確認。'};
 }
-export async function chefAction({action,image,sha}){
- await mkdir(data,{recursive:true});
- const file=join(data,'draft.json');
- const draft=await load(file)??await load(join(root,backup));
- if(action==='state')return {draft,url:live?.url};
- if(action==='restore')return sync(null,null,true);
- if(action==='save'){
-  if(draft?.sha!==sha)throw Error('草稿已在其他視窗更新，請重新載入。');
-  if(typeof image!=='string'||image.length>5592408||!/^[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('上傳檔案格式或大小無效。');
-  const meta=await inspect(Buffer.from(image,'base64'));
-  const next={...meta,image,spawnId:'ART.chef'};
-  await atomic(file,next);
-  return {draft:next,message:'已儲存至工作室 · '+meta.width+' × '+meta.height};
- }
- if(!draft||draft.sha!==sha)throw Error('草稿版本不同，請重新載入。');
+async function verify(draft){
  const meta=await inspect(Buffer.from(draft.image,'base64'));
- if(meta.sha!==sha)throw Error('草稿雜湊不符，請重新選圖。');
- if(action==='backup')return saveBackup(draft);
- if(action==='sync')return sync(draft,meta,false);
+ if(meta.sha!==draft.sha)throw Error('草稿雜湊不符，請重新選圖。');
+ return {...draft,...meta};
+}
+export async function chefAction({actor='chef',variant='female',action,image,sha,version,testedAt}){
+ const s=slot(actor,variant);
+ await mkdir(data,{recursive:true});
+ await mkdir(s.folder,{recursive:true});
+ const file=join(s.folder,'draft.json'),history=join(s.folder,'history.json');
+ const draft=await load(file)??await load(join(root,s.backup));
+ const versions=await load(history,[]);
+ const test=(await load(join(data,'images.json')))?.slots?.[s.id];
+ const review=await load(join(s.folder,'review.json'));
+ const info={original:s.original,scene:s.scene,spawnId:s.spawnId,base,test,versions,url:live?.id===s.id?live.url:null,
+  reviewed:!!review&&test?.revision===draft?.revision&&review.sha===draft?.sha&&review.testedAt===test?.at&&review.base===base};
+ if(action==='state')return {draft,...info};
+ if(draft?.sha!==sha)throw Error('草稿已在其他視窗更新，請重新載入。');
+ if(action==='restore')return sync(s,null,true);
+ if(action==='save'||action==='rollback'){
+  let next;
+  if(action==='rollback'){
+   if(!versions.some(v=>v.sha===version))throw Error('版本不存在。');
+   next=await verify(await load(join(s.folder,version+'.json')));
+   if(next.sha!==version)throw Error('版本內容不符。');
+  }else{
+   if(typeof image!=='string'||image.length>5592408||!/^[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('上傳檔案格式或大小無效。');
+   next={...await inspect(Buffer.from(image,'base64')),image,actor,variant,spawnId:s.spawnId};
+  }
+  for(const v of [draft,next]){
+   if(!v||versions.some(row=>row.sha===v.sha))continue;
+   if(!/^[a-f0-9]{64}$/.test(v.sha))throw Error('版本識別碼無效。');
+   await atomic(join(s.folder,v.sha+'.json'),v);
+   versions.unshift({sha:v.sha,width:v.width,height:v.height,at:new Date().toISOString()});
+  }
+  await atomic(history,versions);
+  next.revision=randomUUID();
+  await atomic(file,next);
+  return {draft:next,versions,message:action==='rollback'?'已還原為草稿，請重新同步測試。':'已儲存至工作室'};
+ }
+ if(!draft)throw Error('請先儲存草稿。');
+ const checked=await verify(draft);
+ if(action==='backup')return saveBackup(checked,s.backup);
+ if(action==='sync')return sync(s,checked,false);
+ if(action==='review'){
+  if(!test||test.revision!==draft.revision||test.sha!==sha||testedAt!==test.at||test.base!==base||test.original!==s.original||test.url===s.original)
+   throw Error('沒有相符的測試變更，請先同步新版。');
+  await atomic(join(s.folder,'review.json'),{...test,testedAt,actor,variant,confirmedAt:new Date().toISOString()});
+  return {message:'已記錄變更確認。未授權發布，正式版不變。'};
+ }
  throw Error('不支援的操作');
 }
