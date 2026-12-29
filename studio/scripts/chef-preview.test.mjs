@@ -42,7 +42,7 @@ test('五位角色各自有男女兩個獨立版本，拒絕不明路徑',()=>{
 test('隔離測試：確認綁定測試版本，還原草稿保留新版，舊確認失效',async()=>{
  const root=await mkdtemp(join(tmpdir(),'studio-test-'));
  for(const dir of ['scripts','registry'])await mkdir(join(root,'studio',dir),{recursive:true});
- for(const name of ['chef-preview.mjs','portrait-check.py','../registry/images.json']){
+ for(const name of ['chef-preview.mjs','portrait-check.py','card-scene.mjs','../registry/card-art.json','../registry/images.json']){
   await copyFile(new URL(name,import.meta.url),join(root,'studio/scripts',name));
  }
  const {chefAction:run,slot:local}=await import(pathToFileURL(join(root,'studio/scripts/chef-preview.mjs')));

@@ -12,9 +12,14 @@ panel.innerHTML=`
 #chef-test [hidden]{display:none!important}
 </style>
 <h3></h3>
-<label>立繪版本 <select id="portrait-variant"><option value="female">女</option><option value="male">男</option></select></label>
-<p>男女版本獨立儲存，不改玩家性別。透明 PNG 或 WebP，11∶15、3∶4 或正方形，寬 220 至 2200 像素，最多 4 MiB。</p>
-<label>選擇新立繪 <input type="file" accept="image/png,image/webp"></label>
+<details id="all-cards"><summary>卡面一覽 · 40 張</summary>
+<p>選擇快照卡圖可切換角色與版本。主角常服沿用遊戲的換裝圖集。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px"></div></details>
+<label>美術類型 <select id="card-kind"></select></label>
+<label>性別版本 <select id="portrait-variant"><option value="female">女</option><option value="male">男</option></select></label>
+<label id="destination">測試入口 <select id="card-view"><option value="gallery">卡面一覽</option><option value="detail">單卡詳情</option><option value="team">編隊列</option></select></label>
+<p id="rules">男女版本獨立儲存，不改玩家性別。透明 PNG 或 WebP，11∶15、3∶4 或正方形，寬 220 至 2200 像素，最多 4 MiB。</p>
+<label>選擇新圖 <input type="file" accept="image/png,image/webp"></label>
 <div class="portraits">
  <div>快照原圖<img alt="快照原圖"></div>
  <div>人物 · 草稿<img alt="人物"></div>
@@ -42,35 +47,98 @@ document.querySelector('#spawn-gallery').before(panel);
 const get=q=>panel.querySelector(q);
 const input=get('input'),variant=get('#portrait-variant'),history=get('#portrait-history');
 const note=get('[role=status]'),link=get('a');
-const [original,person,scene,battle]=panel.querySelectorAll('img');
+const [original,person,scene,battle]=panel.querySelectorAll('.portraits img');
 const actors={
  police:['警察','救援','alley',0],chef:['廚師','重逢','room0',1],engineer:['工程師','救援','alley',2],
  hero:['主角','醒來','room0'],dog:['狗店長','店鋪','shop']
 };
+const kind=get('#card-kind'),view=get('#card-view'),rules=get('#rules'),portraitRules=rules.textContent;
+const cards=(await (await fetch('/studio/registry/card-art.json')).json()).slots;
+const currentCard=()=>cards.find(r=>r.id===select.value&&r.g===variant.selectedIndex);
+const listing=get('#all-cards div');
+function spriteFrame(img){
+ const frame=document.createElement('div');
+ frame.style.cssText='display:block;margin:6px auto 0;background-color:#242623;border-radius:8px;aspect-ratio:1;max-width:100%;height:'+(img.style.height||'190px');
+ frame.style.backgroundImage='url('+img.src+')';
+ frame.style.backgroundPosition='0% 100%';
+ frame.style.backgroundSize='400% 400%';
+ frame.setAttribute('role','img');
+ frame.setAttribute('aria-label','主角常服');
+ return frame;
+}
+for(const r of cards)for(const type of ['normal','special']){
+ const button=document.createElement('button'),img=document.createElement('img');
+ button.type='button';
+ button.style.cssText='height:auto;white-space:normal;font-size:13px;padding:6px';
+ img.style.height='96px';
+ img.loading='lazy';
+ img.alt=r.name;
+ img.src='https://www.spawn.co/'+r[type];
+ const thumb=r.id==='hero'&&type==='normal'?spriteFrame(img):img;
+ const label=document.createElement('div');
+ label.textContent=r.name+' · '+(r.g?'男':'女');
+ const detail=document.createElement('div');
+ detail.textContent=(type==='normal'?'常服':r.coat)+' · '+(type==='special'&&r.coat==='星夜'?'特別':r.rarity);
+ detail.style.cssText='color:#766041;font-size:12px';
+ button.style.cssText+=';border:1px solid #cec6b2;background:#fffaf0;border-radius:10px;cursor:pointer;color:#302c24';
+ button.append(thumb,label,detail);
+ button.onclick=()=>{
+  if(busy)return;
+  select.value=r.id;
+  variant.selectedIndex=r.g;
+  configure(type);
+  select.dispatchEvent(new Event('change'));
+  get('#all-cards').open=false;
+  toggle();
+ };
+ listing.append(button);
+}
+let configured='';
+function configure(preferred){
+ configured=select.value;
+ const row=currentCard(),modes=[];
+ if(Object.hasOwn(actors,configured))modes.push(new Option('正面立繪','portrait'));
+ if(row)modes.push(new Option('常服 · '+row.rarity,'normal'),new Option('新衣 · '+row.coat+' · '+(row.coat==='星夜'?'特別':row.rarity),'special'));
+ kind.replaceChildren(...modes);
+ if(preferred)kind.value=preferred;
+}
 const rows=await (await fetch('/studio/registry/images.json')).json();
 const asset=id=>'https://www.spawn.co/'+rows.find(r=>r.spawnId===id).url;
 let current='',state,pending,busy=false;
 const unsaved=new Map();
-const identity=()=>select.value+'-'+variant.value;
+const identity=()=>select.value+'-'+variant.value+'-'+kind.value;
 function refresh(){
  const d=state?.draft,t=state?.test;
  const matches=d&&t&&t.revision===d.revision&&t.sha===d.sha&&t.url!==state.original;
  const allowed={save:pending,backup:d&&!pending,sync:d&&!pending,restore:true,
   rollback:history.value&&!pending&&history.value!==d?.sha,review:matches&&!pending&&!state?.reviewed};
  input.disabled=busy||!state;
- variant.disabled=busy;
+ variant.disabled=kind.disabled=view.disabled=busy;
  for(const b of panel.querySelectorAll('[data-op]'))b.disabled=busy||!state||!allowed[b.dataset.op];
 }
 function paint(){
- const [name,location,bg,card]=actors[select.value];
+ const row=currentCard(),isCard=kind.value!=='portrait';
+ const [name,location,bg,card]=actors[select.value]||[row.name,'卡面','room0',row.i];
+ const heroSheet=isCard&&row.id==='hero'&&kind.value==='normal';
+ get('#destination').hidden=!isCard;
+ view.querySelector('[value=team]').disabled=select.value==='hero';
+ if(select.value==='hero'&&view.value==='team')view.value='gallery';
+ rules.textContent=isCard?'男女與服裝分開儲存。PNG 或 WebP，寬 220–2200、高 220–3000，寬高比 0.55 至 1.6，最多 4 MiB。同步後可在私人測試查看。':portraitRules;
  const {draft,test,versions}=state;
  const gender=variant.selectedOptions[0].text;
- get('h3').textContent=name+' · '+gender+'版正面立繪';
- get('span').textContent='劇情 · '+location;
+ get('h3').textContent=name+' · '+gender+'版 · '+kind.selectedOptions[0].text;
+ get('span').textContent=isCard?'卡面預覽':'劇情 · '+location;
  original.src='https://www.spawn.co/'+state.original;
  person.src=scene.src=pending||(draft?'data:image/'+draft.ext+';base64,'+draft.image:original.src);
  scene.style.cssText='box-sizing:border-box;padding-top:48px;object-position:25% bottom;background:url('+asset('ART.'+bg)+') center 64%/cover';
- battle.parentElement.hidden=card===undefined;
+ if(isCard)scene.style.cssText='object-fit:contain;background:radial-gradient(#9a7561,#312428);padding:15px;box-sizing:border-box';
+ for(const img of [original,person,scene]){
+  const sheet=heroSheet&&(img===original||!pending&&!draft);
+  img.parentElement.querySelector('[role=img]')?.remove();
+  img.hidden=sheet;
+  if(sheet)img.after(spriteFrame(img));
+ }
+ battle.parentElement.hidden=card===undefined||isCard;
  if(card!==undefined)battle.src=asset('pack['+card+']');
  link.hidden=!state.url;
  if(state.url)link.href=state.url;
@@ -81,14 +149,14 @@ function paint(){
   '原圖 '+state.spawnId+' · '+state.original,
   '草稿 '+(pending?'尚未儲存':draft?draft.sha+' · '+draft.width+'×'+draft.height:'無'),
   '測試 '+(test?test.url+' · '+new Date(test.at).toLocaleString():'尚未同步'),
-  select.value==='hero'?'只替換對話立繪，保留表情圖集和行走動畫。':select.value==='dog'?'店鋪與鬼魂共用新立繪，跟隨動畫不變。':'立繪和對話頭像共用，原戰鬥卡不變。',
+  isCard?'測試版卡圖與立繪草稿分開。卡面同步不會修改戰鬥動作、抽卡機率或存檔。':select.value==='hero'?'只替換對話立繪，保留表情圖集和行走動畫。':select.value==='dog'?'店鋪與鬼魂共用新立繪，跟隨動畫不變。':'立繪和對話頭像共用，原戰鬥卡不變。',
   pending?'請先儲存草稿':state.reviewed?'此版本已確認，尚未發布':test?.sha&&test.revision===draft?.revision&&test.sha===draft?.sha&&test.url!==state.original?'待核對遊戲畫面':'尚無相符的新版測試'
  ].join('\n');
  refresh();
 }
 async function request(action){
  const r=await fetch('/api/chef',{method:'POST',headers:{'Content-Type':'application/json','X-Author-Token':document.querySelector('[name=author-token]').content},
-  body:JSON.stringify({action,actor:select.value,variant:variant.value,sha:state?.draft?.sha,
+  body:JSON.stringify({action,kind:kind.value,view:view.value,actor:select.value,variant:variant.value,sha:state?.draft?.sha,
    version:history.value,testedAt:state?.test?.at,image:action==='save'?pending.split(',')[1]:undefined})});
  const result=await r.json();
  if(!r.ok)throw Error(result.error);
@@ -113,7 +181,8 @@ async function run(op){
  finally{busy=false;refresh();toggle()}
 }
 function toggle(){
- panel.hidden=!Object.hasOwn(actors,select.value);
+ if(configured!==select.value)configure();
+ panel.hidden=!kind.value;
  if(busy||current===identity())return;
  current=identity();
  input.value='';
@@ -122,7 +191,7 @@ function toggle(){
  get('pre').textContent='';
  get('h3').textContent='';
  history.replaceChildren();
- for(const img of panel.querySelectorAll('img'))img.removeAttribute('src');
+ for(const img of panel.querySelectorAll('.portraits img'))img.removeAttribute('src');
  if(!panel.hidden)run('state');
 }
 for(const button of panel.querySelectorAll('[data-op]'))button.onclick=()=>run(button.dataset.op);
@@ -145,7 +214,7 @@ input.onchange=()=>{
  reader.readAsDataURL(file);
 };
 history.onchange=refresh;
-variant.onchange=toggle;
+kind.onchange=variant.onchange=toggle;
 select.addEventListener('change',toggle);
 new MutationObserver(toggle).observe(select,{childList:true});
 toggle();
