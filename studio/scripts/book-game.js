@@ -1,3 +1,4 @@
+import {cardTrial} from './card-game.js'
 import {branchList,resolveBranch,completed} from './sister-model.js'
 let route=null,stage=0,activeId=null
 const decisions=new Map()
@@ -11,6 +12,7 @@ let started=false,menu=false,tab=0,row=0,path=0,male=false,pageNo=0
 const hearts={},levels={},stock={}
 export function testBook(book,el,fs,listen,refresh,background){
  const boot=book.trialPreset
+ if(boot?.card)return cardTrial(boot,el,fs,listen,refresh,background)
  if(!started&&boot){
   started=true;route=boot.route||null
   row=boot.episode-1

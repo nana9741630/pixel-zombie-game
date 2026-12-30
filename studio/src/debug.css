@@ -39,3 +39,15 @@
 .sisters .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sisters textarea{margin-bottom:0}
 .sisters output{font-size:15px;overflow-wrap:anywhere}
+.cardDesk{grid-template-columns:.86fr 1.15fr 1fr}
+.cardImg{margin:16px auto;aspect-ratio:4/5;max-height:345px;background:#20262f center/contain no-repeat;border-radius:12px}
+.cardDesk h3,.cardTest h3{margin:21px 0 6px}
+.cardDesk textarea{display:block;width:100%;min-height:74px;resize:vertical;margin-top:3px}
+.cardStats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cardStats input{padding:7px 4px}
+.cardDesk button,.cardTest button{margin-top:10px}
+.member{display:flex;align-items:center;justify-content:space-between;background:#eeeedd;padding:8px 10px;margin:6px 0;border-radius:8px}
+.member button{padding:3px 7px;margin:0}
+.cardTest{border-top:1px solid #ddd;margin:17px 0;padding-bottom:10px}
+.cardTest p{margin-top:10px}
+@media(max-width:1050px){.cardDesk{grid-template-columns:1fr}.cardDesk section{grid-column:1/-1}}

@@ -91,7 +91,13 @@ for(const r of cards)for(const type of ['normal','special']){
   get('#all-cards').open=false;
   toggle();
  };
- listing.append(button);
+ const edit=document.createElement('a')
+ edit.href='/studio/book.html#card='+[r.id,r.g?'male':'female',type].join('-')
+ edit.textContent='人物、技能與劇情 ↗'
+ edit.style.cssText='font-size:12px;color:#466148;display:block;padding:6px'
+ const tile=document.createElement('section')
+ tile.append(button,edit)
+ listing.append(tile);
 }
 let configured='';
 function configure(preferred){

@@ -1,3 +1,4 @@
+import {initialDeck,validateDeck} from '../src/card-model.js'
 import {branchList,sisterTemplate} from '../src/sister-model.js'
 import {debugCopy} from '../src/debug-model.js'
 import {rehearsal} from './rehearsal.mjs'
@@ -27,6 +28,7 @@ export async function prepareTrial(book){
   await writeFile(file,apply(await readFile(file,'utf8')))
  }
  await writeFile(join(dir,'sister-model.js'),await readFile(new URL('../src/sister-model.js',import.meta.url)))
+ await writeFile(join(dir,'card-game.js'),await readFile(new URL('card-game.js',import.meta.url)))
  await writeFile(join(dir,'trial.js'),await readFile(new URL('book-game.js',import.meta.url)))
  await writeFile(ui,"import {testBook} from './trial.js'\nconst trialData="+JSON.stringify(book)+"\n"+source.replace(target,"if(trialData){noStick=true;testBook(trialData,el,fs,(q,f)=>btns.push([q,f]),()=>dirty=true,key=>bg(ART[key]||ART.duskTitle))}else "+target))
  return dir
@@ -59,11 +61,12 @@ export function changes(book){
   if(a===b)return
   if(a&&b&&typeof a==='object'&&typeof b==='object'){
    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
-    walk(a[key],b[key],path+(Array.isArray(a)?'['+(+key+1)+']':'.'+key),['hearts','trust','risk','opinion','roll','bond','minTrust','minOpinion'].includes(key)?'數值':group)
+    walk(a[key],b[key],path+(Array.isArray(a)?'['+(+key+1)+']':'.'+key),['hearts','trust','risk','opinion','roll','hp','atk','def','spd','crit','power','bond','minTrust','minOpinion'].includes(key)?'數值':group)
    }
   }else out[group].push(path+'　'+JSON.stringify(a??'無')+' → '+JSON.stringify(b??'無'))
  }
  for(const k of Object.keys(seed))walk(seed[k],book[k],k,['growth','tracks'].includes(k)?'數值':'劇情')
+ if(book.deck)walk(initialDeck(seed),book.deck,'卡面','劇情')
  if(book.branches)walk(branchList(seed),book.branches,'分支節點','劇情')
  if(book.sister)out.劇情.push('第六回 · 妹妹分支'+(book.sister.enabled===false?'停用':'啟用'))
  if(book.sister)walk(sisterTemplate(),book.sister,'妹妹分支','劇情')
@@ -99,7 +102,23 @@ export function trials(root,start=launch){
   if(action==='debug'){
    validateBook(draft,seed)
    let copy
-   if(preset?.route!==undefined){
+   if(preset?.card!==undefined){
+    copy=structuredClone(draft)
+    const deck=copy.deck||initialDeck(copy)
+    validateDeck(deck,copy)
+    if(!Number.isInteger(preset.hearts)||preset.hearts<0||preset.hearts>25)throw Error('好感須為 0 至 25')
+    const team=[deck.hero,...deck.team]
+    const slots=(await read(new URL('../registry/card-art.json',import.meta.url))).slots
+    const lineup=[...new Set([preset.card,...team])].map(id=>{
+     const c=deck.cards.find(card=>card.id===id)
+     if(!c)throw Error('找不到卡片')
+     const [actor,gender,kind]=c.art.split('-')
+     const slot=slots.find(r=>r.id===actor&&r.g===Number(gender==='male'))
+     return {...c,url:slot[kind]}
+    })
+    copy.trialPreset={card:preset.card,hearts:preset.hearts,team,lineup}
+    delete copy.deck
+   }else if(preset?.route!==undefined){
     if(!['take','leave'].includes(preset.route))throw Error('不支援的分支路線')
     copy=structuredClone(draft)
     if(preset.nodeId!==undefined||copy.branches){

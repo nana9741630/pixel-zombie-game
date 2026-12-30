@@ -1,3 +1,4 @@
+import {cardEditor} from './card-editor.js'
 import {branchEditor} from './sister.js'
 import {debugPage} from './debug.js'
 import {mountStudioNav} from './studio-nav.js';
@@ -5,7 +6,7 @@ import {validateBook,addLevel,unlocked,fields,labels} from './book-model.js';
 mountStudioNav('story');
 const $=s=>document.querySelector(s),menu=$('#index'),edit=$('#editor'),preview=$('#proof'),status=$('#status');
 const tabs=['章節表','記事本','個人線','升等設定'],pages=['時間軸','搜刮情報','人物頁'];
-let book,seed,revision,tab=0,page=0,chapter=0,episode=0,row=0,person=0,track=0,gender='female',branch=0,route=0,hearts=3,dirty=false,changes=0;
+let book,seed,revision,tab=location.hash.startsWith('#card=')?6:0,page=0,chapter=0,episode=0,row=0,person=0,track=0,gender='female',branch=0,route=0,hearts=3,dirty=false,changes=0;
 function node(parent,tag,text,cls){
  const el=document.createElement(tag);
  if(text!==undefined)el.textContent=text;
@@ -60,6 +61,7 @@ function render(){
  tabs.forEach((t,i)=>button($('#tabs'),t,()=>{tab=i;render()},i===tab));
  button($('#tabs'),'偵錯預設',()=>{tab=4;render()},tab===4)
  button($('#tabs'),'分支節點',()=>{tab=5;render()},tab===5)
+ button($('#tabs'),'卡面編輯',()=>{tab=6;render()},tab===6)
  $('#board').hidden=tab>=4
  $('#debug').hidden=tab<4
  const runPreset=async preset=>{
@@ -72,6 +74,11 @@ function render(){
    if(!res.ok)throw Error(result.error)
    return result.url
   }finally{testing=false}
+ }
+ if(tab===6){
+  const host=document.createElement('div')
+  $('#debug').replaceChildren(host)
+  return cardEditor(host,book,mark,runPreset).catch(e=>message(e.message,true))
  }
  if(tab===5)return branchEditor($('#debug'),book,mark,runPreset)
  if(tab===4)return debugPage($('#debug'),book,runPreset,index=>{tab=0;chapter=Math.floor(index/8);episode=index%8;branch=0;render()})
