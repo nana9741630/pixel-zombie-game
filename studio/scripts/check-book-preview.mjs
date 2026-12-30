@@ -48,11 +48,51 @@ function render(){
 }
 function click(s,n=1){while(n--){assert(buttons.has(s),s+' '+text);buttons.get(s)();render()}}
 render()
-click('改命');click('改命 ›');assert(text.join().includes('警笛再次響起'))
-click('夜話');click('下一段 ›',3);click('好感 +1',9);assert(text.join().includes('尚未解鎖'))
+click('手帳  ☰');click('改命');click('改命 ›');if(!text.join().includes('警笛再次響起'))click('翻頁 1 / 2');assert(text.join().includes('警笛再次響起'))
+click('手帳  ☰');click('夜話');click('下一段 ›',3);click('好感 +1',9);assert(text.join().includes('尚未解鎖'))
 click('好感 +1');assert(text.join().includes('家人解鎖 · 妹妹'))
-click('升等')
+click('手帳  ☰');click('升等')
 for(const t of b.tracks){
  for(let j=1;j<t.levels.length;j++){click('補足素材');click('升級 ↑')}
- console.log(text[8]);assert(text.join().includes('已達等級上限'));click('下一筆 ›')
+ console.log(t.name,t.levels.length);assert(text.join().includes('已達等級上限'));click('下一筆 ›')
 }
+
+// Feed a projected copy to the unmodified previous runtime.
+const {exercise,fixture,forOld}=await import('./rehearsal.mjs')
+const expanded=exercise({...save,...fixture()})
+const projected=forOld(expanded)
+assert.equal(core.getCore(projected,1).lv,5)
+assert.equal(neu.decode(1,expanded.data.cores[0],expanded.ranks[0]).lv,6)
+const oldGrowth=await original('growth.js')
+assert.equal(oldGrowth.progress(projected,1).lv,10)
+assert.equal(projected.filmAt.length,8)
+assert.equal(projected.bond.length,3)
+console.log('v2 → v1：隔離存檔載入舊核心及升等模組成功')
+
+// Run the previous studio renderer with its unmodified Spawn dependencies.
+const {writeFile,mkdtemp}=await import('node:fs/promises')
+const {tmpdir}=await import('node:os')
+const legacyDir=await mkdtemp(join(tmpdir(),'old-reader-'))
+const previous=file=>execFileSync('git',['show','3b1b953:studio/'+file],{cwd:new URL('../../',import.meta.url)})
+for(const f of ['growth.js','skills.js','fleet.js','cores.js'])await writeFile(join(legacyDir,f),git('show','HEAD:'+f))
+await writeFile(join(legacyDir,'trial.mjs'),previous('scripts/book-game.js'))
+await writeFile(join(legacyDir,'model.mjs'),previous('src/book-model.js'))
+const {validateBook}=await import(pathToFileURL(join(legacyDir,'model.mjs')).href)
+const {testBook:oldUI}=await import(pathToFileURL(join(legacyDir,'trial.mjs')).href)
+const draft=structuredClone(b)
+draft.chapters[3].episodes[7].title='第三十二回'
+validateBook(draft,JSON.parse(previous('registry/book.json')))
+const before=JSON.stringify(draft)
+function oldScreen(){
+ buttons=new Map();text=[]
+ oldUI(draft,(x,y,w,h,style,t)=>{text.push(t);return t},()=>16,(q,f)=>buttons.set(q,f),()=>{},()=>{})
+}
+oldScreen()
+buttons.get('‹ 上一筆')();oldScreen()
+assert(text.includes('第三十二回'))
+for(const label of ['改命','情報','人物','夜話','升等']){
+ buttons.get(label)();oldScreen()
+ assert(text.length>8)
+}
+assert.equal(JSON.stringify(draft),before)
+console.log('第九階段舊介面可讀第 32 回，六頁開啟成功，未改寫草稿')

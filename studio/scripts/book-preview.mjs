@@ -1,3 +1,4 @@
+import {rehearsal} from './rehearsal.mjs'
 import {copyGame,preview} from './chef-preview.mjs'
 import {readFile,writeFile,mkdir,rename,readdir} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -24,7 +25,7 @@ export async function prepareTrial(book){
   await writeFile(file,apply(await readFile(file,'utf8')))
  }
  await writeFile(join(dir,'trial.js'),await readFile(new URL('book-game.js',import.meta.url)))
- await writeFile(ui,"import {testBook} from './trial.js'\nconst trialData="+JSON.stringify(book)+"\n"+source.replace(target,"if(trialData){noStick=true;testBook(trialData,el,fs,(q,f)=>btns.push([q,f]),()=>dirty=true,()=>bg(ART.duskTitle))}else "+target))
+ await writeFile(ui,"import {testBook} from './trial.js'\nconst trialData="+JSON.stringify(book)+"\n"+source.replace(target,"if(trialData){noStick=true;testBook(trialData,el,fs,(q,f)=>btns.push([q,f]),()=>dirty=true,key=>bg(ART[key]||ART.duskTitle))}else "+target))
  return dir
 }
 export async function launch(book){return preview(await prepareTrial(book))}
@@ -84,17 +85,22 @@ async function images(){
 }
 export function trials(root,start=launch){
  const dir=fileURLToPath(new URL('.studio-data/',root)),file=join(dir,'trial.json')
+ const run=rehearsal(dir)
  let live
  const cleanup=()=>live?.child.kill()
- return async (state,{action,revision})=>{
+ return async (state,{action,revision,receipt})=>{
   if(state.revision!==revision)throw Error('草稿已更新，請重新載入')
   const history=await optional(file,{current:seed})
-  if(!['review','test','restore'].includes(action))throw Error('正式發布停用')
+  if(!['review','test','restore','dryRun','undoRun'].includes(action))throw Error('正式發布停用')
   const book=structuredClone(action==='restore'?history.previous:state.book)
   if(!book)throw Error('沒有上一個測試版本')
   validateBook(book,seed)
   const list={...await images(),...changes(book)},warnings=compatibility(book)
-  if(action!=='review'){
+  if(['review','dryRun','undoRun'].includes(action)){
+   const result=await run(action,{book,base:seed,list,warnings,revision},receipt)
+   return {list,warnings,...result}
+  }
+  {
    await mkdir(dir,{recursive:true})
    const candidate=await start(book)
    try{

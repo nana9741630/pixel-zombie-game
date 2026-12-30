@@ -3,28 +3,37 @@ import {progress as inspectLevel,advance as promote} from './growth.js'
 import {learn} from './skills.js'
 import {refit} from './fleet.js'
 import {decode} from './cores.js'
-let tab=0,row=0,path=0,male=false,pageNo=0
+import {ART} from './art.js'
+let menu=false,tab=0,row=0,path=0,male=false,pageNo=0
 const hearts={},levels={},stock={}
 export function testBook(book,el,fs,listen,refresh,background){
  const tabs=['章節','改命','情報','人物','夜話','升等']
  function box(x,y,w,h,text,fn,active=false){
-  const style='display:flex;align-items:center;justify-content:center;text-align:center;border-radius:8px;font:700 '+fs(.86)+' sans-serif;z-index:750;color:'+(active?'#243530;background:#f6ce83':'#fff0ca;background:#27443f')
+  const style='display:flex;align-items:center;justify-content:center;text-align:center;font:600 '+fs(.9)+' serif;z-index:750;text-shadow:0 1px 4px #100e18;color:'+(active?'#ffd997':'#fff5df')
   const q=el(x,y,w,h,style,text,!!fn)
   if(fn)listen(q,()=>{if(!text.startsWith('翻頁'))pageNo=0;fn();refresh()})
  }
- background()
- el(0,0,1,1,'background:rgba(10,22,28,.65);z-index:700')
- box(.04,.045,.92,.06,book.title+'   /   私人試玩   ·   無存檔')
- tabs.forEach((t,i)=>box(.04+i*.155,.125,.143,.055,t,()=>{tab=i;row=path=0},tab===i))
+ background([['alley','alley','campNoon','camp','campNight','alley','alley','campNight'][row]||'duskTitle','alley','campNoon','camp','campNight','camp'][tab])
+ const actor=tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
+ if(actor&&typeof ART[actor]==='string'){
+  const dog=actor==='dog'
+  el(.04,dog?.24:.09,.92,dog?.36:.64,'background:url('+ART[actor]+') center bottom/contain no-repeat;z-index:690')
+ }
+ el(0,0,1,1,'background:linear-gradient(180deg,rgba(16,14,28,.75),transparent 17%,transparent 36%,rgba(12,13,24,.91) 65%,#10111c 100%);z-index:700')
+ if(menu){
+  el(0,0,1,.225,'background:rgba(15,17,29,.92);z-index:720')
+  tabs.forEach((t,i)=>box(.03+i*.157,.12,.155,.07,t,()=>{tab=i;row=path=0;menu=false},tab===i))
+ }
+ box(.69,.028,.28,.067,menu?'收起  ×':'手帳  ☰',()=>menu=!menu,true)
  const episodes=book.chapters.flatMap(c=>c.episodes.map(e=>({...e,chapter:c.title})))
  const rows=[episodes,book.timeline,book.clues,book.people,book.people,book.tracks][tab]
  const r=rows[row],name=id=>book.people.find(p=>p.id===id)?.name||id
  let title=r.title||r.name||'待撰寫',body='',action='',act,other='',alt
  if(tab===0){
   const c=r.choices[path]
-  body=[r.chapter+'   /   第 '+(row+1)+' 回   '+r.place,r.event,r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')
+  body=[r.event,r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')
   if(c){action='選擇 '+(path+1)+'  ›';act=()=>path=(path+1)%r.choices.length}
-  other=male?'男版 ⇄':'女版 ⇄';alt=()=>male=!male
+  if(r.variants.length)other=male?'男版 ⇄':'女版 ⇄';alt=()=>male=!male
  }else if(tab===1){
   body='第 '+r.day+' 日   '+r.time+'   '+r.place+'\n'+r.scene+'\n前世 · '+r.past+'\n'+(path?'改寫 · '+r.routes[path-1].label+'\n'+r.routes[path-1].text:r.late)
   action=path?'切換結局 ›':'改命 ›';act=()=>path=(path+1)%(r.routes.length+1)
@@ -72,15 +81,20 @@ export function testBook(book,el,fs,listen,refresh,background){
    }
   }
  }
- box(.06,.22,.88,.073,title,null,true)
- const lines=body.split('\n').flatMap(t=>t.match(/.{1,17}/gu)||[''])
- const pages=Math.ceil(lines.length/10)
- el(.06,.305,.88,.40,'background:#f6e9ce;color:#332c21;white-space:pre-wrap;padding:14px;line-height:1.45;border-radius:10px;z-index:740;font:500 '+fs(.9)+' sans-serif;line-height:1.5',lines.slice(pageNo*10,pageNo*10+10).join('\n'))
- if(pages>1)box(.55,.665,.39,.044,'翻頁 '+(pageNo+1)+' / '+pages,()=>{pageNo=(pageNo+1)%pages},true)
- if(other)box(.06,.735,.42,.065,other,alt)
- if(action)box(.52,.735,.42,.065,action,act,true)
+ const caption=tab===0?'第 '+(row+1)+' 回   ·   '+r.place:tabs[tab]+'   /   '+(row+1)+ ' · '+rows.length
+ el(.07,.048,.60,.05,'font:600 '+fs(.82)+' serif;color:#ffe0ab;text-shadow:0 1px 4px #111;z-index:741',caption)
+ const lines=body.split('\n').flatMap(t=>t.match(/.{1,18}/gu)||[''])
+ const pages=Math.ceil(lines.length/5)
+ const top=.8-Math.min(5,lines.length)*.042
+ el(.078,top-.087,.86,.06,'font:700 '+fs(1.25)+' serif;color:#ffdf9f;text-shadow:0 2px 5px #110f1c;z-index:740',title)
+ el(.08,top-.024,.105,.002,'background:#cfa86d;z-index:741')
+ el(.08,top,.84,.221,'white-space:pre-wrap;color:#fff6e8;text-shadow:0 2px 4px #12111b;z-index:740;font:500 '+fs(.98)+' serif;line-height:1.58',lines.slice(pageNo*5,pageNo*5+5).join('\n'))
+ if(pages>1)box(.61,top-.099,.34,.067,'翻頁 '+(pageNo+1)+' / '+pages,()=>{pageNo=(pageNo+1)%pages},true)
+ el(.07,.831,.86,.0015,'background:rgba(255,225,177,.35);z-index:741')
+ if(other)box(.045,.845,.42,.062,other,alt)
+ if(action)box(.52,.845,.42,.062,action,act,true)
  function move(d){row=(row+d+rows.length)%rows.length;path=0}
- box(.06,.84,.25,.06,'‹ 上一筆',()=>move(-1))
- box(.33,.84,.34,.06,(row+1)+'  /  '+rows.length)
- box(.69,.84,.25,.06,'下一筆 ›',()=>move(1))
+ box(.04,.912,.28,.061,tab===0?'‹ 上一回':'‹ 上一筆',()=>move(-1))
+ box(.33,.912,.34,.061,(row+1)+'  ·  '+rows.length,null,true)
+ box(.68,.912,.28,.061,tab===0?'下一回 ›':'下一筆 ›',()=>move(1))
 }

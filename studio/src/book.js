@@ -309,8 +309,8 @@ async function start(){
 start().catch(e=>message(e.message,true));
 
 let testing=false
-for(const action of ['review','test','restore']){
- $('#'+action).onclick=async()=>{
+for(const action of ['review','test','restore'])$('#'+action).onclick=()=>trialAction(action)
+async function trialAction(action,receipt){
   if(testing)return
   if(dirty||!revision)return message('請先儲存草稿',true)
   if(action==='restore'&&!confirm('還原上一版測試劇情與數值？工作室草稿與美術測試不變。'))return
@@ -318,9 +318,9 @@ for(const action of ['review','test','restore']){
   const reviewedRevision=revision
   const report=$('#report')
   report.replaceChildren()
-  message(action==='review'?'讀取清單…':'正在編譯私人測試，請稍候…')
+  message(['test','restore'].includes(action)?'正在編譯私人測試，請稍候…':'核對演練資料…')
   try{
-   const res=await fetch('/api/book/test',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':$('meta[name=author-token]').content},body:JSON.stringify({action,revision})})
+   const res=await fetch('/api/book/test',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':$('meta[name=author-token]').content},body:JSON.stringify({action,revision,receipt})})
    const result=await res.json()
    if(!res.ok)throw Error(result.error)
    if(dirty||reviewedRevision!==revision)return message('草稿已變更，請重新確認清單及同步版本',true)
@@ -336,8 +336,20 @@ for(const action of ['review','test','restore']){
     node(group,'summary',name+' · '+rows.length)
     for(const line of rows)node(group,'p',line)
    }
-   message((action==='review'?'清單已更新':action==='restore'?'已還原測試版本':'私人試玩已就緒')+(dirty?' · 畫面另有未儲存變更':''))
-  }catch(e){message(e.message+'。請確認 Spawn 登入與草稿後重試。',true)}
+   if(result.restored){
+    node(report,'p','已還原全部演練資料 · 備份校驗一致 '+result.hash.slice(0,12))
+    return message('演練已還原 · 草稿不變')
+   }
+   if(result.pending){
+    node(report,'p','隔離演練已套用 · 32 回、9 位隊友、第六級核心。清單依目前草稿顯示，還原僅影響演練副本。')
+    button(report,'一次還原全部演練資料',()=>trialAction('undoRun',result.pending))
+    return message('演練副本待還原 · 正式發布停用')
+   }
+   if(result.receipt){
+    node(report,'p','只在本機複製範本及模擬存檔，套用圖片引用、卡面、故事與數值。相容提醒仍需處理。')
+    button(report,'確認全部並演練遷移',()=>trialAction('dryRun',result.receipt))
+   }
+   message(action==='review'?'清單已更新':action==='restore'?'已還原測試版本':'私人試玩已就緒')
+  }catch(e){message(e.message+'。請重新開啟發布前清單。',true)}
   finally{testing=false}
- }
 }
