@@ -58,10 +58,10 @@ async function saveBackup(draft,backup){
  }
  return {message:'GitHub 備份完成 · '+await git('rev-parse','--short','HEAD')};
 }
-async function copyGame(snapshot=base){
+export async function copyGame(snapshot=base){
  const dir=await mkdtemp(join(tmpdir(),'portrait-preview-'));
  await git('init','--quiet',dir);
- if(snapshot===cardBase){
+ if(snapshot!==base){
   const helper='!f(){ if [ "$1" = get ]; then echo username=agent; printf "password=%s\\n" "\${SPAWN_TOKEN:-$(cat "\${SPAWN_TOKEN_FILE:-$HOME/.spawn/token}")}"; fi; };f';
   await git('-C',dir,'-c','credential.helper=','-c','credential.helper='+helper,'fetch','--quiet','--depth=1',origin,snapshot);
  }else{
@@ -74,7 +74,7 @@ async function copyGame(snapshot=base){
 }
 const client=process.env.SPAWN_CLI||'spawn';
 let live;
-function preview(dir){
+export function preview(dir){
  return new Promise((resolve,reject)=>{
   const child=spawn(client,['preview'],{cwd:dir,stdio:['ignore','pipe','pipe']});
   let log='';

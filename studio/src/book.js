@@ -17,7 +17,7 @@ function button(parent,text,click,active=false){
 const box=parent=>node(parent,'div','','box'),pair=parent=>node(parent,'div','','pair');
 const heading=(parent,text)=>node(parent,'h3',text);
 function message(text,error=false){status.textContent=text;status.className=error?'error':''}
-function mark(){dirty=true;changes++;message('有尚未儲存的變更')}
+function mark(){$('#reviewPanel').hidden=true;dirty=true;changes++;message('有尚未儲存的變更')}
 function change(fn){fn();mark();render()}
 function field(parent,title,o,k,kind='text',min=0){
  const l=title?node(parent,'label',title):parent;
@@ -307,3 +307,37 @@ async function start(){
  render();
 }
 start().catch(e=>message(e.message,true));
+
+let testing=false
+for(const action of ['review','test','restore']){
+ $('#'+action).onclick=async()=>{
+  if(testing)return
+  if(dirty||!revision)return message('請先儲存草稿',true)
+  if(action==='restore'&&!confirm('還原上一版測試劇情與數值？工作室草稿與美術測試不變。'))return
+  testing=true
+  const reviewedRevision=revision
+  const report=$('#report')
+  report.replaceChildren()
+  message(action==='review'?'讀取清單…':'正在編譯私人測試，請稍候…')
+  try{
+   const res=await fetch('/api/book/test',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':$('meta[name=author-token]').content},body:JSON.stringify({action,revision})})
+   const result=await res.json()
+   if(!res.ok)throw Error(result.error)
+   if(dirty||reviewedRevision!==revision)return message('草稿已變更，請重新確認清單及同步版本',true)
+   const panel=$('#reviewPanel')
+   panel.hidden=false;panel.open=true
+   if(result.url){
+    const link=node(report,'a','開啟 Spawn 私人試玩 ↗')
+    link.href=result.url;link.target='_blank';link.rel='noopener'
+   }
+   node(report,'p','劇情與數值對照第八階段範本。美術與卡面列出異動及待測草稿，請至角色頁還原。正式發布停用。')
+   for(const [name,rows] of Object.entries({...result.list,存檔相容提醒:result.warnings})){
+    const group=node(report,'details')
+    node(group,'summary',name+' · '+rows.length)
+    for(const line of rows)node(group,'p',line)
+   }
+   message((action==='review'?'清單已更新':action==='restore'?'已還原測試版本':'私人試玩已就緒')+(dirty?' · 畫面另有未儲存變更':''))
+  }catch(e){message(e.message+'。請確認 Spawn 登入與草稿後重試。',true)}
+  finally{testing=false}
+ }
+}

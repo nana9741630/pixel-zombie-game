@@ -50,3 +50,4 @@ footer{padding:22px 0}a{color:var(--green)}
 #editor>h3,.actions{margin-top:12px}
 input[type=range],meter{accent-color:#335d4b}
 #editor .box button{margin-top:6px}
+#reviewPanel{margin:16px 0;padding:18px;border-radius:12px;background:#fffaf0;overflow-wrap:anywhere}#reviewPanel summary{cursor:pointer;padding:8px;font-weight:bold}#report p{font-size:14px;line-height:1.6}#report a{display:block;padding:12px;background:#234c42;color:white}

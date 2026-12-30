@@ -1,0 +1,86 @@
+// Injected only in the detached Spawn preview. Never write to own.story.
+import {progress as inspectLevel,advance as promote} from './growth.js'
+import {learn} from './skills.js'
+import {refit} from './fleet.js'
+import {decode} from './cores.js'
+let tab=0,row=0,path=0,male=false,pageNo=0
+const hearts={},levels={},stock={}
+export function testBook(book,el,fs,listen,refresh,background){
+ const tabs=['章節','改命','情報','人物','夜話','升等']
+ function box(x,y,w,h,text,fn,active=false){
+  const style='display:flex;align-items:center;justify-content:center;text-align:center;border-radius:8px;font:700 '+fs(.86)+' sans-serif;z-index:750;color:'+(active?'#243530;background:#f6ce83':'#fff0ca;background:#27443f')
+  const q=el(x,y,w,h,style,text,!!fn)
+  if(fn)listen(q,()=>{if(!text.startsWith('翻頁'))pageNo=0;fn();refresh()})
+ }
+ background()
+ el(0,0,1,1,'background:rgba(10,22,28,.65);z-index:700')
+ box(.04,.045,.92,.06,book.title+'   /   私人試玩   ·   無存檔')
+ tabs.forEach((t,i)=>box(.04+i*.155,.125,.143,.055,t,()=>{tab=i;row=path=0},tab===i))
+ const episodes=book.chapters.flatMap(c=>c.episodes.map(e=>({...e,chapter:c.title})))
+ const rows=[episodes,book.timeline,book.clues,book.people,book.people,book.tracks][tab]
+ const r=rows[row],name=id=>book.people.find(p=>p.id===id)?.name||id
+ let title=r.title||r.name||'待撰寫',body='',action='',act,other='',alt
+ if(tab===0){
+  const c=r.choices[path]
+  body=[r.chapter+'   /   第 '+(row+1)+' 回   '+r.place,r.event,r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')
+  if(c){action='選擇 '+(path+1)+'  ›';act=()=>path=(path+1)%r.choices.length}
+  other=male?'男版 ⇄':'女版 ⇄';alt=()=>male=!male
+ }else if(tab===1){
+  body='第 '+r.day+' 日   '+r.time+'   '+r.place+'\n'+r.scene+'\n前世 · '+r.past+'\n'+(path?'改寫 · '+r.routes[path-1].label+'\n'+r.routes[path-1].text:r.late)
+  action=path?'切換結局 ›':'改命 ›';act=()=>path=(path+1)%(r.routes.length+1)
+ }else if(tab===2)body=[r.when,r.risk,r.loot,r.hint].join('\n')
+ else if(tab===3||tab===4){
+  const h=hearts[row]||0,s=r.segments[path]
+  title+='    ♥ '+h
+  body=tab===3?[r.place,r.bio,r.past,r.future,...book.people.flatMap((p,i)=>p.segments.filter(x=>x.hearts<=(hearts[i]||0)&&x.family.some(f=>f.actor===r.id)).map(x=>'家人 · '+p.name))].join('\n'):
+   '夜話 '+(path+1)+' / '+r.segments.length+'  ♥ '+s.hearts+'\n'+(h<s.hearts?'尚未解鎖':(s.title||'待撰寫')+'\n'+s.text+'\n'+s.family.map(f=>'家人解鎖 · '+(f.name||name(f.actor))+' '+f.note).join('\n'))
+  action='好感 +1';act=()=>hearts[row]=h+1
+  other=tab===4?'下一段 ›':'重置好感';alt=()=>{if(tab===4)path=(path+1)%r.segments.length;else hearts[row]=0}
+ }else{
+  const lv=levels[row]||1,next=r.levels[lv],now=r.levels[lv-1]
+  const labels={xp:'經驗',parts:'零件',ink:'技頁',wood:'木材',cores:'核心',hearts:'好感',points:'車隊點數',main:'主詞條',extra:'副詞條'}
+  const stats=x=>Object.keys(labels).filter(k=>x[k]!=null).map(k=>labels[k]+' '+x[k]).join('　')
+  title+='   Lv.'+lv+' / '+r.levels.length
+  const costs=next?[...['xp','parts','ink','wood','cores','hearts'].filter(k=>next[k]).map(k=>[labels[k],next[k]]),...(next.materials||[]).map(m=>[m.name,m.qty])]:[]
+  const bag=stock[row]||(stock[row]=new Map()),amount=k=>bag.get(k)||0
+  const need=new Map()
+  for(const [k,n] of costs)need.set(k,(need.get(k)||0)+n)
+  const ready=[...need].every(([k,n])=>amount(k)>=n)
+  body='目前  ·  '+stats(now)+'\n'+(next?'下一級  ·  '+stats(next)+'\n'+[...need].map(([k,n])=>k+'   '+amount(k)+' / '+n).join('\n'):'已達等級上限')
+  if(!row){
+   const g=book.growth.find(g=>g.actor==='police')
+   if(g)body+='\n警察累計加成 · Lv.'+lv+'\n生命 +'+g.hp*(lv-1)+'  攻擊 +'+g.attack*(lv-1)+'\n防禦 +'+g.defense*(lv-1)+'  速度 +'+g.speed*(lv-1)
+  }
+  if(next){
+   other='補足素材';alt=()=>need.forEach((n,k)=>bag.set(k,n))
+   action=ready?'升級 ↑':'素材不足';act=()=>{
+    if(!ready)return
+    if(!row){
+     const state={cards:[lv],experience:[next.xp],upg:[0,0,next.parts]}
+     if(!inspectLevel(state,0).ready||!promote(state,0,lv))return
+     levels[row]=state.cards[0]
+    }else if(r.type==='skill'){
+     const st={cards:[1],technique:[lv,lv,lv],skillInk:next.ink,bond:[next.hearts*10]}
+     if(!learn(st,0,row-1,lv))return
+     levels[row]=st.technique[row-1]
+    }else if(r.type==='rv'){
+     const st={cards:[1],rvKind:[1],rvLevel:[lv],items:[next.wood],upg:[0,0,next.parts],skillInk:next.ink}
+     if(!refit(st,0,1))return
+     levels[row]=st.rvLevel[0]
+    }else levels[row]=decode(1,1+25*(row-4),lv+1).lv
+    need.forEach((n,k)=>{if(k!=='好感')bag.set(k,amount(k)-n)})
+   }
+  }
+ }
+ box(.06,.22,.88,.073,title,null,true)
+ const lines=body.split('\n').flatMap(t=>t.match(/.{1,17}/gu)||[''])
+ const pages=Math.ceil(lines.length/10)
+ el(.06,.305,.88,.40,'background:#f6e9ce;color:#332c21;white-space:pre-wrap;padding:14px;line-height:1.45;border-radius:10px;z-index:740;font:500 '+fs(.9)+' sans-serif;line-height:1.5',lines.slice(pageNo*10,pageNo*10+10).join('\n'))
+ if(pages>1)box(.55,.665,.39,.044,'翻頁 '+(pageNo+1)+' / '+pages,()=>{pageNo=(pageNo+1)%pages},true)
+ if(other)box(.06,.735,.42,.065,other,alt)
+ if(action)box(.52,.735,.42,.065,action,act,true)
+ function move(d){row=(row+d+rows.length)%rows.length;path=0}
+ box(.06,.84,.25,.06,'‹ 上一筆',()=>move(-1))
+ box(.33,.84,.34,.06,(row+1)+'  /  '+rows.length)
+ box(.69,.84,.25,.06,'下一筆 ›',()=>move(1))
+}
