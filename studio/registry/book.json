@@ -1,0 +1,1532 @@
+{
+  "version": 1,
+  "title": "暮光小鎮",
+  "chapters": [
+    {
+      "title": "重生與救援",
+      "episodes": [
+        {
+          "title": "紙箱裡的眼睛",
+          "place": "實驗室外",
+          "event": "實驗室熄燈。感染者追到巷口，紙箱裡的小狗看著我發抖。",
+          "dilemma": "你只來得及做一個選擇。要救下小狗，還是先顧自己？",
+          "choices": [
+            {
+              "label": "把小狗藏進外套",
+              "result": ""
+            },
+            {
+              "label": "沒有回頭",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "倒數三秒",
+          "place": "巷口",
+          "event": "被咬之後，倒數到一，世界突然失去顏色。我又在同一個早晨醒來。",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "我的筆跡",
+          "place": "房車",
+          "event": "口袋裡多了一本破舊手帳，寫的是前世的事。頁角那行字，是我的筆跡。",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "小狗店長",
+          "place": "雜貨店",
+          "event": "小狗店長守著這間店。架上最後那支血清，真的有用。",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "帶走最後一支血清",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "最後一支血清",
+          "place": "前世檔案",
+          "event": "前世走散的三個人，我得先找到一個。我先去找了警察。",
+          "dilemma": "最後一支血清，先帶去誰身邊？",
+          "choices": [
+            {
+              "label": "先找警察",
+              "result": ""
+            },
+            {
+              "label": "先找廚師",
+              "result": ""
+            },
+            {
+              "label": "先找工程師",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "她的背包",
+          "place": "松林巷口",
+          "event": "松林巷口，一個小女孩抱著背包。",
+          "dilemma": "分她餅乾，陪她一下，還是繼續趕路救人？",
+          "choices": [
+            {
+              "label": "和妹妹分一塊餅乾",
+              "result": ""
+            },
+            {
+              "label": "妹妹獨自找人",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": [
+            {
+              "actor": "chef",
+              "female": "她正在找姐姐。",
+              "male": "她正在找哥哥。"
+            }
+          ]
+        },
+        {
+          "title": "巷口，十六時",
+          "place": "救援現場",
+          "event": "這一次，我在巷口找到了警察。",
+          "dilemma": "巷口的物資箱只剩最後一袋。先替隊友止血，還是先保住物資？",
+          "choices": [
+            {
+              "label": "先替傷口止血",
+              "result": "那件披風還在門邊。他說要替我守夜。"
+            },
+            {
+              "label": "先取走物資",
+              "result": "他帶回電池，靠著車窗睡著了。"
+            }
+          ],
+          "reactions": [
+            {
+              "actor": "police",
+              "branch": 1,
+              "text": "「先包我？被你救了，這警徽都發燙了。」"
+            },
+            {
+              "actor": "police",
+              "branch": 2,
+              "text": "「先拿電池！沒電，整條街都收不到警報。」"
+            }
+          ],
+          "variants": [
+            {
+              "actor": "police",
+              "female": "她留在警亭，最後一班哨沒換人。",
+              "male": "他留在警亭，最後一班哨沒換人。"
+            }
+          ]
+        },
+        {
+          "title": "第一夜",
+          "place": "營火邊",
+          "event": "前世的預告應驗了。可「第一夜，防線被衝破」這一行，已經被我劃掉。",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        }
+      ]
+    },
+    {
+      "title": "",
+      "episodes": [
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        }
+      ]
+    },
+    {
+      "title": "",
+      "episodes": [
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        }
+      ]
+    },
+    {
+      "title": "",
+      "episodes": [
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        },
+        {
+          "title": "",
+          "place": "",
+          "event": "",
+          "dilemma": "",
+          "choices": [
+            {
+              "label": "",
+              "result": ""
+            },
+            {
+              "label": "",
+              "result": ""
+            }
+          ],
+          "reactions": [],
+          "variants": []
+        }
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "day": 1,
+      "time": "16:00",
+      "actor": "police",
+      "title": "警察",
+      "place": "巷口警亭",
+      "past": "他留在警亭，最後一班哨沒換人。",
+      "scene": "警笛停了，裡面還有人在拍窗。",
+      "late": "那天我沒趕上。巷子裡只剩風聲。",
+      "routes": [
+        {
+          "label": "先救人",
+          "text": "那件披風還在門邊。他說要替我守夜。"
+        },
+        {
+          "label": "先拿物資",
+          "text": "他帶回電池，靠著車窗睡著了。"
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "time": "",
+      "actor": "",
+      "title": "值夜的阿姨",
+      "place": "松林電台",
+      "past": "訊號斷了，阿姨一夜沒聽見人聲。",
+      "scene": "電池只夠發一條短訊。她說，外頭的霧太濃，誰都看不見。",
+      "late": "那晚只剩雪花聲。第二天霧散了。",
+      "routes": [
+        {
+          "label": "報出營地方向",
+          "text": "阿姨照著路標，替旅人點了燈。"
+        },
+        {
+          "label": "唱一段老歌",
+          "text": "收音機裡傳來了她的和聲。"
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "time": "16:00",
+      "actor": "chef",
+      "title": "廚師",
+      "place": "巷口廚房",
+      "past": "她回去等妹妹，沒能走出廚房。",
+      "scene": "廚房的門歪了。有人在喊妹妹的名字。",
+      "late": "那天我沒趕上。巷子裡只剩風聲。",
+      "routes": [
+        {
+          "label": "先救人",
+          "text": "她把湯盛成兩碗，說另一碗要留著。"
+        },
+        {
+          "label": "先拿物資",
+          "text": "她抱著乾糧，在後座睡了兩天。"
+        }
+      ]
+    },
+    {
+      "day": 4,
+      "time": "",
+      "actor": "",
+      "title": "避雨的兄妹",
+      "place": "松林候車亭",
+      "past": "兄妹抱著淋濕的畫冊等到天亮。",
+      "scene": "雨從鐵皮的裂縫漏下來。哥哥護著畫冊，妹妹在數閃電。",
+      "late": "畫上的太陽暈成了橘色。兄妹都平安。",
+      "routes": [
+        {
+          "label": "一起補屋頂",
+          "text": "把帆布拉緊，他們在乾處畫了我。"
+        },
+        {
+          "label": "陪他們回家",
+          "text": "妹妹牽著我的手，一起走回了家。"
+        }
+      ]
+    },
+    {
+      "day": 5,
+      "time": "16:00",
+      "actor": "engineer",
+      "title": "工程師",
+      "place": "巷口車坊",
+      "past": "他修好了車，自己卻沒上車。",
+      "scene": "車底的手電筒還亮著。有人在求救。",
+      "late": "那天我沒趕上。巷子裡只剩風聲。",
+      "routes": [
+        {
+          "label": "先救人",
+          "text": "他把弟弟的圖紙黏在副駕的窗上。"
+        },
+        {
+          "label": "先拿物資",
+          "text": "他護著工具箱，手臂得休養兩天。"
+        }
+      ]
+    },
+    {
+      "day": 6,
+      "time": "",
+      "actor": "",
+      "title": "港口守衛",
+      "place": "北方港口",
+      "past": "遠方淪陷，最後一艘船沒再回來。",
+      "scene": "",
+      "late": "",
+      "routes": [
+        {
+          "label": "改寫",
+          "text": ""
+        }
+      ]
+    }
+  ],
+  "clues": [
+    {
+      "name": "林間補給點",
+      "when": "每天 08:00",
+      "risk": "普通感染者 · 物理",
+      "loot": "木材、藥草、蘿蔔、水、急救包",
+      "hint": "前世記得這裡有木材和藥草"
+    },
+    {
+      "name": "廢棄雜貨店",
+      "when": "每天 08:00",
+      "risk": "普通感染者 · 物理",
+      "loot": "水、蘿蔔、罐頭、布、繃帶",
+      "hint": "前世記得這裡有飲用水和蘿蔔"
+    },
+    {
+      "name": "公路廢車",
+      "when": "每天 08:00",
+      "risk": "普通感染者 · 物理",
+      "loot": "金屬、木材、水、燃油、布",
+      "hint": "前世記得這裡有燃油"
+    },
+    {
+      "name": "鐘樓遺跡",
+      "when": "每天 08:00",
+      "risk": "鏽甲物理減傷 · 可用持續傷害",
+      "loot": "核心、武器零件",
+      "hint": "前世聽見鐵甲摩擦聲"
+    },
+    {
+      "name": "松林村",
+      "when": "市集白天營業",
+      "risk": "無駐敵 · 途中可能遭遇感染者",
+      "loot": "罐頭、繃帶、木材、水、燃油罐",
+      "hint": "前世記得市集有油罐"
+    },
+    {
+      "name": "村東菜園",
+      "when": "每天 08:00",
+      "risk": "無駐敵 · 途中可能遭遇感染者",
+      "loot": "蘿蔔、藥草",
+      "hint": "前世記得田裡有蘿蔔"
+    },
+    {
+      "name": "給水站",
+      "when": "油 未記時　水 未記時",
+      "risk": "無駐敵 · 途中可能遭遇感染者",
+      "loot": "燃油、飲用水",
+      "hint": "前世記得這裡有燃油"
+    }
+  ],
+  "people": [
+    {
+      "id": "police",
+      "name": "警察",
+      "bio": "",
+      "place": "巷口警亭",
+      "past": "他留在警亭，最後一班哨沒換人。",
+      "future": "那件披風還在門邊。他說要替我守夜。",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "早安的記憶",
+          "text": "「其實我記得你。在那天之前，你每天早上都會跟我說早安。」",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "不想再失去",
+          "text": "「我以前覺得保護別人是工作。現在……我只是不想再失去任何人。」",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "有你在的房車",
+          "text": "「一路走到這裡，我發現自己最想回去的地方，是有你在的房車。」",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "chef",
+      "name": "廚師",
+      "bio": "",
+      "place": "巷口廚房",
+      "past": "她回去等妹妹，沒能走出廚房。",
+      "future": "她把湯盛成兩碗，說另一碗要留著。",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "沒問出口的事",
+          "text": "「謝謝你沒問我為什麼一直找妹妹。……我只是還沒準備好說。」",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "最後一句話",
+          "text": "「那天我們吵架，她跑出門。我最後跟她說的話，是『隨便你』。」",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "多留一份",
+          "text": "「以後每頓飯，我都會多留一份給你。這是我的承諾。」",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "engineer",
+      "name": "工程師",
+      "bio": "",
+      "place": "巷口車坊",
+      "past": "他修好了車，自己卻沒上車。",
+      "future": "他把弟弟的圖紙黏在副駕的窗上。",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "塗鴉的圖紙",
+          "text": "「我畫的圖紙，有一半是我弟塗的。我捨不得擦掉。」",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "不是為了逃避",
+          "text": "「你知道嗎，我第一次覺得修東西不是為了逃避。」",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "去任何地方",
+          "text": "「這輛房車，我會讓它帶我們去任何地方。……你、我，大家一起。」",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "scout",
+      "name": "斥候",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "name": "守衛",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "medic",
+      "name": "醫護",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "mechanic",
+      "name": "修理師",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "ranger",
+      "name": "巡林者",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "artisan",
+      "name": "製械師",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "hero",
+      "name": "主角",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "dog",
+      "name": "狗店長",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "girl",
+      "name": "小女孩",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "farmer",
+      "name": "老農",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "neighbor_aunt",
+      "name": "鄰居阿姨",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    },
+    {
+      "id": "neighbor_uncle",
+      "name": "鄰居大叔",
+      "bio": "",
+      "place": "",
+      "past": "",
+      "future": "",
+      "segments": [
+        {
+          "hearts": 3,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 6,
+          "title": "",
+          "text": "",
+          "family": []
+        },
+        {
+          "hearts": 8,
+          "title": "",
+          "text": "",
+          "family": []
+        }
+      ]
+    }
+  ],
+  "tracks": [
+    {
+      "name": "角色等級",
+      "type": "character",
+      "levels": [
+        {
+          "xp": 0,
+          "parts": 0
+        },
+        {
+          "xp": 40,
+          "parts": 0
+        },
+        {
+          "xp": 50,
+          "parts": 0
+        },
+        {
+          "xp": 60,
+          "parts": 0
+        },
+        {
+          "xp": 70,
+          "parts": 0
+        },
+        {
+          "xp": 80,
+          "parts": 1
+        },
+        {
+          "xp": 90,
+          "parts": 1
+        },
+        {
+          "xp": 100,
+          "parts": 1
+        },
+        {
+          "xp": 110,
+          "parts": 1
+        },
+        {
+          "xp": 120,
+          "parts": 1
+        }
+      ]
+    },
+    {
+      "name": "技能 · 普攻",
+      "type": "skill",
+      "levels": [
+        {
+          "ink": 0,
+          "hearts": 0
+        },
+        {
+          "ink": 1,
+          "hearts": 0
+        },
+        {
+          "ink": 2,
+          "hearts": 0
+        },
+        {
+          "ink": 3,
+          "hearts": 0
+        },
+        {
+          "ink": 4,
+          "hearts": 0
+        }
+      ]
+    },
+    {
+      "name": "技能 · 主動技",
+      "type": "skill",
+      "levels": [
+        {
+          "ink": 0,
+          "hearts": 0
+        },
+        {
+          "ink": 1,
+          "hearts": 0
+        },
+        {
+          "ink": 2,
+          "hearts": 0
+        },
+        {
+          "ink": 3,
+          "hearts": 0
+        },
+        {
+          "ink": 4,
+          "hearts": 0
+        }
+      ]
+    },
+    {
+      "name": "技能 · 大招",
+      "type": "skill",
+      "levels": [
+        {
+          "ink": 0,
+          "hearts": 0
+        },
+        {
+          "ink": 1,
+          "hearts": 0
+        },
+        {
+          "ink": 2,
+          "hearts": 3
+        },
+        {
+          "ink": 3,
+          "hearts": 3
+        },
+        {
+          "ink": 4,
+          "hearts": 6
+        }
+      ]
+    },
+    {
+      "name": "核心 · 普通",
+      "type": "core",
+      "levels": [
+        {
+          "cores": 0,
+          "main": 2,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 3,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 4,
+          "extra": 2
+        }
+      ]
+    },
+    {
+      "name": "核心 · 稀有",
+      "type": "core",
+      "levels": [
+        {
+          "cores": 0,
+          "main": 2,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 3,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 4,
+          "extra": 2
+        },
+        {
+          "cores": 1,
+          "main": 5,
+          "extra": 2
+        }
+      ]
+    },
+    {
+      "name": "核心 · 史詩",
+      "type": "core",
+      "levels": [
+        {
+          "cores": 0,
+          "main": 2,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 3,
+          "extra": 1
+        },
+        {
+          "cores": 1,
+          "main": 4,
+          "extra": 2
+        },
+        {
+          "cores": 1,
+          "main": 5,
+          "extra": 2
+        },
+        {
+          "cores": 1,
+          "main": 6,
+          "extra": 3
+        }
+      ]
+    },
+    {
+      "name": "房車等級",
+      "type": "rv",
+      "levels": [
+        {
+          "wood": 0,
+          "parts": 0,
+          "ink": 0,
+          "points": 1
+        },
+        {
+          "wood": 4,
+          "parts": 1,
+          "ink": 1,
+          "points": 2
+        },
+        {
+          "wood": 6,
+          "parts": 1,
+          "ink": 2,
+          "points": 3
+        },
+        {
+          "wood": 8,
+          "parts": 2,
+          "ink": 2,
+          "points": 4
+        },
+        {
+          "wood": 10,
+          "parts": 2,
+          "ink": 3,
+          "points": 5
+        }
+      ]
+    }
+  ],
+  "growth": [
+    {
+      "actor": "police",
+      "hp": 2,
+      "attack": 1,
+      "defense": 2,
+      "speed": 1
+    },
+    {
+      "actor": "chef",
+      "hp": 3,
+      "attack": 1,
+      "defense": 1,
+      "speed": 1
+    },
+    {
+      "actor": "engineer",
+      "hp": 1,
+      "attack": 2,
+      "defense": 1,
+      "speed": 1
+    },
+    {
+      "actor": "scout",
+      "hp": 1,
+      "attack": 1,
+      "defense": 1,
+      "speed": 2
+    },
+    {
+      "actor": "guard",
+      "hp": 2,
+      "attack": 1,
+      "defense": 2,
+      "speed": 1
+    },
+    {
+      "actor": "medic",
+      "hp": 3,
+      "attack": 1,
+      "defense": 1,
+      "speed": 1
+    },
+    {
+      "actor": "mechanic",
+      "hp": 1,
+      "attack": 2,
+      "defense": 1,
+      "speed": 1
+    },
+    {
+      "actor": "ranger",
+      "hp": 1,
+      "attack": 1,
+      "defense": 1,
+      "speed": 2
+    },
+    {
+      "actor": "artisan",
+      "hp": 1,
+      "attack": 2,
+      "defense": 1,
+      "speed": 1
+    },
+    {
+      "actor": "hero",
+      "hp": 2,
+      "attack": 1,
+      "defense": 1,
+      "speed": 1
+    }
+  ]
+}
