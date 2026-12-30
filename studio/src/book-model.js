@@ -1,4 +1,4 @@
-import {validateSister} from './sister-model.js'
+import {validateSister,validateBranches} from './sister-model.js'
 export const fields={
  character:['xp','parts'],skill:['ink','hearts'],core:['cores','main','extra'],rv:['wood','parts','ink','points']
 };
@@ -69,5 +69,6 @@ export function validateBook(b,seed){
   for(const k of ['hp','attack','defense','speed'])num(r[k]);
  });
  if(b.sister!==undefined)validateSister(b.sister)
+ if(b.branches!==undefined)validateBranches(b.branches,b.people)
  return b;
 }

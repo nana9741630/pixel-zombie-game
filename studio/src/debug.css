@@ -32,3 +32,10 @@
 .sister-tests button{color:white;background:#355846}
 .sister-tests button+button{background:#845037}
 @media(max-width:1080px){.sisters{grid-template-columns:1fr}.sisters section{grid-column:1/-1}}
+.branchbar{margin:10px 0 16px}
+.branchbar select,.sister-tests select{max-width:100%}
+.branch-error{color:#a23924;margin-bottom:10px}
+.sisters h3{margin:18px 0 0;font:700 17px serif}
+.sisters .duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sisters textarea{margin-bottom:0}
+.sisters output{font-size:15px;overflow-wrap:anywhere}

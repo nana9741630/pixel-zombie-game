@@ -1,4 +1,4 @@
-import {sisterButtons} from './sister.js'
+import {branchButtons} from './sister.js'
 import {addLevel} from './book-model.js'
 import {debugCopy} from './debug-model.js'
 const key='twilight.debug.11'
@@ -28,7 +28,7 @@ export function debugPage(root,book,sync,jump){
  <label>字級 <output id="px"></output><input id="scale" type="range" min="12" max="24" value="16"></label></div>
  <button id="pause">暫停行進</button>　<span class="hint">地圖與字體只在工作室預覽</span></section></div>`
  const $=q=>root.querySelector(q),get=id=>$('#'+id)
- sisterButtons($('section'),sync)
+ branchButtons($('section'),sync,book)
  const options=(id,arr,start)=>arr.forEach((x,i)=>get(id).add(new Option(x,start+i)))
  options('episode',book.chapters.flatMap((ch,i)=>ch.episodes.map((e,j)=>'第 '+(i+1)+' 章 · '+String(i*8+j+1).padStart(2,'0')+'　'+(e.title||'待撰寫'))),1)
  options('actor',book.people.slice(0,9).map(p=>p.name),0)

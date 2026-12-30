@@ -1,5 +1,6 @@
-import {sisterResult} from './sister-model.js'
-let route=null,stage=0
+import {branchList,resolveBranch,completed} from './sister-model.js'
+let route=null,stage=0,activeId=null
+const decisions=new Map()
 // Injected only in the detached Spawn preview. Never write to own.story.
 import {progress as inspectLevel,advance as promote} from './growth.js'
 import {learn} from './skills.js'
@@ -24,9 +25,17 @@ export function testBook(book,el,fs,listen,refresh,background){
   if(fn)listen(q,()=>{if(!text.startsWith('翻頁'))pageNo=0;fn();refresh()})
  }
  background([['alley','alley','campNoon','camp','campNight','alley','alley','campNight'][row]||'duskTitle','alley','campNoon','camp','campNight','camp'][tab])
- const branch=tab===0&&row===5&&book.sister?.enabled!==false&&book.sister
- const run=branch&&route?sisterResult(branch,route):null
- const actor=run?run.steps[stage].actor:tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
+ const nodes=branchList(book)
+ const {effects,flags}=completed(nodes,decisions,book.people)
+ const branch=tab===0&&nodes.find(n=>n.enabled&&n.episode===row+1)
+ if(branch&&activeId!==branch.id){
+  if(activeId!==null)route=null
+  stage=0;activeId=branch.id
+ }
+ const locked=branch&&branch.requires.trim()&&!flags.has(branch.requires.trim())
+ const run=branch&&!locked&&route?resolveBranch(branch,route,book.people):null
+ const affection=i=>Math.max(0,Math.min(25,(hearts[i]||0)+[...effects.values()].filter(e=>e.partner===book.people[i].id).reduce((n,e)=>n+e.bond,0)))
+ const actor=run?run.steps[stage].actor:branch?branch.actor:tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
  if(actor&&typeof ART[actor]==='string'){
   const dog=actor==='dog'
   el(.04,dog?.24:.09,.92,dog?.36:.64,'background:url('+ART[actor]+') center bottom/contain no-repeat;z-index:690')
@@ -36,7 +45,7 @@ export function testBook(book,el,fs,listen,refresh,background){
   el(0,0,1,.225,'background:rgba(15,17,29,.92);z-index:720')
   tabs.forEach((t,i)=>box(.03+i*.157,.12,.155,.07,t,()=>{tab=i;path=0;menu=false
    row=!boot?0:i===0?boot.episode-1:i===3||i===4?boot.actor:i===5?boot.grade:0
-   if(boot&&i===4)path=Math.max(0,book.people[row].segments.filter(s=>s.hearts<=(hearts[row]||0)).length-1)},tab===i))
+   if(boot&&i===4)path=Math.max(0,book.people[row].segments.filter(s=>s.hearts<=affection(row)).length-1)},tab===i))
  }
  box(.69,.028,.28,.067,menu?'收起  ×':'手帳  ☰',()=>menu=!menu,true)
  const episodes=book.chapters.flatMap(c=>c.episodes.map(e=>({...e,chapter:c.title})))
@@ -44,7 +53,10 @@ export function testBook(book,el,fs,listen,refresh,background){
  const r=rows[row],name=id=>book.people.find(p=>p.id===id)?.name||id
  let title=r.title||r.name||'待撰寫',body='',action='',act,other='',alt
  if(branch){
-  if(!run){
+  if(locked){
+   title=branch.name;body='尚未解鎖 · '+branch.requires
+  }else if(!run){
+   title=branch.name
    body=[r.event,r.dilemma].join('\n')
    other=branch.take.label;alt=()=>{route='take';stage=0}
    action=branch.leave.label;act=()=>{route='leave';stage=0}
@@ -52,7 +64,19 @@ export function testBook(book,el,fs,listen,refresh,background){
    const step=run.steps[stage],last=stage===run.steps.length-1
    title=step.title;body=step.text
    if(last)body+='\n信任 '+run.trust+'　觀感 '+run.opinion+'　'+(run.sick?'病倒':'平安')
-   other='重新選擇';alt=()=>{stage=0;route=null}
+   if(last){
+    decisions.set(branch.id,route)
+    if(run.joined.length)body+='\n加入 · '+run.joined.join(' → ')
+    if(!run.unlocked)body+='\n未達解鎖條件'
+    if(run.feature)body+='\n解鎖 · '+run.feature
+    if(run.bond)body+='\n好感 '+(run.bond>0?'+':'')+run.bond
+   }
+   other='重新選擇';alt=()=>{
+    decisions.delete(branch.id)
+    const valid=completed(nodes,decisions,book.people).effects
+    for(const id of decisions.keys())if(!valid.has(id))decisions.delete(id)
+    stage=0;route=null
+   }
    action=last?'再讀一次':'繼續 ›';act=()=>stage=last?0:stage+1
   }
  }else if(tab===0){
@@ -66,11 +90,15 @@ export function testBook(book,el,fs,listen,refresh,background){
   action=path?'切換結局 ›':'改命 ›';act=()=>path=(path+1)%(r.routes.length+1)
  }else if(tab===2)body=[r.when,r.risk,r.loot,r.hint].join('\n')
  else if(tab===3||tab===4){
-  const h=hearts[row]||0,s=r.segments[path]
+  const h=affection(row),s=r.segments[path]
   title+='    ♥ '+h
   body=tab===3?[r.place,r.bio,r.past,r.future,...book.people.flatMap((p,i)=>p.segments.filter(x=>x.hearts<=(hearts[i]||0)&&x.family.some(f=>f.actor===r.id)).map(x=>'家人 · '+p.name))].join('\n'):
    '夜話 '+(path+1)+' / '+r.segments.length+'  ♥ '+s.hearts+'\n'+(h<s.hearts?'尚未解鎖':(s.title||'待撰寫')+'\n'+s.text+'\n'+s.family.map(f=>'家人解鎖 · '+(f.name||name(f.actor))+' '+f.note).join('\n'))
-  action='好感 +1';act=()=>hearts[row]=h+1
+  if(tab===3){
+   const companions=[...effects.values()].filter(e=>e.partner===r.id).flatMap(e=>e.joined)
+   if(companions.length)body+='\n同行 · '+[...new Set(companions)].join('、')
+  }
+  action='好感 +1';act=()=>hearts[row]=(hearts[row]||0)+1
   other=tab===4?'下一段 ›':'重置好感';alt=()=>{if(tab===4)path=(path+1)%r.segments.length;else hearts[row]=0}
  }else{
   const lv=levels[row]||1,next=r.levels[lv],now=r.levels[lv-1]

@@ -1,4 +1,4 @@
-import {sisterEditor} from './sister.js'
+import {branchEditor} from './sister.js'
 import {debugPage} from './debug.js'
 import {mountStudioNav} from './studio-nav.js';
 import {validateBook,addLevel,unlocked,fields,labels} from './book-model.js';
@@ -59,7 +59,7 @@ function render(){
  $('#tabs').replaceChildren();
  tabs.forEach((t,i)=>button($('#tabs'),t,()=>{tab=i;render()},i===tab));
  button($('#tabs'),'偵錯預設',()=>{tab=4;render()},tab===4)
- button($('#tabs'),'妹妹分支',()=>{tab=5;render()},tab===5)
+ button($('#tabs'),'分支節點',()=>{tab=5;render()},tab===5)
  $('#board').hidden=tab>=4
  $('#debug').hidden=tab<4
  const runPreset=async preset=>{
@@ -73,7 +73,7 @@ function render(){
    return result.url
   }finally{testing=false}
  }
- if(tab===5)return sisterEditor($('#debug'),book,mark,runPreset)
+ if(tab===5)return branchEditor($('#debug'),book,mark,runPreset)
  if(tab===4)return debugPage($('#debug'),book,runPreset,index=>{tab=0;chapter=Math.floor(index/8);episode=index%8;branch=0;render()})
  drawMenu();edit.replaceChildren();[story,notebook,personal,levels][tab]();drawPreview();
 }

@@ -1,4 +1,4 @@
-import {sisterTemplate} from '../src/sister-model.js'
+import {branchList,sisterTemplate} from '../src/sister-model.js'
 import {debugCopy} from '../src/debug-model.js'
 import {rehearsal} from './rehearsal.mjs'
 import {copyGame,preview} from './chef-preview.mjs'
@@ -59,11 +59,12 @@ export function changes(book){
   if(a===b)return
   if(a&&b&&typeof a==='object'&&typeof b==='object'){
    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
-    walk(a[key],b[key],path+(Array.isArray(a)?'['+(+key+1)+']':'.'+key),['hearts','trust','risk','opinion','roll'].includes(key)?'數值':group)
+    walk(a[key],b[key],path+(Array.isArray(a)?'['+(+key+1)+']':'.'+key),['hearts','trust','risk','opinion','roll','bond','minTrust','minOpinion'].includes(key)?'數值':group)
    }
   }else out[group].push(path+'　'+JSON.stringify(a??'無')+' → '+JSON.stringify(b??'無'))
  }
  for(const k of Object.keys(seed))walk(seed[k],book[k],k,['growth','tracks'].includes(k)?'數值':'劇情')
+ if(book.branches)walk(branchList(seed),book.branches,'分支節點','劇情')
  if(book.sister)out.劇情.push('第六回 · 妹妹分支'+(book.sister.enabled===false?'停用':'啟用'))
  if(book.sister)walk(sisterTemplate(),book.sister,'妹妹分支','劇情')
  return out
@@ -99,11 +100,20 @@ export function trials(root,start=launch){
    validateBook(draft,seed)
    let copy
    if(preset?.route!==undefined){
-    if(!['take','leave'].includes(preset.route))throw Error('不支援的妹妹路線')
+    if(!['take','leave'].includes(preset.route))throw Error('不支援的分支路線')
     copy=structuredClone(draft)
+    if(preset.nodeId!==undefined||copy.branches){
+     copy.branches=branchList(copy)
+     const node=copy.branches.find(n=>n.id===(preset.nodeId??'sister'))
+     if(!node)throw Error('找不到指定分支節點')
+     for(const n of copy.branches)if(n.episode===node.episode)n.enabled=n===node
+     node.requires=''
+     copy.trialPreset={route:preset.route,episode:node.episode,actor:copy.people.findIndex(p=>p.id===node.partner),hearts:0,level:1,grade:4,rank:1}
+    }else{
     copy.sister??=sisterTemplate()
     copy.sister.enabled=true
     copy.trialPreset={route:preset.route,episode:6,actor:1,hearts:0,level:1,grade:4,rank:1}
+    }
    }else copy=debugCopy(draft,preset)
    validateBook(copy,seed)
    const candidate=await start(copy)
