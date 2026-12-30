@@ -1,3 +1,4 @@
+import {scene as pageScene} from './desk-model.js'
 import {cardTrial} from './card-game.js'
 import {branchList,resolveBranch,completed} from './sister-model.js'
 let route=null,stage=0,activeId=null
@@ -26,7 +27,8 @@ export function testBook(book,el,fs,listen,refresh,background){
   const q=el(x,y,w,h,style,text,!!fn)
   if(fn)listen(q,()=>{if(!text.startsWith('翻頁'))pageNo=0;fn();refresh()})
  }
- background([['alley','alley','campNoon','camp','campNight','alley','alley','campNight'][row]||'duskTitle','alley','campNoon','camp','campNight','camp'][tab])
+ const setting=tab===0?pageScene(book,row):{}
+ background([setting.bg,'alley','campNoon','camp','campNight','camp'][tab])
  const nodes=branchList(book)
  const {effects,flags}=completed(nodes,decisions,book.people)
  const branch=tab===0&&nodes.find(n=>n.enabled&&n.episode===row+1)
@@ -37,7 +39,7 @@ export function testBook(book,el,fs,listen,refresh,background){
  const locked=branch&&branch.requires.trim()&&!flags.has(branch.requires.trim())
  const run=branch&&!locked&&route?resolveBranch(branch,route,book.people):null
  const affection=i=>Math.max(0,Math.min(25,(hearts[i]||0)+[...effects.values()].filter(e=>e.partner===book.people[i].id).reduce((n,e)=>n+e.bond,0)))
- const actor=run?run.steps[stage].actor:branch?branch.actor:tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
+ const actor=run?run.steps[stage].actor:branch?branch.actor:tab===0?setting.actor:tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
  if(actor&&typeof ART[actor]==='string'){
   const dog=actor==='dog'
   el(.04,dog?.24:.09,.92,dog?.36:.64,'background:url('+ART[actor]+') center bottom/contain no-repeat;z-index:690')
@@ -79,7 +81,9 @@ export function testBook(book,el,fs,listen,refresh,background){
     for(const id of decisions.keys())if(!valid.has(id))decisions.delete(id)
     stage=0;route=null
    }
-   action=last?'再讀一次':'繼續 ›';act=()=>stage=last?0:stage+1
+   const next=last&&nodes.find(n=>n.enabled&&n.id===branch[route].next)
+   action=next?'前往第 '+next.episode+' 回 ›':last?'再讀一次':'繼續 ›'
+   act=()=>{if(next){row=next.episode-1;path=0;route=null}stage=last?0:stage+1}
   }
  }else if(tab===0){
   const c=r.choices[path]

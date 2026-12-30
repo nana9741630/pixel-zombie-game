@@ -1,3 +1,4 @@
+import {validateScenes} from './desk-model.js'
 import {validateDeck} from './card-model.js'
 import {validateSister,validateBranches} from './sister-model.js'
 export const fields={
@@ -72,5 +73,6 @@ export function validateBook(b,seed){
  if(b.sister!==undefined)validateSister(b.sister)
  if(b.branches!==undefined)validateBranches(b.branches,b.people)
  if(b.deck!==undefined)validateDeck(b.deck,b)
+ validateScenes(b)
  return b;
 }

@@ -1,10 +1,29 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author-token" content="__TOKEN__"><title>暮光小鎮 · 故事書</title><link rel="stylesheet" href="/studio/src/book.css"><link rel="stylesheet" href="/studio/src/debug.css"></head>
-<body><main>
-<header><div><small>AFTERLIGHT HAVEN　 /　創作工作室</small><h1>暮光小鎮 · 故事書</h1></div>
-<div><div class="actions"><button id="import">匯入</button><input type="file" hidden id="file" accept=".json"><button id="export">匯出備份</button><button id="save" class="accent">儲存草稿</button><button disabled>正式發布</button></div>
-<output role="status" id="status">正在載入…</output></div></header>
-<div class="actions"><button id="review">發布前清單</button><button id="test">同步至 Spawn 私人測試</button><button id="restore">還原上次劇情與數值測試</button></div><details id="reviewPanel" hidden><summary>變更與相容檢查</summary><div id="report"></div></details>
-<nav id="tabs"></nav><section id="debug" hidden></section><section id="board"><aside id="index"></aside><article id="editor"></article><aside id="proof"></aside></section>
-<footer>工作室草稿　·　不連動正式遊戲與存檔　｜　<a href="/studio/author.html">開啟舊版劇本編輯器</a></footer>
-</main><script type="module" src="/studio/src/book.js"></script></body></html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author-token" content="__TOKEN__">
+<title>暮光小鎮 · 創作工作室</title>
+<link rel="stylesheet" href="/studio/src/desk.css">
+</head>
+<body>
+<header>
+ <button id="hamburger" aria-label="切換選單">☰</button>
+ <div class="identity"><svg viewBox="0 0 48 48" width="40" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#ffcb86"/><path fill="#344250" d="M2 29L13 18l12 12 10-8 11 9-5 9-10 6H17L6 39Z"/><path fill="#1b2635" d="M6 38l11-6 10-12 12 12v9l-8 5H17Z"/><path fill="#ffe3a8" d="M24 32h5v7h-5Z"/></svg><div>暮光小鎮<small>創作工作室</small></div></div>
+ <span id="status" role="status">讀取中…</span>
+ <div class="tools"><button id="save">儲存</button><button id="test">同步測試</button><button id="undo">還原</button>
+ <details id="more"><summary aria-label="更多選單">•••</summary><div>
+ <button id="import">匯入檔案</button><input type="file" hidden id="file" accept=".json">
+ <button id="export">匯出檔案</button><button id="review">發布前清單</button>
+ <a href="/studio/classic.html" class="online">記事本、個人線與進階工具</a>
+ <a href="/studio/" class="online">工作室首頁</a>
+ <button disabled>正式發布 · 未啟用</button></div></details></div>
+</header>
+<div id="layout">
+ <aside><nav></nav><div id="catalog"></div></aside>
+ <main><div id="heading"></div><div id="commands"></div><div id="form"></div></main>
+ <section id="right"><div class="row"><strong id="previewHeading">即時預覽</strong><small>僅供試看</small></div><div id="preview"></div></section>
+</div>
+<dialog><form method="dialog"><button aria-label="關閉">×</button></form><div id="modal"></div></dialog>
+<script type="module" src="/studio/src/desk.js"></script>
+</body></html>

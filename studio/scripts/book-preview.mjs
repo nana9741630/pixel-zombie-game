@@ -27,6 +27,7 @@ export async function prepareTrial(book){
   const file=join(dir,name)
   await writeFile(file,apply(await readFile(file,'utf8')))
  }
+ await writeFile(join(dir,'desk-model.js'),await readFile(new URL('../src/desk-model.js',import.meta.url)))
  await writeFile(join(dir,'sister-model.js'),await readFile(new URL('../src/sister-model.js',import.meta.url)))
  await writeFile(join(dir,'card-game.js'),await readFile(new URL('card-game.js',import.meta.url)))
  await writeFile(join(dir,'trial.js'),await readFile(new URL('book-game.js',import.meta.url)))
@@ -66,6 +67,7 @@ export function changes(book){
   }else out[group].push(path+'　'+JSON.stringify(a??'無')+' → '+JSON.stringify(b??'無'))
  }
  for(const k of Object.keys(seed))walk(seed[k],book[k],k,['growth','tracks'].includes(k)?'數值':'劇情')
+ if(book.scenes)walk([],book.scenes,'場景','劇情')
  if(book.deck)walk(initialDeck(seed),book.deck,'卡面','劇情')
  if(book.branches)walk(branchList(seed),book.branches,'分支節點','劇情')
  if(book.sister)out.劇情.push('第六回 · 妹妹分支'+(book.sister.enabled===false?'停用':'啟用'))

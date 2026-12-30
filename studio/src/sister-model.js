@@ -69,6 +69,7 @@ export function validateBranches(nodes,people){
   if(typeof s.enabled!=='boolean'||!actors.has(s.partner)||(s.actor!==''&&!actors.has(s.actor))||s.actor===s.partner)throw Error('請選擇兩位不同的角色')
   if(s.enabled)episodes.add(s.episode)
   for(const r of [s.take,s.leave]){
+   if(r.next!==undefined&&r.next!==''&&!nodes.some(n=>n?.id===r.next&&n.episode>s.episode&&(!s.enabled||n.enabled)))throw Error('請將箭頭連到後面已啟用的節點')
    if(!['none','actor','partner','both'].includes(r.join)||!integer(r.minTrust,0,100)||!integer(r.minOpinion,-100,100)||
      !['any','well','sick'].includes(r.health)||!str(r.feature,30)||!integer(r.bond,-25,25)||!str(r.bonus,500))throw Error('解鎖條件或功能影響無效')
   }
