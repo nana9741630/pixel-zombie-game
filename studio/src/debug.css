@@ -1,0 +1,23 @@
+#board[hidden]{display:none}
+.desk{display:grid;grid-template-columns:1fr .95fr 1.08fr;gap:16px}
+.desk section{background:#fffef9;border:1px solid var(--line);border-radius:16px;padding:20px;min-width:0}
+.desk h2{margin:6px 0 16px}
+.desk .duo{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.desk label{display:block;min-width:0;margin:12px 0 0;font-size:14px}
+.desk input,.desk select{display:block;width:100%;accent-color:#376653;margin:4px 0 0}
+.desk input[type=range]{padding:5px 0}
+.desk td,.desk th{padding:4px 3px;text-align:center}
+.desk td:first-child{min-width:46px}
+.desk td input{margin:0;padding:6px;text-align:center}
+.desk tr.selected{background:#ffebbc;color:#763b12;font-weight:700}
+.desk .hint,#out{margin:14px 0 0;color:#637368;font-size:13px}
+#summary{background:#f6efdc;padding:12px;margin:14px 0;border-radius:9px}
+#send{width:100%;margin-top:12px;padding:12px}
+#atlas{position:relative;isolation:isolate;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#212735}
+#atlas:before{position:absolute;inset:0;content:"";background:center/cover url('/assets/region-map/pine-region-muted.webp');filter:brightness(.72) saturate(.78);z-index:-1}
+#atlas svg{width:100%;height:100%}
+#atlas span,#atlas strong{position:absolute;left:4%;top:37%;background:#202e29dc;color:#ffedc4;border-radius:5px;padding:1px 6px}
+#atlas strong{top:72%;left:auto;right:4%;background:#732821ea}
+#pause{margin-top:14px}
+@media(max-width:1080px){.desk{grid-template-columns:1fr 1fr}.desk section:last-child{grid-column:1/-1}#atlas{max-width:540px}}
+@media(max-width:735px){.desk{grid-template-columns:1fr}.desk section{padding:14px}}

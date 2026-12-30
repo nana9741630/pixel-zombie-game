@@ -4,9 +4,17 @@ import {learn} from './skills.js'
 import {refit} from './fleet.js'
 import {decode} from './cores.js'
 import {ART} from './art.js'
-let menu=false,tab=0,row=0,path=0,male=false,pageNo=0
+let started=false,menu=false,tab=0,row=0,path=0,male=false,pageNo=0
 const hearts={},levels={},stock={}
 export function testBook(book,el,fs,listen,refresh,background){
+ const boot=book.trialPreset
+ if(!started&&boot){
+  started=true
+  row=boot.episode-1
+  hearts[boot.actor]=boot.hearts
+  levels[0]=boot.level
+  levels[boot.grade]=boot.rank
+ }
  const tabs=['章節','改命','情報','人物','夜話','升等']
  function box(x,y,w,h,text,fn,active=false){
   const style='display:flex;align-items:center;justify-content:center;text-align:center;font:600 '+fs(.9)+' serif;z-index:750;text-shadow:0 1px 4px #100e18;color:'+(active?'#ffd997':'#fff5df')
@@ -22,7 +30,9 @@ export function testBook(book,el,fs,listen,refresh,background){
  el(0,0,1,1,'background:linear-gradient(180deg,rgba(16,14,28,.75),transparent 17%,transparent 36%,rgba(12,13,24,.91) 65%,#10111c 100%);z-index:700')
  if(menu){
   el(0,0,1,.225,'background:rgba(15,17,29,.92);z-index:720')
-  tabs.forEach((t,i)=>box(.03+i*.157,.12,.155,.07,t,()=>{tab=i;row=path=0;menu=false},tab===i))
+  tabs.forEach((t,i)=>box(.03+i*.157,.12,.155,.07,t,()=>{tab=i;path=0;menu=false
+   row=!boot?0:i===0?boot.episode-1:i===3||i===4?boot.actor:i===5?boot.grade:0
+   if(boot&&i===4)path=Math.max(0,book.people[row].segments.filter(s=>s.hearts<=(hearts[row]||0)).length-1)},tab===i))
  }
  box(.69,.028,.28,.067,menu?'收起  ×':'手帳  ☰',()=>menu=!menu,true)
  const episodes=book.chapters.flatMap(c=>c.episodes.map(e=>({...e,chapter:c.title})))
@@ -31,8 +41,9 @@ export function testBook(book,el,fs,listen,refresh,background){
  let title=r.title||r.name||'待撰寫',body='',action='',act,other='',alt
  if(tab===0){
   const c=r.choices[path]
-  body=[r.event,r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')
-  if(c){action='選擇 '+(path+1)+'  ›';act=()=>path=(path+1)%r.choices.length}
+  if(!r.title)title='第 '+(row+1)+' 回 · 待撰寫'
+  body=[r.event||'這一頁還留著空白。',r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')
+  if(c?.label){action='選擇 '+(path+1)+'  ›';act=()=>path=(path+1)%r.choices.length}
   if(r.variants.length)other=male?'男版 ⇄':'女版 ⇄';alt=()=>male=!male
  }else if(tab===1){
   body='第 '+r.day+' 日   '+r.time+'   '+r.place+'\n'+r.scene+'\n前世 · '+r.past+'\n'+(path?'改寫 · '+r.routes[path-1].label+'\n'+r.routes[path-1].text:r.late)
@@ -57,8 +68,8 @@ export function testBook(book,el,fs,listen,refresh,background){
   const ready=[...need].every(([k,n])=>amount(k)>=n)
   body='目前  ·  '+stats(now)+'\n'+(next?'下一級  ·  '+stats(next)+'\n'+[...need].map(([k,n])=>k+'   '+amount(k)+' / '+n).join('\n'):'已達等級上限')
   if(!row){
-   const g=book.growth.find(g=>g.actor==='police')
-   if(g)body+='\n警察累計加成 · Lv.'+lv+'\n生命 +'+g.hp*(lv-1)+'  攻擊 +'+g.attack*(lv-1)+'\n防禦 +'+g.defense*(lv-1)+'  速度 +'+g.speed*(lv-1)
+   const who=book.people[boot?.actor??0],g=book.growth.find(g=>g.actor===who.id)
+   if(g)body+='\n'+who.name+'累計加成 · Lv.'+lv+'\n生命 +'+g.hp*(lv-1)+'  攻擊 +'+g.attack*(lv-1)+'\n防禦 +'+g.defense*(lv-1)+'  速度 +'+g.speed*(lv-1)
   }
   if(next){
    other='補足素材';alt=()=>need.forEach((n,k)=>bag.set(k,n))
@@ -81,7 +92,7 @@ export function testBook(book,el,fs,listen,refresh,background){
    }
   }
  }
- const caption=tab===0?'第 '+(row+1)+' 回   ·   '+r.place:tabs[tab]+'   /   '+(row+1)+ ' · '+rows.length
+ const caption=tab===0?'第 '+(row+1)+' 回'+(r.place?'   ·   '+r.place:''):tabs[tab]+'   /   '+(row+1)+ ' · '+rows.length
  el(.07,.048,.60,.05,'font:600 '+fs(.82)+' serif;color:#ffe0ab;text-shadow:0 1px 4px #111;z-index:741',caption)
  const lines=body.split('\n').flatMap(t=>t.match(/.{1,18}/gu)||[''])
  const pages=Math.ceil(lines.length/5)

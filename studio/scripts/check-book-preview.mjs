@@ -96,3 +96,30 @@ for(const label of ['改命','情報','人物','夜話','升等']){
 }
 assert.equal(JSON.stringify(draft),before)
 console.log('第九階段舊介面可讀第 32 回，六頁開啟成功，未改寫草稿')
+function checkDebug(renderGame,book){
+ let actions,text
+ function render(){
+  actions=new Map();text=[]
+  renderGame(book,(x,y,w,h,style,t)=>{text.push(t);return t},()=>16,(q,f)=>actions.set(q,f),()=>{},()=>{})
+ }
+ function click(label){assert(actions.has(label));actions.get(label)();render()}
+ render()
+ assert(text.join().includes('晨光再臨'))
+ click('手帳  ☰');click('夜話')
+ assert(text.join().includes('工程師    ♥ 10'))
+ click('手帳  ☰');click('升等')
+ assert(text.join().includes('史詩   Lv.10'))
+ assert(text.join().includes('主詞條 21'))
+ click('下一筆 ›');click('下一筆 ›')
+ assert(text.join().includes('角色等級   Lv.10'))
+ click('手帳  ☰');click('章節')
+ assert(text.join().includes('晨光再臨'))
+ console.log('第 32 回、工程師 10 心、史詩核心 Lv.10 主詞條 21、角色 Lv.10 已確認')
+}
+const {debugCopy}=await import('../src/debug-model.js')
+const debug=debugCopy(b,{actor:2,level:10,hearts:10,rank:10,episode:32,grade:6,
+ curve:Array.from({length:10},(_,i)=>({cores:1,main:3+i*2,extra:5}))})
+debug.chapters[3].episodes[7].title='晨光再臨'
+const trialURL=pathToFileURL(join(dir,'trial.js'))
+trialURL.search='preset'
+checkDebug((await import(trialURL.href)).testBook,debug)

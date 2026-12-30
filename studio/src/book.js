@@ -1,3 +1,4 @@
+import {debugPage} from './debug.js'
 import {mountStudioNav} from './studio-nav.js';
 import {validateBook,addLevel,unlocked,fields,labels} from './book-model.js';
 mountStudioNav('story');
@@ -56,6 +57,20 @@ function removable(parent,label,arr,i,min=0){
 function render(){
  $('#tabs').replaceChildren();
  tabs.forEach((t,i)=>button($('#tabs'),t,()=>{tab=i;render()},i===tab));
+ button($('#tabs'),'偵錯預設',()=>{tab=4;render()},tab===4)
+ $('#board').hidden=tab===4
+ $('#debug').hidden=tab!==4
+ if(tab===4)return debugPage($('#debug'),book,async preset=>{
+  if(testing)throw Error('請等目前的試玩完成')
+  testing=true
+  try{
+   validateBook(book,seed)
+   const res=await fetch('/api/book/test',{method:'PUT',headers:{'Content-Type':'application/json','X-Author-Token':$('meta[name=author-token]').content},body:JSON.stringify({action:'debug',revision,preset,draft:book})})
+   const result=await res.json()
+   if(!res.ok)throw Error(result.error)
+   return result.url
+  }finally{testing=false}
+ },index=>{tab=0;chapter=Math.floor(index/8);episode=index%8;branch=0;render()})
  drawMenu();edit.replaceChildren();[story,notebook,personal,levels][tab]();drawPreview();
 }
 function drawMenu(){
@@ -89,8 +104,8 @@ function story(){
  node(edit,'small','CHAPTER 0'+(chapter+1)+'　 /　EPISODE '+String(chapter*8+episode+1).padStart(2,'0'));
  const top=pair(edit);
  field(top,'書名',book,'title');field(top,'章名',ch,'title');
- const line=pair(edit);field(line,'本回標題',e,'title');field(line,'地點',e,'place');
- field(edit,'事件',e,'event',3);field(edit,'道德兩難',e,'dilemma',2);
+ const line=pair(edit);field(line,'本回標題',e,'title').placeholder='第 '+(chapter*8+episode+1)+' 回 · 待撰寫';field(line,'地點',e,'place');
+ field(edit,'事件',e,'event',3).placeholder='這一回發生了什麼？';field(edit,'道德兩難',e,'dilemma',2);
  e.choices.forEach((c,i)=>{
   const r=pair(edit);field(r,'選項 '+(i+1),c,'label');field(r,'後果',c,'result');
  });
@@ -164,6 +179,7 @@ function levels(){
  }
  table(t.levels,keys,'等級');
  const bar=node(edit,'div','','actions');
+ if(t.type==='core'&&t.levels.length<10)button(bar,'展開至十級',()=>change(()=>{while(t.levels.length<10)addLevel(t)}));
  button(bar,'＋ 新增等級',()=>change(()=>addLevel(t)),true);
  if(t.levels.length>1)button(bar,'降低上限',()=>{if(confirm('移除最高級的數值？'))change(()=>t.levels.pop())});
  const extra=box(edit);

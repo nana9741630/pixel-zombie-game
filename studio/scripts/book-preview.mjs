@@ -1,3 +1,4 @@
+import {debugCopy} from '../src/debug-model.js'
 import {rehearsal} from './rehearsal.mjs'
 import {copyGame,preview} from './chef-preview.mjs'
 import {readFile,writeFile,mkdir,rename,readdir} from 'node:fs/promises'
@@ -88,13 +89,23 @@ export function trials(root,start=launch){
  const run=rehearsal(dir)
  let live
  const cleanup=()=>live?.child.kill()
- return async (state,{action,revision,receipt})=>{
+ return async (state,{action,revision,receipt,preset,draft})=>{
   if(state.revision!==revision)throw Error('草稿已更新，請重新載入')
+  if(action==='debug'){
+   validateBook(draft,seed)
+   const copy=debugCopy(draft,preset)
+   validateBook(copy,seed)
+   const candidate=await start(copy)
+   if(!live)process.once('exit',cleanup)
+   live?.child.kill();live=candidate
+   return {url:live.url,preset:copy.trialPreset}
+  }
   const history=await optional(file,{current:seed})
   if(!['review','test','restore','dryRun','undoRun'].includes(action))throw Error('正式發布停用')
   const book=structuredClone(action==='restore'?history.previous:state.book)
   if(!book)throw Error('沒有上一個測試版本')
   validateBook(book,seed)
+  delete book.trialPreset
   const list={...await images(),...changes(book)},warnings=compatibility(book)
   if(['review','dryRun','undoRun'].includes(action)){
    const result=await run(action,{book,base:seed,list,warnings,revision},receipt)
