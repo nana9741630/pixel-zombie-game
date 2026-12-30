@@ -1,3 +1,5 @@
+import {sisterResult} from './sister-model.js'
+let route=null,stage=0
 // Injected only in the detached Spawn preview. Never write to own.story.
 import {progress as inspectLevel,advance as promote} from './growth.js'
 import {learn} from './skills.js'
@@ -9,7 +11,7 @@ const hearts={},levels={},stock={}
 export function testBook(book,el,fs,listen,refresh,background){
  const boot=book.trialPreset
  if(!started&&boot){
-  started=true
+  started=true;route=boot.route||null
   row=boot.episode-1
   hearts[boot.actor]=boot.hearts
   levels[0]=boot.level
@@ -22,7 +24,9 @@ export function testBook(book,el,fs,listen,refresh,background){
   if(fn)listen(q,()=>{if(!text.startsWith('翻頁'))pageNo=0;fn();refresh()})
  }
  background([['alley','alley','campNoon','camp','campNight','alley','alley','campNight'][row]||'duskTitle','alley','campNoon','camp','campNight','camp'][tab])
- const actor=tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
+ const branch=tab===0&&row===5&&book.sister?.enabled!==false&&book.sister
+ const run=branch&&route?sisterResult(branch,route):null
+ const actor=run?run.steps[stage].actor:tab===0?(row===0?'dog':row===5?'girl':''):tab===1?book.timeline[row].actor:tab===3||tab===4?book.people[row].id:''
  if(actor&&typeof ART[actor]==='string'){
   const dog=actor==='dog'
   el(.04,dog?.24:.09,.92,dog?.36:.64,'background:url('+ART[actor]+') center bottom/contain no-repeat;z-index:690')
@@ -39,7 +43,19 @@ export function testBook(book,el,fs,listen,refresh,background){
  const rows=[episodes,book.timeline,book.clues,book.people,book.people,book.tracks][tab]
  const r=rows[row],name=id=>book.people.find(p=>p.id===id)?.name||id
  let title=r.title||r.name||'待撰寫',body='',action='',act,other='',alt
- if(tab===0){
+ if(branch){
+  if(!run){
+   body=[r.event,r.dilemma].join('\n')
+   other=branch.take.label;alt=()=>{route='take';stage=0}
+   action=branch.leave.label;act=()=>{route='leave';stage=0}
+  }else{
+   const step=run.steps[stage],last=stage===run.steps.length-1
+   title=step.title;body=step.text
+   if(last)body+='\n信任 '+run.trust+'　觀感 '+run.opinion+'　'+(run.sick?'病倒':'平安')
+   other='重新選擇';alt=()=>{stage=0;route=null}
+   action=last?'再讀一次':'繼續 ›';act=()=>stage=last?0:stage+1
+  }
+ }else if(tab===0){
   const c=r.choices[path]
   if(!r.title)title='第 '+(row+1)+' 回 · 待撰寫'
   body=[r.event||'這一頁還留著空白。',r.dilemma,c?.label,c?.result,...r.reactions.filter(a=>a.branch===path+1||!a.branch).map(a=>name(a.actor)+' · '+a.text),...r.variants.map(v=>v[male?'male':'female'])].filter(Boolean).join('\n')

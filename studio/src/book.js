@@ -1,3 +1,4 @@
+import {sisterEditor} from './sister.js'
 import {debugPage} from './debug.js'
 import {mountStudioNav} from './studio-nav.js';
 import {validateBook,addLevel,unlocked,fields,labels} from './book-model.js';
@@ -58,9 +59,10 @@ function render(){
  $('#tabs').replaceChildren();
  tabs.forEach((t,i)=>button($('#tabs'),t,()=>{tab=i;render()},i===tab));
  button($('#tabs'),'偵錯預設',()=>{tab=4;render()},tab===4)
- $('#board').hidden=tab===4
- $('#debug').hidden=tab!==4
- if(tab===4)return debugPage($('#debug'),book,async preset=>{
+ button($('#tabs'),'妹妹分支',()=>{tab=5;render()},tab===5)
+ $('#board').hidden=tab>=4
+ $('#debug').hidden=tab<4
+ const runPreset=async preset=>{
   if(testing)throw Error('請等目前的試玩完成')
   testing=true
   try{
@@ -70,7 +72,9 @@ function render(){
    if(!res.ok)throw Error(result.error)
    return result.url
   }finally{testing=false}
- },index=>{tab=0;chapter=Math.floor(index/8);episode=index%8;branch=0;render()})
+ }
+ if(tab===5)return sisterEditor($('#debug'),book,mark,runPreset)
+ if(tab===4)return debugPage($('#debug'),book,runPreset,index=>{tab=0;chapter=Math.floor(index/8);episode=index%8;branch=0;render()})
  drawMenu();edit.replaceChildren();[story,notebook,personal,levels][tab]();drawPreview();
 }
 function drawMenu(){

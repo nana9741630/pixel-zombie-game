@@ -123,3 +123,30 @@ debug.chapters[3].episodes[7].title='晨光再臨'
 const trialURL=pathToFileURL(join(dir,'trial.js'))
 trialURL.search='preset'
 checkDebug((await import(trialURL.href)).testBook,debug)
+function verifyRoute(game,story){
+ let buttons,lines
+ function render(){
+  buttons=new Map();lines=[]
+  game(story,(x,y,w,h,style,t)=>{lines.push(t);return t},()=>16,(q,f)=>buttons.set(q,f),()=>{},()=>{})
+ }
+ function tap(label){assert(buttons.has(label));buttons.get(label)();render()}
+ render()
+ for(const take of [story.trialPreset.route==='take',story.trialPreset.route!=='take']){
+  assert(lines.includes(take?'松林巷口':'廚師'))
+  tap('繼續 ›');assert(lines.includes(take?'帶走':'放生'))
+  tap('繼續 ›');assert(lines.includes(take?'平安':'病倒'))
+  tap('繼續 ›')
+  const end=lines.join()
+  assert(end.includes(take?'信任 71　觀感 20':'信任 25　觀感 -20'))
+  console.log(take?'帶走 71 +20 平安':'放生 25 -20 病倒')
+  tap('重新選擇');tap(take?'放生':'帶走')
+ }
+}
+const {sisterTemplate}=await import('../src/sister-model.js')
+for(const route of ['take','leave']){
+ const sister=sisterTemplate()
+ sister.take.trust=31
+ sister.leave.risk=35
+ trialURL.search=route
+ verifyRoute((await import(trialURL.href)).testBook,{...b,sister,trialPreset:{...debug.trialPreset,route,episode:6,actor:1}})
+}

@@ -1,3 +1,4 @@
+import {validateSister} from './sister-model.js'
 export const fields={
  character:['xp','parts'],skill:['ink','hearts'],core:['cores','main','extra'],rv:['wood','parts','ink','points']
 };
@@ -67,5 +68,6 @@ export function validateBook(b,seed){
   check(r.actor===seed.growth[i].actor,'成長表索引不符');
   for(const k of ['hp','attack','defense','speed'])num(r[k]);
  });
+ if(b.sister!==undefined)validateSister(b.sister)
  return b;
 }
